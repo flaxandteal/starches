@@ -102,6 +102,12 @@ Warnings do not stop the build:
 | `Group "Details" (line 5) mixes unrelated repeating fields` | Fields in one group repeat on different branches; split the group |
 | `Alias "street" is used by nodes ... and ...` | Two nodes share an alias; the last one is used, so use a dotted path |
 
+## Where the compiled plan goes
+
+During `index`, the builder compiles `<project folder>/pages/<graph slug>.md` for each model that has one, and writes the plan to `page-plans/<graphid>.json` in the output directory. The manifest lists it under `outputs.pagePlans` and marks the model with `pagePlan: true`; see [Build manifest](reference-manifest.md). The browser never parses Markdown or searches the graph.
+
+A template error fails the build, and the message names each file and line (`pages/place.md:6: Unknown field ...`). Warnings are printed and the build continues. A hand-written `pages/<graph slug>.html` takes precedence: when both exist the `.md` is skipped and the build logs that. A site with no `pages/` folder writes no plans.
+
 ## How a page is rendered
 
 `renderPlan(resource, plan)` from the templates package's `./runtime` export fills a compiled page with the values of one loaded resource and returns plain data: sections, groups, rows, fields and values. It builds no HTML. A value is `{text, kind, href?}`, where `kind` is `text`, `date`, `link` or `markdown`. The page components sanitise `markdown` values.

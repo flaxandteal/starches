@@ -54,7 +54,17 @@
           }
         },
         "reference": { "$ref": "#/$defs/output" },
-        "filterLabels": { "$ref": "#/$defs/output" }
+        "filterLabels": { "$ref": "#/$defs/output" },
+        "pagePlans": {
+          "type": "object",
+          "required": ["path"],
+          "additionalProperties": false,
+          "properties": {
+            "path": { "type": "string", "description": "Contains a {graphid} placeholder." },
+            "type": { "type": "string" },
+            "formatVersion": { "type": "integer" }
+          }
+        }
       }
     },
     "models": {
@@ -67,7 +77,8 @@
         "properties": {
           "name": { "type": "string" },
           "template": { "type": "string" },
-          "slugPrefixes": { "type": "array", "items": { "type": "string" } }
+          "slugPrefixes": { "type": "array", "items": { "type": "string" } },
+          "pagePlan": { "type": "boolean", "description": "True when the model has a compiled page plan at the pagePlans path." }
         }
       }
     },

@@ -13,6 +13,7 @@ import { Asset } from "./types";
 import { registriesToRegcode } from "./utils";
 import { validateOutputs } from "@starches/contracts/node";
 import { buildManifest, writeManifest } from "./manifest";
+import { compilePagePlans } from "./page-plans";
 import { FOR_ARCHES, CHUNK_SIZE_CHARS } from "./config";
 import { safeJsonParseFile, safeJsonParseFileSync, safeJoinPath } from "./safe-utils";
 import { assetFunctions } from "./assets";
@@ -613,6 +614,13 @@ export async function reindex(
         minify
     );
 
+    // 3b. Compile page templates into plans
+    const modelGraphs = await Promise.all(
+        graphs.filter((g) => g.type === 'models').map((g) => safeJsonParseFile<{ graph: any[] }>(g.filepath))
+    );
+    const pagePlans = await compilePagePlans({ graphs: modelGraphs, outputDir });
+    for (const warning of pagePlans.warnings) console.warn(`page template warning: ${warning}`);
+
     // 4. Write graph metadata
     await fs.promises.writeFile(
         `${outputDir}/definitions/graphs/_all.json`,
@@ -643,6 +651,7 @@ export async function reindex(
         forArches: FOR_ARCHES,
         hasLocations: locations.length > 0,
         hasIds: !FOR_ARCHES,
+        pagePlans: pagePlans.written,
     }));
     const report = await validateOutputs(outputDir);
     for (const { file, message } of report.warnings) console.warn(`output warning: ${file}: ${message}`);

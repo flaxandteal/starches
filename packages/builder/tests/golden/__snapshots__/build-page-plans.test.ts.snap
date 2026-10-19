@@ -1,0 +1,150 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`builder output with a page template lists the plan in the manifest 1`] = `
+{
+  "models": {
+    "1878a189-d21a-5c1a-8eb1-e609b97abe70": {
+      "name": "Place",
+      "pagePlan": true,
+    },
+    "91e13029-1637-5fbb-ac8a-2dd0c6502cc7": {
+      "name": "Person",
+    },
+  },
+  "pagePlans": {
+    "formatVersion": 1,
+    "path": "page-plans/{graphid}.json",
+  },
+}
+`;
+
+exports[`builder output with a page template writes the Place plan 1`] = `
+{
+  "hideEmpty": true,
+  "icons": true,
+  "intro": [],
+  "model": "Place",
+  "sections": [
+    {
+      "blocks": [
+        {
+          "items": [
+            {
+              "label": "Street",
+              "line": 9,
+              "rule": {
+                "field": {
+                  "alias": "street",
+                  "chain": [
+                    {
+                      "alias": "addresses",
+                      "loop": true,
+                    },
+                    {
+                      "alias": "street",
+                      "loop": false,
+                    },
+                  ],
+                  "datatype": "string",
+                  "flatten": false,
+                  "nodegroup": "7b959282-6bdc-50a2-a37f-aa7702eec7df",
+                  "path": "addresses.street",
+                },
+                "target": "street",
+              },
+              "type": "field",
+            },
+            {
+              "label": "Suburb",
+              "line": 10,
+              "rule": {
+                "field": {
+                  "alias": "suburb",
+                  "chain": [
+                    {
+                      "alias": "addresses",
+                      "loop": true,
+                    },
+                    {
+                      "alias": "suburb",
+                      "loop": false,
+                    },
+                  ],
+                  "datatype": "string",
+                  "flatten": false,
+                  "nodegroup": "7b959282-6bdc-50a2-a37f-aa7702eec7df",
+                  "path": "addresses.suburb",
+                },
+                "target": "suburb",
+              },
+              "type": "field",
+            },
+          ],
+          "line": 8,
+          "repeats": "rows",
+          "repeatsOn": "addresses",
+          "title": "Address",
+          "type": "group",
+        },
+        {
+          "items": [
+            {
+              "line": 13,
+              "rule": {
+                "field": {
+                  "alias": "description",
+                  "chain": [
+                    {
+                      "alias": "descriptions",
+                      "loop": true,
+                    },
+                    {
+                      "alias": "description",
+                      "loop": false,
+                    },
+                  ],
+                  "datatype": "string",
+                  "flatten": false,
+                  "nodegroup": "dc45df1b-ad76-54c6-abb7-02e79b3b629c",
+                  "path": "descriptions.description",
+                },
+                "target": "description",
+              },
+              "type": "text",
+            },
+          ],
+          "line": 12,
+          "repeats": "rows",
+          "repeatsOn": "descriptions",
+          "title": "Summary",
+          "type": "group",
+        },
+      ],
+      "line": 6,
+      "title": "Overview",
+      "type": "section",
+    },
+  ],
+  "title": {
+    "field": {
+      "alias": "name_value",
+      "chain": [
+        {
+          "alias": "names",
+          "loop": true,
+        },
+        {
+          "alias": "name_value",
+          "loop": false,
+        },
+      ],
+      "datatype": "string",
+      "flatten": false,
+      "nodegroup": "985efe9d-183f-55fd-9736-46ccd5e6dd0e",
+      "path": "names.name_value",
+    },
+    "target": "name_value",
+  },
+  "view": "public",
+}
+`;

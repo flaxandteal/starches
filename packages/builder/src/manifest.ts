@@ -16,10 +16,12 @@ interface ManifestInput {
   forArches: boolean
   hasLocations?: boolean
   hasIds?: boolean
+  /** Graph ids that have a compiled page plan. */
+  pagePlans?: string[]
 }
 
 /** Describes today's output layout, listing only the outputs this run actually wrote. */
-export function buildManifest({ models, labels, graphSettings, forArches, hasLocations = true, hasIds = !forArches }: ManifestInput): BuildManifest {
+export function buildManifest({ models, labels, graphSettings, forArches, hasLocations = true, hasIds = !forArches, pagePlans = [] }: ManifestInput): BuildManifest {
   const outputs: BuildManifest["outputs"] = {
     text: { path: "pagefind" },
     records: { path: "definitions/business_data/{slug}.json" },
@@ -41,12 +43,17 @@ export function buildManifest({ models, labels, graphSettings, forArches, hasLoc
     outputs.registerFeatures = { path: "fgb/{registry}.fgb", index: "fgb/index.json" };
   }
 
+  if (pagePlans.length > 0) {
+    outputs.pagePlans = { path: "page-plans/{graphid}.json", formatVersion: 1 };
+  }
+
   const manifestModels: NonNullable<BuildManifest["models"]> = {};
   for (const [graphId, meta] of Object.entries(models)) {
     const { template, slugPrefixes } = graphSettings?.[graphId] ?? {};
     manifestModels[graphId] = { name: String(meta.name) };
     if (template) manifestModels[graphId].template = template;
     if (slugPrefixes) manifestModels[graphId].slugPrefixes = slugPrefixes;
+    if (pagePlans.includes(graphId)) manifestModels[graphId].pagePlan = true;
   }
 
   return {

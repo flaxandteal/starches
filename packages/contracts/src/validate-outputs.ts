@@ -239,6 +239,17 @@ export async function validateOutputs(dir: string): Promise<Report> {
     }
   }
 
+  const planPath = manifest?.outputs.pagePlans?.path;
+  for (const [graphId, model] of Object.entries(manifest?.models ?? {})) {
+    if (!model?.pagePlan) continue;
+    const file = planPath?.replace('{graphid}', graphId);
+    if (!file) {
+      report.errors.push({ file: brand.manifestFile, message: `model ${graphId} has a pagePlan but outputs.pagePlans is missing` });
+    } else if (!existsSync(join(dir, file))) {
+      report.errors.push({ file, message: `model ${graphId} has a pagePlan but the file is missing on disk` });
+    }
+  }
+
   checkFragments(dir, outputs.text.path, report);
 
   const flatbushFile = outputs.spatial?.ids;

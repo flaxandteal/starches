@@ -66,6 +66,7 @@ How to measure:
 - **031** Check that packages stay splittable.
 - **032** Malformed search URLs no longer break search.
 - **055** Fixtures run through the builder unpatched.
+- **056** Page templates in `pages/` are compiled at build time to one JSON plan per model (`page-plans/<graphid>.json`), listed in the manifest; template errors stop the build with file and line.
 - **057** ui-build: per-site component overrides (P11).
 - **060** Basemap preset names (osm, openfreemap-*) expand in the map; a site with no map config gets a working default map.
 - **061** Asset-page config reads moved to a small module and tested (24 tests; +111 B asset bundle).

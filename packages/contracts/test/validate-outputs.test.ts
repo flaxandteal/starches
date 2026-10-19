@@ -212,6 +212,28 @@ describe('validateOutputs', () => {
   });
 });
 
+describe('page plans', () => {
+  const withPlans = {
+    ...manifest,
+    outputs: { ...manifest.outputs, pagePlans: { path: 'page-plans/{graphid}.json', formatVersion: 1 } },
+    models: { g1: { name: 'Place', pagePlan: true } },
+  };
+  const buildWith = (tweak?: (dir: string) => void) =>
+    build((d) => {
+      write(d, brand.manifestFile, JSON.stringify(withPlans));
+      tweak?.(d);
+    });
+
+  it('manifest with pagePlans validates', async () => {
+    const dir = buildWith((d) => write(d, 'page-plans/g1.json', '{}'));
+    expect((await validateOutputs(dir)).errors).toEqual([]);
+  });
+
+  it('a model with pagePlan but no file is an error', async () => {
+    expect(await errorFiles(buildWith())).toEqual(['page-plans/g1.json']);
+  });
+});
+
 describe('package entry points', () => {
   it('main entry has no runtime dependencies', () => {
     execFileSync('npx', ['tsc', '-p', 'tsconfig.json'], { cwd: packageRoot });

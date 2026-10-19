@@ -20,12 +20,13 @@ Each output has a `path` relative to the build directory, and optionally a `type
 | `graphs` | `definitions/graphs/resource_models/{name}.json`, with `index`: `definitions/graphs/_all.json` | Resource model graphs. |
 | `reference` | `definitions/reference_data/collections/{id}.json` | Reference collections. |
 | `filterLabels` | `pagefind/filter-labels.json` | Display labels for filters. |
+| `pagePlans` | `page-plans/{graphid}.json`, with `formatVersion` 1 | One compiled [page template](reference-page-templates.md) per model that has one. Present only when a plan was written. |
 
 Pagefind hashes are valid within one build only. Do not store them; store `resourceinstanceid`.
 
 ## Models and registers
 
-`models` is keyed by graph id, with a `name` and optionally a `template` and `slugPrefixes`. `registers` lists `{slug, label?}`, sorted by slug, each slug once.
+`models` is keyed by graph id, with a `name` and optionally a `template`, `slugPrefixes` and `pagePlan`. `pagePlan: true` means `outputs.pagePlans` has a file for that model; `validateOutputs` reports an error when it is missing. `registers` lists `{slug, label?}`, sorted by slug, each slug once.
 
 ## Example
 
@@ -79,7 +80,7 @@ Warnings are known gaps against the target layout: features that still carry `co
 
 ## How the builder writes it
 
-Every `index` run writes `{{ product_slug }}-manifest.json` at the root of the output directory, then checks the output with `validateOutputs`. It lists only the outputs the run wrote: the spatial files are absent when no asset has a location, and `filterLabels` is absent when no register names resolved. In FOR_ARCHES mode there are no spatial outputs and no `ids`.
+Every `index` run writes `{{ product_slug }}-manifest.json` at the root of the output directory, then checks the output with `validateOutputs`. It lists only the outputs the run wrote: `pagePlans` is absent when no model has a page template, the spatial files are absent when no asset has a location, and `filterLabels` is absent when no register names resolved. In FOR_ARCHES mode there are no spatial outputs and no `ids`.
 
 Registers are sorted by slug, and each slug's position in `registers` is its `regcode` bit (`2 ** index`). Adding a register can therefore change the `regcode` of the registers after it; the frontend reads them all from the same build.
 
