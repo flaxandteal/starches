@@ -11,3 +11,4 @@ pagefind-bin
 dist/
 coverage/
 bench-results.json
+packages/builder/tests/integration/output/*-manifest.json
