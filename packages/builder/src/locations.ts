@@ -6,6 +6,7 @@ import { IndexEntry } from "./types";
 import * as pagefind from "pagefind";
 import { safeJsonParse } from './safe-utils';
 import { assetFunctions } from "./assets";
+import type { PrebuildConfiguration } from "./types";
 
 /** Strip undefined values from an object (flatgeobuf can't serialize undefined) */
 function stripUndefined<T extends Record<string, unknown>>(obj: T): T {
@@ -14,6 +15,18 @@ function stripUndefined<T extends Record<string, unknown>>(obj: T): T {
     ) as T;
 }
 
+/** Tags and designations plus every configured filter, resolved as pagefind.ts does (per-graph settings replace the top-level list). */
+export function buildFeatureFilters(asset: Asset, registries: string[], designations: string[], config?: PrebuildConfiguration): Record<string, string[]> {
+    const filters: Record<string, string[]> = { tags: registries, designations: designations };
+    const graphId = asset.meta.graphid;
+    const graphFilters = graphId ? config?.graphSettings?.[graphId]?.filters : undefined;
+    for (const { name } of graphFilters ?? config?.filters ?? []) {
+        filters[name] = asset.meta[name]
+            ? safeJsonParse<string[]>(asset.meta[name], `asset ${asset.slug} ${name}`)
+            : [];
+    }
+    return filters;
+}
 
 export async function getLocations(index: pagefind.PagefindIndex, assetMetadata: Asset[], includePrivate: boolean=false): Promise<[IndexEntry, Feature][]> {
     const catalogue = await index.getIndexCatalogue();
@@ -57,10 +70,7 @@ export async function getLocations(index: pagefind.PagefindIndex, assetMetadata:
                         content: asset.content ?? null,
                         language: language,
                         regcode: regcode,
-                        filters: {
-                            tags: registries,
-                            designations: designations
-                        },
+                        filters: buildFeatureFilters(asset, registries, designations, assetFunctions.config),
                         meta: stripUndefined(asset.meta ?? {})
                   };
                   // Only include category if defined

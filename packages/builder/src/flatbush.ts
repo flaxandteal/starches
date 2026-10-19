@@ -1,4 +1,6 @@
 import fs from "fs";
+import os from "os";
+import path from "path";
 import Flatbush from "flatbush";
 import { serialize as fgbSerialize } from 'flatgeobuf/lib/mjs/geojson.js';
 import { IndexEntry } from "./types";
@@ -16,18 +18,19 @@ export async function buildFlatbush(locpairs: [IndexEntry, Feature][], outputDir
       "type": "FeatureCollection",
       "features": features
     };
-    fs.writeFileSync(
-        `${outputDir}/fgb/global-assets-wo-index.fgb`,
-        fgbSerialize(geoJsonAll)
-    );
-
-    // Re-index using napi instead of external binary
-    await reindexFgb(
-        `${outputDir}/fgb/global-assets-wo-index.fgb`,
-        `${outputDir}/fgb/global-assets.fgb`,
-        'global-assets',
-        copyrightTerms || "See site for copyright terms"
-    );
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "starches-fgb-"));
+    try {
+        const unindexedFgb = path.join(tmpDir, "global-assets-wo-index.fgb");
+        fs.writeFileSync(unindexedFgb, fgbSerialize(geoJsonAll));
+        await reindexFgb(
+            unindexedFgb,
+            `${outputDir}/fgb/global-assets.fgb`,
+            'global-assets',
+            copyrightTerms || "See site for copyright terms"
+        );
+    } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
 
     const flatbushIndex = new Flatbush(locations.length);
     locations.forEach((loc: IndexEntry) => {

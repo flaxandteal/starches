@@ -457,22 +457,18 @@ async function buildPreindex(graphManager: any, resourceFile: string | null, all
     // can stream results to disk instead of accumulating them in memory.
     let preindexFile: string;
     let fgbFile: string;
-    let assocFile: string;
     await fs.promises.mkdir('prebuild/fgb', {"recursive": true});
     await fs.promises.mkdir('prebuild/preindex', {"recursive": true});
     if (resourceFile) {
       preindexFile = `prebuild/preindex/${path.basename(resourceFile)}.pi`;
-      assocFile = `prebuild/preindex/${path.basename(resourceFile)}.pi.assoc`;
       fgbFile = `prebuild/fgb/REGISTER---${path.basename(resourceFile, '.json')}.json`;
     } else {
       preindexFile = `prebuild/preindex/ix.pi`;
-      assocFile = `prebuild/preindex/ix.pi.assoc`;
       fgbFile = `prebuild/preindex/REGISTER---ix.json`;
     }
 
     // Stream asset metadata to disk per-batch instead of accumulating in arrays.
     const piWriter = new JsonArrayWriter(preindexFile);
-    const assocWriter = new JsonArrayWriter(assocFile);
 
     // getAllFrom now returns an async generator to avoid accumulating all resources in memory
     const assetGenerator = assetFunctions.getAllFrom(graphManager, allResourceFiles, includePrivate, lazy);
@@ -522,11 +518,7 @@ async function buildPreindex(graphManager: any, resourceFile: string | null, all
 
         assetBatch.map((a: Asset) => a.meta && a.meta.geometry ? addFeatures(a) : null);
         for (const a of assetBatch) {
-          if (assetFunctions.shouldIndex(a, includePrivate)) {
-            piWriter.write(a);
-          } else {
-            assocWriter.write(a);
-          }
+          piWriter.write(a);
         }
 
         totalProcessed += batchAssets.length;
@@ -553,11 +545,7 @@ async function buildPreindex(graphManager: any, resourceFile: string | null, all
 
       assetBatch.map((a: Asset) => a.meta && a.meta.geometry ? addFeatures(a) : null);
       for (const a of assetBatch) {
-        if (assetFunctions.shouldIndex(a, includePrivate)) {
-          piWriter.write(a);
-        } else {
-          assocWriter.write(a);
-        }
+        piWriter.write(a);
       }
 
       totalProcessed += batchAssets.length;
@@ -571,7 +559,7 @@ async function buildPreindex(graphManager: any, resourceFile: string | null, all
       log(`Warning: stripped version suffix from ${versionStripped} resource name(s) — graph export is missing descriptor_types, so names cannot be recomputed from tiles. Export descriptor_types in the graph JSON to fix this properly.`);
     }
 
-    const promises: Promise<void>[] = [piWriter.close(), assocWriter.close()];
+    const promises: Promise<void>[] = [piWriter.close()];
     if (piWriter.count > 0) {
       for (const [registry, points] of Object.entries(registries)) {
         if (points.length > 0) {
