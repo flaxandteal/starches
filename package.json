@@ -49,7 +49,7 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
-    "verify": "node scripts/check-next-tags.mjs && node scripts/verify.mjs && vitest run --passWithNoTests"
+    "verify": "node scripts/check-next-tags.mjs && node scripts/check-package-boundaries.mjs && node scripts/verify.mjs && vitest run --passWithNoTests"
   },
   "author": "Phil Weir",
   "license": "Apache-2.0",
