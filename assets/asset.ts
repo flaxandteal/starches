@@ -13,6 +13,7 @@ import {
   makeSearchQuery
 } from './searchContext';
 import { debug, debugError } from './debug';
+import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templateForGraph } from './manifest';
 import { loadAndRenderRelations } from './relations';
 import { IAssetManager, AssetMetadata, resolveAssetManagerWith } from './managers';
 import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
@@ -111,15 +112,7 @@ function parseAssetUrlParams(): AssetUrlParams {
 async function initializeAlizarin(): Promise<typeof graphManager> {
   await wasmReady;
 
-  const archesClient = new client.ArchesClientRemoteStatic('', {
-    allGraphFile: () => "definitions/graphs/_all.json",
-    graphToGraphFile: (graph: staticTypes.StaticGraphMeta) =>
-      `definitions/graphs/resource_models/${graph.name.toString()}.json`,
-    resourceIdToFile: (resourceId: string) =>
-      `definitions/business_data/${resourceId}.json`,
-    collectionIdToFile: (collectionId: string) =>
-      `definitions/reference_data/collections/${collectionId}.json`
-  });
+  const archesClient = new client.ArchesClientRemoteStatic('', definitionsClient(await loadManifest()));
 
   graphManager.archesClient = archesClient;
   staticStore.archesClient = archesClient;
@@ -137,23 +130,23 @@ async function loadAsset(slug: string, gm: typeof graphManager): Promise<Asset> 
   return { asset, meta };
 }
 
-async function loadMaritimeAsset(slug: string, gm: typeof graphManager): Promise<Asset> {
-  const MaritimeVessel = await gm.get("MaritimeVessel");
-  const asset = await MaritimeVessel.find(slug, false);
+async function loadModelAsset(slug: string, gm: typeof graphManager, modelClassName: string): Promise<Asset> {
+  const Model = await gm.get(modelClassName);
+  const asset = await Model.find(slug, false);
   const meta = await getAssetMetadata(asset);
   return { asset, meta };
 }
 
 async function fetchTemplate(asset: AlizarinModel<any>): Promise<HandlebarsTemplateDelegate | undefined> {
   const graphId = asset.__.wkrm.graphId;
-  const config = MODEL_FILES[graphId];
-  if (config?.template) {
+  const template = templateForGraph(await loadManifest(), graphId, MODEL_FILES[graphId]?.template);
+  if (template) {
     // Use precompiled template if available
     try {
-      return getPrecompiledTemplate(config.template);
+      return getPrecompiledTemplate(template);
     } catch (e) {
-      console.warn(`Precompiled template not found for ${config.template}, falling back to runtime compilation`);
-      const response = await fetch(config.template);
+      console.warn(`Precompiled template not found for ${template}, falling back to runtime compilation`);
+      const response = await fetch(template);
       return Handlebars.compile(await response.text());
     }
   }
@@ -1279,6 +1272,17 @@ class AssetManager implements IAssetManager {
     debug("Alizarin initialized");
   }
 
+  private async loadBySlug(slug: string, gm: typeof graphManager): Promise<Asset> {
+    const manifest = await loadManifest();
+    if (!hasSlugPrefixes(manifest)) {
+      const isMaritime = slug.startsWith('MAR') || slug.startsWith('MAL');
+      return isMaritime ? loadModelAsset(slug, gm, "MaritimeVessel") : loadAsset(slug, gm);
+    }
+    const graphId = graphIdForSlug(manifest, slug);
+    const model = Array.from(gm.wkrms).find(([, wkrm]) => wkrm.graphId === graphId);
+    return model ? loadModelAsset(slug, gm, model[0]) : loadAsset(slug, gm);
+  }
+
   async loadAssetFromUrl(): Promise<Asset> {
     const { slug, publicView } = parseAssetUrlParams();
     debug("Loading asset:", slug, "publicView:", publicView);
@@ -1287,10 +1291,7 @@ class AssetManager implements IAssetManager {
       throw new Error("AssetManager not initialized");
     }
 
-    const isMaritime = slug.startsWith('MAR') || slug.startsWith('MAL');
-    this.asset = isMaritime
-      ? await loadMaritimeAsset(slug, this.graphManager)
-      : await loadAsset(slug, this.graphManager);
+    this.asset = await this.loadBySlug(slug, this.graphManager);
 
     window.alizarinAsset = this.asset;
     debug("Asset loaded and attached to window.alizarinAsset");

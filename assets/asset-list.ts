@@ -1,5 +1,6 @@
-import { AlizarinModel, client, RDM, graphManager, staticStore, staticTypes, viewModels, wasmReady, slugify } from './alizarin-loader';
+import { AlizarinModel, client, RDM, graphManager, staticStore, viewModels, wasmReady, slugify } from './alizarin-loader';
 import { debug } from './debug';
+import { definitionsClient, loadManifest, recordIndexPath } from './manifest';
 import { IAssetManager, AssetMetadata, resolveAssetManagerWith } from './managers';
 
 // Types and interfaces
@@ -43,17 +44,7 @@ function parseAssetUrlParams(): AssetUrlParams {
 async function initializeAlizarin(): Promise<typeof graphManager> {
   await wasmReady;
 
-  const archesClient = new client.ArchesClientRemoteStatic('', {
-    allGraphFile: () => "definitions/graphs/_all.json",
-    graphToGraphFile: (graph: staticTypes.StaticGraphMeta) =>
-      `definitions/graphs/resource_models/${graph.name.toString()}.json`,
-    graphIdToResourcesFiles: (graphId: staticTypes.StaticGraphMeta) =>
-      [`definitions/business_data/_${graphId.toString()}.json`],
-    resourceIdToFile: (resourceId: string) =>
-      `definitions/business_data/${resourceId}.json`,
-    collectionIdToFile: (collectionId: string) =>
-      `definitions/reference_data/collections/${collectionId}.json`
-  });
+  const archesClient = new client.ArchesClientRemoteStatic('', definitionsClient(await loadManifest(), { recordIndex: true }));
 
   graphManager.archesClient = archesClient;
   staticStore.archesClient = archesClient;
@@ -175,11 +166,12 @@ class AssetManager implements IAssetManager {
 async function setupResourceModelInfo(gm: typeof graphManager): Promise<void> {
   const dfcRegistryElement = document.getElementById('resource-models');
   if (!dfcRegistryElement) return;
+  const manifest = await loadManifest();
 
   const items = await Promise.all(
     Array.from(gm.wkrms).map(async ([modelClassName, wkrm]) => {
       try {
-        const res = await fetch(`/definitions/business_data/_${wkrm.graphId}.json`);
+        const res = await fetch(`/${recordIndexPath(manifest, wkrm.graphId)}`);
         console.log(`Checking resources for ${modelClassName} (graphId: ${wkrm.graphId}) - response status: ${res.status}`);
         if (!res.ok) return { modelClassName, graphId: wkrm.graphId, hasResources: false };
         const data = await res.json();

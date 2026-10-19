@@ -27,6 +27,7 @@ import { ensureFlatbushLoaded, FlatbushManager } from './fbwrapper';
 import { getFlatbushManager, getMap, getSearchManager, resolvePrimaryMapWith, resolveMapManagerWith, IMapManager, ILayerManager } from './managers';
 import { loadTemplate } from './handlebar-utils';
 import { debug, debugWarn } from './debug';
+import { loadManifest, outputUrl } from './manifest';
 import { buildIconConfig, preloadCategoryIcons, preloadSelectedCategoryIcons, IconConfig, buildCategoryIconExpression, buildSelectedCategoryIconExpression } from './map-icons';
 import { marked } from 'marked';
 
@@ -328,7 +329,7 @@ class LayerManager implements ILayerManager {
     if (this.registers === undefined) {
       this.registers = new Promise(async resolve => {
         try {
-          registers = new Map(Object.keys(await (await fetch('/fgb/index.json')).json()).map((key: string) => [key, register === key]));
+          registers = new Map(Object.keys(await (await fetch(outputUrl(await loadManifest(), 'registerFeatures.index', '/fgb/index.json'))).json()).map((key: string) => [key, register === key]));
         } catch (e) {
           resolve(false);
           return false;
@@ -360,7 +361,7 @@ class LayerManager implements ILayerManager {
     if (layerName === false || layerName === true) {
       let response
       try {
-        response = await fetch(`/fgb/${register}.fgb`);
+        response = await fetch(outputUrl(await loadManifest(), 'registerFeatures', `/fgb/${register}.fgb`, { registry: register }));
       } catch (e) {
         debugWarn(`Register ${register} fgb missing`, e);
         return false;

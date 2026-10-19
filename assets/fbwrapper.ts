@@ -2,6 +2,8 @@ import Flatbush from "flatbush";
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson.js';
 import { nearestPoint } from "@turf/nearest-point";
 import { resolveFlatbushManagerWith } from './managers';
+import { loadManifest, outputUrl } from './manifest';
+import type { BuildManifest } from '@starches/contracts';
 
 const NEAREST_RADIUS = 0.03;
 
@@ -17,15 +19,17 @@ export class FlatbushManager {
     locs: Array<[number, number]> | null = null;
     bounds: null | [number, number, number, number] = null;
     totalFeatures?: number;
+    manifest: BuildManifest | null = null;
 
     async initialize(arrayBufferLocation: string, bounds: null | [number, number, number, number] = null): Promise<boolean> {
         let flatbushJson;
+        this.manifest = await loadManifest();
         try {
             const flatbushBin = await fetch(arrayBufferLocation)
             const arrayBuffer = await flatbushBin.arrayBuffer()
             this.index = Flatbush.from(arrayBuffer);
 
-            flatbushJson = await fetch('/flatbush.json');
+            flatbushJson = await fetch(outputUrl(this.manifest, 'spatial.ids', '/flatbush.json'));
             this.locs = await flatbushJson.json();
         } catch (e) {
             console.warn(`Could not load Flatbush: ${e}`);
@@ -55,7 +59,7 @@ export class FlatbushManager {
                 this.__filteredWithMetadata__ = [];
                 try {
                     for await (const re of fgbDeserialize(
-                        '/fgb/global-assets.fgb',
+                        outputUrl(this.manifest, 'features', '/fgb/global-assets.fgb'),
                          { minX: this.bounds[0], minY: this.bounds[1], maxX: this.bounds[2], maxY: this.bounds[3] },
                          this.handleHeader.bind(this)
                     )) {
@@ -98,7 +102,7 @@ export class FlatbushManager {
             'features': []
         };
         for await (const re of fgbDeserialize(
-            '/fgb/global-assets.fgb',
+            outputUrl(this.manifest, 'features', '/fgb/global-assets.fgb'),
              { minX: loc[0] - NEAREST_RADIUS, minY: loc[1] - NEAREST_RADIUS, maxX: loc[0] + NEAREST_RADIUS, maxY: loc[1] + NEAREST_RADIUS }
         )) {
             if (!regcode || re.properties.regcode === regcode) {
@@ -130,7 +134,8 @@ export class FlatbushManager {
 window.addEventListener('DOMContentLoaded', async (event) => {
   // TODO: check if there is a realistic race condition
   const flatbushManager = new FlatbushManager();
-  if (await flatbushManager.initialize('/flatbush.bin')) {
+  const spatialUrl = outputUrl(await loadManifest(), 'spatial', '/flatbush.bin');
+  if (await flatbushManager.initialize(spatialUrl)) {
       resolveFlatbushManagerWith(flatbushManager);
   } else {
       resolveFlatbushManagerWith(undefined);

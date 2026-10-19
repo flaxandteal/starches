@@ -1,0 +1,155 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { brand } from '../generated/brand';
+
+const TODAY_MANIFEST = {
+  formatVersion: 1,
+  outputs: {
+    text: { path: 'pagefind' },
+    spatial: { path: 'flatbush.bin', ids: 'flatbush.json' },
+    features: { path: 'fgb/global-assets.fgb' },
+    registerFeatures: { path: 'fgb/{registry}.fgb', index: 'fgb/index.json' },
+    records: { path: 'definitions/business_data/{slug}.json' },
+    recordIndex: { path: 'definitions/business_data/_{graphid}.json' },
+    graphs: { path: 'definitions/graphs/resource_models/{name}.json', index: 'definitions/graphs/_all.json' },
+    reference: { path: 'definitions/reference_data/collections/{id}.json' },
+  },
+};
+
+const GRAPH = 'graph-1';
+const MOVED_MANIFEST = {
+  formatVersion: 1,
+  outputs: {
+    text: { path: 'search' },
+    spatial: { path: 'geo/points.bin', ids: 'geo/points.json' },
+    features: { path: 'geo/all.fgb' },
+    registerFeatures: { path: 'geo/reg-{registry}.fgb', index: 'geo/regs.json' },
+    records: { path: 'data/{slug}.json' },
+    recordIndex: { path: 'data/_idx_{graphid}.json' },
+    graphs: { path: 'models/{name}.json', index: 'models/all.json' },
+    reference: { path: 'refs/{id}.json' },
+  },
+  models: { [GRAPH]: { name: 'Vessel', template: '/templates/vessel.md', slugPrefixes: ['MAR', 'MAL'] } },
+};
+
+function mockFetch(body: unknown, status = 200) {
+  const fetchMock = vi.fn(async () => ({
+    ok: status === 200,
+    status,
+    json: async () => body,
+  }));
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+// The manifest request starts when the module loads, so each test loads a fresh copy after mocking fetch.
+async function load(body: unknown, status = 200) {
+  const fetchMock = mockFetch(body, status);
+  vi.resetModules();
+  const m = await import('../manifest');
+  return { m, manifest: await m.loadManifest(), fetchMock };
+}
+
+function paths(m: typeof import('../manifest'), manifest: Awaited<ReturnType<typeof m.loadManifest>>) {
+  const client = m.definitionsClient(manifest, { recordIndex: true }) as any;
+  return {
+    urls: [
+      m.outputUrl(manifest, 'spatial', '/flatbush.bin'),
+      m.outputUrl(manifest, 'spatial.ids', '/flatbush.json'),
+      m.outputUrl(manifest, 'features', '/fgb/global-assets.fgb'),
+      m.outputUrl(manifest, 'registerFeatures.index', '/fgb/index.json'),
+      m.outputUrl(manifest, 'registerFeatures', '/fgb/local.fgb', { registry: 'local' }),
+    ],
+    definitions: [
+      client.allGraphFile(),
+      client.graphToGraphFile({ name: 'Heritage Asset' }),
+      client.resourceIdToFile('abc'),
+      client.collectionIdToFile('col'),
+      client.graphIdToResourcesFiles(GRAPH),
+      m.recordIndexPath(manifest, GRAPH),
+    ],
+  };
+}
+
+const TODAY_STRINGS = {
+  urls: ['/flatbush.bin', '/flatbush.json', '/fgb/global-assets.fgb', '/fgb/index.json', '/fgb/local.fgb'],
+  definitions: [
+    'definitions/graphs/_all.json',
+    'definitions/graphs/resource_models/Heritage Asset.json',
+    'definitions/business_data/abc.json',
+    'definitions/reference_data/collections/col.json',
+    ['definitions/business_data/_graph-1.json'],
+    'definitions/business_data/_graph-1.json',
+  ],
+};
+
+describe('manifest', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<main></main>';
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("missing manifest gives null and today's paths", async () => {
+    const { m, manifest } = await load({}, 404);
+    expect(manifest).toBeNull();
+    expect(paths(m, manifest)).toEqual(TODAY_STRINGS);
+    expect(m.templateForGraph(manifest, GRAPH, '/t.md')).toBe('/t.md');
+  });
+
+  it("today's-layout manifest gives today's exact strings", async () => {
+    const { m, manifest } = await load(TODAY_MANIFEST);
+    expect(manifest).not.toBeNull();
+    expect(paths(m, manifest)).toEqual(TODAY_STRINGS);
+  });
+
+  it('uses manifest paths when they differ', async () => {
+    const { m, manifest } = await load(MOVED_MANIFEST);
+    expect(paths(m, manifest)).toEqual({
+      urls: ['/geo/points.bin', '/geo/points.json', '/geo/all.fgb', '/geo/regs.json', '/geo/reg-local.fgb'],
+      definitions: [
+        'models/all.json',
+        'models/Heritage Asset.json',
+        'data/abc.json',
+        'refs/col.json',
+        ['data/_idx_graph-1.json'],
+        'data/_idx_graph-1.json',
+      ],
+    });
+  });
+
+  it('fetches the manifest once', async () => {
+    const { m, fetchMock } = await load(TODAY_MANIFEST);
+    await m.loadManifest();
+    paths(m, await m.loadManifest());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(`/${brand.manifestFile}`);
+  });
+
+  it('major version mismatch shows an alert and logs', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { manifest } = await load({ ...TODAY_MANIFEST, formatVersion: 2 });
+    expect(manifest).toBeNull();
+    const alert = document.querySelector('main [role="alert"]');
+    expect(alert?.textContent).toContain('formatVersion 2');
+    expect(error).toHaveBeenCalled();
+  });
+
+  it('graphIdForSlug matches slugPrefixes and returns null without a manifest', async () => {
+    const { m, manifest } = await load(MOVED_MANIFEST);
+    expect(m.hasSlugPrefixes(manifest)).toBe(true);
+    expect(m.graphIdForSlug(manifest, 'MAR123')).toBe(GRAPH);
+    expect(m.graphIdForSlug(manifest, 'MAL9')).toBe(GRAPH);
+    expect(m.graphIdForSlug(manifest, 'HER1')).toBeNull();
+    expect(m.graphIdForSlug(null, 'MAR123')).toBeNull();
+    expect(m.hasSlugPrefixes(null)).toBe(false);
+  });
+
+  it('templateForGraph prefers the manifest template, else the fallback', async () => {
+    const { m, manifest } = await load(MOVED_MANIFEST);
+    expect(m.templateForGraph(manifest, GRAPH, '/old.md')).toBe('/templates/vessel.md');
+    expect(m.templateForGraph(manifest, 'other', '/old.md')).toBe('/old.md');
+    expect(m.templateForGraph(manifest, 'other')).toBeUndefined();
+  });
+});

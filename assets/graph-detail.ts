@@ -20,6 +20,7 @@ import { graphManager, client, staticStore, RDM, staticTypes, wasmReady } from '
 import { WKRM, ResourceModelWrapper, NodeViewModel } from 'alizarin';
 import type { GraphManager } from 'alizarin';
 import { debug, debugError } from './debug';
+import { definitionsClient, loadManifest } from './manifest';
 import { buildCardTree } from './card-renderer';
 import * as params from '@params';
 import { createModelResourceSearch } from './relations';
@@ -87,14 +88,7 @@ async function initializeAlizarin(): Promise<GraphManager> {
     // Wait for WASM to be ready before initializing
     await wasmReady;
 
-    // Path config kept identical to the production asset page (assets/asset.ts)
-    // so definitions resolve the same way in every deployment.
-    const archesClient = new client.ArchesClientRemoteStatic('', {
-      allGraphFile: (() => "definitions/graphs/_all.json"),
-      graphToGraphFile: ((graph: staticTypes.StaticGraphMeta) => `definitions/graphs/resource_models/${graph.name.toString()}.json`),
-      resourceIdToFile: ((resourceId) => `definitions/business_data/${resourceId}.json`),
-      collectionIdToFile: ((collectionId) => `definitions/reference_data/collections/${collectionId}.json`)
-    });
+    const archesClient = new client.ArchesClientRemoteStatic('', definitionsClient(await loadManifest()));
     graphManager.archesClient = archesClient;
     staticStore.archesClient = archesClient;
     RDM.archesClient = archesClient;

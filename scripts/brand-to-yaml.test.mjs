@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brand } from "../packages/contracts/src/brand.ts";
-import { brandToYaml } from "./brand-to-yaml.mjs";
+import { brandToTs, brandToYaml } from "./brand-to-yaml.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -17,6 +17,12 @@ describe("brand-to-yaml", () => {
     for (const [key, value] of Object.entries(brand)) {
       expect(yaml).toContain(`${key}: ${JSON.stringify(value)}\n`);
     }
+  });
+
+  it("keeps the committed assets/generated/brand.ts in step with brand.ts", () => {
+    const committed = readFileSync(join(root, "assets/generated/brand.ts"), "utf8");
+    expect(committed).toBe(brandToTs(brand));
+    expect(committed).toContain(`manifestFile: ${JSON.stringify(brand.manifestFile)}`);
   });
 
   it("quotes values so a name with a colon stays one string", () => {

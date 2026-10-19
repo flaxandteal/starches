@@ -51,6 +51,16 @@ Pagefind hashes are valid within one build only. Do not store them; store `resou
 }
 ```
 
+## How pages use it
+
+Each page starts one request for `{{ product_slug }}-manifest.json` when its script loads, and all code on the page shares the result. From it the pages take:
+
+- every output path: the Flatbush and FGB files, the definitions client's graph, record, reference and record-index files;
+- each model's `template`, in place of the built-in template table;
+- `slugPrefixes`: an asset page whose slug starts with a model's prefix loads through that model. When no model in the manifest has prefixes, the page keeps its built-in check for `MAR` and `MAL` slugs.
+
+Without a manifest (it is missing, or cannot be read), every page uses today's paths exactly, so existing builds keep working. A manifest whose major `formatVersion` is not 1 is not used, and the page shows an error message at the top of `<main>` and logs it to the console.
+
 ## Checking a build
 
 `validateOutputs` reads a build directory and returns `{errors, warnings}`. Each issue is `{file, message}`. It lives behind the `./node` entry, because it needs Node and a few dependencies; the main entry has none.

@@ -7,6 +7,7 @@
   "assets/asset.ts": 1,
   "assets/config.ts": 10,
   "assets/debug.ts": 1,
+  "assets/generated/brand.ts": 10,
   "assets/graph-detail.ts": 1,
   "assets/jsconfig.json": 1,
   "assets/managers.ts": 52,
