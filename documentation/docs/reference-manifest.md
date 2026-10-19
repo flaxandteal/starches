@@ -65,3 +65,28 @@ for (const issue of errors) console.error(`${issue.file}: ${issue.message}`);
 Errors include a missing or invalid manifest, an unsupported `formatVersion`, unsorted registers, a listed file missing on disk, and records or spatial files that break their schema. Without a manifest it reports that and checks today's default layout.
 
 Warnings are known gaps against the target layout: features that still carry `content`, `meta` and `filters`, no `spatial/ids.json`, and records with no `resourceinstanceid`.
+
+## How the builder writes it
+
+Every `index` run writes `{{ product_slug }}-manifest.json` at the root of the output directory, then checks the output with `validateOutputs`. It lists only the outputs the run wrote: the spatial files are absent when no asset has a location, and `filterLabels` is absent when no register names resolved. In FOR_ARCHES mode there are no spatial outputs.
+
+Registers are sorted by slug, and each slug's position in `registers` is its `regcode` bit (`2 ** index`). Adding a register can therefore change the `regcode` of the registers after it; the frontend reads them all from the same build.
+
+A model's `template` and `slugPrefixes` come from `graphSettings` in `prebuild/prebuild.json`, keyed by graph id. They appear in the manifest only when set:
+
+```json
+{
+  "graphSettings": {
+    "076f9381-7b00-11e9-8d6b-80000b44d1d9": {
+      "template": "heritage-place",
+      "slugPrefixes": ["place"]
+    }
+  }
+}
+```
+
+Validation problems are printed with their file. By default the build still succeeds. Pass `--strict-outputs` to fail the build when there are errors (warnings never fail it):
+
+```sh
+{{ cli }}-builder index --strict-outputs
+```

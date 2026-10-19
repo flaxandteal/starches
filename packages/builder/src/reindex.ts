@@ -10,6 +10,8 @@ import { buildPagefind } from "./pagefind";
 import { buildFlatbush } from "./flatbush";
 import { Asset } from "./types";
 import { registriesToRegcode } from "./utils";
+import { validateOutputs } from "@starches/contracts/node";
+import { buildManifest, writeManifest } from "./manifest";
 import { FOR_ARCHES, CHUNK_SIZE_CHARS } from "./config";
 import { safeJsonParseFile, safeJsonParseFileSync, safeJoinPath } from "./safe-utils";
 import { assetFunctions } from "./assets";
@@ -485,8 +487,8 @@ async function generateFilterLabels(
     registriesSet: Set<string>,
     outputDir: string,
     includePrivate: boolean,
-): Promise<void> {
-    if (registriesSet.size === 0) return;
+): Promise<Record<string, string>> {
+    if (registriesSet.size === 0) return {};
 
     const modelFiles = assetFunctions.getModelFiles();
 
@@ -555,6 +557,7 @@ async function generateFilterLabels(
             `Generated filter-labels.json with ${Object.keys(slugToName).length} registry names`
         );
     }
+    return slugToName;
 }
 
 /**
@@ -575,7 +578,8 @@ export async function reindex(
     definitionsDir: string,
     outputDir: string,
     includePrivate: boolean = false,
-    minify: boolean=false
+    minify: boolean=false,
+    strictOutputs: boolean=false
 ): Promise<void> {
     console.log(`Reindex mode: ${FOR_ARCHES ? 'FOR_ARCHES (chunked Arches-importable output)' : 'normal (pagefind + FlatGeoBuf)'}`);
 
@@ -620,7 +624,7 @@ export async function reindex(
     await assetFunctions.initialize();
 
     // 2b. Resolve registry slug→name mapping via alizarin
-    await generateFilterLabels(registriesSet, outputDir, includePrivate);
+    const labels = await generateFilterLabels(registriesSet, outputDir, includePrivate);
 
     // 3. Process graphs with permissions
     const { models, branches, branchesFound, allMeta } = await processGraphs(
@@ -648,5 +652,20 @@ export async function reindex(
         checkMissingBranches(branches, branchesFound);
     } else {
         await generateFlatGeoBuf(outputDir, locations);
+    }
+
+    // 8. Write the manifest and check our own output against it
+    await writeManifest(outputDir, buildManifest({
+        models: allMeta.models,
+        labels,
+        graphSettings: assetFunctions.config?.graphSettings,
+        forArches: FOR_ARCHES,
+        hasLocations: locations.length > 0,
+    }));
+    const report = await validateOutputs(outputDir);
+    for (const { file, message } of report.warnings) console.warn(`output warning: ${file}: ${message}`);
+    for (const { file, message } of report.errors) console.error(`output error: ${file}: ${message}`);
+    if (strictOutputs && report.errors.length > 0) {
+        throw new Error(`${report.errors.length} output errors (see above)`);
     }
 }

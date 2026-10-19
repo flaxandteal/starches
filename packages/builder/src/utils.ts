@@ -8,6 +8,16 @@ import { validatePathWithinBase } from './safe-utils';
 
 export const REGISTRIES: string[] = [];
 
+/** Adds unseen slugs and keeps REGISTRIES sorted, so regcode bits do not depend on read order. */
+export function addRegistries(slugs: Iterable<string>): void {
+  for (const slug of slugs) {
+    if (!REGISTRIES.includes(slug)) {
+      REGISTRIES.push(slug);
+    }
+  }
+  REGISTRIES.sort();
+}
+
 // NOTE: FOR_ARCHES, CHUNK_SIZE_CHARS, DEFAULT_LANGUAGE are now in config.ts
 // Import from './config' instead.
 

@@ -2,7 +2,7 @@ import "../scripts/setup-pagefind-env.js";
 import fs from "fs";
 import * as pagefind from "pagefind";
 import { slugify } from 'alizarin/inline';
-import { REGISTRIES } from "./utils";
+import { addRegistries } from "./utils";
 import { DEFAULT_LANGUAGE } from "./config";
 import { safeJsonParse, safeJsonParseFile } from './safe-utils';
 import type { PrebuildConfiguration } from './types';
@@ -101,12 +101,7 @@ export async function buildPagefind(files: string[] | null, publicFolder: string
         );
     }
 
-    for (const registry of registriesSet) {
-        const slug = slugify(registry);
-        if (!REGISTRIES.includes(slug)) {
-            REGISTRIES.push(slug);
-        }
-    }
+    addRegistries([...registriesSet].map((registry) => slugify(registry)));
 
     console.log(`Indexed ${recordCount} assets in pagefind`);
 

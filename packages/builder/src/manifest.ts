@@ -1,0 +1,60 @@
+import crypto from "crypto";
+import fs from "fs";
+import path from "path";
+import { brand, type BuildManifest } from "@starches/contracts";
+
+import { REGISTRIES } from "./utils";
+import pkg from "../package.json" with { type: "json" };
+
+type GraphSettings = {[graphId: string]: {template?: string, slugPrefixes?: string[]}};
+
+interface ManifestInput {
+  /** name is a translatable string; String() is what names the graph's file. */
+  models: {[graphId: string]: {name?: unknown}}
+  labels: Record<string, string>
+  graphSettings?: GraphSettings
+  forArches: boolean
+  hasLocations?: boolean
+}
+
+/** Describes today's output layout, listing only the outputs this run actually wrote. */
+export function buildManifest({ models, labels, graphSettings, forArches, hasLocations = true }: ManifestInput): BuildManifest {
+  const outputs: BuildManifest["outputs"] = {
+    text: { path: "pagefind" },
+    records: { path: "definitions/business_data/{slug}.json" },
+    recordIndex: { path: "definitions/business_data/_{graphid}.json" },
+    graphs: { path: "definitions/graphs/resource_models/{name}.json", index: "definitions/graphs/_all.json" },
+    reference: { path: "definitions/reference_data/collections/{id}.json" },
+  };
+  if (Object.keys(labels).length > 0) {
+    outputs.filterLabels = { path: "pagefind/filter-labels.json" };
+  }
+  if (!forArches) {
+    if (hasLocations) {
+      outputs.spatial = { path: "flatbush.bin", ids: "flatbush.json" };
+      outputs.features = { path: "fgb/global-assets.fgb" };
+    }
+    outputs.registerFeatures = { path: "fgb/{registry}.fgb", index: "fgb/index.json" };
+  }
+
+  const manifestModels: NonNullable<BuildManifest["models"]> = {};
+  for (const [graphId, meta] of Object.entries(models)) {
+    const { template, slugPrefixes } = graphSettings?.[graphId] ?? {};
+    manifestModels[graphId] = { name: String(meta.name) };
+    if (template) manifestModels[graphId].template = template;
+    if (slugPrefixes) manifestModels[graphId].slugPrefixes = slugPrefixes;
+  }
+
+  return {
+    formatVersion: 1,
+    buildId: `${new Date().toISOString()}-${crypto.randomBytes(3).toString("hex")}`,
+    builder: `${pkg.name}@${pkg.version}`,
+    outputs,
+    models: manifestModels,
+    registers: REGISTRIES.map((slug) => (labels[slug] ? { slug, label: labels[slug] } : { slug })),
+  };
+}
+
+export async function writeManifest(outputDir: string, manifest: BuildManifest): Promise<void> {
+  await fs.promises.writeFile(path.join(outputDir, brand.manifestFile), JSON.stringify(manifest, null, 2));
+}

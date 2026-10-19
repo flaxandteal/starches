@@ -79,8 +79,13 @@ yargs(hideBin(process.argv))
         type: "boolean",
         default: false
       })
+      .option("strict-outputs", {
+        description: "fail if the built output does not match the output contracts (otherwise only warn)",
+        type: "boolean",
+        default: false
+      })
   }, async (argv) => {
-    await cli_index(argv.definitions as string, argv.preindex as string, argv.site as string, argv.includePrivate as boolean, argv.minify as boolean);
+    await cli_index(argv.definitions as string, argv.preindex as string, argv.site as string, argv.includePrivate as boolean, argv.minify as boolean, argv.strictOutputs as boolean);
   })
   .command(["etl"], "build Alizarin-compatible JSON from Arches data", function (yargs) {
     return yargs

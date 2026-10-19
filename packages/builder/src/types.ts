@@ -70,6 +70,8 @@ interface GraphSpecificSettings {
   thumbnail?: Omit<ThumbnailConfig, 'graph'>[]
   files?: Omit<FileConfig, 'graph'>[]
   indexTemplate?: string
+  template?: string
+  slugPrefixes?: string[]
 }
 
 interface GraphConfiguration {
