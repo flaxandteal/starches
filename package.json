@@ -31,6 +31,8 @@
     "toml": "^3.0.0"
   },
   "name": "starches",
+  "private": true,
+  "workspaces": ["packages/*"],
   "version": "0.2.1-alpha.130",
   "description": "Static Arches export",
   "main": "reindex.js",
@@ -47,7 +49,7 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
-    "verify": "node scripts/verify.mjs && vitest run --passWithNoTests"
+    "verify": "node scripts/check-next-tags.mjs && node scripts/verify.mjs && vitest run --passWithNoTests"
   },
   "author": "Phil Weir",
   "license": "Apache-2.0",

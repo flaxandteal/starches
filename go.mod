@@ -1,4 +1,4 @@
-module github.com/flaxandteal/starches
+module github.com/flaxandteal/starches/v3
 
 go 1.23.2
 

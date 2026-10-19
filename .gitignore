@@ -8,3 +8,4 @@ docs
 build*.tgz
 starches-latest.tgz
 pagefind-bin
+dist/
