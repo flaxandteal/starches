@@ -16,6 +16,7 @@ import { debug, debugError } from './debug';
 import type { AssetRef } from './ids';
 import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templateForGraph } from './manifest';
 import { loadAndRenderRelations } from './relations';
+import { parseAssetUrlParams, setupSwapLink, isInitiallyCollapsed, usesCardRendering, relationsOptions } from './asset-config';
 import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig } from './managers';
 import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
 import { initSwiper, ImageInput, ImageSet } from 'swiper';
@@ -26,11 +27,6 @@ import { FileItemViewModel } from '@alizarin/filelist';
 import { CardRenderer } from './card-renderer';
 
 // Types and interfaces
-interface AssetUrlParams {
-  slug: string;
-  publicView: boolean;
-}
-
 interface Asset {
   asset: AlizarinModel<any>;
   meta: AssetMetadata;
@@ -91,24 +87,6 @@ declare global {
 // Alizarin-specific setup (Handlebars helpers are registered in static/js/handlebars-helpers.js)
 function initializeAlizarinConfig(): void {
   viewModels.CUSTOM_DATATYPES.set("tm65centrepoint", "non-localized-string");
-}
-
-type Config = Awaited<ReturnType<typeof getConfig>>;
-
-// URL parameter parsing (distinct from search context params)
-function parseAssetUrlParams(config: Config): AssetUrlParams {
-  const urlParams = new URLSearchParams(window.location.search);
-  const slug = urlParams.get("slug");
-  const fullParam = urlParams.get("full");
-
-  if (!slug || slug !== slugify(slug)) {
-    console.error("Bad slug");
-  }
-
-  return {
-    slug: slug || '',
-    publicView: fullParam ? fullParam === "false" : !config.asset?.defaultShowFull
-  };
 }
 
 // Alizarin initialization
@@ -639,7 +617,7 @@ async function renderToHtml(markdown: string, nodes: Map<string, any>, showNodeD
               });
             }
             const id = `${slugify(title)}-${currentSectionId}`;
-            let initiallyCollapsed = config.asset?.collapsedNodes?.includes(id);
+            let initiallyCollapsed = isInitiallyCollapsed(config, id);
 
             // Split body by --- separators (cardinality-n instances)
             const bodyChunks = body.split(/\n---\n/);
@@ -1310,7 +1288,7 @@ class AssetManager implements IAssetManager {
 
     if (!publicView) {
       this.dialogs = await renderAssetForDebug(this.asset);
-    } else if ((await getConfig()).asset?.useCardRendering) {
+    } else if (usesCardRendering(await getConfig())) {
       this.dialogs = await renderAssetFromCards(this.asset);
     } else {
       const template = await fetchTemplate(this.asset.asset);
@@ -1413,24 +1391,6 @@ function hideNavigationCounters(): void {
 }
 
 // UI setup functions
-function setupSwapLink(slug: string, publicView: boolean, config: Config): void {
-  const swapLink = document.querySelector<HTMLAnchorElement>("a#swap-link");
-  if (swapLink) {
-    swapLink.href = `?slug=${slug}&full=${publicView}`;
-    swapLink.innerHTML = publicView ? "visit full view" : "visit public view";
-  }
-
-  const swapLinkPublic = document.querySelector<HTMLAnchorElement>("a#swap-link-public");
-  if (swapLinkPublic) {
-    if (publicView && config.asset?.defaultShowFull) {
-      swapLinkPublic.href = `?slug=${slug}&full=true`;
-      swapLinkPublic.removeAttribute('hidden');
-    } else {
-      swapLinkPublic.setAttribute('hidden', '');
-    }
-  }
-}
-
 async function setupBackLinks(currentSlug: string): Promise<void> {
   // Add search params from sessionStorage to back link URLs to restore search context
   // The lastViewedAsset in sessionStorage handles the focus/scroll behavior separately
@@ -1597,7 +1557,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   formatTimeElements();
 
   // Load resource relations via Ros Madair (progressive enhancement)
-  if (config.relations) {
+  const relations = relationsOptions(config);
+  if (relations) {
     const gm = assetManagerInstance.getGraphManager();
     const resolveModelName = gm ? (graphId: string) => {
       for (const wkrm of gm.wkrms.values()) {
@@ -1606,9 +1567,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     } : undefined;
 
     loadAndRenderRelations(asset.meta.resourceinstanceid, {
-      wasmModule: config.relations.wasmModule,
-      indexBaseUrl: config.relations.indexBaseUrl,
-      rdfBaseUri: config.relations.rdfBaseUri,
+      ...relations,
       resolveModelName,
       onMetaDiscovered: (resources) => {
         for (const r of resources) {

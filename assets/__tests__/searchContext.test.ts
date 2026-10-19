@@ -1,6 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// debug.ts imports Hugo's @params, which does not exist outside a Hugo build.
 vi.mock('../debug', () => ({ debug: () => {}, debugWarn: () => {}, debugError: () => {} }));
 
 import { brand } from '../generated/brand';

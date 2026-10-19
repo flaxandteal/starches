@@ -58,6 +58,7 @@ How to measure:
 - **032** Malformed search URLs no longer break search.
 - **055** Fixtures run through the builder unpatched.
 - **057** ui-build: per-site component overrides (P11).
+- **061** Asset-page config reads moved to a small module and tested (24 tests; +111 B asset bundle).
 
 ## Needs a person / not yet proven
 - No real site (Quartz, Catalina) has been run against `next` yet.
