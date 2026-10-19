@@ -1,26 +1,55 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 import path from 'path';
 
+const alias = {
+  '@': path.resolve(__dirname, './assets'),
+  '@utils': path.resolve(__dirname, './utils')
+};
+
+// packages/ hold their own test setups (builder uses jest, contracts has its own config)
+const exclude = [...configDefaults.exclude, 'packages/**'];
+
 export default defineConfig({
   test: {
-    globals: true,
-    exclude: [...configDefaults.exclude, 'packages/builder/**'],
-    environment: 'jsdom',
     coverage: {
+      provider: 'v8',
       reporter: ['text', 'json', 'html'],
       exclude: [
         'node_modules/**',
         'assets/__tests__/**',
+        'test/**',
         '**/*.config.ts',
         'utils/reindex.ts',
         'utils/preindex.ts'
-      ]
-    }
-  },
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './assets'),
-      '@utils': path.resolve(__dirname, './utils')
-    }
+      ],
+      thresholds: { statements: 3, lines: 3 }
+    },
+    projects: [
+      {
+        resolve: { alias },
+        test: {
+          name: 'unit',
+          globals: true,
+          environment: 'jsdom',
+          setupFiles: ['./assets/__tests__/setup.ts'],
+          include: ['**/*.test.ts'],
+          exclude: [...exclude, '**/*.browser.test.ts']
+        }
+      },
+      {
+        resolve: { alias },
+        test: {
+          name: 'browser',
+          include: ['**/*.browser.test.ts'],
+          exclude,
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: 'playwright',
+            instances: [{ browser: 'chromium' }]
+          }
+        }
+      }
+    ]
   }
 });

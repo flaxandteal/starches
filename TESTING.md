@@ -1,0 +1,37 @@
+# Testing
+
+Vitest runs two projects, both configured in `vitest.config.ts`. `packages/**` is excluded: the builder uses jest and contracts has its own config.
+
+| Project | Environment | Files | Use for |
+|---|---|---|---|
+| `unit` | jsdom | `**/*.test.ts` | pure logic, URL handling, config parsing |
+| `browser` | Chromium via Playwright | `**/*.browser.test.ts` | anything needing real layout, focus or accessibility checks |
+
+Unit tests live in `assets/__tests__/`. Browser tests sit in `test/` (or next to the code) and must end in `.browser.test.ts`.
+
+## Running
+
+```bash
+npx playwright install chromium   # once, for the browser project
+npm test                          # both projects, once
+npm run test:watch                # watch mode
+npm run test:coverage             # both projects with coverage
+npx vitest run --project unit     # one project
+npm run verify                    # runs the full suite as part of the gate
+```
+
+`assets/__tests__/setup.ts` loads the jest-dom matchers for the unit project.
+
+## Accessibility helper
+
+`test/axe.ts` exports `expectNoAxeViolations(el, opts?)`. It runs axe-core with the `wcag2a`, `wcag2aa`, `wcag21aa` and `wcag22aa` tags and throws a summary naming each violated rule and the offending elements. Call it from a `*.browser.test.ts` after mounting the component:
+
+```ts
+await expectNoAxeViolations(mountedElement);
+```
+
+Automated axe checks do not replace the manual WCAG 2.2 AA audit.
+
+## Coverage ratchet
+
+`vitest.config.ts` sets `coverage.thresholds` (statements and lines) at the measured baseline, rounded down. Coverage covers every file under `assets/`, so the number is low while most files are untested. `npm run test:coverage` fails if it drops below the threshold. When coverage rises, raise the thresholds in the same commit; never lower them.
