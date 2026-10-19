@@ -3,7 +3,7 @@ hugo
 export/
 **/.ipynb_checkpoints
 node_modules
-docs
+/docs/
 **/*.swp
 build*.tgz
 starches-latest.tgz
