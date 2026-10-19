@@ -49,6 +49,7 @@
     "generate-icon-bundle": "node scripts/generate-icon-bundle.mjs",
     "generate-wasm-fallback": "node scripts/generate-wasm-fallback.mjs",
     "test": "vitest run",
+    "bench": "vitest bench --run --project unit",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",

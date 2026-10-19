@@ -1,0 +1,28 @@
+name: bench
+
+on:
+  pull_request:
+    branches: [next]
+  workflow_dispatch:
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Run the benchmarks five times
+        run: |
+          for i in 1 2 3 4 5; do
+            BENCH_OUT=$RUNNER_TEMP npm run bench -- --outputJson $RUNNER_TEMP/bench-$i.json
+          done
+      - name: Compare with the baseline
+        run: node scripts/bench-compare.mjs $RUNNER_TEMP/bench-*.json --wasm $RUNNER_TEMP/wasm-calls.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-results
+          path: bench-results.json

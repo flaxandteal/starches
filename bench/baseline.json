@@ -1,0 +1,15 @@
+{
+  "ratios": {
+    "render: place-18 (largest)": 2.6,
+    "render: place-01 (typical)": 2.728,
+    "viewport filter: city": 0.01106,
+    "viewport filter: region": 0.09047,
+    "viewport filter: all": 0.5526,
+    "map pan: 10 refilters": 0.04368,
+    "search join: 1000 results": 0.02348
+  },
+  "wasmCalls": {
+    "render: place-18 (largest)": 623,
+    "render: place-01 (typical)": 696
+  }
+}
