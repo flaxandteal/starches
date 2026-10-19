@@ -1,5 +1,4 @@
 import { marked, Token, Tokens } from 'marked';
-import * as params from '@params';
 import * as Handlebars from 'handlebars';
 import { Map as MLMap } from 'maplibre-gl';
 import { AlizarinModel, client, RDM, graphManager, staticStore, staticTypes, viewModels, renderers, wasmReady, slugify } from './alizarin-loader';
@@ -15,7 +14,7 @@ import {
 import { debug, debugError } from './debug';
 import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templateForGraph } from './manifest';
 import { loadAndRenderRelations } from './relations';
-import { IAssetManager, AssetMetadata, resolveAssetManagerWith } from './managers';
+import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig } from './managers';
 import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
 import { initSwiper, ImageInput, ImageSet } from 'swiper';
 import { markdownToPdf, PdfImage } from 'pdf-make';
@@ -92,8 +91,10 @@ function initializeAlizarinConfig(): void {
   viewModels.CUSTOM_DATATYPES.set("tm65centrepoint", "non-localized-string");
 }
 
+type Config = Awaited<ReturnType<typeof getConfig>>;
+
 // URL parameter parsing (distinct from search context params)
-function parseAssetUrlParams(): AssetUrlParams {
+function parseAssetUrlParams(config: Config): AssetUrlParams {
   const urlParams = new URLSearchParams(window.location.search);
   const slug = urlParams.get("slug");
   const fullParam = urlParams.get("full");
@@ -104,7 +105,7 @@ function parseAssetUrlParams(): AssetUrlParams {
 
   return {
     slug: slug || '',
-    publicView: fullParam ? fullParam === "false" : params.default_show_full_asset ? params.default_show_full_asset === "false" : true
+    publicView: fullParam ? fullParam === "false" : !config.asset?.defaultShowFull
   };
 }
 
@@ -501,6 +502,7 @@ interface SectionedHtml {
 }
 
 async function renderToHtml(markdown: string, nodes: Map<string, any>, showNodeDetails = false): Promise<SectionedHtml> {
+  const config = await getConfig();
   const nodeTemplate = await loadTemplate('/templates/asset-nodegroup-template.html', true) as HandlebarsTemplateDelegate;
 
   // Custom token type for nodeBlock
@@ -635,7 +637,7 @@ async function renderToHtml(markdown: string, nodes: Map<string, any>, showNodeD
               });
             }
             const id = `${slugify(title)}-${currentSectionId}`;
-            let initiallyCollapsed = params.node_config?.collapsednodes?.includes(id);
+            let initiallyCollapsed = config.asset?.collapsedNodes?.includes(id);
 
             // Split body by --- separators (cardinality-n instances)
             const bodyChunks = body.split(/\n---\n/);
@@ -1284,7 +1286,7 @@ class AssetManager implements IAssetManager {
   }
 
   async loadAssetFromUrl(): Promise<Asset> {
-    const { slug, publicView } = parseAssetUrlParams();
+    const { slug, publicView } = parseAssetUrlParams(await getConfig());
     debug("Loading asset:", slug, "publicView:", publicView);
 
     if (!this.graphManager) {
@@ -1306,7 +1308,7 @@ class AssetManager implements IAssetManager {
 
     if (!publicView) {
       this.dialogs = await renderAssetForDebug(this.asset);
-    } else if (params.starches?.use_card_rendering) {
+    } else if ((await getConfig()).asset?.useCardRendering) {
       this.dialogs = await renderAssetFromCards(this.asset);
     } else {
       const template = await fetchTemplate(this.asset.asset);
@@ -1409,7 +1411,7 @@ function hideNavigationCounters(): void {
 }
 
 // UI setup functions
-function setupSwapLink(slug: string, publicView: boolean): void {
+function setupSwapLink(slug: string, publicView: boolean, config: Config): void {
   const swapLink = document.querySelector<HTMLAnchorElement>("a#swap-link");
   if (swapLink) {
     swapLink.href = `?slug=${slug}&full=${publicView}`;
@@ -1418,7 +1420,7 @@ function setupSwapLink(slug: string, publicView: boolean): void {
 
   const swapLinkPublic = document.querySelector<HTMLAnchorElement>("a#swap-link-public");
   if (swapLinkPublic) {
-    if (publicView && params.default_show_full_asset === "true") {
+    if (publicView && config.asset?.defaultShowFull) {
       swapLinkPublic.href = `?slug=${slug}&full=true`;
       swapLinkPublic.removeAttribute('hidden');
     } else {
@@ -1553,7 +1555,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   await assetManagerInstance.initialize();
   resolveAssetManagerWith(assetManagerInstance);
 
-  const { slug, publicView } = parseAssetUrlParams();
+  const config = await getConfig();
+  const { slug, publicView } = parseAssetUrlParams(config);
   const asset = await assetManagerInstance.loadAssetFromUrl();
 
   // Run UI setup tasks concurrently where possible
@@ -1584,7 +1587,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   setupAssetTitle(asset.meta.title, asset.asset.__.wkrm.modelName, asset.meta.resourceinstanceid, asset.asset.__.wkrm.graphId, publicView);
-  setupSwapLink(slug, publicView);
+  setupSwapLink(slug, publicView, config);
 
   const legacyRecord = await setupLegacyRecord(asset, publicView);
   setupDemoWarning(asset);
@@ -1592,7 +1595,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   formatTimeElements();
 
   // Load resource relations via Ros Madair (progressive enhancement)
-  if (params.ros_madair) {
+  if (config.relations) {
     const gm = assetManagerInstance.getGraphManager();
     const resolveModelName = gm ? (graphId: string) => {
       for (const wkrm of gm.wkrms.values()) {
@@ -1601,9 +1604,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     } : undefined;
 
     loadAndRenderRelations(asset.meta.resourceinstanceid, {
-      wasmModule: params.ros_madair.wasm_module,
-      indexBaseUrl: params.ros_madair.index_base_url,
-      rdfBaseUri: params.ros_madair.rdf_base_uri,
+      wasmModule: config.relations.wasmModule,
+      indexBaseUrl: config.relations.indexBaseUrl,
+      rdfBaseUri: config.relations.rdfBaseUri,
       resolveModelName,
       onMetaDiscovered: (resources) => {
         for (const r of resources) {

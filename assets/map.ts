@@ -2,7 +2,6 @@ import { Popup, Map as MLMap, NavigationControlOptions, NavigationControl, Geolo
 import MapboxDraw from '@mapbox/mapbox-gl-draw';
 import type { FeatureCollection } from 'geojson';
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson';
-import * as params from '@params';
 import { getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
 import { isTouch } from './utils';
 import { getConfig } from './managers';
@@ -40,14 +39,12 @@ const cssNum = (name: string, fallback: number): number => {
   return v ? parseFloat(v) : fallback;
 };
 
-// Get map config from Hugo params, with API key substitution
-const _rawMapConfig: MapConfig | undefined = params.map_config;
-const mapConfig: MapConfig | undefined = _rawMapConfig
-  ? substituteApiKeys(_rawMapConfig, params.map_api_keys || {})
-  : undefined;
-
-// Get icon config from Hugo params, with fallback to defaults
-const iconConfig: IconConfig = buildIconConfig(params.map_icons);
+// The default basemap preset is a list of names, not definitions, and nothing resolves presets yet.
+function readMapConfig(config: Awaited<ReturnType<typeof getConfig>>): MapConfig | undefined {
+  const raw = config.map;
+  if (typeof raw?.basemaps?.[0] !== 'object') return undefined;
+  return substituteApiKeys(raw, raw.apiKeys || {});
+}
 
 // Load the map dialog template
 const mapDialogTemplatePromise = loadTemplate('/templates/map-dialog-template.html');
@@ -576,7 +573,7 @@ class MapManager implements IMapManager {
       layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#f0f0f0' } }]
     };
 
-    const pitch = mapConfig?.pitch || 0;
+    const pitch = readMapConfig(await getConfig())?.pitch || 0;
     const map: TargetingMap = new MLMap(updateOptions({
       style: fallbackStyle,
       pitch,
@@ -606,6 +603,9 @@ class MapManager implements IMapManager {
   }
 
   async onMapLoad(map: TargetingMap, resolve: (map: TargetingMap) => void, defaultCenter: [number, number], defaultZoom: number, bounds?: [number, number, number, number]) {
+    const config = await getConfig();
+    const mapConfig = readMapConfig(config);
+    const iconConfig = buildIconConfig(config.map?.icons);
     // Load basemaps and overlays from config
     let basemapResults: BasemapLoadResult[] = [];
     let overlayLayerMap = new Map<string, string>();
@@ -661,7 +661,6 @@ class MapManager implements IMapManager {
       }
     )
     map.addControl(resetViewControl);
-    const config = await getConfig();
 
     if (config.showGeolocateControl) {
       map.addControl(

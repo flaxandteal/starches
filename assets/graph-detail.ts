@@ -22,20 +22,15 @@ import type { GraphManager } from 'alizarin';
 import { debug, debugError } from './debug';
 import { definitionsClient, loadManifest } from './manifest';
 import { buildCardTree } from './card-renderer';
-import * as params from '@params';
+import { readConfigBlock } from './config-block';
+import { normaliseConfig } from './generated/config-runtime.js';
 import { createModelResourceSearch } from './relations';
 import type { RelationsConfig, ModelResource, ModelResourceSearch } from './relations';
 // Registers the <graph-treegrid> W3C-APG accessible treegrid web component.
 import './graph-treegrid.js';
 
 // Rós Madair config (resource-by-model search). Absent → search stays hidden.
-const rosMadairConfig: RelationsConfig | null = params.ros_madair
-  ? {
-      wasmModule: params.ros_madair.wasm_module,
-      indexBaseUrl: params.ros_madair.index_base_url,
-      rdfBaseUri: params.ros_madair.rdf_base_uri,
-    }
-  : null;
+let rosMadairConfig: RelationsConfig | null = null;
 
 /** One card node, as produced by buildCardTree (interface is not exported). */
 type CardTreeNode = ReturnType<typeof buildCardTree>[number];
@@ -527,6 +522,7 @@ function setupResourceSearch(): void {
 }
 
 async function initializeGraphPage(): Promise<void> {
+  rosMadairConfig = normaliseConfig(readConfigBlock() ?? {}).config.relations ?? null;
   const gm: GraphManager = await initializeAlizarin();
   const graphId: string | null = getGraphIdFromUrl();
 

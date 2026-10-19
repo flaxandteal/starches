@@ -1,7 +1,6 @@
 import * as PagefindModularUI from "@pagefind/modular-ui";
 import { marked } from 'marked';
 import { customFilterPills } from "filterPills";
-import * as params from '@params';
 
 import { makeSearchQuery, updateSearchParams } from "./searchContext";
 import { getConfig } from './managers';
@@ -102,7 +101,7 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
         }
     });
 
-    const input = params.search_config?.usecustominput
+    const input = (await getConfig()).search?.useCustomInput
         ? new PagefindModularUI.Input({ inputElement: "#search" })
         : new PagefindModularUI.Input({ containerElement: "#search" });
     

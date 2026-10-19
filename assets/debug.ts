@@ -3,10 +3,10 @@
  * These functions only output in development mode, not in production.
  */
 
-import * as params from '@params';
+import { readConfigBlock } from './config-block';
 
 // @ts-ignore
-export const isDebug = (params as any).is_production === false || (typeof window !== 'undefined' && window.STARCHES_IS_PRODUCTION === false);
+export const isDebug = readConfigBlock()?.isProduction === false || (typeof window !== 'undefined' && window.STARCHES_IS_PRODUCTION === false);
 
 /**
  * Log debug messages (only in development mode)

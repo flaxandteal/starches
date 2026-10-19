@@ -78,6 +78,24 @@ The browser does not check values, only key names. An unknown key is logged as `
 
 A theme that overrides a page partial must include the config partial, `{{ '{{ partial (printf "%s/config.html" site.Data.brand.slug) . }}' }}`, so the page still gets its block.
 
+## Moving off template params
+
+The page bundles (`asset`, `asset-list`, `map`, `graph-detail`, `pagefind`) no longer import Hugo's `@params`. They read the site config block, so the legacy params keys map to canonical keys:
+
+| Legacy params key | Canonical key |
+|-------------------|---------------|
+| `default_show_full_asset` | `asset.defaultShowFull` |
+| `node_config.collapsednodes` | `asset.collapsedNodes` |
+| `{slug}.use_card_rendering` | `asset.useCardRendering` |
+| `map_config` | `map` |
+| `map_api_keys` | `map.apiKeys` |
+| `map_icons` | `map.icons` |
+| `search_config.usecustominput` | `search.useCustomInput` |
+| `ros_madair.wasm_module`, `index_base_url`, `rdf_base_uri` | `relations.wasmModule`, `indexBaseUrl`, `rdfBaseUri` |
+| `is_production` | `isProduction` |
+
+The partials still pass `params` to `js.Build` for one more release, so themes that override partials keep working. After that release, themes can drop `params` from their `js.Build` calls. The home page carousel (`index.ts`) still reads `@params` until the QLD theme includes the config block.
+
 ## Site Parameters (`config/_default/params.yaml`)
 
 Site-specific parameters loaded by Hugo. This file is typically auto-generated from blob storage by `fetch-content.ts` and is **gitignored**. It contains site-specific text, branding, and configuration that varies per deployment.
