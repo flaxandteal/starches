@@ -1,0 +1,67 @@
+# Build manifest
+
+A build writes `{{ product_slug }}-manifest.json` into its output directory. It says where each output is, so readers do not hard-code paths. Version 1 describes the layout builds produce today; a later `formatVersion` will describe the target layout.
+
+The schema is `packages/contracts/schemas/manifest.schema.json`, and the TypeScript types are generated from it.
+
+## Outputs
+
+Each output has a `path` relative to the build directory, and optionally a `type` and `formatVersion`. A path with a `{placeholder}` stands for a family of files. `text`, `graphs` and `records` are required; builds that write no spatial data omit the rest.
+
+| Key | Today's path | Holds |
+|---|---|---|
+| `text` | `pagefind` | The Pagefind index. Each record is `pagefind/fragment/<hash>.pf_fragment`. |
+| `spatial` | `flatbush.bin`, with `ids`: `flatbush.json` | The spatial index, and `[hash, regcode]` for each row. |
+| `features` | `fgb/global-assets.fgb` | One point per record. |
+| `registerFeatures` | `fgb/{registry}.fgb`, with `index`: `fgb/index.json` | One multi-point feature per register, and register slug to register code. |
+| `records` | `definitions/business_data/{slug}.json` | Asset data, named by slug. |
+| `recordIndex` | `definitions/business_data/_{graphid}.json` | Per-model record lists. |
+| `graphs` | `definitions/graphs/resource_models/{name}.json`, with `index`: `definitions/graphs/_all.json` | Resource model graphs. |
+| `reference` | `definitions/reference_data/collections/{id}.json` | Reference collections. |
+| `filterLabels` | `pagefind/filter-labels.json` | Display labels for filters. |
+
+Pagefind hashes are valid within one build only. Do not store them; store `resourceinstanceid`.
+
+## Models and registers
+
+`models` is keyed by graph id, with a `name` and optionally a `template` and `slugPrefixes`. `registers` lists `{slug, label?}`, sorted by slug, each slug once.
+
+## Example
+
+```json
+{
+  "formatVersion": 1,
+  "buildId": "2026-10-19T09:00:00Z",
+  "outputs": {
+    "text": { "path": "pagefind" },
+    "spatial": { "path": "flatbush.bin", "ids": "flatbush.json" },
+    "features": { "path": "fgb/global-assets.fgb" },
+    "registerFeatures": { "path": "fgb/{registry}.fgb", "index": "fgb/index.json" },
+    "records": { "path": "definitions/business_data/{slug}.json" },
+    "graphs": {
+      "path": "definitions/graphs/resource_models/{name}.json",
+      "index": "definitions/graphs/_all.json"
+    },
+    "filterLabels": { "path": "pagefind/filter-labels.json" }
+  },
+  "models": {
+    "076f9381-7b00-11e9-8d6b-80000b44d1d9": { "name": "Heritage Place" }
+  },
+  "registers": [{ "slug": "local" }, { "slug": "state" }]
+}
+```
+
+## Checking a build
+
+`validateOutputs` reads a build directory and returns `{errors, warnings}`. Each issue is `{file, message}`. It lives behind the `./node` entry, because it needs Node and a few dependencies; the main entry has none.
+
+```js
+import { validateOutputs } from '@starches/contracts/node';
+
+const { errors, warnings } = await validateOutputs('export');
+for (const issue of errors) console.error(`${issue.file}: ${issue.message}`);
+```
+
+Errors include a missing or invalid manifest, an unsupported `formatVersion`, unsorted registers, a listed file missing on disk, and records or spatial files that break their schema. Without a manifest it reports that and checks today's default layout.
+
+Warnings are known gaps against the target layout: features that still carry `content`, `meta` and `filters`, no `spatial/ids.json`, and records with no `resourceinstanceid`.

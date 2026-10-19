@@ -8,10 +8,22 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/validate-outputs.d.ts",
+      "import": "./dist/validate-outputs.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/gen-types.mjs && tsc -p tsconfig.json",
+    "pretest": "node scripts/gen-types.mjs",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "flatgeobuf": "^4.0.1"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^15.0.4"
   }
 }

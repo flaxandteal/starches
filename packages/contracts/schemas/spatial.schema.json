@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.invalid/contracts/spatial.schema.json",
+  "title": "SpatialOutputs",
+  "description": "Definitions for the spatial files. Use the $defs; the root accepts any value.",
+  "$defs": {
+    "flatbushIds": {
+      "type": "array",
+      "description": "Row order matches flatbush.bin. The hash is valid within one build only.",
+      "items": {
+        "type": "array",
+        "items": [{ "type": "string" }, { "type": "integer" }],
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "registerIndex": {
+      "type": "object",
+      "description": "Register slug to register code.",
+      "additionalProperties": { "type": "integer" }
+    },
+    "globalFeatureProperties": {
+      "type": "object",
+      "description": "Properties of a feature in the global assets file, as flatgeobuf reads them back. Null values are dropped, and a column missing from the first feature is lost.",
+      "required": ["regcode"],
+      "properties": {
+        "url": { "type": "string" },
+        "content": { "type": ["string", "null"] },
+        "language": { "type": "string" },
+        "regcode": { "type": "integer" },
+        "filters": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+        "meta": { "type": "object", "additionalProperties": { "type": "string" } },
+        "category": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

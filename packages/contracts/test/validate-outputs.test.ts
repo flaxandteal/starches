@@ -1,0 +1,199 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { serialize } from 'flatgeobuf/lib/mjs/geojson.js';
+import { afterEach, describe, expect, it } from 'vitest';
+import { brand } from '../src/brand.js';
+import { validateOutputs } from '../src/validate-outputs.js';
+
+const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+const dirs: string[] = [];
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+function fragment(meta: Record<string, string>, filters: Record<string, string[]> = { tags: [], designations: [] }) {
+  const record = { url: '/asset/?slug=x', content: 'text', filters, meta };
+  return gzipSync('pagefind_dcd' + JSON.stringify(record));
+}
+
+const goodMeta = {
+  resourceinstanceid: '30040168-1b6d-5243-9070-baeea80dd085',
+  graphid: 'g1',
+  title: 'A title',
+  slug: 'a-title',
+  designations: '[]',
+  scopes: '[]',
+  registries: '["a"]',
+  location: '[152.4,-26.6]',
+  geometry: '{"type":"FeatureCollection","features":[]}',
+};
+
+const manifest = {
+  formatVersion: 1,
+  outputs: {
+    text: { path: 'pagefind' },
+    spatial: { path: 'flatbush.bin', ids: 'flatbush.json' },
+    features: { path: 'fgb/global-assets.fgb' },
+    registerFeatures: { path: 'fgb/{registry}.fgb', index: 'fgb/index.json' },
+    records: { path: 'definitions/business_data/{slug}.json' },
+    graphs: { path: 'definitions/graphs/resource_models/{name}.json', index: 'definitions/graphs/_all.json' },
+    filterLabels: { path: 'pagefind/filter-labels.json' },
+  },
+  registers: [{ slug: 'a' }, { slug: 'b' }],
+};
+
+function feature(id: string) {
+  const properties = { url: '/asset/?slug=x', content: 'text', language: 'en', regcode: 1, filters: { tags: ['a'] }, meta: { slug: 'x' } };
+  return { id, type: 'Feature', properties, geometry: { type: 'Point', coordinates: [152.4, -26.6] } };
+}
+
+function write(dir: string, file: string, content: string | Uint8Array) {
+  mkdirSync(dirname(join(dir, file)), { recursive: true });
+  writeFileSync(join(dir, file), content);
+}
+
+/** A build directory in today's layout; `tweak` runs after the good files are written. */
+function build(tweak?: (dir: string) => void): string {
+  const dir = mkdtempSync(join(tmpdir(), 'contracts-outputs-'));
+  dirs.push(dir);
+  write(dir, brand.manifestFile, JSON.stringify(manifest));
+  write(dir, 'pagefind/fragment/en_aaa.pf_fragment', fragment(goodMeta));
+  const { resourceinstanceid, ...withoutId } = goodMeta;
+  void resourceinstanceid;
+  write(dir, 'pagefind/fragment/en_bbb.pf_fragment', fragment(withoutId));
+  write(dir, 'pagefind/filter-labels.json', '{}');
+  write(dir, 'flatbush.bin', new Uint8Array([1, 2, 3]));
+  write(dir, 'flatbush.json', JSON.stringify([['aaa', 1], ['bbb', 2]]));
+  write(dir, 'fgb/index.json', JSON.stringify({ a: 1, b: 2 }));
+  write(dir, 'fgb/global-assets.fgb', serialize({ type: 'FeatureCollection', features: [feature('aaa'), feature('bbb')] } as never));
+  write(dir, 'definitions/graphs/_all.json', '{}');
+  tweak?.(dir);
+  return dir;
+}
+
+function fragmentWith(dir: string, meta: Record<string, string>) {
+  write(dir, 'pagefind/fragment/en_aaa.pf_fragment', fragment(meta));
+}
+
+async function errorFiles(dir: string) {
+  return (await validateOutputs(dir)).errors.map((e) => e.file);
+}
+
+describe('validateOutputs', () => {
+  it("accepts today's output layout", async () => {
+    expect((await validateOutputs(build())).errors).toEqual([]);
+  });
+
+  it("reports today's known gaps as warnings", async () => {
+    const { errors, warnings } = await validateOutputs(build());
+    expect(errors).toEqual([]);
+    expect(warnings.map((w) => w.file).sort()).toEqual([
+      'fgb/global-assets.fgb',
+      'pagefind/fragment/en_bbb.pf_fragment',
+      'spatial/ids.json',
+    ]);
+    expect(warnings.find((w) => w.file.endsWith('en_bbb.pf_fragment'))?.message).toContain('resourceinstanceid');
+  });
+
+  it('accepts a bare coordinate array in meta.geometry', async () => {
+    const dir = build((d) => fragmentWith(d, { ...goodMeta, geometry: '[[152.4,-26.6],[152.5,-26.7]]' }));
+    expect((await validateOutputs(dir)).errors).toEqual([]);
+  });
+
+  it('rejects meta.geometry that is not JSON', async () => {
+    const dir = build((d) => fragmentWith(d, { ...goodMeta, geometry: 'not json' }));
+    expect(await errorFiles(dir)).toEqual(['pagefind/fragment/en_aaa.pf_fragment']);
+  });
+
+  it('errors when there is no manifest', async () => {
+    const dir = build((d) => rmSync(join(d, brand.manifestFile)));
+    expect(await errorFiles(dir)).toEqual([brand.manifestFile]);
+  });
+
+  it('errors on formatVersion 2', async () => {
+    const dir = build((d) => write(d, brand.manifestFile, JSON.stringify({ ...manifest, formatVersion: 2 })));
+    const { errors } = await validateOutputs(dir);
+    expect(errors).toHaveLength(1);
+    expect(errors[0].file).toBe(brand.manifestFile);
+    expect(errors[0].message).toContain('formatVersion 2');
+  });
+
+  it('errors on unsorted registers', async () => {
+    const registers = [{ slug: 'b' }, { slug: 'a' }];
+    const dir = build((d) => write(d, brand.manifestFile, JSON.stringify({ ...manifest, registers })));
+    const { errors } = await validateOutputs(dir);
+    expect(errors.map((e) => e.file)).toEqual([brand.manifestFile]);
+    expect(errors[0].message).toContain('not sorted');
+  });
+
+  it('errors on duplicate registers', async () => {
+    const registers = [{ slug: 'a' }, { slug: 'a' }];
+    const dir = build((d) => write(d, brand.manifestFile, JSON.stringify({ ...manifest, registers })));
+    const { errors } = await validateOutputs(dir);
+    expect(errors[0].message).toContain('twice');
+  });
+
+  it('errors when meta.designations is not a JSON list', async () => {
+    const dir = build((d) => fragmentWith(d, { ...goodMeta, designations: 'Heritage' }));
+    const { errors } = await validateOutputs(dir);
+    expect(errors).toEqual([{ file: 'pagefind/fragment/en_aaa.pf_fragment', message: 'meta.designations is not a JSON array of strings' }]);
+  });
+
+  it('errors when meta.location is not a pair', async () => {
+    const dir = build((d) => fragmentWith(d, { ...goodMeta, location: '[1,2,3]' }));
+    expect(await errorFiles(dir)).toEqual(['pagefind/fragment/en_aaa.pf_fragment']);
+  });
+
+  it('errors when a fragment fails the meta definition', async () => {
+    const { slug, ...withoutSlug } = goodMeta;
+    void slug;
+    const dir = build((d) => fragmentWith(d, withoutSlug));
+    expect(await errorFiles(dir)).toEqual(['pagefind/fragment/en_aaa.pf_fragment']);
+  });
+
+  it('errors on a bad flatbush.json entry', async () => {
+    const dir = build((d) => write(d, 'flatbush.json', JSON.stringify([['aaa', 'one']])));
+    expect(await errorFiles(dir)).toEqual(['flatbush.json']);
+  });
+
+  it('errors on an fgb/index.json key that is not a register', async () => {
+    const dir = build((d) => write(d, 'fgb/index.json', JSON.stringify({ a: 1, zzz: 3 })));
+    const { errors } = await validateOutputs(dir);
+    expect(errors).toHaveLength(1);
+    expect(errors[0].file).toBe('fgb/index.json');
+    expect(errors[0].message).toContain('zzz');
+  });
+
+  it('errors on bad FlatGeobuf feature properties', async () => {
+    const bad = { ...feature('aaa'), properties: { ...feature('aaa').properties, regcode: 'x' } };
+    const dir = build((d) => write(d, 'fgb/global-assets.fgb', serialize({ type: 'FeatureCollection', features: [bad] } as never)));
+    expect(await errorFiles(dir)).toEqual(['fgb/global-assets.fgb']);
+  });
+
+  it('errors when a manifest path is missing on disk', async () => {
+    const dir = build((d) => rmSync(join(d, 'pagefind/filter-labels.json')));
+    expect(await errorFiles(dir)).toEqual(['pagefind/filter-labels.json']);
+  });
+});
+
+describe('package entry points', () => {
+  it('main entry has no runtime dependencies', () => {
+    execFileSync('npx', ['tsc', '-p', 'tsconfig.json'], { cwd: packageRoot });
+    const files = ['index.js', 'brand.js', 'generated/types.js', 'generated/schemas.js'];
+    let relativeImports = 0;
+    for (const file of files) {
+      const source = readFileSync(join(packageRoot, 'dist', file), 'utf8');
+      for (const match of source.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
+        expect(match[1], `${file} imports ${match[1]}`).toMatch(/^\./);
+        relativeImports++;
+      }
+    }
+    expect(relativeImports).toBeGreaterThan(0);
+    expect(readdirSync(join(packageRoot, 'dist'))).toContain('validate-outputs.js');
+  });
+});

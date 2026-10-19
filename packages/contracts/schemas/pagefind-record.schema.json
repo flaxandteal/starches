@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.invalid/contracts/pagefind-record.schema.json",
+  "title": "PagefindRecord",
+  "description": "One search record as the builder hands it to Pagefind. The Pagefind hash that identifies it is valid within one build only.",
+  "type": "object",
+  "required": ["url", "content", "language", "filters", "meta"],
+  "additionalProperties": false,
+  "properties": {
+    "url": { "type": "string" },
+    "content": { "type": "string" },
+    "language": { "type": "string" },
+    "filters": { "$ref": "#/$defs/filters" },
+    "meta": { "$ref": "#/$defs/meta" }
+  },
+  "$defs": {
+    "filters": {
+      "type": "object",
+      "required": ["tags", "designations"],
+      "properties": {
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "designations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": { "type": "array", "items": { "type": "string" } }
+    },
+    "meta": {
+      "type": "object",
+      "description": "Every value is a string. resourceinstanceid is absent on some records today.",
+      "required": ["graphid", "title", "slug", "designations", "scopes", "registries"],
+      "properties": {
+        "resourceinstanceid": { "type": "string" },
+        "graphid": { "type": "string" },
+        "title": { "type": "string" },
+        "slug": { "type": "string" },
+        "designations": { "type": "string", "description": "JSON array of strings." },
+        "scopes": { "type": "string", "description": "JSON array of strings." },
+        "registries": { "type": "string", "description": "JSON array of strings." },
+        "geometry": { "type": "string", "description": "A JSON FeatureCollection, or a bare coordinate array when long." },
+        "location": { "type": "string", "description": "\"[lng,lat]\"." },
+        "rawContent": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "thumbnailAltText": { "type": "string" }
+      },
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

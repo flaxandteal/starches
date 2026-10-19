@@ -40,6 +40,7 @@ nav:
   - Reference:
       - Configuration: configuration.md
       - Templates: templates.md
+      - Build manifest: reference-manifest.md
   - Explanation:
       - Architecture: architecture.md
       - Data Pipeline: data-pipeline.md

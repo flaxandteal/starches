@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.invalid/contracts/manifest.schema.json",
+  "title": "BuildManifest",
+  "description": "Describes where a build put its outputs. Version 1 records today's layout.",
+  "type": "object",
+  "required": ["formatVersion", "outputs"],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "buildId": { "type": "string" },
+    "builder": { "type": "string" },
+    "outputs": {
+      "type": "object",
+      "required": ["text", "graphs", "records"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "$ref": "#/$defs/output" },
+        "spatial": {
+          "type": "object",
+          "required": ["path", "ids"],
+          "additionalProperties": false,
+          "properties": {
+            "path": { "type": "string" },
+            "ids": { "type": "string" },
+            "type": { "type": "string" },
+            "formatVersion": { "type": "integer" }
+          }
+        },
+        "features": { "$ref": "#/$defs/output" },
+        "registerFeatures": {
+          "type": "object",
+          "required": ["path", "index"],
+          "additionalProperties": false,
+          "properties": {
+            "path": { "type": "string", "description": "Contains a {registry} placeholder." },
+            "index": { "type": "string" },
+            "type": { "type": "string" },
+            "formatVersion": { "type": "integer" }
+          }
+        },
+        "records": { "$ref": "#/$defs/output" },
+        "recordIndex": { "$ref": "#/$defs/output" },
+        "graphs": {
+          "type": "object",
+          "required": ["path", "index"],
+          "additionalProperties": false,
+          "properties": {
+            "path": { "type": "string", "description": "Contains a {name} placeholder." },
+            "index": { "type": "string" },
+            "type": { "type": "string" },
+            "formatVersion": { "type": "integer" }
+          }
+        },
+        "reference": { "$ref": "#/$defs/output" },
+        "filterLabels": { "$ref": "#/$defs/output" }
+      }
+    },
+    "models": {
+      "type": "object",
+      "description": "Keyed by graph id.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "template": { "type": "string" },
+          "slugPrefixes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "registers": {
+      "type": "array",
+      "description": "Sorted by slug, each slug once.",
+      "items": {
+        "type": "object",
+        "required": ["slug"],
+        "additionalProperties": false,
+        "properties": {
+          "slug": { "type": "string" },
+          "label": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "output": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "description": "Relative to the build directory. A {placeholder} marks a family of files." },
+        "type": { "type": "string" },
+        "formatVersion": { "type": "integer" }
+      }
+    }
+  }
+}
