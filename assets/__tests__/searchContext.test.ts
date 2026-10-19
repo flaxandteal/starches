@@ -71,7 +71,21 @@ describe('malformed geoBounds', () => {
     expect(params.geoBounds).toBeUndefined();
   });
 
-  it('currently throws on broken JSON made of allowed characters (not ignored)', async () => {
-    await expect(paramsFor('?geoBounds=%5B1%2C2')).rejects.toThrow(SyntaxError);
+  it('drops broken JSON made of allowed characters', async () => {
+    expect((await paramsFor('?geoBounds=%5B1%2C2')).geoBounds).toBeUndefined();
+  });
+
+  it('drops broken searchFilters JSON', async () => {
+    expect((await paramsFor('?searchFilters=%7B%22a%22')).searchFilters).toBeUndefined();
+  });
+
+  it('drops broken selectionPolygon JSON', async () => {
+    expect((await paramsFor('?selectionPolygon=%7B%22type%22%3A')).selectionPolygon).toBeUndefined();
+  });
+
+  it('keeps valid sibling params', async () => {
+    const params = await paramsFor('?searchTerm=x&geoBounds=%5B1%2C2');
+    expect(params.searchTerm).toBe('x');
+    expect(params.geoBounds).toBeUndefined();
   });
 });

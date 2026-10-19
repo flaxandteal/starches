@@ -11,7 +11,7 @@ import {
   SearchContext,
   ISearchContextManager
 } from './managers';
-import { debug, debugError } from './debug';
+import { debug, debugError, debugWarn } from './debug';
 
 // SessionStorage key for search context
 const STORAGE_KEY = 'starches_search_context';
@@ -30,6 +30,14 @@ const emptyContext: SearchContext = {
   timestamp: 0
 };
 
+function parseJson(name: string, text: string): any {
+  try {
+    return JSON.parse(text);
+  } catch {
+    debugWarn(`Ignoring malformed JSON in URL parameter ${name}`);
+    return undefined;
+  }
+}
 
 function updateParamsFromURL(searchParams?: SearchParams, compareEmpty: boolean=false): [SearchParams, boolean] {
   let changed = false;
@@ -56,8 +64,9 @@ function updateParamsFromURL(searchParams?: SearchParams, compareEmpty: boolean=
     searchParams.searchTerm = undefined;
   }
   
-  if (urlFilters && urlFilters !== '{}' && /^[_0-9a-z ."'-:{}@\[\]]*$/i.exec(urlFilters)) {
-    const parsedUrlFilters = JSON.parse(urlFilters);
+  const parsedUrlFilters = urlFilters && urlFilters !== '{}' && /^[_0-9a-z ."'-:{}@\[\]]*$/i.exec(urlFilters)
+    ? parseJson('searchFilters', urlFilters) : undefined;
+  if (parsedUrlFilters !== undefined) {
     changed ||= (searchParams.searchFilters !== parsedUrlFilters);
     searchParams.searchFilters = parsedUrlFilters;
   } else {
@@ -65,8 +74,9 @@ function updateParamsFromURL(searchParams?: SearchParams, compareEmpty: boolean=
     searchParams.searchFilters = undefined;
   }
   
-  if (urlBounds && /^[-,\[\]_0-9a-f.{}@]*$/i.exec(urlBounds)) {
-    const parsedGeoBounds = JSON.parse(urlBounds);
+  const parsedGeoBounds = urlBounds && /^[-,\[\]_0-9a-f.{}@]*$/i.exec(urlBounds)
+    ? parseJson('geoBounds', urlBounds) : undefined;
+  if (parsedGeoBounds !== undefined) {
     changed ||= (searchParams.geoBounds !== parsedGeoBounds);
     searchParams.geoBounds = parsedGeoBounds;
   } else {
@@ -74,8 +84,9 @@ function updateParamsFromURL(searchParams?: SearchParams, compareEmpty: boolean=
     searchParams.geoBounds = undefined;
   }
 
-  if (urlPolygon && /^[-,\[\]_0-9a-z."':{}@]*$/i.exec(urlPolygon)) {
-    const parsedPolygon = JSON.parse(urlPolygon);
+  const parsedPolygon = urlPolygon && /^[-,\[\]_0-9a-z."':{}@]*$/i.exec(urlPolygon)
+    ? parseJson('selectionPolygon', urlPolygon) : undefined;
+  if (parsedPolygon !== undefined) {
     changed ||= (JSON.stringify(searchParams.selectionPolygon) !== urlPolygon);
     searchParams.selectionPolygon = parsedPolygon;
   } else {
