@@ -2,6 +2,7 @@ import Flatbush from "flatbush";
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson.js';
 import { nearestPoint } from "@turf/nearest-point";
 import { resolveFlatbushManagerWith } from './managers';
+import { loadFragment } from './pagefind-fragment';
 import { loadManifest, outputUrl } from './manifest';
 import type { BuildManifest } from '@starches/contracts';
 
@@ -67,12 +68,18 @@ export class FlatbushManager {
                         if (!re || !re.geometry) {
                             continue;
                         }
+                        const hash = re.properties?.hash;
+                        const slim = hash && !re.properties.meta;
                         this.__filteredWithMetadata__.push({
                             // Needs corrected to the hash
-                            id: re.id,
-                            excerpt: re.properties.content,
+                            id: hash ?? re.id,
+                            excerpt: slim ? '' : re.properties.content,
                             filters: re.properties?.filters,
                             data: async () => {
+                                if (slim) {
+                                    const fragment = await loadFragment(hash);
+                                    return { ...fragment, excerpt: fragment.content || '' };
+                                }
                                 const data = {};
                                 Object.assign(data, re.properties);
                                 data.excerpt = re.properties.content || '';

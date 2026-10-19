@@ -44,6 +44,26 @@ export async function catalogueHashes(index: pagefind.PagefindIndex): Promise<{[
     }, {});
 }
 
+/** Global FGB properties: the full card, or with slimFgb only what the map filters on and the hash to fetch the card by. */
+export function featureProperties(asset: Asset, hash: string, registries: string[], designations: string[], regcode: number | undefined, category: string | undefined, config?: PrebuildConfiguration): Record<string, unknown> {
+    const filters = buildFeatureFilters(asset, registries, designations, config);
+    // flatgeobuf cannot serialize undefined, so optional properties are only set when defined
+    const properties: Record<string, unknown> = config?.slimFgb
+        ? { hash, regcode, filters }
+        : {
+            url: `/asset/?slug=${asset.meta.slug}`,
+            content: asset.content ?? null,
+            language: DEFAULT_LANGUAGE ?? "en",
+            regcode,
+            filters,
+            meta: stripUndefined(asset.meta ?? {})
+        };
+    if (category !== undefined) {
+        properties.category = category;
+    }
+    return properties;
+}
+
 export async function getLocations(index: pagefind.PagefindIndex, assetMetadata: Asset[], includePrivate: boolean=false): Promise<[IndexEntry, Feature][]> {
     const hashes = await catalogueHashes(index);
     await assetFunctions.initialize();
@@ -60,7 +80,6 @@ export async function getLocations(index: pagefind.PagefindIndex, assetMetadata:
                 const category: string | undefined = asset.meta.Category ? safeJsonParse<string[]>(asset.meta.Category, `asset ${asset.slug} categories`)[0] : undefined;
                 const regcode = registriesToRegcode(registries);
 
-                const language = DEFAULT_LANGUAGE ?? "en";
                 const hash = hashes[asset.meta.slug];
                 if (!hash) {
                     console.warn(`Asset ${asset.meta.slug} not found in pagefind index, skipping location`);
@@ -68,20 +87,7 @@ export async function getLocations(index: pagefind.PagefindIndex, assetMetadata:
                 }
                 if (Array.isArray(loc) && loc.length >= 2
                     && Number.isFinite(loc[0]) && Number.isFinite(loc[1])) {
-                  // Build properties, excluding undefined values (flatgeobuf can't serialize undefined)
-                  const properties: Record<string, unknown> = {
-                        url: `/asset/?slug=${asset.meta.slug}`,
-                        // Only taking a bit of the plaintext for now... RMV
-                        content: asset.content ?? null,
-                        language: language,
-                        regcode: regcode,
-                        filters: buildFeatureFilters(asset, registries, designations, assetFunctions.config),
-                        meta: stripUndefined(asset.meta ?? {})
-                  };
-                  // Only include category if defined
-                  if (category !== undefined) {
-                      properties.category = category;
-                  }
+                  const properties = featureProperties(asset, hash, registries, designations, regcode, category, assetFunctions.config);
                   const feature: Feature = {
                     id: hash,
                     type: 'Feature',

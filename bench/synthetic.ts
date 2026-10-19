@@ -1,3 +1,5 @@
+import { gzipSync } from "node:zlib";
+
 export interface SyntheticPoint {
   hash: string;
   x: number;
@@ -40,4 +42,36 @@ export function syntheticPoints(n = 5000, seed = 1): SyntheticPoint[] {
     });
   }
   return points;
+}
+
+type Properties = Record<string, unknown>;
+
+function pointFeature(p: SyntheticPoint, properties: Properties) {
+  return { type: "Feature" as const, id: p.hash, properties, geometry: { type: "Point" as const, coordinates: [p.x, p.y] } };
+}
+
+/** Global FGB features as the builder writes them today: the whole card in every feature. */
+export function fatFeatures(points: SyntheticPoint[]) {
+  return points.map((p) =>
+    pointFeature(p, {
+      url: `/asset/?slug=${p.hash}`,
+      content: p.meta.content,
+      language: "en",
+      regcode: p.regcode,
+      filters: p.filters,
+      meta: { ...p.meta, slug: p.hash, location: JSON.stringify([p.x, p.y]), Category: '["Church"]' },
+      category: "Church",
+    }),
+  );
+}
+
+/** Global FGB features with the slimFgb option: hash, regcode, filters and category only. */
+export function slimFeatures(points: SyntheticPoint[]) {
+  return points.map((p) => pointFeature(p, { hash: p.hash, regcode: p.regcode, filters: p.filters, category: "Church" }));
+}
+
+/** A Pagefind fragment as served: gzip of the pagefind_dcd header and the record JSON. */
+export function fragmentBytes(p: SyntheticPoint): Uint8Array {
+  const record = { url: `/asset/?slug=${p.hash}`, content: p.meta.content, meta: p.meta, filters: p.filters };
+  return gzipSync(Buffer.from("pagefind_dcd" + JSON.stringify(record)));
 }

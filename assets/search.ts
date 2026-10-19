@@ -7,6 +7,7 @@ import { buildPagefind } from './pagefind';
 import { collectResultRefs } from './ids';
 import { saveSearchResults, makeSearchQuery } from "./searchContext";
 import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager } from './managers';
+import { loadFragment } from './pagefind-fragment';
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 
 let resolveSearchManager;
@@ -232,7 +233,7 @@ class SearchManager {
   }
 
   async getDocByHash(hsh: string) {
-    return (await this.getPagefindInstance()).__pagefind__.loadChunk(hsh);
+    return loadFragment(hsh);
   }
 
   async searchAction(pagefind, term: string, settings: SearchFilters) {

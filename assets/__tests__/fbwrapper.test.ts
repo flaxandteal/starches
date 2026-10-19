@@ -1,0 +1,50 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const features: any[] = [];
+const loadFragment = vi.fn();
+
+vi.mock('flatgeobuf/lib/mjs/geojson.js', () => ({
+  deserialize: async function* () { yield* features; },
+}));
+vi.mock('../pagefind-fragment', () => ({ loadFragment }));
+vi.mock('../manifest', () => ({ loadManifest: async () => null, outputUrl: (_m: unknown, _k: string, fallback: string) => fallback }));
+vi.mock('../managers', () => ({ resolveFlatbushManagerWith: () => {} }));
+
+const { FlatbushManager } = await import('../fbwrapper');
+
+const geometry = { type: 'Point', coordinates: [0, 0] };
+
+async function filtered() {
+  const fb = new FlatbushManager();
+  fb.bounds = [-1, -1, 1, 1];
+  return (await fb.getFiltered(true)) as any[];
+}
+
+beforeEach(() => {
+  features.length = 0;
+  loadFragment.mockReset();
+  vi.stubGlobal('fetch', vi.fn());
+});
+
+describe('getFiltered(true)', () => {
+  it('slim feature: id is the hash and data() loads the fragment', async () => {
+    features.push({ geometry, properties: { hash: 'en_abc', regcode: 3, filters: { tags: ['t'] } } });
+    loadFragment.mockResolvedValue({ content: 'A chapel', meta: { title: 'A chapel' } });
+    const [result] = await filtered();
+    expect(result.id).toBe('en_abc');
+    expect(result.filters).toEqual({ tags: ['t'] });
+    expect(loadFragment).not.toHaveBeenCalled();
+    expect(await result.data()).toEqual({ content: 'A chapel', meta: { title: 'A chapel' }, excerpt: 'A chapel' });
+    expect(loadFragment).toHaveBeenCalledWith('en_abc');
+  });
+
+  it('fat feature: data() returns the FGB properties with no fetch', async () => {
+    const properties = { url: '/asset/?slug=a', content: 'A chapel', meta: { title: 'A chapel' }, filters: {} };
+    features.push({ id: 'en_fat', geometry, properties });
+    const [result] = await filtered();
+    expect(result.id).toBe('en_fat');
+    expect(await result.data()).toEqual({ ...properties, excerpt: 'A chapel' });
+    expect(loadFragment).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});

@@ -93,6 +93,8 @@ interface PrebuildConfiguration {
   maxGeometryStringLength?: number
   /** Index records that have no resourceinstanceid instead of failing the build. */
   allowMissingIds?: boolean
+  /** Global FGB carries only hash, regcode, category and filters; cards load from the Pagefind fragment. */
+  slimFgb?: boolean
   [key: string]: any
 }
 

@@ -1,7 +1,10 @@
 import { bench } from "vitest";
 import Flatbush from "flatbush";
 import { FlatbushManager } from "../assets/fbwrapper";
-import { BBOX, syntheticPoints } from "./synthetic";
+import { gzipSync } from "node:zlib";
+import { serialize, deserialize } from "flatgeobuf/lib/mjs/geojson.js";
+import { decodeFragment } from "../assets/pagefind-fragment";
+import { BBOX, fatFeatures, fragmentBytes, slimFeatures, syntheticPoints } from "./synthetic";
 
 globalThis.fetch = (() => Promise.reject(new Error("no network in bench"))) as typeof fetch;
 document.body.innerHTML = '<div id="filter-warning"></div>';
@@ -48,4 +51,53 @@ bench("map pan: 10 refilters", () => {
 
 bench("search join: 1000 results", () => {
   results.filter((r) => filtered.has(r.id as never));
+});
+
+// The JS writer adds no spatial index, so a region read is modelled as a file holding only the region's features.
+const MAX_MAP_POINTS = 300;
+const toFgb = (features: ReturnType<typeof fatFeatures>) => serialize({ type: "FeatureCollection", features } as never);
+const fat = fatFeatures(points);
+const slim = slimFeatures(points);
+const fatAll = toFgb(fat);
+const slimAll = toFgb(slim);
+const fatRegion = toFgb(fatFeatures(inside));
+const slimRegion = toFgb(slimFeatures(inside));
+const fragments = inside.slice(0, MAX_MAP_POINTS).map(fragmentBytes);
+const fragmentBytesTotal = fragments.reduce((sum, f) => sum + f.length, 0);
+const fatProps = fat[0].properties;
+
+console.table({
+  "FGB bytes, all 5,000 points": { fat: fatAll.length, slim: slimAll.length },
+  "FGB bytes gzipped, all 5,000 points": { fat: gzipSync(fatAll).length, slim: gzipSync(slimAll).length },
+  [`FGB bytes, region viewport (${inside.length} points)`]: { fat: fatRegion.length, slim: slimRegion.length },
+  [`marker fragments for the viewport (${fragments.length} requests)`]: { fat: 0, slim: fragmentBytesTotal },
+  "bytes per popup card": { fat: 0, slim: fragments[0].length },
+  "viewport total bytes": { fat: fatRegion.length, slim: slimRegion.length + fragmentBytesTotal },
+});
+
+async function drain(bytes: Uint8Array) {
+  let count = 0;
+  for await (const _ of deserialize(bytes) as AsyncGenerator) count++;
+  return count;
+}
+
+bench("fgb deserialize: fat", async () => {
+  await drain(fatRegion);
+});
+
+bench("fgb deserialize: slim", async () => {
+  await drain(slimRegion);
+});
+
+bench("card: fat props", () => {
+  const data = {};
+  Object.assign(data, fatProps);
+});
+
+bench("card: slim fragment decode", async () => {
+  await decodeFragment(fragments[0]);
+});
+
+bench("viewport markers: slim fragment decodes", async () => {
+  await Promise.all(fragments.map(decodeFragment));
 });
