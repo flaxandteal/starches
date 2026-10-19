@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
 
 {{ partial "starches/csp-actions.html" . }}
+{{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 
 {{ $baseAssets := (slice "asset.ts") }}
 {{ range $baseAssets }}

@@ -1,50 +1,23 @@
 import { StarchesConfiguration, resolveConfigurationWith, getConfig } from './managers';
+import { readConfigBlock } from './config-block';
+import { debugWarn } from './debug';
+import { brand } from './generated/brand';
+import { normaliseConfig } from './generated/config-runtime.js';
 
-function makeDefaultConfiguration(): Partial<StarchesConfiguration> {
-  return {
-    showGeolocateControl: false,
-    changeMapLayerOnZoom: false,
-    minSearchZoom: 10,
-    minSearchLength: 4,
-    maxMapPoints: 300,
-    timeToShowLoadingMs: 50,
-    allowSearchContext: true
-  };
-}
-
-// Hugo lowercases all frontmatter keys, so we need to normalize them back to camelCase
-const CONFIG_KEY_MAP: Record<string, string> = {
-  showgeolocatecontrol: 'showGeolocateControl',
-  changemaplayeronzoom: 'changeMapLayerOnZoom',
-  minsearchzoom: 'minSearchZoom',
-  minsearchlength: 'minSearchLength',
-  maxmappoints: 'maxMapPoints',
-  timetoshowloadingms: 'timeToShowLoadingMs',
-  hassearch: 'hasSearch',
-  allowsearchcontext: 'allowSearchContext',
-};
-
-function normalizeConfigKeys(obj: Record<string, any>): Partial<StarchesConfiguration> {
-  const normalized: Record<string, any> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    normalized[CONFIG_KEY_MAP[key.toLowerCase()] || key] = value;
-  }
-  return normalized;
+// Pages built before the config block carry config on a data attribute or a window global.
+function readLegacyConfig(): Record<string, any> | null {
+  const configEl = document.getElementById(`${brand.slug}-base-configuration`);
+  const configData = configEl?.getAttribute('data-config') || window.STARCHES_BASE_CONFIGURATION;
+  if (!configData) return null;
+  debugWarn(`config: #${brand.slug}-base-configuration and STARCHES_BASE_CONFIGURATION are deprecated, emit the #${brand.configElementId} block instead`);
+  return { [`${brand.slug}_config`]: JSON.parse(configData) };
 }
 
 function buildConfig() {
-  const configEl = document.getElementById('starches-base-configuration');
-  const configData = configEl?.getAttribute('data-config') || '';
-  const raw: Record<string, any> = configData ? JSON.parse(configData) : (
-    window.STARCHES_BASE_CONFIGURATION ? JSON.parse(window.STARCHES_BASE_CONFIGURATION) : {}
-  );
-  const base = normalizeConfigKeys(raw);
-  const hasSearch = !!document.getElementById('starches-has-search') || !!window.STARCHES_HAS_SEARCH;
-  const loadedConfiguration: StarchesConfiguration = {
-    hasSearch,
-    ...makeDefaultConfiguration(),
-    ...base
-  };
+  const { config, unknownKeys } = normaliseConfig(readConfigBlock() ?? readLegacyConfig() ?? {});
+  for (const key of unknownKeys) debugWarn(`config: ${key}: unknown key`);
+  const hasSearch = !!document.getElementById(`${brand.slug}-has-search`) || !!window.STARCHES_HAS_SEARCH;
+  const loadedConfiguration: StarchesConfiguration = { ...config, hasSearch };
   console.debug("Loaded Starches configuration", loadedConfiguration);
   resolveConfigurationWith(loadedConfiguration);
 }

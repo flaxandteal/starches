@@ -1,4 +1,4 @@
-// Writes documentation/brand.yml and assets/generated/brand.ts from brand.ts, so the docs build and the Hugo-bundled assets (which cannot import contracts at runtime) read the product name from one place.
+// Writes documentation/brand.yml, data/brand.json and assets/generated/brand.ts from brand.ts, so the docs build, Hugo layouts and the Hugo-bundled assets (which cannot import contracts at runtime) read the product name from one place.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +8,10 @@ export function brandToYaml(brand) {
   return Object.entries(brand)
     .map(([key, value]) => `${key}: ${JSON.stringify(value)}\n`)
     .join("");
+}
+
+export function brandToJson(brand) {
+  return `${JSON.stringify(brand, null, 2)}\n`;
 }
 
 export function brandToTs(brand) {
@@ -21,6 +25,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
   const brand = readBrand(root);
   writeFileSync(join(root, "documentation/brand.yml"), brandToYaml(brand));
+  writeFileSync(join(root, "data/brand.json"), brandToJson(brand));
   mkdirSync(join(root, "assets/generated"), { recursive: true });
   writeFileSync(join(root, "assets/generated/brand.ts"), brandToTs(brand));
 }

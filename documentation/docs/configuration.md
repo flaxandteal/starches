@@ -47,6 +47,37 @@ security:
 - **`module.mounts`** — Mount points map source files into Hugo's virtual filesystem. The alizarin WASM binary must be mounted to `static/wasm/`.
 - **`security.funcs.getenv`** — Allowlisted environment variable prefixes that Hugo templates can read.
 
+## Site config block
+
+Every {{ product }} page carries one `<script type="application/json" id="{{ product_slug }}-config">` block with the merged site and page config. The page scripts read it on load, map older and Hugo-lowercased key names onto the canonical ones, and fill in defaults. The keys are described in [Config schema](reference-config-schema.md).
+
+Set config in a `{{ product_slug }}:` block under `params` in `hugo.yaml`, and override it per page in front matter under the same name:
+
+```yaml
+params:
+  {{ product_slug }}:
+    minSearchZoom: 12
+    map:
+      defaultBasemap: osm
+      basemaps: [osm]
+```
+
+```yaml
+---
+title: Map
+{{ product_slug }}:
+  maxMapPoints: 500
+---
+```
+
+Merge order, lowest to highest: the legacy params keys (`search_config`, `map_config`, `map_api_keys`, `map_icons`, `node_config`, `default_show_full_asset`, `ros_madair`, `carousel`, `is_production`), then the site block, then the page block. Page keys win over site keys, and nested maps merge key by key. A canonical key beats its legacy equivalent.
+
+The legacy params keys, and the `{{ product_slug }}_config` key, still work and are mapped to their canonical names. Pages built before the block existed, which carry config in a `data-config` attribute or a window global, still load but log a deprecation warning in development.
+
+The browser does not check values, only key names. An unknown key is logged as `config: <path>: unknown key` in development and never stops the page. To check values before publishing, run `node scripts/validate-site-config.mjs <file>` on the merged config as JSON (for example from `hugo config --format json`); it prints each problem with its key path and exits 1 on errors.
+
+A theme that overrides a page partial must include the config partial, `{{ '{{ partial (printf "%s/config.html" site.Data.brand.slug) . }}' }}`, so the page still gets its block.
+
 ## Site Parameters (`config/_default/params.yaml`)
 
 Site-specific parameters loaded by Hugo. This file is typically auto-generated from blob storage by `fetch-content.ts` and is **gitignored**. It contains site-specific text, branding, and configuration that varies per deployment.

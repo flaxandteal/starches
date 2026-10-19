@@ -7,6 +7,7 @@
 
 {{ partial "starches/pagefind-wasm-fallback.html" . }}
 {{ partial "starches/csp-actions.html" . }}
+{{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 
 {{ $baseAssets := (slice "asset-list.ts" "search.ts") }}
 {{ range $baseAssets }}

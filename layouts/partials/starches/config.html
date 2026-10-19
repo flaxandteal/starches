@@ -1,0 +1,19 @@
+{{- if not (.Page.Store.Get "config-block-flag") -}}
+{{- $slug := site.Data.brand.slug -}}
+{{- $siteBlock := index site.Params $slug | default dict -}}
+{{- $pageBlock := index .Params $slug | default dict -}}
+{{- $legacy := dict
+  "search_config" (merge (site.Params.search_config | default dict) (.Params.search_config | default dict))
+  "map_config" (.Params.map_config | default dict)
+  "map_api_keys" (site.Params.map_api_keys | default dict)
+  "map_icons" (site.Params.map_icons | default dict)
+  "node_config" (site.Params.node_config | default dict)
+  "ros_madair" (site.Params.ros_madair | default dict)
+  "carousel" (site.Params.carousel | default dict)
+  (printf "%s_config" $slug) (merge (index site.Params (printf "%s_config" $slug) | default dict) (index .Params (printf "%s_config" $slug) | default dict))
+  "default_show_full_asset" site.Params.default_show_full_asset -}}
+{{- $present := dict "is_production" hugo.IsProduction -}}
+{{- range $key, $value := $legacy }}{{ if $value }}{{ $present = merge $present (dict $key $value) }}{{ end }}{{ end -}}
+<script type="application/json" id="{{ site.Data.brand.configElementId }}">{{ merge $present (merge $siteBlock $pageBlock) | jsonify | safeJS }}</script>
+{{- .Page.Store.Set "config-block-flag" true -}}
+{{- end -}}
