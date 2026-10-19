@@ -12,3 +12,4 @@ dist/
 coverage/
 bench-results.json
 packages/builder/tests/integration/output/*-manifest.json
+packages/builder/tests/integration/output/ids.json
