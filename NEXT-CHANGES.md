@@ -30,6 +30,7 @@ How to measure:
 | P12 | **Alizarin (4.2 MB WASM) off the search/map page** (draft 036, section 3) | The map page stops downloading Alizarin it only uses for slugs. **Likely the biggest single win** | verify size table (search bundle); network panel | n/a | Planned (section 3) |
 | P14 | **Search bundle grew to 185 KB gzip** (from 79 KB on Quartz's old Alizarin), because `next` uses Alizarin 2.0.0-alpha.130 and the search page bundles it for slugs (Quartz test copy) | Regression to remove | verify size table; network panel | n/a | **Open: 036 (Alizarin off the search page) fixes it. High priority** |
 | P15 | **Basemap presets resolved in the map bundle** (060) | A zero-config site gets a working OpenFreeMap map instead of a blank one. +744 B on the map bundle; one style fetch to `tiles.openfreemap.org` plus its tiles | verify size table; network panel | List full basemap objects in config to avoid presets | Done. **Check the site's CSP allows `tiles.openfreemap.org`** |
+| P16 | **Planned page render** (025): reads only the fields a page template names, tile by tile, instead of walking the whole record | Bench (direction only, noisy laptop): first content ~3 ms → ~1.5 ms, full render ~3 → ~2.1–2.5 ms, WASM calls 621 → 479 (largest) / 694 → 654 (typical). **Heap kept per render worse: ~5 KB → 13–15 KB**, apparently held by Alizarin after tile-filtered `getValuesAtPath` | `npm run bench` (`render planned:` rows, `render-measures.json`) | Not used by any page yet; the asset page keeps today's render | Built, **not adopted**: wait for the Alizarin batch call (C11) or an explanation of the heap figure |
 | P13 | **FGB property columns** (live-site finding) | FlatGeobuf keeps only the columns present on the first feature, so `category` can vanish | Inspect a built FGB | n/a | Recorded in `LIVE-MAINTENANCE.md`; fix pending |
 
 ## Merged tasks (plain English)
@@ -58,6 +59,7 @@ How to measure:
 - **024** Page-template planner: resolves each field alias to its path in the graph, finds repeating groups, suggests the closest alias on a typo.
 - **026** Starter page templates generated from a graph, and a converter from the old Handlebars templates (converts what it can, leaves marked TODOs with a report).
 - **072** Test data stores concept value IDs, as real Arches data does, so concept fields resolve to labels.
+- **025** Page-template renderer: turns a plan into plain data (sections, groups, rows, values), matching today's render on 310 values across 35 test records (P16).
 - **029** Golden-output tests for the builder.
 - **030** Search and navigation store stable IDs; prev/next slug bug fixed (P7).
 - **031** Check that packages stay splittable.

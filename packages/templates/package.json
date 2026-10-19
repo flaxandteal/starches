@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "import": "./dist/runtime/index.js"
     }
   },
   "scripts": {
@@ -20,6 +24,10 @@
   },
   "devDependencies": {
     "@starches/fixtures": "*",
+    "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-2.0.0-alpha.130.tgz",
     "vitest": "^3.2.3"
+  },
+  "peerDependencies": {
+    "alizarin": "*"
   }
 }

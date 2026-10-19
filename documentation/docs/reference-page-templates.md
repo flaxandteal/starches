@@ -102,6 +102,26 @@ Warnings do not stop the build:
 | `Group "Details" (line 5) mixes unrelated repeating fields` | Fields in one group repeat on different branches; split the group |
 | `Alias "street" is used by nodes ... and ...` | Two nodes share an alias; the last one is used, so use a dotted path |
 
+## How a page is rendered
+
+`renderPlan(resource, plan)` from the templates package's `./runtime` export fills a compiled page with the values of one loaded resource and returns plain data: sections, groups, rows, fields and values. It builds no HTML. A value is `{text, kind, href?}`, where `kind` is `text`, `date`, `link` or `markdown`. The page components sanitise `markdown` values.
+
+Only the fields the page names are read. The renderer does not walk the whole resource. For each repeating node it lists the entries once, in card order, then reads each field of that entry by its own path. The resource must already hold its tiles, as one from `graphManager.getResource` does.
+
+Repeats and filters apply to each entry, not to the finished text:
+
+| Setting | Result |
+|---|---|
+| `repeats: rows` | One row per entry of the repeating node. A field that a filter did not pick for that entry is empty in that row |
+| `repeats: list` | One row; each field shows the values of its entries together |
+| `repeats: first` | One row; each field shows its first entry only |
+| `where <field> is <value>` | Keeps the entries whose sibling field shows that label |
+| `else the first` | If no entry matched, uses the first entry |
+| `the rest` | Uses the entries the field above it in the group did not use. With nothing above it, every entry but the first |
+| `hide-empty` | Drops empty fields, then empty rows, then empty groups and sections |
+
+`as link` on a resource reference gives `href` as `?slug=<slug>`, so the link works on the asset page.
+
 ## Errors
 
 Each error names its line. The messages a writer will see:

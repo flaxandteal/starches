@@ -14,5 +14,6 @@ npm test -w packages/templates
 - `parse` checks only the shape of a field target (an alias or a dotted path). Checking it against a graph is the planner's job.
 - `scaffold(graph)` returns a starter template for a graph: one `###` group per nodegroup in card `sortorder`, one field line per data node. Its output parses and plans against the same graph with no errors.
 - `convertHb(source, {model})` converts a Handlebars `*-hb.md` template and returns `{markdown, report}`. What it cannot convert becomes a `<!-- TODO -->` comment in the markdown and an entry in `report.todo`. The result parses with no errors but is not promised to render the same as the original.
+- `renderPlan(resource, plan)` from this package's `./runtime` export resolves only the fields a plan names on a loaded Alizarin resource and returns sections, groups, rows, fields and values as plain data. `renderSection` renders one section, and `resolveField(resource, rule, tileId?)` resolves one field (the builder reuses it). The runtime imports nothing from Alizarin: it calls methods on the resource it is given, so `alizarin` is a peer dependency of any version.
 
 The format is described in `documentation/docs/reference-page-templates.md`.

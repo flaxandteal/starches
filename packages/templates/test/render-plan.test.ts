@@ -1,0 +1,177 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { renderers } from 'alizarin';
+import { parse, plan, type Plan, type PlannedGroup, type PlannedRule } from '../src/index.js';
+import { renderPlan, type RenderedGroup, type RenderedPage } from '../src/runtime/index.js';
+import { caseIds, loadFixtures, placeGraphJson, publicIds } from './load-fixtures.js';
+
+const compile = (body: string, front = ''): Plan => {
+  const { page, errors } = parse(`---\nmodel: Place\n${front}---\n## S\n${body}\n`);
+  expect(errors).toEqual([]);
+  const result = plan(page, placeGraphJson);
+  expect(result.errors).toEqual([]);
+  return result.plan;
+};
+
+const group = (page: RenderedPage, index = 0) => page.sections[0].blocks[index] as RenderedGroup;
+const texts = (page: RenderedPage, index = 0) =>
+  group(page, index).rows.map((row) => row.flatMap((item) => (item.type === 'html' ? [] : item.values.map((v) => v.text))));
+const flat = (page: RenderedPage, index = 0) => texts(page, index).flat();
+
+let resources: Record<string, any> = {};
+const load = async (caseName: string, index = 0) => {
+  const id = caseIds(caseName)[index];
+  resources[id] ??= await (await loadFixtures()).getResource(id, false);
+  return resources[id];
+};
+const render = async (caseName: string, body: string, front = '', index = 0) =>
+  renderPlan(await load(caseName, index), compile(body, front));
+
+// What MarkdownRenderer.render gives for a field, with its HTML wrapper removed.
+const markdown = new renderers.MarkdownRenderer({
+  conceptValueToUrl: async () => null,
+  domainValueToUrl: async () => null,
+  resourceReferenceToUrl: async (rr: any) => await rr.getSlug().then((s: string) => s && `?slug=${s}`),
+  geojsonToUrl: undefined,
+} as any);
+const plain = (leaf: unknown) => String(leaf).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+function expectedLeaves(output: any, rule: PlannedRule): string[] {
+  let nodes: any[] = [output];
+  for (const step of rule.field.chain) {
+    nodes = nodes.flatMap((node) => (Array.isArray(node) ? node : [node])).filter(Boolean);
+    if (step.alias === rule.field.alias && rule.where) {
+      const sibling = rule.whereField!.alias;
+      nodes = nodes.filter((node) => plain(node[sibling]) === rule.where!.value);
+    }
+    nodes = nodes.map((node) => node[step.alias]);
+  }
+  return nodes
+    .flat()
+    .filter((leaf) => leaf !== undefined && leaf !== null)
+    .map(plain);
+}
+
+const PARITY_FIELDS = [
+  'name_value',
+  'street',
+  'suburb',
+  'postcode',
+  'county',
+  'classification_types',
+  'description, where description_type is Summary',
+  'register',
+  'related_person',
+];
+
+beforeAll(async () => {
+  resources = {};
+  await loadFixtures();
+}, 60000);
+
+describe('renderPlan', () => {
+  it('matches MarkdownRenderer values for every planned field on every Place fixture', async () => {
+    const ids = publicIds;
+    const planned = compile(PARITY_FIELDS.map((field) => `### ${field.split(',')[0]}\n- F: ${field}`).join('\n'), 'hide-empty: false\n');
+    let compared = 0;
+    for (const id of ids) {
+      const resource: any = (resources[id] ??= await (await loadFixtures()).getResource(id, false));
+      const output = await markdown.render(resource);
+      const page = await renderPlan(resource, planned);
+      planned.sections[0].blocks.forEach((block, i) => {
+        const rule = ((block as PlannedGroup).items[0] as { rule: PlannedRule }).rule;
+        const actual = flat(page, i);
+        expect(actual.sort(), `${id} ${rule.target}`).toEqual(expectedLeaves(output, rule).sort());
+        compared += actual.length;
+      });
+    }
+    expect(ids.length).toBeGreaterThan(10);
+    expect(compared).toBeGreaterThan(ids.length * 4);
+  }, 120000);
+
+  it('group under addresses gives one row per address tile', async () => {
+    const page = await render('multi-address', '### Address\n- Street: street\n- Suburb: suburb\n- Postcode: postcode\n- County: county');
+    expect(texts(page)).toEqual([
+      ['5 Quill Lane', 'Tarnside', 'ZZ5 5QA', 'Ravensfold'],
+      ['45 Mere Road', 'Underby', 'ZZ5 9QB', 'Ravensfold'],
+    ]);
+  });
+
+  const PRIMARY = '### Name\n- Name: name_value, where name_use_type is Primary, else the first';
+
+  it('where Primary, else the first: picks the Primary name', async () => {
+    const page = await render('multi-name-with-primary', PRIMARY, 'repeats: first\n');
+    expect(flat(page)).toEqual(['Quill Mill']);
+  });
+
+  it('where Primary, else the first: falls back to the first name when none is Primary', async () => {
+    const resource = await load('multi-name-no-primary');
+    const all = await renderPlan(resource, compile('### Names\n- Name: name_value', 'repeats: list\n'));
+    expect(flat(all).length).toBeGreaterThan(1);
+    const page = await renderPlan(resource, compile(PRIMARY, 'repeats: first\n'));
+    expect(flat(page)).toEqual([flat(all)[0]]);
+  });
+
+  it('the rest gives the other names', async () => {
+    const body = `### Names\n- Name: name_value, where name_use_type is Primary, else the first\n- Other: name_value, the rest`;
+    const page = await render('multi-name-with-primary', body, 'repeats: list\n');
+    const [row] = group(page).rows;
+    const values = row.map((item) => (item.type === 'field' ? item.values.map((v) => v.text) : []));
+    expect(values).toEqual([['Quill Mill'], ['Quill Old Mill', 'The Quill Mill']]);
+  });
+
+  it('repeats list merges values, repeats first keeps one', async () => {
+    const body = '### Names\n- Name: name_value';
+    const list = await render('multi-name-with-primary', body, 'repeats: list\n');
+    expect(texts(list)).toEqual([['Quill Mill', 'Quill Old Mill', 'The Quill Mill']]);
+    const first = await render('multi-name-with-primary', body, 'repeats: first\n');
+    expect(texts(first)).toEqual([['Quill Mill']]);
+    const rows = await render('multi-name-with-primary', body);
+    expect(texts(rows)).toEqual([['Quill Mill'], ['Quill Old Mill'], ['The Quill Mill']]);
+  });
+
+  it('hide-empty drops empty fields and groups', async () => {
+    const body = '### Person\n- Related: related_person\n- Register: register\n### Map\n- Geometry: geometry_feature';
+    const hidden = await render('no-geometry', body);
+    const [row] = group(hidden).rows;
+    expect(row).toHaveLength(1);
+    expect(texts(hidden)).toEqual([['Register B']]);
+    expect(hidden.sections[0].blocks).toHaveLength(1);
+
+    const shown = await render('no-geometry', body, 'hide-empty: false\n');
+    expect(shown.sections[0].blocks).toHaveLength(2);
+    expect(group(shown).rows[0]).toHaveLength(2);
+    expect(group(shown, 1).rows[0][0]).toMatchObject({ type: 'field', values: [] });
+  });
+
+  it('nested concept list flattens per classification tile', async () => {
+    const page = await render('nested-classification-concept-list', '### Types\n- Types: classification_types');
+    expect(texts(page).map((row) => row.length).sort()).toEqual([1, 2, 2]);
+    expect(flat(page)).toContain('Mill');
+  });
+
+  it('resolves only planned paths', async () => {
+    const resource = await load('multi-address');
+    const planned = compile('### Address\n- Street: street\n- Postcode: postcode\n### Name\n- Name: name_value, where name_use_type is Primary\n- Register: register');
+    const allowed = new Set<string>(['addresses', 'names']);
+    for (const block of planned.sections[0].blocks) {
+      for (const item of (block as PlannedGroup).items) {
+        const { rule } = item as { rule: PlannedRule };
+        allowed.add(rule.field.path);
+        if (rule.whereField) allowed.add(rule.whereField.path);
+      }
+    }
+
+    const seen: string[] = [];
+    const viewModels = resource.$.getValuesAtPath.bind(resource.$);
+    const wasm = resource.$.wasmWrapper;
+    const wasmValues = wasm.getValuesAtPath.bind(wasm);
+    const getViewModelsAtPath = vi.fn();
+    const patched = { getValuesAtPath: (path: string, tile?: string) => (seen.push(path), viewModels(path, tile)), getViewModelsAtPath };
+    const wrapper = { getValuesAtPath: (path: string, tile?: string) => (seen.push(path), wasmValues(path, tile)) };
+    await renderPlan({ $: { ...patched, wasmWrapper: wrapper } }, planned);
+
+    expect(seen.length).toBeGreaterThan(4);
+    expect(seen.filter((path) => !allowed.has(path))).toEqual([]);
+    expect(getViewModelsAtPath).not.toHaveBeenCalled();
+  });
+});
