@@ -10,3 +10,4 @@ starches-latest.tgz
 pagefind-bin
 dist/
 coverage/
+bench-results.json
