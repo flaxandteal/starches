@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { findOverrides } from '../src/resolve-overrides.js';
+import { siteFrom } from './fixtures/site.js';
+
+describe('findOverrides', () => {
+  it('finds html and css overrides and marks new components', () => {
+    const found = findOverrides(siteFrom('overrides'));
+    expect(found.map((o) => o.name)).toEqual(['opening-hours', 'result-card']);
+    const card = found.find((o) => o.name === 'result-card');
+    expect(card).toMatchObject({ isNew: false });
+    expect(card?.html).toContain('OVERRIDE-CARD-MARKER');
+    expect(card?.css).toContain('rgb(1, 2, 3)');
+    const hours = found.find((o) => o.name === 'opening-hours');
+    expect(hours).toMatchObject({ isNew: true });
+    expect(hours?.css).toBeUndefined();
+    expect(hours?.html).toContain('NEW-COMPONENT-MARKER');
+  });
+
+  it('no components folder gives no overrides', () => {
+    expect(findOverrides(siteFrom())).toEqual([]);
+  });
+
+  it('rejects an invalid component file name', () => {
+    expect(() => findOverrides(siteFrom('bad-name'))).toThrow('Bad_Name.html');
+  });
+
+  it('rejects a stray stylesheet with no component', () => {
+    expect(() => findOverrides(siteFrom('stray-css'))).toThrow('orphan.css');
+  });
+});

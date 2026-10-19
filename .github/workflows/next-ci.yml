@@ -18,6 +18,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps firefox webkit
       - run: npm run verify
 
   builder-plan:
