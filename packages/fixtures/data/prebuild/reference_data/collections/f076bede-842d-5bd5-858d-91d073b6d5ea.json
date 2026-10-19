@@ -1,0 +1,321 @@
+{
+  "__allConcepts": {
+    "191a99fa-fd16-557d-996b-2e7500ea3fa3": {
+      "children": [],
+      "id": "191a99fa-fd16-557d-996b-2e7500ea3fa3",
+      "prefLabels": {
+        "en": {
+          "id": "295dcb58-8b38-5110-a86e-61baf8f99977",
+          "value": "Summary"
+        }
+      },
+      "sortOrder": 3,
+      "source": null,
+      "uri": null
+    },
+    "1a9f033d-ffbd-5122-b218-b86b09569df9": {
+      "children": [],
+      "id": "1a9f033d-ffbd-5122-b218-b86b09569df9",
+      "prefLabels": {
+        "en": {
+          "id": "51af5f5c-5d56-51ba-82be-18ca0937aa05",
+          "value": "Building"
+        }
+      },
+      "sortOrder": 5,
+      "source": null,
+      "uri": null
+    },
+    "8b8964bd-1896-5a83-aed5-3435242df867": {
+      "children": [],
+      "id": "8b8964bd-1896-5a83-aed5-3435242df867",
+      "prefLabels": {
+        "en": {
+          "id": "72727d93-6655-5988-9db0-bf987206cc98",
+          "value": "History"
+        }
+      },
+      "sortOrder": 4,
+      "source": null,
+      "uri": null
+    },
+    "a7f0c949-9894-5a41-b8f7-2d816d3cf987": {
+      "children": [],
+      "id": "a7f0c949-9894-5a41-b8f7-2d816d3cf987",
+      "prefLabels": {
+        "en": {
+          "id": "0f8fd666-c0f0-578c-ade1-1968c30bc121",
+          "value": "Cairn"
+        }
+      },
+      "sortOrder": 9,
+      "source": null,
+      "uri": null
+    },
+    "ab2badfc-2de6-5a07-a043-96f3b5de4d9c": {
+      "children": [],
+      "id": "ab2badfc-2de6-5a07-a043-96f3b5de4d9c",
+      "prefLabels": {
+        "en": {
+          "id": "b560dccb-2268-58cb-8b23-283dee4484ed",
+          "value": "Alternative"
+        }
+      },
+      "sortOrder": 2,
+      "source": null,
+      "uri": null
+    },
+    "b0dd8ead-8bcb-58f4-a97d-7aaff9ae53d7": {
+      "children": [],
+      "id": "b0dd8ead-8bcb-58f4-a97d-7aaff9ae53d7",
+      "prefLabels": {
+        "en": {
+          "id": "38ed8ac6-dd26-56ec-a523-b8af93dcba7d",
+          "value": "Mill"
+        }
+      },
+      "sortOrder": 7,
+      "source": null,
+      "uri": null
+    },
+    "b672808f-2e0a-5526-8fd8-46691a0e3a76": {
+      "children": [],
+      "id": "b672808f-2e0a-5526-8fd8-46691a0e3a76",
+      "prefLabels": {
+        "en": {
+          "id": "223ec77b-d306-5eac-bfde-3a9e0df042af",
+          "value": "Bridge"
+        }
+      },
+      "sortOrder": 10,
+      "source": null,
+      "uri": null
+    },
+    "c82cb784-77c4-5822-900f-151b5612654e": {
+      "children": [],
+      "id": "c82cb784-77c4-5822-900f-151b5612654e",
+      "prefLabels": {
+        "en": {
+          "id": "bf0bfa26-f221-54e1-8ddc-1420237bee2d",
+          "value": "Monument"
+        }
+      },
+      "sortOrder": 8,
+      "source": null,
+      "uri": null
+    },
+    "db104884-8b14-56d5-9490-a62bbdcc1b02": {
+      "children": [],
+      "id": "db104884-8b14-56d5-9490-a62bbdcc1b02",
+      "prefLabels": {
+        "en": {
+          "id": "0a9e59f4-a245-5d75-9d1a-2f0108265131",
+          "value": "Church"
+        }
+      },
+      "sortOrder": 6,
+      "source": null,
+      "uri": null
+    },
+    "ebb62f3f-a0a1-5981-926a-38edaa3397bd": {
+      "children": [],
+      "id": "ebb62f3f-a0a1-5981-926a-38edaa3397bd",
+      "prefLabels": {
+        "en": {
+          "id": "e4e6fafb-cc1c-543b-b7d8-ded9aa6b2694",
+          "value": "Primary"
+        }
+      },
+      "sortOrder": 1,
+      "source": null,
+      "uri": null
+    }
+  },
+  "__values": {
+    "0a9e59f4-a245-5d75-9d1a-2f0108265131": {
+      "id": "0a9e59f4-a245-5d75-9d1a-2f0108265131",
+      "value": "Church"
+    },
+    "0f8fd666-c0f0-578c-ade1-1968c30bc121": {
+      "id": "0f8fd666-c0f0-578c-ade1-1968c30bc121",
+      "value": "Cairn"
+    },
+    "223ec77b-d306-5eac-bfde-3a9e0df042af": {
+      "id": "223ec77b-d306-5eac-bfde-3a9e0df042af",
+      "value": "Bridge"
+    },
+    "295dcb58-8b38-5110-a86e-61baf8f99977": {
+      "id": "295dcb58-8b38-5110-a86e-61baf8f99977",
+      "value": "Summary"
+    },
+    "38ed8ac6-dd26-56ec-a523-b8af93dcba7d": {
+      "id": "38ed8ac6-dd26-56ec-a523-b8af93dcba7d",
+      "value": "Mill"
+    },
+    "51af5f5c-5d56-51ba-82be-18ca0937aa05": {
+      "id": "51af5f5c-5d56-51ba-82be-18ca0937aa05",
+      "value": "Building"
+    },
+    "72727d93-6655-5988-9db0-bf987206cc98": {
+      "id": "72727d93-6655-5988-9db0-bf987206cc98",
+      "value": "History"
+    },
+    "b560dccb-2268-58cb-8b23-283dee4484ed": {
+      "id": "b560dccb-2268-58cb-8b23-283dee4484ed",
+      "value": "Alternative"
+    },
+    "bf0bfa26-f221-54e1-8ddc-1420237bee2d": {
+      "id": "bf0bfa26-f221-54e1-8ddc-1420237bee2d",
+      "value": "Monument"
+    },
+    "e4e6fafb-cc1c-543b-b7d8-ded9aa6b2694": {
+      "id": "e4e6fafb-cc1c-543b-b7d8-ded9aa6b2694",
+      "value": "Primary"
+    }
+  },
+  "altLabels": {},
+  "concepts": {
+    "191a99fa-fd16-557d-996b-2e7500ea3fa3": {
+      "children": [],
+      "id": "191a99fa-fd16-557d-996b-2e7500ea3fa3",
+      "prefLabels": {
+        "en": {
+          "id": "295dcb58-8b38-5110-a86e-61baf8f99977",
+          "value": "Summary"
+        }
+      },
+      "sortOrder": 3,
+      "source": null,
+      "uri": null
+    },
+    "1a9f033d-ffbd-5122-b218-b86b09569df9": {
+      "children": [
+        {
+          "children": [],
+          "id": "db104884-8b14-56d5-9490-a62bbdcc1b02",
+          "prefLabels": {
+            "en": {
+              "id": "0a9e59f4-a245-5d75-9d1a-2f0108265131",
+              "value": "Church"
+            }
+          },
+          "sortOrder": 6,
+          "source": null,
+          "uri": null
+        },
+        {
+          "children": [],
+          "id": "b0dd8ead-8bcb-58f4-a97d-7aaff9ae53d7",
+          "prefLabels": {
+            "en": {
+              "id": "38ed8ac6-dd26-56ec-a523-b8af93dcba7d",
+              "value": "Mill"
+            }
+          },
+          "sortOrder": 7,
+          "source": null,
+          "uri": null
+        }
+      ],
+      "id": "1a9f033d-ffbd-5122-b218-b86b09569df9",
+      "prefLabels": {
+        "en": {
+          "id": "51af5f5c-5d56-51ba-82be-18ca0937aa05",
+          "value": "Building"
+        }
+      },
+      "sortOrder": 5,
+      "source": null,
+      "uri": null
+    },
+    "8b8964bd-1896-5a83-aed5-3435242df867": {
+      "children": [],
+      "id": "8b8964bd-1896-5a83-aed5-3435242df867",
+      "prefLabels": {
+        "en": {
+          "id": "72727d93-6655-5988-9db0-bf987206cc98",
+          "value": "History"
+        }
+      },
+      "sortOrder": 4,
+      "source": null,
+      "uri": null
+    },
+    "ab2badfc-2de6-5a07-a043-96f3b5de4d9c": {
+      "children": [],
+      "id": "ab2badfc-2de6-5a07-a043-96f3b5de4d9c",
+      "prefLabels": {
+        "en": {
+          "id": "b560dccb-2268-58cb-8b23-283dee4484ed",
+          "value": "Alternative"
+        }
+      },
+      "sortOrder": 2,
+      "source": null,
+      "uri": null
+    },
+    "b672808f-2e0a-5526-8fd8-46691a0e3a76": {
+      "children": [],
+      "id": "b672808f-2e0a-5526-8fd8-46691a0e3a76",
+      "prefLabels": {
+        "en": {
+          "id": "223ec77b-d306-5eac-bfde-3a9e0df042af",
+          "value": "Bridge"
+        }
+      },
+      "sortOrder": 10,
+      "source": null,
+      "uri": null
+    },
+    "c82cb784-77c4-5822-900f-151b5612654e": {
+      "children": [
+        {
+          "children": [],
+          "id": "a7f0c949-9894-5a41-b8f7-2d816d3cf987",
+          "prefLabels": {
+            "en": {
+              "id": "0f8fd666-c0f0-578c-ade1-1968c30bc121",
+              "value": "Cairn"
+            }
+          },
+          "sortOrder": 9,
+          "source": null,
+          "uri": null
+        }
+      ],
+      "id": "c82cb784-77c4-5822-900f-151b5612654e",
+      "prefLabels": {
+        "en": {
+          "id": "bf0bfa26-f221-54e1-8ddc-1420237bee2d",
+          "value": "Monument"
+        }
+      },
+      "sortOrder": 8,
+      "source": null,
+      "uri": null
+    },
+    "ebb62f3f-a0a1-5981-926a-38edaa3397bd": {
+      "children": [],
+      "id": "ebb62f3f-a0a1-5981-926a-38edaa3397bd",
+      "prefLabels": {
+        "en": {
+          "id": "e4e6fafb-cc1c-543b-b7d8-ded9aa6b2694",
+          "value": "Primary"
+        }
+      },
+      "sortOrder": 1,
+      "source": null,
+      "uri": null
+    }
+  },
+  "id": "f076bede-842d-5bd5-858d-91d073b6d5ea",
+  "nodeType": "ConceptScheme",
+  "prefLabels": {
+    "en": {
+      "id": "b75623af-b1bf-502b-a962-528cfb358ebd",
+      "value": "Place Terms"
+    }
+  },
+  "scopeNotes": {},
+  "uri": null
+}

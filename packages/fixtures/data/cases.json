@@ -1,0 +1,120 @@
+{
+  "multi-name-with-primary": [
+    {
+      "key": "place-01",
+      "resourceinstanceid": "86bec9ce-dd34-558a-8550-de81692b7693"
+    },
+    {
+      "key": "place-02",
+      "resourceinstanceid": "ca5516e6-1d50-5bd4-a3b4-a0721cbcbfb6"
+    }
+  ],
+  "multi-name-no-primary": [
+    {
+      "key": "place-03",
+      "resourceinstanceid": "42d64359-0496-5475-86ad-84ef5db8de78"
+    },
+    {
+      "key": "place-04",
+      "resourceinstanceid": "0543e06b-af42-54c7-b015-8b780cb82bfb"
+    }
+  ],
+  "multi-address": [
+    {
+      "key": "place-05",
+      "resourceinstanceid": "ce6b5a23-5dba-5bf9-aae3-2205f636a3b7"
+    },
+    {
+      "key": "place-06",
+      "resourceinstanceid": "6dc17b42-56b2-57db-8aa3-baf99fec929d"
+    }
+  ],
+  "nested-classification-concept-list": [
+    {
+      "key": "place-07",
+      "resourceinstanceid": "a89c97b6-8426-5e4e-8236-bf575bce660b"
+    },
+    {
+      "key": "place-08",
+      "resourceinstanceid": "1235a89d-7255-520d-a082-85d4a2629754"
+    }
+  ],
+  "multi-geometry": [
+    {
+      "key": "place-09",
+      "resourceinstanceid": "61c8a531-d07d-53cf-9db7-2167f25f780e"
+    },
+    {
+      "key": "place-10",
+      "resourceinstanceid": "24f714c3-72e1-5473-bd54-1ca0758f0108"
+    }
+  ],
+  "no-geometry": [
+    {
+      "key": "place-11",
+      "resourceinstanceid": "45c962ef-107a-596e-8b3c-c42772a57061"
+    },
+    {
+      "key": "place-12",
+      "resourceinstanceid": "f7395bae-6ae1-5d15-9ca4-11e4e1f92665"
+    }
+  ],
+  "no-resourceinstanceid": [
+    {
+      "key": "place-13",
+      "resourceinstanceid": null
+    }
+  ],
+  "private": [
+    {
+      "key": "place-14",
+      "resourceinstanceid": "99c47256-bd4a-5235-8b53-ae792ca67708"
+    },
+    {
+      "key": "place-15",
+      "resourceinstanceid": "c6e33e5a-4001-57d7-9e1d-64b52da57207"
+    },
+    {
+      "key": "place-16",
+      "resourceinstanceid": "84cd7236-46ef-5f56-bb9a-a9a08eefebd4"
+    },
+    {
+      "key": "place-17",
+      "resourceinstanceid": "27712e1d-abbc-5965-8224-481e28a7e17e"
+    }
+  ],
+  "long-description": [
+    {
+      "key": "place-18",
+      "resourceinstanceid": "fdf195a2-b920-58cc-9eea-ecf98b31214a"
+    }
+  ],
+  "related-resource": [
+    {
+      "key": "place-19",
+      "resourceinstanceid": "a0b03411-f11f-500d-937d-733eecc1451c"
+    },
+    {
+      "key": "place-20",
+      "resourceinstanceid": "55e87394-d9b6-53ef-b5de-197ddb26838b"
+    }
+  ],
+  "related-resource-target": [
+    {
+      "key": "person-01",
+      "resourceinstanceid": "e70cd433-d258-51bf-b593-d3545d6c785e"
+    }
+  ],
+  "register-a": [
+    {
+      "key": "place-21",
+      "resourceinstanceid": "c2acf386-1932-5167-bfa5-868bbed287ec"
+    }
+  ],
+  "register-b": [
+    {
+      "key": "place-22",
+      "resourceinstanceid": "57cbfd97-1573-53d3-b6af-7448eec68faf"
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "graph": [
+    {
+      "author": null,
+      "cards": [
+        {
+          "active": true,
+          "cardid": "9752de66-9c76-56ed-8ca3-535913de30c0",
+          "component_id": "f05e4d3a-53c1-11e8-b0ea-784f435179ea",
+          "constraints": [],
+          "description": null,
+          "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+          "helpenabled": false,
+          "helptext": {},
+          "helptitle": {},
+          "instructions": {},
+          "is_editable": true,
+          "name": {
+            "en": "Person Name"
+          },
+          "nodegroup_id": "380599bf-5bdf-5326-933c-e44f23b4ae75",
+          "sortorder": 0,
+          "visible": true
+        },
+        {
+          "active": true,
+          "cardid": "ffab4cbc-98ac-51a0-a3b2-9a5ff40d3404",
+          "component_id": "f05e4d3a-53c1-11e8-b0ea-784f435179ea",
+          "constraints": [],
+          "description": null,
+          "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+          "helpenabled": false,
+          "helptext": {},
+          "helptitle": {},
+          "instructions": {},
+          "is_editable": true,
+          "name": {
+            "en": "Person Role"
+          },
+          "nodegroup_id": "2914c562-058b-5120-bc4b-bc539f401fd4",
+          "sortorder": 0,
+          "visible": true
+        }
+      ],
+      "cards_x_nodes_x_widgets": [
+        {
+          "card_id": "9752de66-9c76-56ed-8ca3-535913de30c0",
+          "config": {
+            "label": "Person Name",
+            "maxLength": null,
+            "placeholder": "Enter text",
+            "width": "100%"
+          },
+          "id": "dee2acd9-fd5b-5a7c-b439-9abb0d947922",
+          "label": {
+            "en": "Person Name"
+          },
+          "node_id": "380599bf-5bdf-5326-933c-e44f23b4ae75",
+          "sortorder": 0,
+          "visible": true,
+          "widget_id": "10000000-0000-0000-0000-000000000001"
+        },
+        {
+          "card_id": "ffab4cbc-98ac-51a0-a3b2-9a5ff40d3404",
+          "config": {
+            "label": "Person Role",
+            "options": [],
+            "placeholder": "Select an option"
+          },
+          "id": "f3560783-fffa-5c8e-ad32-ec28a4d0649a",
+          "label": {
+            "en": "Person Role"
+          },
+          "node_id": "2914c562-058b-5120-bc4b-bc539f401fd4",
+          "sortorder": 0,
+          "visible": true,
+          "widget_id": "10000000-0000-0000-0000-000000000002"
+        }
+      ],
+      "color": null,
+      "config": {},
+      "deploymentdate": null,
+      "deploymentfile": null,
+      "description": null,
+      "edges": [
+        {
+          "description": null,
+          "domainnode_id": "9b37239e-5833-54f9-b80b-859353a8fac7",
+          "edgeid": "c43069cd-b578-53fb-a192-5cd2485b1b90",
+          "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+          "name": null,
+          "ontologyproperty": "http://www.cidoc-crm.org/cidoc-crm/P1_is_identified_by",
+          "rangenode_id": "380599bf-5bdf-5326-933c-e44f23b4ae75"
+        },
+        {
+          "description": null,
+          "domainnode_id": "9b37239e-5833-54f9-b80b-859353a8fac7",
+          "edgeid": "36dd0b03-5835-5663-a724-804a9f326d7d",
+          "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+          "name": null,
+          "ontologyproperty": "http://www.cidoc-crm.org/cidoc-crm/P2_has_type",
+          "rangenode_id": "2914c562-058b-5120-bc4b-bc539f401fd4"
+        }
+      ],
+      "functions_x_graphs": [],
+      "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+      "iconclass": null,
+      "is_active": true,
+      "is_editable": true,
+      "isresource": true,
+      "jsonldcontext": null,
+      "name": {
+        "en": "Person"
+      },
+      "nodegroups": [
+        {
+          "cardinality": "1",
+          "legacygroupid": null,
+          "nodegroupid": "380599bf-5bdf-5326-933c-e44f23b4ae75",
+          "parentnodegroup_id": null
+        },
+        {
+          "cardinality": "1",
+          "legacygroupid": null,
+          "nodegroupid": "2914c562-058b-5120-bc4b-bc539f401fd4",
+          "parentnodegroup_id": null
+        }
+      ],
+      "nodes": [
+        {
+          "alias": "person",
+          "config": {},
+          "datatype": "semantic",
+          "description": null,
+          "exportable": true,
+          "fieldname": null,
+          "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+          "hascustomalias": false,
+          "is_collector": false,
+          "isrequired": false,
+          "issearchable": true,
+          "istopnode": true,
+          "name": "Person",
+          "nodegroup_id": null,
+          "nodeid": "9b37239e-5833-54f9-b80b-859353a8fac7",
+          "ontologyclass": "http://www.cidoc-crm.org/cidoc-crm/E27_Site",
+          "parentproperty": null,
+          "sortorder": 0,
+          "sourcebranchpublication_id": null
+        },
+        {
+          "alias": "person_name",
+          "config": {},
+          "datatype": "string",
+          "description": null,
+          "exportable": false,
+          "fieldname": null,
+          "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+          "hascustomalias": false,
+          "is_collector": false,
+          "isrequired": false,
+          "issearchable": true,
+          "istopnode": false,
+          "name": "Person Name",
+          "nodegroup_id": "380599bf-5bdf-5326-933c-e44f23b4ae75",
+          "nodeid": "380599bf-5bdf-5326-933c-e44f23b4ae75",
+          "ontologyclass": "http://www.cidoc-crm.org/cidoc-crm/E41_Appellation",
+          "parentproperty": "http://www.cidoc-crm.org/cidoc-crm/P1_is_identified_by",
+          "sortorder": 0,
+          "sourcebranchpublication_id": null
+        },
+        {
+          "alias": "person_role",
+          "config": {
+            "rdmCollection": "c8686d02-b42d-54ea-85fa-5da7e2cb927a"
+          },
+          "datatype": "concept",
+          "description": null,
+          "exportable": false,
+          "fieldname": null,
+          "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+          "hascustomalias": false,
+          "is_collector": false,
+          "isrequired": false,
+          "issearchable": true,
+          "istopnode": false,
+          "name": "Person Role",
+          "nodegroup_id": "2914c562-058b-5120-bc4b-bc539f401fd4",
+          "nodeid": "2914c562-058b-5120-bc4b-bc539f401fd4",
+          "ontologyclass": "http://www.cidoc-crm.org/cidoc-crm/E55_Type",
+          "parentproperty": "http://www.cidoc-crm.org/cidoc-crm/P2_has_type",
+          "sortorder": 0,
+          "sourcebranchpublication_id": null
+        }
+      ],
+      "ontology_id": null,
+      "publication": {
+        "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+        "notes": null,
+        "publicationid": "00000000-1637-5fbb-ac8a-2dd0c6502cc7",
+        "published_time": "2000-01-01T00:00:00.000"
+      },
+      "relatable_resource_model_ids": [],
+      "resource_2_resource_constraints": null,
+      "root": {
+        "alias": "person",
+        "config": {},
+        "datatype": "semantic",
+        "description": null,
+        "exportable": true,
+        "fieldname": null,
+        "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+        "hascustomalias": false,
+        "is_collector": false,
+        "isrequired": false,
+        "issearchable": true,
+        "istopnode": true,
+        "name": "Person",
+        "nodegroup_id": null,
+        "nodeid": "9b37239e-5833-54f9-b80b-859353a8fac7",
+        "ontologyclass": "http://www.cidoc-crm.org/cidoc-crm/E27_Site",
+        "parentproperty": null,
+        "sortorder": 0,
+        "sourcebranchpublication_id": null
+      },
+      "slug": "person",
+      "subtitle": null,
+      "template_id": "50000000-0000-0000-0000-000000000001",
+      "version": "1"
+    }
+  ]
+}

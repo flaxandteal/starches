@@ -1,0 +1,19 @@
+{
+  "Place": {
+    "": true,
+    "names": true,
+    "addresses": true,
+    "descriptions": {
+      "path": ".data.e90f5526-0b14-581d-8c46-a958b4f8cafa",
+      "allowed": [
+        "191a99fa-fd16-557d-996b-2e7500ea3fa3"
+      ]
+    },
+    "classifications": true,
+    "classification_details": true,
+    "geometry": true,
+    "register": true,
+    "related_person": true
+  },
+  "Person": true
+}

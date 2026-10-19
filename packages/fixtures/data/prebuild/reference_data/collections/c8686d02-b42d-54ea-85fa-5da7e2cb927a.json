@@ -1,0 +1,169 @@
+{
+  "__allConcepts": {
+    "1f567a5d-e819-506c-b1ae-5e2e23248276": {
+      "children": [],
+      "id": "1f567a5d-e819-506c-b1ae-5e2e23248276",
+      "prefLabels": {
+        "en": {
+          "id": "63f7c2a1-44c7-57cf-bec3-3e9c68e67b29",
+          "value": "Register A"
+        }
+      },
+      "sortOrder": 11,
+      "source": null,
+      "uri": null
+    },
+    "2b749878-bad6-533e-93ce-85f1528a355a": {
+      "children": [],
+      "id": "2b749878-bad6-533e-93ce-85f1528a355a",
+      "prefLabels": {
+        "en": {
+          "id": "cbb1601c-a037-5b99-b4eb-a0f2eb53fd02",
+          "value": "Owner"
+        }
+      },
+      "sortOrder": 14,
+      "source": null,
+      "uri": null
+    },
+    "40bd40df-20dd-5f09-8fad-b405781f8837": {
+      "children": [],
+      "id": "40bd40df-20dd-5f09-8fad-b405781f8837",
+      "prefLabels": {
+        "en": {
+          "id": "82adf783-31fd-5a6b-9e57-c33effd47633",
+          "value": "Curator"
+        }
+      },
+      "sortOrder": 13,
+      "source": null,
+      "uri": null
+    },
+    "446c7aa9-06ea-5515-80bf-e6b878f38824": {
+      "children": [],
+      "id": "446c7aa9-06ea-5515-80bf-e6b878f38824",
+      "prefLabels": {
+        "en": {
+          "id": "ceb45d18-e22e-5c93-aa21-f8fe1030402d",
+          "value": "Surveyor"
+        }
+      },
+      "sortOrder": 15,
+      "source": null,
+      "uri": null
+    },
+    "6223551c-e191-5143-bd53-174b369498a9": {
+      "children": [],
+      "id": "6223551c-e191-5143-bd53-174b369498a9",
+      "prefLabels": {
+        "en": {
+          "id": "cc840675-195a-57ef-81f8-743fd83bd9de",
+          "value": "Register B"
+        }
+      },
+      "sortOrder": 12,
+      "source": null,
+      "uri": null
+    }
+  },
+  "__values": {
+    "63f7c2a1-44c7-57cf-bec3-3e9c68e67b29": {
+      "id": "63f7c2a1-44c7-57cf-bec3-3e9c68e67b29",
+      "value": "Register A"
+    },
+    "82adf783-31fd-5a6b-9e57-c33effd47633": {
+      "id": "82adf783-31fd-5a6b-9e57-c33effd47633",
+      "value": "Curator"
+    },
+    "cbb1601c-a037-5b99-b4eb-a0f2eb53fd02": {
+      "id": "cbb1601c-a037-5b99-b4eb-a0f2eb53fd02",
+      "value": "Owner"
+    },
+    "cc840675-195a-57ef-81f8-743fd83bd9de": {
+      "id": "cc840675-195a-57ef-81f8-743fd83bd9de",
+      "value": "Register B"
+    },
+    "ceb45d18-e22e-5c93-aa21-f8fe1030402d": {
+      "id": "ceb45d18-e22e-5c93-aa21-f8fe1030402d",
+      "value": "Surveyor"
+    }
+  },
+  "altLabels": {},
+  "concepts": {
+    "1f567a5d-e819-506c-b1ae-5e2e23248276": {
+      "children": [],
+      "id": "1f567a5d-e819-506c-b1ae-5e2e23248276",
+      "prefLabels": {
+        "en": {
+          "id": "63f7c2a1-44c7-57cf-bec3-3e9c68e67b29",
+          "value": "Register A"
+        }
+      },
+      "sortOrder": 11,
+      "source": null,
+      "uri": null
+    },
+    "2b749878-bad6-533e-93ce-85f1528a355a": {
+      "children": [],
+      "id": "2b749878-bad6-533e-93ce-85f1528a355a",
+      "prefLabels": {
+        "en": {
+          "id": "cbb1601c-a037-5b99-b4eb-a0f2eb53fd02",
+          "value": "Owner"
+        }
+      },
+      "sortOrder": 14,
+      "source": null,
+      "uri": null
+    },
+    "40bd40df-20dd-5f09-8fad-b405781f8837": {
+      "children": [],
+      "id": "40bd40df-20dd-5f09-8fad-b405781f8837",
+      "prefLabels": {
+        "en": {
+          "id": "82adf783-31fd-5a6b-9e57-c33effd47633",
+          "value": "Curator"
+        }
+      },
+      "sortOrder": 13,
+      "source": null,
+      "uri": null
+    },
+    "446c7aa9-06ea-5515-80bf-e6b878f38824": {
+      "children": [],
+      "id": "446c7aa9-06ea-5515-80bf-e6b878f38824",
+      "prefLabels": {
+        "en": {
+          "id": "ceb45d18-e22e-5c93-aa21-f8fe1030402d",
+          "value": "Surveyor"
+        }
+      },
+      "sortOrder": 15,
+      "source": null,
+      "uri": null
+    },
+    "6223551c-e191-5143-bd53-174b369498a9": {
+      "children": [],
+      "id": "6223551c-e191-5143-bd53-174b369498a9",
+      "prefLabels": {
+        "en": {
+          "id": "cc840675-195a-57ef-81f8-743fd83bd9de",
+          "value": "Register B"
+        }
+      },
+      "sortOrder": 12,
+      "source": null,
+      "uri": null
+    }
+  },
+  "id": "c8686d02-b42d-54ea-85fa-5da7e2cb927a",
+  "nodeType": "ConceptScheme",
+  "prefLabels": {
+    "en": {
+      "id": "7ee0a032-1449-50f7-9ede-841f4aa09061",
+      "value": "Registers and Roles"
+    }
+  },
+  "scopeNotes": {},
+  "uri": null
+}

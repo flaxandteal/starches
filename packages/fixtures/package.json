@@ -1,0 +1,15 @@
+{
+  "name": "@starches/fixtures",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "build": "node scripts/generate.mjs --check",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.120/alizarin-2.0.0-alpha.120.tgz"
+  }
+}
