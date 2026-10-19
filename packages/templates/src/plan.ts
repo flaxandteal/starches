@@ -1,0 +1,222 @@
+import type { Field, FieldRule, Frontmatter, Html, Page, ParseError, Repeats, TextBlock } from './ast.js';
+import { indexGraph, type GraphJson, type GraphNode, type GraphWarning } from './graph-index.js';
+import { closest } from './suggest.js';
+
+const FLATTENING_DATATYPES = ['concept-list', 'resource-instance-list', 'domain-value-list'];
+
+export interface PlanStep {
+  alias: string;
+  /** True when the step is the top of a cardinality-n nodegroup, so it has one value per tile. */
+  loop: boolean;
+}
+
+export interface ResolvedField {
+  alias: string;
+  datatype: string;
+  nodegroup: string;
+  /** From just below the model root down to the field. */
+  chain: PlanStep[];
+  /** The aliases of `chain` joined with `.`, as passed to `getValuesAtPath`. */
+  path: string;
+  /** True when the field is a list datatype, whose values are shown as one list. */
+  flatten: boolean;
+}
+
+export interface PlannedRule extends FieldRule {
+  field: ResolvedField;
+  whereField?: ResolvedField;
+}
+
+export interface PlannedField extends Omit<Field, 'rule'> {
+  rule: PlannedRule;
+}
+
+export interface PlannedText extends Omit<TextBlock, 'rule'> {
+  rule: PlannedRule;
+}
+
+export interface PlannedGroup {
+  type: 'group';
+  line: number;
+  title: string;
+  icon?: string;
+  repeats: Repeats;
+  /** Alias of the loop step shared by every field, so the group repeats once per tile of it. */
+  repeatsOn?: string;
+  items: (PlannedField | PlannedText | Html)[];
+}
+
+export interface PlannedSection {
+  type: 'section';
+  line: number;
+  title: string;
+  blocks: (PlannedGroup | Html)[];
+}
+
+export interface Plan {
+  model: string;
+  title?: PlannedRule;
+  hideEmpty: boolean;
+  icons: boolean;
+  view: Frontmatter['view'];
+  intro: Html[];
+  sections: PlannedSection[];
+}
+
+export interface PlanResult {
+  plan: Plan;
+  errors: ParseError[];
+  warnings: GraphWarning[];
+}
+
+function loopAliases(field: ResolvedField): string[] {
+  return field.chain.filter((step) => step.loop).map((step) => step.alias);
+}
+
+function deepestLoop(field: ResolvedField): string | undefined {
+  return loopAliases(field).at(-1);
+}
+
+/** Expands each field alias of a parsed page to its node chain and works out where groups repeat. */
+export function plan(page: Page, graph: GraphJson | { graph: GraphJson[] }): PlanResult {
+  const index = indexGraph(graph);
+  const errors: ParseError[] = [];
+  const warnings: GraphWarning[] = [...index.warnings];
+
+  function chainTo(node: GraphNode): PlanStep[] {
+    const chain: PlanStep[] = [];
+    for (let current: GraphNode | undefined = node; current && current !== index.root; ) {
+      const isGroupTop = current.nodeid === current.nodegroup_id;
+      const loop = isGroupTop && index.cardinalities.get(current.nodegroup_id!) === 'n';
+      chain.unshift({ alias: current.alias ?? current.nodeid, loop });
+      const parentId = index.parents.get(current.nodeid);
+      current = parentId === undefined ? undefined : index.nodes.get(parentId);
+    }
+    return chain;
+  }
+
+  function unknown(alias: string, line: number): undefined {
+    const near = closest(alias, index.aliases.keys());
+    const hint = near ? ` Did you mean ${near}?` : '';
+    errors.push({ line, message: `Unknown field "${alias}" (line ${line}).${hint}` });
+  }
+
+  function childNamed(parent: GraphNode, alias: string): GraphNode | undefined {
+    for (const node of index.nodes.values()) {
+      if (node.alias === alias && index.parents.get(node.nodeid) === parent.nodeid) return node;
+    }
+  }
+
+  function resolve(target: string, line: number): ResolvedField | undefined {
+    let node: GraphNode | undefined;
+    for (const alias of target.split('.')) {
+      const parent = node;
+      const next = parent ? childNamed(parent, alias) : index.aliases.get(alias);
+      if (!next) {
+        if (parent && index.aliases.has(alias)) {
+          errors.push({ line, message: `Field "${alias}" is not under "${parent.alias}" in "${target}" (line ${line})` });
+          return undefined;
+        }
+        return unknown(alias, line);
+      }
+      node = next;
+    }
+    if (!node || node === index.root) {
+      errors.push({ line, message: `"${target}" is the model root, not a field (line ${line})` });
+      return undefined;
+    }
+    const chain = chainTo(node);
+    return {
+      alias: node.alias!,
+      datatype: node.datatype,
+      nodegroup: node.nodegroup_id!,
+      chain,
+      path: chain.map((step) => step.alias).join('.'),
+      flatten: FLATTENING_DATATYPES.includes(node.datatype),
+    };
+  }
+
+  function planRule(rule: FieldRule, line: number): PlannedRule | undefined {
+    const field = resolve(rule.target, line);
+    if (!field) return undefined;
+    if (!rule.where) return { ...rule, field };
+    const whereField = resolve(rule.where.field, line);
+    if (!whereField) return undefined;
+    if (whereField.nodegroup !== field.nodegroup) {
+      const message =
+        `"where ${rule.where.field}" must be in the same tile as "${rule.target}", ` +
+        `but they are in different nodegroups (line ${line})`;
+      errors.push({ line, message });
+      return undefined;
+    }
+    return { ...rule, field, whereField };
+  }
+
+  function checkGroup(title: string, line: number, fields: ResolvedField[]): string | undefined {
+    const looping = fields.filter((field) => loopAliases(field).length > 0);
+    for (const [i, a] of looping.entries()) {
+      for (const b of looping.slice(i + 1)) {
+        if (loopAliases(a).some((alias) => loopAliases(b).includes(alias))) continue;
+        warnings.push({
+          line,
+          message:
+            `Group "${title}" (line ${line}) mixes unrelated repeating fields: ${a.alias} (in ${deepestLoop(a)}) ` +
+            `and ${b.alias} (in ${deepestLoop(b)}). Consider splitting it into two groups.`,
+        });
+        return undefined;
+      }
+    }
+    if (fields.length === 0 || looping.length !== fields.length) return undefined;
+    const deepest = deepestLoop(fields[0]);
+    return fields.every((field) => deepestLoop(field) === deepest) ? deepest : undefined;
+  }
+
+  const modelName = page.frontmatter.model;
+  if (modelName !== index.name) {
+    errors.push({ line: 1, message: `The page is for model "${modelName}" but the graph is "${index.name}"` });
+  }
+
+  const { frontmatter } = page;
+  const planned: Plan = {
+    model: modelName,
+    hideEmpty: frontmatter.hideEmpty,
+    icons: frontmatter.icons,
+    view: frontmatter.view,
+    intro: page.intro,
+    sections: [],
+  };
+  if (frontmatter.title) planned.title = planRule(frontmatter.title, 1);
+
+  for (const section of page.sections) {
+    const blocks: PlannedSection['blocks'] = [];
+    for (const block of section.blocks) {
+      if (block.type === 'html') {
+        blocks.push(block);
+        continue;
+      }
+      const items: PlannedGroup['items'] = [];
+      for (const item of block.items) {
+        if (item.type === 'html') {
+          items.push(item);
+          continue;
+        }
+        const rule = planRule(item.rule, item.line);
+        if (rule) items.push({ ...item, rule });
+      }
+      const fields = items.flatMap((item) => (item.type === 'html' ? [] : [item.rule.field]));
+      const group: PlannedGroup = {
+        type: 'group',
+        line: block.line,
+        title: block.title,
+        repeats: block.attrs.repeats ?? frontmatter.repeats,
+        items,
+      };
+      if (block.attrs.icon) group.icon = block.attrs.icon;
+      const repeatsOn = checkGroup(block.title, block.line, fields);
+      if (repeatsOn) group.repeatsOn = repeatsOn;
+      blocks.push(group);
+    }
+    planned.sections.push({ type: 'section', line: section.line, title: section.title, blocks });
+  }
+  return { plan: planned, errors, warnings };
+}

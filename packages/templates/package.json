@@ -19,6 +19,7 @@
     "marked": "^15.0.7"
   },
   "devDependencies": {
+    "@starches/fixtures": "*",
     "vitest": "^3.2.3"
   }
 }

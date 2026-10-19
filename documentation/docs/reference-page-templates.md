@@ -78,6 +78,30 @@ description, where description_type is Summary
 <{{ element_prefix }}-map></{{ element_prefix }}-map>
 ```
 
+## How fields are found
+
+A field is an alias from the model, such as `street`, or a dotted path from the model's top, such as `addresses.street`. Each step of a dotted path must sit directly under the one before, so `names.street` is an error. Use a path when two nodes share an alias.
+
+Where a field sits under a repeating node, {{ product }} adds the rows for you. Write `street`, not a loop. A list field (a concept list, a resource list or a domain value list) is shown as one list, not one row per value.
+
+A group whose fields all sit under the same repeating node shows once for each entry of that node. `repeats` on the group or in the frontmatter decides how entries are shown.
+
+`where` looks at a value in the same entry as the field. `name_value, where name_use_type is Primary` is accepted because both are in the `names` entry. A `where` field in a different node group is an error, because it would belong to a different entry.
+
+| Message | Cause |
+|---|---|
+| `Unknown field "monument_nmae" (line 12). Did you mean monument_name?` | The alias is not in the model; the closest alias is suggested |
+| `Field "street" is not under "names" in "names.street"` | A step of a dotted path is not a child of the step before |
+| `"where street" must be in the same tile as "name_value"` | The `where` field is in a different node group |
+| `The page is for model "Person" but the graph is "Place"` | The frontmatter `model` is not the graph's name |
+
+Warnings do not stop the build:
+
+| Message | Cause |
+|---|---|
+| `Group "Details" (line 5) mixes unrelated repeating fields` | Fields in one group repeat on different branches; split the group |
+| `Alias "street" is used by nodes ... and ...` | Two nodes share an alias; the last one is used, so use a dotted path |
+
 ## Errors
 
 Each error names its line. The messages a writer will see:

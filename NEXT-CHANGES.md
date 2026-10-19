@@ -55,6 +55,7 @@ How to measure:
 - **019** Builder writes `ids.json` and fails on records with no ID (P7).
 - **022** Components package: plain-HTML binding and the result card (P11).
 - **023** Markdown page-template parser (`packages/templates`): turns the new page format into a typed structure, with line-numbered errors.
+- **024** Page-template planner: resolves each field alias to its path in the graph, finds repeating groups, suggests the closest alias on a typo.
 - **029** Golden-output tests for the builder.
 - **030** Search and navigation store stable IDs; prev/next slug bug fixed (P7).
 - **031** Check that packages stay splittable.
