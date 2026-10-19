@@ -3,9 +3,10 @@
  * These functions only output in development mode, not in production.
  */
 
-// This variable is injected by Hugo via a global script tag
+import * as params from '@params';
+
 // @ts-ignore
-export const isDebug = typeof window !== 'undefined' && window.STARCHES_IS_PRODUCTION === false;
+export const isDebug = (params as any).is_production === false || (typeof window !== 'undefined' && window.STARCHES_IS_PRODUCTION === false);
 
 /**
  * Log debug messages (only in development mode)
