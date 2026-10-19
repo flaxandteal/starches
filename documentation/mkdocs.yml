@@ -41,6 +41,7 @@ nav:
       - Configuration: configuration.md
       - Templates: templates.md
       - Build manifest: reference-manifest.md
+      - Config schema: reference-config-schema.md
   - Explanation:
       - Architecture: architecture.md
       - Data Pipeline: data-pipeline.md

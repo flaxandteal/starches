@@ -1,0 +1,54 @@
+{
+  "map_config": {
+    "defaultbasemap": "vector",
+    "basemaps": [
+      {
+        "id": "vector",
+        "label": "Map",
+        "config": {
+          "type": "arcgis-vector",
+          "url": "https://spatial.information.qld.gov.au/arcgis/rest/services/Hosted/Basemaps_QldBase_Overview/VectorTileServer",
+          "attribution": "© State of Queensland"
+        }
+      },
+      {
+        "id": "aerial",
+        "label": "Aerial",
+        "config": {
+          "type": "raster",
+          "tiles": "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/tile/{z}/{y}/{x}",
+          "attribution": "© State of Queensland"
+        }
+      }
+    ],
+    "overlays": [
+      {
+        "id": "cadastre",
+        "label": "Cadastral Parcels",
+        "visible": false,
+        "config": {
+          "type": "wms-export",
+          "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:4&f=image"
+        }
+      },
+      {
+        "id": "heritage",
+        "label": "Heritage Register",
+        "visible": false,
+        "config": {
+          "type": "wms-export",
+          "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:78&f=image"
+        }
+      },
+      {
+        "id": "lga",
+        "label": "Local Government Areas",
+        "visible": false,
+        "config": {
+          "type": "wms-export",
+          "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:11&f=image"
+        }
+      }
+    ]
+  }
+}
