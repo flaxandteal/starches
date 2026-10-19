@@ -6,3 +6,7 @@ export type * from './plan.js';
 export { indexGraph } from './graph-index.js';
 export type * from './graph-index.js';
 export { closest } from './suggest.js';
+export { scaffold } from './scaffold.js';
+export type * from './scaffold.js';
+export { convertHb } from './convert-hb.js';
+export type * from './convert-hb.js';

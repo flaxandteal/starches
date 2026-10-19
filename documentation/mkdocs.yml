@@ -36,6 +36,7 @@ nav:
   - How-to:
       - Customization: customization.md
       - Customise a component: howto-customise-a-component.md
+      - Write a page template: howto-write-a-page-template.md
       - Deployment: deployment.md
       - Development: development.md
   - Reference:

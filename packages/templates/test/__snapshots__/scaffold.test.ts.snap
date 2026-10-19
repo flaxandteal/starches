@@ -1,0 +1,40 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`scaffold > scaffolds every nodegroup and data node of Place 1`] = `
+"---
+model: Place
+---
+
+## Overview
+
+### Names
+- Name: name_value
+- Name Use Type: name_use_type
+
+### Addresses
+- Street: street
+- Suburb: suburb
+- Postcode: postcode
+- County: county
+
+### Descriptions
+- Description: description
+- Description Type: description_type
+
+### Classifications
+- Classification Label: classification_label
+
+### Classification Details
+- Classification Types: classification_types
+- Classification Note: classification_note
+
+### Geometry
+- Geometry Feature: geometry_feature
+
+### Register
+- Register: register
+
+### Related Person
+- Related Person: related_person
+"
+`;
