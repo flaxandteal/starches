@@ -44,6 +44,24 @@ nav:
       - Architecture: architecture.md
       - Data Pipeline: data-pipeline.md
       - How the name is set: explanation-naming.md
+  - Decisions:
+      - Overview: decisions/index.md
+      - "0001. Stable IDs, and the Pagefind hash as the search join": decisions/0001-stable-ids.md
+      - "0002. Config as one JSON block": decisions/0002-config-json-block.md
+      - "0003. Few packages, a workspace monorepo, kept extractable": decisions/0003-few-packages-extractable.md
+      - "0004. URL parameters are public": decisions/0004-url-params-public.md
+      - "0005. Where geometry lives": decisions/0005-geometry-homes.md
+      - "0006. Pagefind 1.5, wrapped in our components": decisions/0006-pagefind-wrapped.md
+      - "0007. One override folder and plain-HTML binding": decisions/0007-override-folder.md
+      - "0008. Markdown page templates with alias-only fields": decisions/0008-markdown-page-templates.md
+      - "0009. The product name lives in one brand file": decisions/0009-product-name-one-file.md
+      - "0010. Installing into an existing project; optional libraries are plugins": decisions/0010-install-and-optional-plugins.md
+      - "0011. Isolation on the next line with /v3": decisions/0011-next-line-v3.md
+      - "0012. The Arches schema is the canonical model": decisions/0012-arches-schema-canonical.md
+      - "0013. Plugins are open source; the setup is the paid service": decisions/0013-plugins-open-source.md
+      - "0014. Basemap presets in site config": decisions/0014-basemap-presets.md
+      - "0015. Playwright for browser and end-to-end tests": decisions/0015-playwright-tests.md
+      - "0016. Licence for the contracts package": decisions/0016-contracts-licence.md
 
 markdown_extensions:
   - tables
