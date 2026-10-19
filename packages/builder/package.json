@@ -62,6 +62,7 @@
     "@eslint/js": "^9.24.0",
     "@jest/globals": "^30.0.5",
     "@napi-rs/cli": "^3.4.1",
+    "@starches/fixtures": "*",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^22.14.0",
     "eslint": "^9.24.0",

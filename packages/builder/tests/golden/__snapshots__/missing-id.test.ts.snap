@@ -1,0 +1,3 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`fails the whole file for the resource without a resourceinstanceid 1`] = `"Failed to parse business data: JSON error: missing field \`resourceinstance\` at line 1 column 121454"`;
