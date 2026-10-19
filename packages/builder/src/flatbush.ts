@@ -18,7 +18,7 @@ export async function buildFlatbush(locpairs: [IndexEntry, Feature][], outputDir
       "type": "FeatureCollection",
       "features": features
     };
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "starches-fgb-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "fgb-reindex-"));
     try {
         const unindexedFgb = path.join(tmpDir, "global-assets-wo-index.fgb");
         fs.writeFileSync(unindexedFgb, fgbSerialize(geoJsonAll));

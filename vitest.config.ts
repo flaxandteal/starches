@@ -32,7 +32,7 @@ export default defineConfig({
           globals: true,
           environment: 'jsdom',
           setupFiles: ['./assets/__tests__/setup.ts'],
-          include: ['**/*.test.ts'],
+          include: ['**/*.test.ts', 'scripts/**/*.test.mjs'],
           exclude: [...exclude, '**/*.browser.test.ts']
         }
       },
