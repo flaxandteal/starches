@@ -20,14 +20,15 @@ How to measure:
 | P2 | **Benchmarks** for search, viewport filter and asset render (008) | Catch slow-downs in the hot paths | `npm run bench` + bench-compare | n/a | On `next`; **timing baseline must be re-recorded on CI** (recorded on a loaded laptop); bench-compare argument bug (063) |
 | P3 | **Unused 11 MB FGB no longer published** (`global-assets-wo-index.fgb`, task 011) | About 11 MB less in every site's output | Size of `docs/fgb/` after a build | n/a | Done |
 | P4 | **Config validated at build time, not in the browser** (017) | Avoids about 11.6 KB gzip of validator on every page; the browser gets a 1.5 KB normaliser instead | verify size table; `scripts/validate-site-config.mjs` | Old `data-config` / window routes still read, with a deprecation warning | Done |
-| P5 | **Manifest module** (015) | Paths come from the build manifest (`<slug>-manifest.json`). Adds 1.2–1.7 KB per bundle **and one request per page** (cached) | network panel: the manifest fetch | Falls back to today's hard-coded paths if there's no manifest | Done. **Watch the extra request** |
+| P5 | **Manifest module** (015) | Paths come from the build manifest (`<slug>-manifest.json`). Adds 1.2–1.7 KB per bundle **and one request per page** (cached) | network panel: the manifest fetch | Falls back to today's hard-coded paths if there's no manifest | Done. **Quartz test: fetched twice on the map page (one per bundle). Fix: 064** |
 | P6 | **graph-detail reads config without the manager** (018) | graph-detail +3.3 KB rather than +6 KB | verify size table | n/a | Done |
-| P7 | **`ids.json` replaces one-fetch-per-result after a search** (019, 030) | Up to 300 sequential fragment requests per search become one lazily loaded file. At Quartz scale that file is about **1.54 MB raw / 760 KB gzip** (random-data worst case), parsed in about 9 ms | network panel after the first search; bench | Falls back to per-result `data()` if `ids.json` is missing | Done, **with an open concern**: one big file. **Next: range requests (062)** |
+| P7 | **`ids.json` replaces one-fetch-per-result after a search** (019, 030) | Up to 300 sequential fragment requests per search become one lazily loaded file. At Quartz scale that file is about **1.54 MB raw / 760 KB gzip** (random-data worst case), parsed in about 9 ms | network panel after the first search; bench | Falls back to per-result `data()` if `ids.json` is missing | Done, but **only prev/next lookups were removed**. Quartz test: about 20+ fragment requests per search remain, because map markers still call `data()` per result (fix: 065). At Quartz public scale (1,798 records) `ids.json` is 158 KB raw / 74 KB gzip. **Next: range requests (062)** |
 | P8 | **Range-request lookups for `ids.json`** (062, planned) | Fetch only the byte ranges for the hashes a search needs, instead of the whole file | network panel: `206 Partial Content` requests and their bytes | Whole-file load (P7) as the fallback | Planned |
 | P9 | **Slim FGB option** (016) | FGB 8× smaller: Quartz about 10 MB → 1.2 MB, region read 1.65 MB → 0.2 MB, about 1.7× faster to read | ADR 0005 table; bench | Builder option `slimFgb`, **off by default** | Built, off. Becomes the default when markers draw from the FGB (section 3/4: 041/042) |
 | P10 | **Fragment loader** (016) | Card-by-hash without a search (replaces the broken `getDocByHash`) | bench; +781 B map / +598 B search | n/a | Done |
 | P11 | **Components bundle** (Lit + DOMPurify, 022/057) | about 28 KB gzip **when used**. Not on any live page yet | `buildUi` output size | Pages don't load it yet | Built, not wired in |
 | P12 | **Alizarin (4.2 MB WASM) off the search/map page** (draft 036, section 3) | The map page stops downloading Alizarin it only uses for slugs. **Likely the biggest single win** | verify size table (search bundle); network panel | n/a | Planned (section 3) |
+| P14 | **Search bundle grew to 185 KB gzip** (from 79 KB on Quartz's old Alizarin), because `next` uses Alizarin 2.0.0-alpha.130 and the search page bundles it for slugs (Quartz test copy) | Regression to remove | verify size table; network panel | n/a | **Open: 036 (Alizarin off the search page) fixes it. High priority** |
 | P13 | **FGB property columns** (live-site finding) | FlatGeobuf keeps only the columns present on the first feature, so `category` can vanish | Inspect a built FGB | n/a | Recorded in `LIVE-MAINTENANCE.md`; fix pending |
 
 ## Merged tasks (plain English)
@@ -62,6 +63,6 @@ How to measure:
 - **061** Asset-page config reads moved to a small module and tested (24 tests; +111 B asset bundle).
 
 ## Needs a person / not yet proven
-- No real site (Quartz, Catalina) has been run against `next` yet.
+- Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.
 - CI-only checks (benchmark workflow; Firefox/WebKit CSP checks) run once `next` is pushed.
 - 020/021 (Pagefind 1.5 fork release and upstream PR) are held for approval.

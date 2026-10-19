@@ -1,0 +1,12 @@
+# Migrating a site to the `next` line
+
+Site-side changes found by running a copy of Quartz against `next` (2026-10-19, `../test-sites/quartz-next/`). This is the input for section 13 (per-site cut-over). Nothing here has been applied to a real site repo.
+
+1. **Import the `/v3` module path** in the site's Hugo config, and drop the old `github.com/flaxandteal/<slug> v0.x` require from `go.mod`/`go.sum`. For local work against a checkout, use `hugo.work` (now works on `next`, after `81c7128` removed a v0 `retract`). Alternatively, use `HUGO_MODULE_REPLACEMENTS="github.com/flaxandteal/<slug>/v3 -> <absolute path>"`. A relative path resolves against `<site>/themes`.
+2. **Delete the site's shadow `assets/config.ts`** (Quartz has one), so the new config reader is used. Move its values into params as `<slug>_config:` (Quartz: `minSearchZoom` 4.75, `minSearchLength` 3, `maxMapPoints` 300, `showGeolocateControl` false, `changeMapLayerOnZoom` false, `timeToShowLoadingMs` 50, `allowSearchContext` true). The new defaults differ: `minSearchZoom` 10, `minSearchLength` 4.
+3. **Collapsed nodes:** Quartz's `nodeConfig` isn't read until task 069 lands. Until then, use `<slug>_config.asset.collapsedNodes`.
+4. **Themes that override product partials (QLD)** must include the config partial at the top of their `map.html`, `asset.html` and `asset-list.html`: `{{ partial (printf "%s/config.html" site.Data.brand.slug) . }}`. Their js.Build `params` (`blob_base_url`, `search_config`, `node_config`) are no longer read and can go.
+5. **Alizarin version comes from the site's `node_modules` first.** Hugo js.Build resolves `alizarin` from the site before the product package, so a site pinned to an old Alizarin silently builds the frontend with it. Install the version `next` uses (2.0.0-alpha.130, with `@alizarin/clm` and `@alizarin/filelist`). Note: `next`'s builder still uses alpha.120 while its frontend uses alpha.130.
+6. **Regenerate precompiled templates** with `next`'s builder (`precompileTemplates`).
+7. **Data:** run `next`'s builder ETL + index (the manifest, `ids.json` and output validation come with it). Quartz's local `prebuild/graphs.json` names "Heritage Place" while the local blob graph files are "Heritage Item"/"Heritage Asset" — the local prebuild is stale against blob storage.
+8. **Theme gaps on QLD:** no prev/next, related-resources or search-breadcrumb markup in its asset partial, so those features don't show on Quartz yet.
