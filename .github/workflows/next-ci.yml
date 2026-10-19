@@ -18,3 +18,90 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run verify
+
+  builder-plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ github.ref == 'refs/heads/next' && steps.m.outputs.full || steps.m.outputs.pr }}
+    steps:
+      - id: m
+        env:
+          PR: '[{"host":"ubuntu-latest","target":"x86_64-unknown-linux-gnu","build":"npm run build:native"}]'
+          FULL: >-
+            [{"host":"macos-latest","target":"x86_64-apple-darwin","build":"npm run build:native"},
+            {"host":"macos-latest","target":"aarch64-apple-darwin","build":"npm run build:native -- --target aarch64-apple-darwin"},
+            {"host":"ubuntu-latest","target":"x86_64-unknown-linux-gnu","build":"npm run build:native"},
+            {"host":"ubuntu-latest","target":"aarch64-unknown-linux-gnu","build":"npm run build:native -- --target aarch64-unknown-linux-gnu"},
+            {"host":"ubuntu-latest","target":"x86_64-unknown-linux-musl","build":"npm run build:native -- --target x86_64-unknown-linux-musl"},
+            {"host":"ubuntu-latest","target":"aarch64-unknown-linux-musl","build":"npm run build:native -- --target aarch64-unknown-linux-musl"},
+            {"host":"windows-latest","target":"x86_64-pc-windows-msvc","build":"npm run build:native"}]
+        run: |
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+          echo "full=$(echo $FULL | tr -d '\n')" >> "$GITHUB_OUTPUT"
+
+  builder-build:
+    needs: builder-plan
+    name: Build ${{ matrix.settings.target }}
+    runs-on: ${{ matrix.settings.host }}
+    strategy:
+      fail-fast: false
+      matrix:
+        settings: ${{ fromJSON(needs.builder-plan.outputs.matrix) }}
+    env:
+      DEBUG: 'napi:*'
+      MACOSX_DEPLOYMENT_TARGET: '10.13'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.settings.target }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            packages/builder/target/
+          key: ${{ matrix.settings.target }}-cargo-${{ hashFiles('packages/builder/Cargo.toml') }}
+      - name: Setup toolchain (Linux)
+        if: contains(matrix.settings.target, 'linux')
+        run: |
+          sudo apt-get update
+          if [[ "${{ matrix.settings.target }}" == *"musl"* ]]; then
+            sudo apt-get install -y musl-tools
+          fi
+          if [[ "${{ matrix.settings.target }}" == aarch64-unknown-linux-* ]]; then
+            sudo apt-get install -y gcc-aarch64-linux-gnu
+          fi
+      - run: npm ci
+      - name: Build
+        working-directory: packages/builder
+        run: ${{ matrix.settings.build }}
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-gnu-gcc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bindings-${{ matrix.settings.target }}
+          path: packages/builder/*.node
+          if-no-files-found: error
+
+  builder-test:
+    name: Test builder bindings
+    needs: builder-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: bindings-x86_64-unknown-linux-gnu
+          path: packages/builder
+      - run: ln -sf starches-builder.linux-x64-gnu.node packages/builder/starches-builder.node
+      - run: npm test -w @starches/builder
