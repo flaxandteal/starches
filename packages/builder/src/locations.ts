@@ -28,12 +28,13 @@ export function buildFeatureFilters(asset: Asset, registries: string[], designat
     return filters;
 }
 
-export async function getLocations(index: pagefind.PagefindIndex, assetMetadata: Asset[], includePrivate: boolean=false): Promise<[IndexEntry, Feature][]> {
+/** Pagefind hash of every indexed record, keyed by slug. */
+export async function catalogueHashes(index: pagefind.PagefindIndex): Promise<{[slug: string]: string}> {
     const catalogue = await index.getIndexCatalogue();
     if (!catalogue.entries) {
         throw Error((catalogue as any).errors || "No entries in catalogue");
     }
-    const hashes = catalogue.entries.reduce((agg: {[key: string]: string}, [hash, entry]: [string, string]) => {
+    return catalogue.entries.reduce((agg: {[key: string]: string}, [hash, entry]: [string, string]) => {
         const entryData = safeJsonParse<{ meta?: { slug?: string } }>(entry, `pagefind entry with hash ${hash}`);
         const slug = entryData.meta?.slug;
         if (slug) {
@@ -41,6 +42,10 @@ export async function getLocations(index: pagefind.PagefindIndex, assetMetadata:
         }
         return agg
     }, {});
+}
+
+export async function getLocations(index: pagefind.PagefindIndex, assetMetadata: Asset[], includePrivate: boolean=false): Promise<[IndexEntry, Feature][]> {
+    const hashes = await catalogueHashes(index);
     await assetFunctions.initialize();
     const publicModels = assetFunctions.getPermittedModels()
     return (await Promise.all(assetMetadata.map(async (asset: Asset) => {
@@ -90,7 +95,9 @@ export async function getLocations(index: pagefind.PagefindIndex, assetMetadata:
                       new IndexEntry(
                           loc,
                           hash,
-                          regcode
+                          regcode,
+                          asset.meta.resourceinstanceid ?? null,
+                          asset.meta.slug
                       ),
                       feature
                   ];

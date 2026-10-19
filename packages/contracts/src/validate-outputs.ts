@@ -25,6 +25,7 @@ const TODAY: BuildManifest = {
   formatVersion: 1,
   outputs: {
     text: { path: 'pagefind' },
+    ids: { path: 'ids.json' },
     spatial: { path: 'flatbush.bin', ids: 'flatbush.json' },
     features: { path: 'fgb/global-assets.fgb' },
     registerFeatures: { path: 'fgb/{registry}.fgb', index: 'fgb/index.json' },
@@ -49,6 +50,7 @@ const checkManifest = validator(manifestSchema);
 const checkFilters = validator(pagefindRecordSchema, 'filters');
 const checkMeta = validator(pagefindRecordSchema, 'meta');
 const checkFlatbushIds = validator(spatialSchema, 'flatbushIds');
+const checkIds = validator(spatialSchema, 'idsFile');
 const checkRegisterIndex = validator(spatialSchema, 'registerIndex');
 const checkFeatureProperties = validator(spatialSchema, 'globalFeatureProperties');
 
@@ -79,6 +81,22 @@ function isJsonObjectOrArray(text: string): boolean {
     return typeof JSON.parse(text) === 'object';
   } catch {
     return false;
+  }
+}
+
+type IdsEntry = [string, string | null, string, number];
+
+/** The first flatbush.json.length entries of ids.json must be the flatbush items, in order; later entries are unlocated records. */
+function checkIdsAgainstFlatbush(file: string, ids: IdsEntry[], flatbush: [string, number][], report: Report) {
+  const flatbushHashes = new Set(flatbush.map(([hash]) => hash));
+  for (let i = 0; i < flatbush.length; i++) {
+    const hash = ids[i]?.[0];
+    if (hash === flatbush[i][0]) continue;
+    const message = hash !== undefined && !flatbushHashes.has(hash)
+      ? `entry ${i} has hash ${hash}, which flatbush.json lacks`
+      : `entry ${i} is not flatbush.json item ${i}; located records must come first in flatbush order`;
+    report.errors.push({ file, message });
+    return;
   }
 }
 
@@ -223,11 +241,27 @@ export async function validateOutputs(dir: string): Promise<Report> {
 
   checkFragments(dir, outputs.text.path, report);
 
-  const idsFile = outputs.spatial?.ids;
-  if (idsFile && existsSync(join(dir, idsFile))) {
-    const ids = readJson(dir, idsFile, report);
-    const message = ids === undefined ? undefined : problems(checkFlatbushIds, ids);
-    if (message) report.errors.push({ file: idsFile, message });
+  const flatbushFile = outputs.spatial?.ids;
+  let flatbush: unknown;
+  if (flatbushFile && existsSync(join(dir, flatbushFile))) {
+    flatbush = readJson(dir, flatbushFile, report);
+    const message = flatbush === undefined ? undefined : problems(checkFlatbushIds, flatbush);
+    if (message) {
+      report.errors.push({ file: flatbushFile, message });
+      flatbush = undefined;
+    }
+  }
+
+  const idsPath = outputs.ids?.path;
+  const hasIds = idsPath && existsSync(join(dir, idsPath));
+  if (idsPath && hasIds) {
+    const ids = readJson(dir, idsPath, report);
+    const message = ids === undefined ? undefined : problems(checkIds, ids);
+    if (message) {
+      report.errors.push({ file: idsPath, message });
+    } else if (ids && flatbush) {
+      checkIdsAgainstFlatbush(idsPath, ids as IdsEntry[], flatbush as [string, number][], report);
+    }
   }
 
   const indexFile = outputs.registerFeatures?.index;
@@ -246,8 +280,8 @@ export async function validateOutputs(dir: string): Promise<Report> {
 
   if (outputs.features) await checkFeatures(dir, outputs.features.path, report);
 
-  if (outputs.spatial && !existsSync(join(dir, 'spatial/ids.json'))) {
-    report.warnings.push({ file: 'spatial/ids.json', message: 'no ids.json; the target layout keeps the id list there' });
+  if (outputs.spatial && !hasIds) {
+    report.warnings.push({ file: 'ids.json', message: 'no ids.json; the hash to id mapping is missing' });
   }
   return report;
 }

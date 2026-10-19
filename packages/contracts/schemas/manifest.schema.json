@@ -27,6 +27,7 @@
             "formatVersion": { "type": "integer" }
           }
         },
+        "ids": { "$ref": "#/$defs/output" },
         "features": { "$ref": "#/$defs/output" },
         "registerFeatures": {
           "type": "object",

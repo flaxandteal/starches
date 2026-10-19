@@ -41,6 +41,13 @@ describe("buildManifest", () => {
     expect(outputs.registerFeatures).toBeDefined();
   });
 
+  it("normal-mode manifest lists ids.json; FOR_ARCHES does not", () => {
+    const normal = buildManifest({ models, labels: {}, forArches: false });
+    expect(normal.outputs.ids).toEqual({ type: "ids", path: "ids.json", formatVersion: 1 });
+    expect(validateManifest(normal)).toEqual({ errors: [], warnings: [] });
+    expect(buildManifest({ models, labels: {}, forArches: true }).outputs.ids).toBeUndefined();
+  });
+
   it("FOR_ARCHES manifest has no spatial outputs", () => {
     const { outputs } = buildManifest({ models, labels: {}, forArches: true });
     expect(Object.keys(outputs).sort()).toEqual(

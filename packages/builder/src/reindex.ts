@@ -5,7 +5,8 @@ import { type FeatureCollection, type Feature } from "geojson";
 import { createWKRM, ResourceModelWrapper, staticTypes, graphManager, staticStore } from 'alizarin/inline';
 
 import { IndexEntry } from "./types";
-import { getLocations } from "./locations";
+import { catalogueHashes, getLocations } from "./locations";
+import { checkIdentities, idsEntries, writeIds } from "./ids";
 import { buildPagefind } from "./pagefind";
 import { buildFlatbush } from "./flatbush";
 import { Asset } from "./types";
@@ -579,7 +580,8 @@ export async function reindex(
     outputDir: string,
     includePrivate: boolean = false,
     minify: boolean=false,
-    strictOutputs: boolean=false
+    strictOutputs: boolean=false,
+    allowMissingIds: boolean=false
 ): Promise<void> {
     console.log(`Reindex mode: ${FOR_ARCHES ? 'FOR_ARCHES (chunked Arches-importable output)' : 'normal (pagefind + FlatGeoBuf)'}`);
 
@@ -593,31 +595,8 @@ export async function reindex(
         console.warn("No asset metadata was found");
     }
 
-    // 1b. Validate uniqueness of slugs and resource instance IDs
-    const slugsSeen = new Map<string, string>();  // slug -> resourceinstanceid (for error context)
-    const idsSeen = new Map<string, string>();    // resourceinstanceid -> slug (for error context)
-    const duplicates: string[] = [];
-
-    for (const asset of assetMetadata) {
-        const slug = asset.slug;
-        const id = asset.meta.resourceinstanceid;
-
-        if (slug && slugsSeen.has(slug)) {
-            duplicates.push(`Duplicate slug "${slug}": resources ${slugsSeen.get(slug)} and ${id}`);
-        } else if (slug) {
-            slugsSeen.set(slug, id);
-        }
-
-        if (id && idsSeen.has(id)) {
-            duplicates.push(`Duplicate resourceinstanceid "${id}": slugs ${idsSeen.get(id)} and ${slug}`);
-        } else if (id) {
-            idsSeen.set(id, slug);
-        }
-    }
-
-    if (duplicates.length > 0) {
-        throw new Error(`Uniqueness violations found:\n  ${duplicates.join('\n  ')}`);
-    }
+    await assetFunctions.initialize();
+    checkIdentities(assetMetadata, allowMissingIds || assetFunctions.config?.allowMissingIds === true);
 
     // 2. Load and prepare graphs
     const graphs = await loadGraphsFromDefinitions(definitionsDir, outputDir);
@@ -652,6 +631,8 @@ export async function reindex(
         checkMissingBranches(branches, branchesFound);
     } else {
         await generateFlatGeoBuf(outputDir, locations);
+        const hashes = assetMetadata.length > 0 ? await catalogueHashes(index) : {};
+        await writeIds(outputDir, idsEntries(locations, assetMetadata, hashes));
     }
 
     // 8. Write the manifest and check our own output against it
@@ -661,6 +642,7 @@ export async function reindex(
         graphSettings: assetFunctions.config?.graphSettings,
         forArches: FOR_ARCHES,
         hasLocations: locations.length > 0,
+        hasIds: !FOR_ARCHES,
     }));
     const report = await validateOutputs(outputDir);
     for (const { file, message } of report.warnings) console.warn(`output warning: ${file}: ${message}`);

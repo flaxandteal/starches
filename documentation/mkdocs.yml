@@ -41,6 +41,7 @@ nav:
       - Configuration: configuration.md
       - Templates: templates.md
       - Build manifest: reference-manifest.md
+      - Stable IDs: reference-stable-ids.md
       - Config schema: reference-config-schema.md
   - Explanation:
       - Architecture: architecture.md

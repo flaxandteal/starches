@@ -5,7 +5,7 @@ import { etl } from "../etl.ts";
 import { precompileTemplates } from "../precompile-templates.ts";
 import { buildRosMadairIndex } from "../ros-madair.ts";
 
-export async function cli_index(definitions: string, preIndexDirectory: string, site: string, includePrivate: boolean, minify: boolean, strictOutputs: boolean = false) {
+export async function cli_index(definitions: string, preIndexDirectory: string, site: string, includePrivate: boolean, minify: boolean, strictOutputs: boolean = false, allowMissingIds: boolean = false) {
   const preIndexFiles: string[] = [];
 
   const walk = async (dir: string): Promise<void> => {
@@ -25,7 +25,7 @@ export async function cli_index(definitions: string, preIndexDirectory: string, 
   };
 
   await walk(preIndexDirectory);
-  return reindex(preIndexFiles, definitions, site, includePrivate, minify, strictOutputs);
+  return reindex(preIndexFiles, definitions, site, includePrivate, minify, strictOutputs, allowMissingIds);
 }
 
 export async function cli_etl(resourceFile: string, resourcePrefix: string | undefined, includePrivate: boolean, useTui: boolean = false, lazy: boolean = false, summary: boolean = false, verbose: boolean = false, minify: boolean = false, buildRosMadair: boolean = false, rosMadairBin: string = "build_from_prebuild", rosMadairOutput: string = "docs/static/ros-madair") {

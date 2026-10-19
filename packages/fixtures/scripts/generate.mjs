@@ -112,6 +112,7 @@ async function generate(out) {
     indexTemplates: { _unknown: "_unknown-index.md" },
     graphSettings: { [place.graph.graphid]: { indexTemplate: "place-index.md" } },
     paths: { location: ".geometry.geometry_feature", geometry: ".geometry.geometry_feature" },
+    allowMissingIds: true,
     sources: [
       { resources: "prebuild/business_data/place-public.json", public: true, slugPrefix: "PL_", searchFor: [place.graph.graphid] },
       { resources: "prebuild/business_data/place-private.json", public: false, slugPrefix: "PX_", searchFor: [place.graph.graphid] },

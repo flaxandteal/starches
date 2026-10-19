@@ -11,6 +11,7 @@
     "location": ".geometry.geometry_feature",
     "geometry": ".geometry.geometry_feature"
   },
+  "allowMissingIds": true,
   "sources": [
     {
       "resources": "prebuild/business_data/place-public.json",

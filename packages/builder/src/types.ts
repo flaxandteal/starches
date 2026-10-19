@@ -91,6 +91,8 @@ interface PrebuildConfiguration {
   /** Business data files to preload as summaries for resource-instance name resolution */
   referenceSources?: string[]
   maxGeometryStringLength?: number
+  /** Index records that have no resourceinstanceid instead of failing the build. */
+  allowMissingIds?: boolean
   [key: string]: any
 }
 
@@ -98,11 +100,15 @@ class IndexEntry {
   loc: Array<number>
   hash: string
   regcode: number
+  id: string | null
+  slug: string
 
-  constructor(loc: Array<number>, hash: string, regcode: number) {
+  constructor(loc: Array<number>, hash: string, regcode: number, id: string | null, slug: string) {
     this.loc = loc;
     this.hash = hash;
     this.regcode = regcode;
+    this.id = id;
+    this.slug = slug;
   }
 };
 

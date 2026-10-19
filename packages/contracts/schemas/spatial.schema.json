@@ -14,6 +14,16 @@
         "maxItems": 2
       }
     },
+    "idsFile": {
+      "type": "array",
+      "description": "[hash, resourceinstanceid or null, slug, regcode] for every indexed record. The first entries are the located records in flatbush.bin item order. The hash is valid within one build only.",
+      "items": {
+        "type": "array",
+        "items": [{ "type": "string" }, { "type": ["string", "null"] }, { "type": "string" }, { "type": "integer" }],
+        "minItems": 4,
+        "maxItems": 4
+      }
+    },
     "registerIndex": {
       "type": "object",
       "description": "Register slug to register code.",

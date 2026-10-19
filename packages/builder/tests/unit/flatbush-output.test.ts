@@ -21,7 +21,7 @@ describe("buildFlatbush", () => {
       properties: { a: "b" },
       geometry: { type: "Point" as const, coordinates: [1, 2] },
     };
-    await buildFlatbush([[new IndexEntry([1, 2], "hash1", 1), feature]], outputDir);
+    await buildFlatbush([[new IndexEntry([1, 2], "hash1", 1, "id1", "slug1"), feature]], outputDir);
 
     expect(reindexFgb).toHaveBeenCalledTimes(1);
     const unindexedPath = reindexFgb.mock.calls[0][0];

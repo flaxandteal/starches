@@ -15,10 +15,11 @@ interface ManifestInput {
   graphSettings?: GraphSettings
   forArches: boolean
   hasLocations?: boolean
+  hasIds?: boolean
 }
 
 /** Describes today's output layout, listing only the outputs this run actually wrote. */
-export function buildManifest({ models, labels, graphSettings, forArches, hasLocations = true }: ManifestInput): BuildManifest {
+export function buildManifest({ models, labels, graphSettings, forArches, hasLocations = true, hasIds = !forArches }: ManifestInput): BuildManifest {
   const outputs: BuildManifest["outputs"] = {
     text: { path: "pagefind" },
     records: { path: "definitions/business_data/{slug}.json" },
@@ -28,6 +29,9 @@ export function buildManifest({ models, labels, graphSettings, forArches, hasLoc
   };
   if (Object.keys(labels).length > 0) {
     outputs.filterLabels = { path: "pagefind/filter-labels.json" };
+  }
+  if (hasIds) {
+    outputs.ids = { type: "ids", path: "ids.json", formatVersion: 1 };
   }
   if (!forArches) {
     if (hasLocations) {
