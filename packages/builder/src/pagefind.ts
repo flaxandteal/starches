@@ -7,6 +7,7 @@ import { DEFAULT_LANGUAGE } from "./config";
 import { safeJsonParse, safeJsonParseFile } from './safe-utils';
 import type { PrebuildConfiguration } from './types';
 import { assetFunctions } from "./assets";
+import { searchDefinitionFor } from "./search-definition";
 
 export async function buildPagefind(files: string[] | null, publicFolder: string, includePrivate: boolean = false) {
     const config = await safeJsonParseFile<PrebuildConfiguration>("prebuild/prebuild.json");
@@ -57,7 +58,10 @@ export async function buildPagefind(files: string[] | null, publicFolder: string
 
         // Resolve filters: graphSettings replaces top-level for this graph
         let resolvedFilters: {name: string}[];
-        if (gs?.filters) {
+        const searchDef = graphId ? await searchDefinitionFor(graphId) : null;
+        if (searchDef?.filters) {
+            resolvedFilters = Object.keys(searchDef.filters).map((name) => ({ name }));
+        } else if (gs?.filters) {
             resolvedFilters = gs.filters;
         } else if (config?.filters && Array.isArray(config.filters)) {
             resolvedFilters = config.filters;

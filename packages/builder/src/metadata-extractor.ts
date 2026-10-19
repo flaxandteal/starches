@@ -5,6 +5,7 @@ import type { PrebuildConfiguration, FilterConfig, FileConfig } from "./types";
 import type { SlugGenerator } from "./slug-generator";
 import { TemplateManager } from './templates';
 import type { WarningCollector } from './warning-collector';
+import { applySearchDefinition, searchDefinitionFor } from './search-definition';
 
 /** Recursively convert Maps (from serde_wasm_bindgen) to plain objects. */
 export function mapsToObjects(val: unknown): unknown {
@@ -166,6 +167,7 @@ export class MetadataExtractor {
     const modelType = asset.__.wkrm.modelClassName;
     const graphId = asset.__.wkrm.graphId;
     const gc = this.resolveGraphConfig(graphId, modelType);
+    const searchDef = await searchDefinitionFor(graphId);
 
     let displayName: string = "(unknown)"; // TODO: translate
     if (await asset.$?.getName) {
@@ -174,7 +176,7 @@ export class MetadataExtractor {
 
     const wasmWrapper = asset.$.wasmWrapper;
 
-    const geometryPath = gc.paths["geometry"] ?? DEFAULT_PREBUILD_PATHS.geometry;
+    const geometryPath = searchDef?.geometryPath ?? gc.paths["geometry"] ?? DEFAULT_PREBUILD_PATHS.geometry;
     let geometry: Record<string, any> | null = null;
     try {
       const geoList = resolveIndexedPath(wasmWrapper, geometryPath);
@@ -185,7 +187,7 @@ export class MetadataExtractor {
       this.warningCollector?.debug("geometry path not found", `${displayName}: geometry path '${geometryPath}' not found: ${e}`);
     }
 
-    const locationPath = gc.paths["location"] ?? DEFAULT_PREBUILD_PATHS.location;
+    const locationPath = searchDef?.locationPath ?? gc.paths["location"] ?? DEFAULT_PREBUILD_PATHS.location;
     let location: Record<string, any> | null = null;
     try {
       const locList = resolveIndexedPath(wasmWrapper, locationPath);
@@ -263,40 +265,49 @@ export class MetadataExtractor {
     );
     meta.meta["registries"] = "[]";
 
-    const template = this.templateManager.getTemplateForGraph(graphId, modelType);
-    if (!template) {
-      throw Error(`No template found for graph ${graphId} (${modelType})`);
-    }
-    // Use displayAsset for templates if provided (has display-friendly strings),
-    // otherwise fall back to staticAsset
-    const templateData = displayAsset ?? staticAsset;
-
-    const md = await template({ type: modelType, title: meta.meta.title, ha: templateData }, {
-      allowProtoPropertiesByDefault: true,
-      allowProtoMethodsByDefault: true,
-    });
-    const [indexOnly, description] = md.split('$$$');
-    const plaintext = (await new Marked({ gfm: true })
-      .use(markedPlaintify())
-      .parse(indexOnly))
-      .replace("\n", " ");
-    if (gc.indexCharactersWarnOnly) {
-      if (plaintext.length > gc.indexCharacters) {
-        console.warn(`${slug}: ${displayName} has > ${gc.indexCharacters} characters - length ${plaintext.length}`);
+    const applied = searchDef ? await applySearchDefinition(asset, searchDef) : undefined;
+    let plaintext = applied?.content;
+    let rawContent: string | undefined;
+    if (!searchDef?.index || !searchDef.card) {
+      const template = this.templateManager.getTemplateForGraph(graphId, modelType);
+      if (!template) {
+        throw Error(`No template found for graph ${graphId} (${modelType})`);
       }
-      meta.content = plaintext;
-    } else {
-      meta.content = plaintext.substring(0, gc.indexCharacters);
+      // Use displayAsset for templates if provided (has display-friendly strings),
+      // otherwise fall back to staticAsset
+      const templateData = displayAsset ?? staticAsset;
+
+      const md = await template({ type: modelType, title: meta.meta.title, ha: templateData }, {
+        allowProtoPropertiesByDefault: true,
+        allowProtoMethodsByDefault: true,
+      });
+      const [indexOnly, description] = md.split('$$$');
+      plaintext ??= (await new Marked({ gfm: true })
+        .use(markedPlaintify())
+        .parse(indexOnly))
+        .replace("\n", " ");
+      rawContent = description || md;
     }
-    if (description) {
-      meta.meta.rawContent = description;
+    if (applied && searchDef?.card) {
+      const { rawContent: excerpt, ...card } = applied.meta;
+      rawContent = excerpt;
+      Object.assign(meta.meta, card);
+    }
+    if (gc.indexCharactersWarnOnly) {
+      if (plaintext!.length > gc.indexCharacters) {
+        console.warn(`${slug}: ${displayName} has > ${gc.indexCharacters} characters - length ${plaintext!.length}`);
+      }
+      meta.content = plaintext!;
     } else {
-      meta.meta.rawContent = md;
+      meta.content = plaintext!.substring(0, gc.indexCharacters);
+    }
+    if (rawContent !== undefined) {
+      meta.meta.rawContent = rawContent;
     }
     meta.meta.resourceinstanceid = asset.$.resource.resourceinstance.resourceinstanceid;
 
     // Extract configured filters from node data
-    for (const filterConfig of gc.filters) {
+    for (const filterConfig of searchDef?.filters ? [] : gc.filters) {
       let rawValue: any;
       if (filterConfig.dynamic) {
         // Dynamic filters use Rust path resolution for the graph portion,
@@ -373,8 +384,11 @@ export class MetadataExtractor {
       meta.meta[filterConfig.name] = JSON.stringify(filterValue);
     }
 
+    Object.assign(meta.meta, applied?.filters);
+
     // Thumbnail extraction via Rust path resolution
-    for (const thumbConfig of gc.thumbnail) {
+    const thumbnails = searchDef?.thumbnail ? [{ graph: modelType, ...searchDef.thumbnail }] : gc.thumbnail;
+    for (const thumbConfig of thumbnails) {
       try {
         // Try thumbnail variant first, then fall back to the main file-list node
         let thumbList;

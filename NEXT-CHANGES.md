@@ -60,6 +60,7 @@ How to measure:
 - **026** Starter page templates generated from a graph, and a converter from the old Handlebars templates (converts what it can, leaves marked TODOs with a report).
 - **072** Test data stores concept value IDs, as real Arches data does, so concept fields resolve to labels.
 - **025** Page-template renderer: turns a plan into plain data (sections, groups, rows, values), matching today's render on 310 values across 35 test records (P16).
+- **027** Search definition: an optional `search/<model>.yaml` per model sets what is indexed, card fields, filters and thumbnail by field alias; anything it leaves out falls back to today's `prebuild.json` settings. Search weights are checked but not applied until Pagefind 1.5 (021).
 - **029** Golden-output tests for the builder.
 - **030** Search and navigation store stable IDs; prev/next slug bug fixed (P7).
 - **031** Check that packages stay splittable.
