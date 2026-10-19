@@ -29,6 +29,7 @@ How to measure:
 | P11 | **Components bundle** (Lit + DOMPurify, 022/057) | about 28 KB gzip **when used**. Not on any live page yet | `buildUi` output size | Pages don't load it yet | Built, not wired in |
 | P12 | **Alizarin (4.2 MB WASM) off the search/map page** (draft 036, section 3) | The map page stops downloading Alizarin it only uses for slugs. **Likely the biggest single win** | verify size table (search bundle); network panel | n/a | Planned (section 3) |
 | P14 | **Search bundle grew to 185 KB gzip** (from 79 KB on Quartz's old Alizarin), because `next` uses Alizarin 2.0.0-alpha.130 and the search page bundles it for slugs (Quartz test copy) | Regression to remove | verify size table; network panel | n/a | **Open: 036 (Alizarin off the search page) fixes it. High priority** |
+| P15 | **Basemap presets resolved in the map bundle** (060) | A zero-config site gets a working OpenFreeMap map instead of a blank one. +744 B on the map bundle; one style fetch to `tiles.openfreemap.org` plus its tiles | verify size table; network panel | List full basemap objects in config to avoid presets | Done. **Check the site's CSP allows `tiles.openfreemap.org`** |
 | P13 | **FGB property columns** (live-site finding) | FlatGeobuf keeps only the columns present on the first feature, so `category` can vanish | Inspect a built FGB | n/a | Recorded in `LIVE-MAINTENANCE.md`; fix pending |
 
 ## Merged tasks (plain English)
@@ -60,6 +61,7 @@ How to measure:
 - **032** Malformed search URLs no longer break search.
 - **055** Fixtures run through the builder unpatched.
 - **057** ui-build: per-site component overrides (P11).
+- **060** Basemap preset names (osm, openfreemap-*) expand in the map; a site with no map config gets a working default map.
 - **061** Asset-page config reads moved to a small module and tested (24 tests; +111 B asset bundle).
 
 ## Needs a person / not yet proven

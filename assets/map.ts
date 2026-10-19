@@ -10,7 +10,7 @@ import {
   BasemapLoadResult,
   getBasemapLoader,
   loadOverlay,
-  substituteApiKeys
+  resolveMapConfig,
 } from './map-config';
 import {
   BasemapSwitchControl,
@@ -38,13 +38,6 @@ const cssNum = (name: string, fallback: number): number => {
   const v = _rootStyle.getPropertyValue(name).trim();
   return v ? parseFloat(v) : fallback;
 };
-
-// The default basemap preset is a list of names, not definitions, and nothing resolves presets yet.
-function readMapConfig(config: Awaited<ReturnType<typeof getConfig>>): MapConfig | undefined {
-  const raw = config.map;
-  if (typeof raw?.basemaps?.[0] !== 'object') return undefined;
-  return substituteApiKeys(raw, raw.apiKeys || {});
-}
 
 // Load the map dialog template
 const mapDialogTemplatePromise = loadTemplate('/templates/map-dialog-template.html');
@@ -573,7 +566,7 @@ class MapManager implements IMapManager {
       layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#f0f0f0' } }]
     };
 
-    const pitch = readMapConfig(await getConfig())?.pitch || 0;
+    const pitch = resolveMapConfig((await getConfig()).map).pitch || 0;
     const map: TargetingMap = new MLMap(updateOptions({
       style: fallbackStyle,
       pitch,
@@ -604,43 +597,39 @@ class MapManager implements IMapManager {
 
   async onMapLoad(map: TargetingMap, resolve: (map: TargetingMap) => void, defaultCenter: [number, number], defaultZoom: number, bounds?: [number, number, number, number]) {
     const config = await getConfig();
-    const mapConfig = readMapConfig(config);
+    const mapConfig = resolveMapConfig(config.map);
     const iconConfig = buildIconConfig(config.map?.icons);
     // Load basemaps and overlays from config
     let basemapResults: BasemapLoadResult[] = [];
     let overlayLayerMap = new Map<string, string>();
 
-    if (mapConfig) {
-      // Load basemaps - don't pass insertBefore so they go on top of the background layer
-      // (passing 'background' as insertBefore would put raster basemaps BELOW the background)
-      basemapResults = await loadBasemapsFromConfig(map, mapConfig);
+    // Load basemaps - don't pass insertBefore so they go on top of the background layer
+    // (passing 'background' as insertBefore would put raster basemaps BELOW the background)
+    basemapResults = await loadBasemapsFromConfig(map, mapConfig);
 
-      // Load overlays
-      overlayLayerMap = await loadOverlaysFromConfig(map, mapConfig);
+    // Load overlays
+    overlayLayerMap = await loadOverlaysFromConfig(map, mapConfig);
 
-      // Create basemap switcher control if we have basemaps
-      if (mapConfig.basemaps.length > 0) {
-        const defaultBasemap = mapConfig.defaultBasemap || mapConfig.basemaps[0]?.id || 'vector';
-        const basemapControl = new BasemapSwitchControl(
-          basemapOptionsFromConfig(mapConfig.basemaps),
-          defaultBasemap
-        );
-        basemapControl.registerBasemapResults(basemapResults);
-        map.addControl(basemapControl, 'top-left');
-      }
+    // Create basemap switcher control if we have basemaps
+    if (mapConfig.basemaps.length > 0) {
+      const defaultBasemap = mapConfig.defaultBasemap || mapConfig.basemaps[0]?.id || 'vector';
+      const basemapControl = new BasemapSwitchControl(
+        basemapOptionsFromConfig(mapConfig.basemaps),
+        defaultBasemap
+      );
+      basemapControl.registerBasemapResults(basemapResults);
+      map.addControl(basemapControl, 'top-left');
+    }
 
-      // Create overlay toggle control if we have overlays
-      if (mapConfig.overlays && mapConfig.overlays.length > 0) {
-        const overlayOptions: OverlayControlOption[] = mapConfig.overlays.map(o => ({
-          id: o.id,
-          layerId: overlayLayerMap.get(o.id) || `${o.id}-layer`,
-          label: o.label,
-          visible: o.visible
-        }));
-        map.addControl(new OverlayToggleControl(overlayOptions), 'top-left');
-      }
-    } else {
-      console.warn('No map_config found in params - map will have no basemaps or overlays');
+    // Create overlay toggle control if we have overlays
+    if (mapConfig.overlays && mapConfig.overlays.length > 0) {
+      const overlayOptions: OverlayControlOption[] = mapConfig.overlays.map(o => ({
+        id: o.id,
+        layerId: overlayLayerMap.get(o.id) || `${o.id}-layer`,
+        label: o.label,
+        visible: o.visible
+      }));
+      map.addControl(new OverlayToggleControl(overlayOptions), 'top-left');
     }
 
     const fg: FeatureCollection = {

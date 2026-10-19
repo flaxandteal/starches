@@ -1,4 +1,6 @@
 import { Map as MLMap } from 'maplibre-gl';
+import { debugWarn } from './debug';
+import { basemapPresets, defaultBasemapPreset } from './generated/basemap-presets.js';
 
 // Basemap configuration types
 export interface RasterBasemapConfig {
@@ -234,6 +236,24 @@ export function substituteApiKeys(config: MapConfig, keys: Record<string, string
     basemaps: config.basemaps.map(b => ({ ...b, config: subConfig(b.config) })),
     overlays: config.overlays?.map(o => ({ ...o, config: subConfig(o.config) })),
   };
+}
+
+// Turns the site's map config into a MapConfig, expanding preset names; a missing config gets the default preset.
+export function resolveMapConfig(raw: any): MapConfig {
+  const entries: any[] = raw?.basemaps?.length ? raw.basemaps : [defaultBasemapPreset];
+  const basemaps: BasemapDefinition[] = [];
+  for (const entry of entries) {
+    if (typeof entry !== 'string') {
+      basemaps.push(entry);
+    } else if (basemapPresets[entry]) {
+      basemaps.push(basemapPresets[entry]);
+    } else {
+      debugWarn(`map: unknown basemap preset "${entry}"`);
+    }
+  }
+  if (basemaps.length === 0) basemaps.push(basemapPresets[defaultBasemapPreset]);
+  const resolved = { defaultBasemap: raw?.defaultBasemap, overlays: raw?.overlays, pitch: raw?.pitch, basemaps };
+  return substituteApiKeys(resolved as MapConfig, raw?.apiKeys || {});
 }
 
 // Register the built-in raster loader

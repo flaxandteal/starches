@@ -1,9 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const debugWarn = vi.fn();
+vi.mock('../debug', () => ({ debugWarn: (...args: any[]) => debugWarn(...args), debug: () => {}, debugError: () => {}, isDebug: true }));
 
 vi.mock('maplibre-gl', () => ({ Map: class {}, Marker: class {} }));
 
-import { substituteApiKeys, type MapConfig } from '../map-config';
+import { resolveMapConfig, substituteApiKeys, type MapConfig } from '../map-config';
 import { buildIconConfig } from '../map-icons';
+import { basemapPresets } from '../generated/basemap-presets.js';
 
 const keys = { key: 'SECRET', other: 'OTHER' };
 
@@ -64,4 +72,59 @@ describe('buildIconConfig', () => {
     expect(config.categories.Extra.icon).toBe('extra');
     expect(Object.keys(config.categories).length).toBe(Object.keys(builtIn).length + 1);
   });
+});
+
+describe('resolveMapConfig', () => {
+  const liberty = basemapPresets['openfreemap-liberty'];
+  const ids = (c: MapConfig) => c.basemaps.map(b => b.id);
+
+  it('gives a zero-config site the openfreemap-liberty basemap with attribution', () => {
+    const out = resolveMapConfig(undefined);
+    expect(out.basemaps).toEqual([liberty]);
+    expect(liberty.config.attribution).toBeTruthy();
+  });
+
+  it('expands preset names in order', () => {
+    const out = resolveMapConfig({ basemaps: ['osm', 'openfreemap-bright'] });
+    expect(out.basemaps).toEqual([basemapPresets.osm, basemapPresets['openfreemap-bright']]);
+    expect(out.basemaps[0].config.attribution).toBeTruthy();
+    expect(out.basemaps[1].config.attribution).toBeTruthy();
+  });
+
+  it('warns once on an unknown name and skips it; falls back to the default when nothing is left', () => {
+    debugWarn.mockClear();
+    expect(ids(resolveMapConfig({ basemaps: ['nope', 'osm'] }))).toEqual(['osm']);
+    expect(debugWarn).toHaveBeenCalledTimes(1);
+    expect(debugWarn.mock.calls[0][0]).toContain('nope');
+    expect(resolveMapConfig({ basemaps: ['nope'] }).basemaps).toEqual([liberty]);
+  });
+
+  it('keeps the order of names mixed with full objects, leaving objects unchanged', () => {
+    const custom = { id: 'mine', label: 'Mine', config: { type: 'raster', tiles: 'https://t/{z}' } };
+    const out = resolveMapConfig({ basemaps: ['osm', custom, 'openfreemap-bright'] });
+    expect(ids(out)).toEqual(['osm', 'mine', 'openfreemap-bright']);
+    expect(out.basemaps[1]).toEqual(custom);
+  });
+
+  it('keeps overlays and pitch when only those are set', () => {
+    const overlay = { id: 'o', label: 'O', config: { type: 'raster', tiles: 'https://o/{z}' } };
+    const out = resolveMapConfig({ overlays: [overlay], pitch: 30, basemaps: ['openfreemap-liberty'] });
+    expect(out.overlays).toEqual([overlay]);
+    expect(out.pitch).toBe(30);
+    expect(out.basemaps).toEqual([liberty]);
+  });
+
+  it('still substitutes apiKeys in a full-object basemap', () => {
+    const raw = { apiKeys: keys, basemaps: [{ id: 'b', label: 'B', config: { type: 'arcgis-vector', url: 'https://x/{key}/v' } }] };
+    expect(resolveMapConfig(raw).basemaps[0].config).toMatchObject({ url: 'https://x/SECRET/v' });
+  });
+});
+
+describe('generated basemap presets', () => {
+  it('regenerating gives no diff', () => {
+    const root = resolve(__dirname, '../..');
+    const out = join(mkdtempSync(join(tmpdir(), 'basemap-presets-')), 'basemap-presets.js');
+    execFileSync('node', ['packages/contracts/scripts/bundle-basemap-presets.mjs', out], { cwd: root });
+    expect(readFileSync(out, 'utf8')).toBe(readFileSync(join(root, 'assets/generated/basemap-presets.js'), 'utf8'));
+  }, 60000);
 });
