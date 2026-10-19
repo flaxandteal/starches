@@ -55,7 +55,10 @@ export function flatbushIds(siteDir: string) {
   const index = Flatbush.from(new Uint8Array(fs.readFileSync(path.join(siteDir, "flatbush.bin"))).buffer);
   return {
     count: index.numItems,
-    ids: entries.map(([hash, regcode]) => [fragments.get(hash)?.url ?? `UNKNOWN ${hash}`, regcode]),
+    // The builder writes these in a different order from run to run.
+    ids: entries
+      .map(([hash, regcode]) => [fragments.get(hash)?.url ?? `UNKNOWN ${hash}`, regcode] as [string, number])
+      .sort((a, b) => a[0].localeCompare(b[0])),
   };
 }
 
@@ -65,7 +68,11 @@ export function definitions(siteDir: string) {
   const files = listFiles(dir);
   const indexes: Record<string, any> = {};
   for (const file of files.filter((f) => path.basename(f).startsWith("_") && f.endsWith(".json"))) {
-    indexes[file] = readJson(path.join(dir, file));
+    const index = readJson(path.join(dir, file));
+    // Resource order also varies between runs.
+    index.business_data?.resources?.sort((a: any, b: any) =>
+      String(a.resourceinstance?.resourceinstanceid).localeCompare(String(b.resourceinstance?.resourceinstanceid)));
+    indexes[file] = index;
   }
   return { files, indexes };
 }
