@@ -14,6 +14,7 @@ import { registriesToRegcode } from "./utils";
 import { validateOutputs } from "@starches/contracts/node";
 import { buildManifest, writeManifest } from "./manifest";
 import { compilePagePlans } from "./page-plans";
+import { CARD_BUDGET_BYTES, cardSchema, meanCardBytes, searchDefinitionFor, type CardField } from "./search-definition";
 import { FOR_ARCHES, CHUNK_SIZE_CHARS } from "./config";
 import { safeJsonParseFile, safeJsonParseFileSync, safeJoinPath } from "./safe-utils";
 import { assetFunctions } from "./assets";
@@ -643,6 +644,20 @@ export async function reindex(
         await writeIds(outputDir, idsEntries(locations, assetMetadata, hashes));
     }
 
+    // 7b. Card schema per model, and a warning when its cards are heavy
+    const cards: {[graphId: string]: CardField[]} = {};
+    for (const [graphId, modelMeta] of Object.entries(allMeta.models)) {
+        const def = await searchDefinitionFor(graphId);
+        const graph = modelGraphs.map((g) => g.graph[0]).find((candidate) => candidate.graphid === graphId);
+        if (!def?.card || !graph) continue;
+        cards[graphId] = cardSchema(def, graph);
+        const records = assetMetadata.filter((asset) => asset.meta.graphid === graphId).map((asset) => asset.meta);
+        const mean = meanCardBytes(cards[graphId], records);
+        if (mean > CARD_BUDGET_BYTES) {
+            console.warn(`${(modelMeta as {name?: unknown}).name}: card values average ${Math.round(mean)} bytes per record, over the ${CARD_BUDGET_BYTES} byte budget`);
+        }
+    }
+
     // 8. Write the manifest and check our own output against it
     await writeManifest(outputDir, buildManifest({
         models: allMeta.models,
@@ -652,6 +667,7 @@ export async function reindex(
         hasLocations: locations.length > 0,
         hasIds: !FOR_ARCHES,
         pagePlans: pagePlans.written,
+        cards,
     }));
     const report = await validateOutputs(outputDir);
     for (const { file, message } of report.warnings) console.warn(`output warning: ${file}: ${message}`);

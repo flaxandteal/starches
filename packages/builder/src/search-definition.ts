@@ -241,6 +241,35 @@ export async function applySearchDefinition(resource: PlanResource, def: Resolve
   return applied;
 }
 
+export type CardField = { name: string; type: "text" | "date" | "link" | "markdown"; nullable: boolean };
+
+/** Over this mean size, in bytes of card values per record, the search index grows noticeably. */
+export const CARD_BUDGET_BYTES = 2048;
+
+/** The card keys of a definition with each one's type (`as` qualifier, markdown for excerpt) and whether its node is optional in the graph. */
+export function cardSchema(def: ResolvedSearchDefinition, graph: { nodes: { alias: string | null; isrequired?: boolean }[] }): CardField[] {
+  return Object.entries(def.card ?? {}).map(([name, rule]) => {
+    const node = graph.nodes.find((candidate) => candidate.alias === rule.field.alias);
+    return {
+      name,
+      type: name === "excerpt" ? "markdown" : (rule.as ?? "text"),
+      nullable: !node?.isrequired,
+    };
+  });
+}
+
+/** The mean UTF-8 length of a model's card values over its records, where each is the record's meta (excerpt is held as rawContent). */
+export function meanCardBytes(card: CardField[], records: Record<string, string | undefined>[]): number {
+  if (records.length === 0) return 0;
+  let total = 0;
+  for (const meta of records) {
+    for (const { name } of card) {
+      total += Buffer.byteLength(meta[name === "excerpt" ? "rawContent" : name] ?? "");
+    }
+  }
+  return total / records.length;
+}
+
 /** Forgets the cached definitions, for tests that change the files under one graph id. */
 export function resetSearchDefinitions() {
   byGraphId.clear();

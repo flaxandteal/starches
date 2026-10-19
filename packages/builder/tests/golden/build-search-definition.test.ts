@@ -32,11 +32,12 @@ function committedPlaceRecords(): Map<string, { content: string; filters: string
 
 describe("builder output with a search definition", () => {
   let records: any[];
+  let workDir: string;
 
   afterAll(removeWorkDirs);
 
   beforeAll(async () => {
-    const workDir = trackedWorkDir();
+    workDir = trackedWorkDir();
     const searchDir = path.join(workDir, brand.projectFolder, "search");
     fs.mkdirSync(searchDir, { recursive: true });
     fs.copyFileSync(path.join(here, "search-definition/place.yaml"), path.join(searchDir, "place.yaml"));
@@ -71,5 +72,12 @@ describe("builder output with a search definition", () => {
     expect(card.some((r) => r.street && r.suburb && r.rawContent)).toBe(true);
     expect(records.every((r) => !("excerpt" in r.meta))).toBe(true);
     expect(card).toMatchSnapshot();
+  });
+
+  it("the manifest lists the card schema, and records carry the card field", () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(workDir, "docs", brand.manifestFile), "utf8"));
+    expect(manifest.models[PLACE_ID].card).toMatchSnapshot();
+    expect(manifest.models[PLACE_ID].card.map((field: { name: string }) => field.name)).toContain("status");
+    expect(records.some((r) => r.meta.status)).toBe(true);
   });
 });

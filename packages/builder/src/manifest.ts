@@ -4,6 +4,7 @@ import path from "path";
 import { brand, type BuildManifest } from "@starches/contracts";
 
 import { REGISTRIES } from "./utils";
+import type { CardField } from "./search-definition";
 import pkg from "../package.json" with { type: "json" };
 
 type GraphSettings = {[graphId: string]: {template?: string, slugPrefixes?: string[]}};
@@ -18,10 +19,12 @@ interface ManifestInput {
   hasIds?: boolean
   /** Graph ids that have a compiled page plan. */
   pagePlans?: string[]
+  /** Card schema per graph id, for models whose search definition has a `card`. */
+  cards?: {[graphId: string]: CardField[]}
 }
 
 /** Describes today's output layout, listing only the outputs this run actually wrote. */
-export function buildManifest({ models, labels, graphSettings, forArches, hasLocations = true, hasIds = !forArches, pagePlans = [] }: ManifestInput): BuildManifest {
+export function buildManifest({ models, labels, graphSettings, forArches, hasLocations = true, hasIds = !forArches, pagePlans = [], cards = {} }: ManifestInput): BuildManifest {
   const outputs: BuildManifest["outputs"] = {
     text: { path: "pagefind" },
     records: { path: "definitions/business_data/{slug}.json" },
@@ -54,6 +57,7 @@ export function buildManifest({ models, labels, graphSettings, forArches, hasLoc
     if (template) manifestModels[graphId].template = template;
     if (slugPrefixes) manifestModels[graphId].slugPrefixes = slugPrefixes;
     if (pagePlans.includes(graphId)) manifestModels[graphId].pagePlan = true;
+    if (cards[graphId]) manifestModels[graphId].card = cards[graphId];
   }
 
   return {

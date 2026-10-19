@@ -214,3 +214,28 @@ exports[`builder output with a search definition card keys land in meta, and exc
   },
 ]
 `;
+
+exports[`builder output with a search definition the manifest lists the card schema, and records carry the card field 1`] = `
+[
+  {
+    "name": "excerpt",
+    "nullable": true,
+    "type": "markdown",
+  },
+  {
+    "name": "street",
+    "nullable": true,
+    "type": "text",
+  },
+  {
+    "name": "suburb",
+    "nullable": true,
+    "type": "text",
+  },
+  {
+    "name": "status",
+    "nullable": true,
+    "type": "text",
+  },
+]
+`;

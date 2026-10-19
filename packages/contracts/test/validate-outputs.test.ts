@@ -234,6 +234,21 @@ describe('page plans', () => {
   });
 });
 
+describe('card schema', () => {
+  const withCard = (card: unknown) =>
+    build((d) => write(d, brand.manifestFile, JSON.stringify({ ...manifest, models: { g1: { name: 'Place', card } } })));
+
+  it('a manifest with a card validates', async () => {
+    const dir = withCard([{ name: 'status', type: 'text', nullable: true }]);
+    expect((await validateOutputs(dir)).errors).toEqual([]);
+  });
+
+  it('a card field with a bad type is an error', async () => {
+    const dir = withCard([{ name: 'status', type: 'number', nullable: true }]);
+    expect(await errorFiles(dir)).toEqual([brand.manifestFile]);
+  });
+});
+
 describe('package entry points', () => {
   it('main entry has no runtime dependencies', () => {
     execFileSync('npx', ['tsc', '-p', 'tsconfig.json'], { cwd: packageRoot });

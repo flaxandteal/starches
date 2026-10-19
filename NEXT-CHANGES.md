@@ -68,6 +68,7 @@ How to measure:
 - **055** Fixtures run through the builder unpatched.
 - **056** Page templates in `pages/` are compiled at build time to one JSON plan per model (`page-plans/<graphid>.json`), listed in the manifest; template errors stop the build with file and line.
 - **057** ui-build: per-site component overrides (P11).
+- **058** Card fields: the manifest lists each model's card fields and types; a site's `result-card.html` override is checked at build time against them (unknown field names fail with a did-you-mean). Builder warns when a model's average card passes 2 KB.
 - **060** Basemap preset names (osm, openfreemap-*) expand in the map; a site with no map config gets a working default map.
 - **061** Asset-page config reads moved to a small module and tested (24 tests; +111 B asset bundle).
 

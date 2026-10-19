@@ -56,6 +56,15 @@ An `index` string with `{alias}` placeholders is a variant. The placeholders are
 
 A card key may not be one of `resourceinstanceid`, `graphid`, `title`, `slug`, `designations`, `scopes`, `registries`, `geometry`, `location`, `thumbnailUrl` or `thumbnailAltText`.
 
+## Card fields
+
+Each key under `card` becomes a field of the result card. The builder records them per model in the build manifest, under `models.<graphid>.card`, as a list of `{name, type, nullable}`:
+
+- `type` is the rule's `as` qualifier: `text` (the default), `date`, `link` or `markdown`. The `excerpt` key is always `markdown`.
+- `nullable` is `true` unless the field's node is required in the graph. A card with an empty value simply hides that field when the template uses `data-if` or `hide-empty`.
+
+Card values are stored in every search record, so keep them short. The builder warns when a model's card values average more than 2048 bytes (UTF-8) per record. It is a warning, not an error, and the limit is not configurable yet.
+
 ## Falling back to `prebuild.json`
 
 Each key falls back on its own. A key the definition sets replaces the `prebuild.json` value for that model, and every key it leaves out is read from `prebuild.json` as before:

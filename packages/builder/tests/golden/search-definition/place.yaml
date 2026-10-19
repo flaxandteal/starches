@@ -6,3 +6,4 @@ card:
   excerpt: description
   street: street
   suburb: suburb
+  status: classification_label

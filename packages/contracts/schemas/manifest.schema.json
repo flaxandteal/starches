@@ -78,7 +78,21 @@
           "name": { "type": "string" },
           "template": { "type": "string" },
           "slugPrefixes": { "type": "array", "items": { "type": "string" } },
-          "pagePlan": { "type": "boolean", "description": "True when the model has a compiled page plan at the pagePlans path." }
+          "pagePlan": { "type": "boolean", "description": "True when the model has a compiled page plan at the pagePlans path." },
+          "card": {
+            "type": "array",
+            "description": "The fields this model's search definition adds to each result card's meta.",
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "nullable"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "enum": ["text", "date", "link", "markdown"] },
+                "nullable": { "type": "boolean" }
+              }
+            }
+          }
         }
       }
     },

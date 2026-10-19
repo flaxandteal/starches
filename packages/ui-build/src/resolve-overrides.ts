@@ -63,3 +63,52 @@ export function overridesPlugin(overrides: FoundOverride[], resolveDir: string):
     },
   };
 }
+
+const FIXED_CARD_FIELDS = ['title', 'url', 'excerpt', 'thumbnailUrl', 'thumbnailAltText', 'slug', 'location'];
+const BOUND_FIELD = /data-(?:field|each|if)="([^"]*)"/g;
+
+function distance(a: string, b: string): number {
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const swap = a[i - 1] === b[j - 1] ? 0 : 1;
+      row[j] = Math.min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + swap);
+    }
+    previous = row;
+  }
+  return previous[b.length];
+}
+
+function closest(name: string, candidates: string[]): string | undefined {
+  const limit = Math.max(2, Math.floor(name.length / 3));
+  let best: string | undefined;
+  let bestDistance = limit + 1;
+  for (const candidate of candidates) {
+    const d = distance(name, candidate);
+    if (d < bestDistance) {
+      best = candidate;
+      bestDistance = d;
+    }
+  }
+  return best;
+}
+
+/** Throws when a `result-card.html` override binds a name that is neither a fixed card field nor in any model's card schema in the manifest. */
+export function checkCardFields(siteDir: string, overrides: FoundOverride[], manifestPath: string): void {
+  const html = overrides.find((o) => o.name === 'result-card')?.html;
+  if (html === undefined) return;
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { models?: Record<string, { card?: { name: string }[] }> };
+  const known = new Set(FIXED_CARD_FIELDS);
+  for (const model of Object.values(manifest.models ?? {})) {
+    for (const { name } of model.card ?? []) known.add(name);
+  }
+  const file = join(siteDir, brand.projectFolder, 'components', 'result-card.html');
+  for (const [, key] of html.matchAll(BOUND_FIELD)) {
+    // Inside a data-each the names belong to the item, so only the first segment of a path is checked.
+    const field = key.split('.')[0];
+    if (field === '' || known.has(field)) continue;
+    const near = closest(field, [...known]);
+    throw new Error(`${file}: "${field}" is not a card field${near ? `. Did you mean ${near}?` : ''} Known fields: ${[...known].join(', ')}`);
+  }
+}
