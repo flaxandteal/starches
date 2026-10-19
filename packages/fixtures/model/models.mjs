@@ -41,6 +41,8 @@ const PERSON_NODES = [
   [null, "person_role", "Person Role", "concept", "1", "Registers and Roles"],
 ];
 
+const REGISTRY_NODES = [[null, "registry_name", "Registry Name", "string", "1"]];
+
 // [collection, concept label, parent label]
 const COLLECTIONS = [
   ["Place Terms", "Primary"],
@@ -82,5 +84,6 @@ const collectionsCsv = ["collection_name,concept_label,parent_label,sort_order",
 export const MODELS = [
   { name: "Place", graph: graphCsv("Place"), nodes: nodesCsv(PLACE_NODES), collections: collectionsCsv },
   { name: "Person", graph: graphCsv("Person"), nodes: nodesCsv(PERSON_NODES), collections: collectionsCsv },
+  { name: "Registry", graph: graphCsv("Registry"), nodes: nodesCsv(REGISTRY_NODES), collections: collectionsCsv },
 ];
 export { csvRow };

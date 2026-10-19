@@ -1,11 +1,15 @@
 {
   "models": {
     "1878a189-d21a-5c1a-8eb1-e609b97abe70": {
-      "name": "Place.json",
+      "name": "Place",
       "resources": []
     },
     "91e13029-1637-5fbb-ac8a-2dd0c6502cc7": {
-      "name": "Person.json",
+      "name": "Person",
+      "resources": []
+    },
+    "c8a3b083-e953-5558-b7f3-641466c68534": {
+      "name": "Registry",
       "resources": []
     }
   }

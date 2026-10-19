@@ -13,44 +13,44 @@
         "tiles": [
           {
             "data": {
-              "ecf1420c-eb8a-50bf-8e97-3dd21532b82c": {
+              "1e7e5a58-6983-5b7e-8ecc-718b987c5e7b": "ebb62f3f-a0a1-5981-926a-38edaa3397bd",
+              "ec6bffbe-df73-50df-9efb-1eff3e91933a": {
                 "en": {
                   "direction": "ltr",
-                  "value": "Chapel class"
+                  "value": "Ashby Chapel"
                 }
               }
             },
-            "nodegroup_id": "d5ef1baf-8ef1-53ac-ac49-f38f67847dad",
+            "nodegroup_id": "985efe9d-183f-55fd-9736-46ccd5e6dd0e",
             "parenttile_id": null,
             "resourceinstance_id": "99c47256-bd4a-5235-8b53-ae792ca67708",
             "sortorder": 0,
-            "tileid": "737a07c4-b67e-5f33-8525-382331fc8d6f"
+            "tileid": "0be68d8c-c2ae-526e-9489-2e093675c7ae"
           },
           {
             "data": {
-              "02150463-ebb5-51a3-947f-ac5ca7b40d2c": {
-                "en": {
-                  "direction": "ltr",
-                  "value": "A chapel recorded for the Ashby area."
-                }
-              },
-              "e90f5526-0b14-581d-8c46-a958b4f8cafa": "191a99fa-fd16-557d-996b-2e7500ea3fa3"
+              "0027fee6-5b45-5177-93d3-c7b2f5368f4d": {
+                "features": [
+                  {
+                    "geometry": {
+                      "coordinates": [
+                        -27.938,
+                        12.012
+                      ],
+                      "type": "Point"
+                    },
+                    "properties": {},
+                    "type": "Feature"
+                  }
+                ],
+                "type": "FeatureCollection"
+              }
             },
-            "nodegroup_id": "dc45df1b-ad76-54c6-abb7-02e79b3b629c",
+            "nodegroup_id": "75305c4b-50e5-58bf-8cc3-65502e3b7e05",
             "parenttile_id": null,
             "resourceinstance_id": "99c47256-bd4a-5235-8b53-ae792ca67708",
             "sortorder": 0,
-            "tileid": "c5d72355-818e-5ccb-8f7e-cb429d4265b2"
-          },
-          {
-            "data": {
-              "80468870-acda-59ee-be3a-96051aeddd99": "1f567a5d-e819-506c-b1ae-5e2e23248276"
-            },
-            "nodegroup_id": "80468870-acda-59ee-be3a-96051aeddd99",
-            "parenttile_id": null,
-            "resourceinstance_id": "99c47256-bd4a-5235-8b53-ae792ca67708",
-            "sortorder": 0,
-            "tileid": "1b43ebf1-00a4-5d5e-9d47-607835bdab93"
+            "tileid": "2d3c7374-12cd-51f5-b3d8-cca7ca56869a"
           },
           {
             "data": {
@@ -87,44 +87,44 @@
           },
           {
             "data": {
-              "0027fee6-5b45-5177-93d3-c7b2f5368f4d": {
-                "features": [
-                  {
-                    "geometry": {
-                      "coordinates": [
-                        -27.938,
-                        12.012
-                      ],
-                      "type": "Point"
-                    },
-                    "properties": {},
-                    "type": "Feature"
-                  }
-                ],
-                "type": "FeatureCollection"
-              }
-            },
-            "nodegroup_id": "75305c4b-50e5-58bf-8cc3-65502e3b7e05",
-            "parenttile_id": null,
-            "resourceinstance_id": "99c47256-bd4a-5235-8b53-ae792ca67708",
-            "sortorder": 0,
-            "tileid": "2d3c7374-12cd-51f5-b3d8-cca7ca56869a"
-          },
-          {
-            "data": {
-              "1e7e5a58-6983-5b7e-8ecc-718b987c5e7b": "ebb62f3f-a0a1-5981-926a-38edaa3397bd",
-              "ec6bffbe-df73-50df-9efb-1eff3e91933a": {
+              "ecf1420c-eb8a-50bf-8e97-3dd21532b82c": {
                 "en": {
                   "direction": "ltr",
-                  "value": "Ashby Chapel"
+                  "value": "Chapel class"
                 }
               }
             },
-            "nodegroup_id": "985efe9d-183f-55fd-9736-46ccd5e6dd0e",
+            "nodegroup_id": "d5ef1baf-8ef1-53ac-ac49-f38f67847dad",
             "parenttile_id": null,
             "resourceinstance_id": "99c47256-bd4a-5235-8b53-ae792ca67708",
             "sortorder": 0,
-            "tileid": "0be68d8c-c2ae-526e-9489-2e093675c7ae"
+            "tileid": "737a07c4-b67e-5f33-8525-382331fc8d6f"
+          },
+          {
+            "data": {
+              "80468870-acda-59ee-be3a-96051aeddd99": "1f567a5d-e819-506c-b1ae-5e2e23248276"
+            },
+            "nodegroup_id": "80468870-acda-59ee-be3a-96051aeddd99",
+            "parenttile_id": null,
+            "resourceinstance_id": "99c47256-bd4a-5235-8b53-ae792ca67708",
+            "sortorder": 0,
+            "tileid": "1b43ebf1-00a4-5d5e-9d47-607835bdab93"
+          },
+          {
+            "data": {
+              "02150463-ebb5-51a3-947f-ac5ca7b40d2c": {
+                "en": {
+                  "direction": "ltr",
+                  "value": "A chapel recorded for the Ashby area."
+                }
+              },
+              "e90f5526-0b14-581d-8c46-a958b4f8cafa": "191a99fa-fd16-557d-996b-2e7500ea3fa3"
+            },
+            "nodegroup_id": "dc45df1b-ad76-54c6-abb7-02e79b3b629c",
+            "parenttile_id": null,
+            "resourceinstance_id": "99c47256-bd4a-5235-8b53-ae792ca67708",
+            "sortorder": 0,
+            "tileid": "c5d72355-818e-5ccb-8f7e-cb429d4265b2"
           },
           {
             "data": {
@@ -151,31 +151,6 @@
           "resourceinstanceid": "c6e33e5a-4001-57d7-9e1d-64b52da57207"
         },
         "tiles": [
-          {
-            "data": {
-              "0027fee6-5b45-5177-93d3-c7b2f5368f4d": {
-                "features": [
-                  {
-                    "geometry": {
-                      "coordinates": [
-                        -27.928,
-                        12.012
-                      ],
-                      "type": "Point"
-                    },
-                    "properties": {},
-                    "type": "Feature"
-                  }
-                ],
-                "type": "FeatureCollection"
-              }
-            },
-            "nodegroup_id": "75305c4b-50e5-58bf-8cc3-65502e3b7e05",
-            "parenttile_id": null,
-            "resourceinstance_id": "c6e33e5a-4001-57d7-9e1d-64b52da57207",
-            "sortorder": 0,
-            "tileid": "e74655eb-5f68-5c33-a442-817e486b2193"
-          },
           {
             "data": {
               "0f09414b-076f-5e90-8832-2c3fe5f5531b": {
@@ -211,30 +186,28 @@
           },
           {
             "data": {
-              "0e85489b-2cca-500a-9799-055db3b95e02": [
-                {
-                  "inverseOntologyProperty": "",
-                  "ontologyProperty": "",
-                  "resourceId": "08cb3725-ad63-54c8-83a9-24d4ee45d846",
-                  "resourceXresourceId": "90253d93-0af9-5037-935a-c9c1508bbebb"
-                }
-              ]
+              "0027fee6-5b45-5177-93d3-c7b2f5368f4d": {
+                "features": [
+                  {
+                    "geometry": {
+                      "coordinates": [
+                        -27.928,
+                        12.012
+                      ],
+                      "type": "Point"
+                    },
+                    "properties": {},
+                    "type": "Feature"
+                  }
+                ],
+                "type": "FeatureCollection"
+              }
             },
-            "nodegroup_id": "0e85489b-2cca-500a-9799-055db3b95e02",
+            "nodegroup_id": "75305c4b-50e5-58bf-8cc3-65502e3b7e05",
             "parenttile_id": null,
             "resourceinstance_id": "c6e33e5a-4001-57d7-9e1d-64b52da57207",
             "sortorder": 0,
-            "tileid": "d69e8a4c-f8be-5c64-bd1e-0dee6d05040a"
-          },
-          {
-            "data": {
-              "80468870-acda-59ee-be3a-96051aeddd99": "6223551c-e191-5143-bd53-174b369498a9"
-            },
-            "nodegroup_id": "80468870-acda-59ee-be3a-96051aeddd99",
-            "parenttile_id": null,
-            "resourceinstance_id": "c6e33e5a-4001-57d7-9e1d-64b52da57207",
-            "sortorder": 0,
-            "tileid": "9ca1f2eb-c503-5e43-acec-465227bdfee0"
+            "tileid": "e74655eb-5f68-5c33-a442-817e486b2193"
           },
           {
             "data": {
@@ -283,6 +256,33 @@
             "resourceinstance_id": "c6e33e5a-4001-57d7-9e1d-64b52da57207",
             "sortorder": 1,
             "tileid": "9c974d66-5a20-5aad-9155-6780dfa73ba6"
+          },
+          {
+            "data": {
+              "0e85489b-2cca-500a-9799-055db3b95e02": [
+                {
+                  "inverseOntologyProperty": "",
+                  "ontologyProperty": "",
+                  "resourceId": "08cb3725-ad63-54c8-83a9-24d4ee45d846",
+                  "resourceXresourceId": "90253d93-0af9-5037-935a-c9c1508bbebb"
+                }
+              ]
+            },
+            "nodegroup_id": "0e85489b-2cca-500a-9799-055db3b95e02",
+            "parenttile_id": null,
+            "resourceinstance_id": "c6e33e5a-4001-57d7-9e1d-64b52da57207",
+            "sortorder": 0,
+            "tileid": "d69e8a4c-f8be-5c64-bd1e-0dee6d05040a"
+          },
+          {
+            "data": {
+              "80468870-acda-59ee-be3a-96051aeddd99": "6223551c-e191-5143-bd53-174b369498a9"
+            },
+            "nodegroup_id": "80468870-acda-59ee-be3a-96051aeddd99",
+            "parenttile_id": null,
+            "resourceinstance_id": "c6e33e5a-4001-57d7-9e1d-64b52da57207",
+            "sortorder": 0,
+            "tileid": "9ca1f2eb-c503-5e43-acec-465227bdfee0"
           },
           {
             "data": {
@@ -342,6 +342,37 @@
           },
           {
             "data": {
+              "1e7e5a58-6983-5b7e-8ecc-718b987c5e7b": "ebb62f3f-a0a1-5981-926a-38edaa3397bd",
+              "ec6bffbe-df73-50df-9efb-1eff3e91933a": {
+                "en": {
+                  "direction": "ltr",
+                  "value": "Dunmere Chapel"
+                }
+              }
+            },
+            "nodegroup_id": "985efe9d-183f-55fd-9736-46ccd5e6dd0e",
+            "parenttile_id": null,
+            "resourceinstance_id": "84cd7236-46ef-5f56-bb9a-a9a08eefebd4",
+            "sortorder": 0,
+            "tileid": "0d637784-0582-5fd0-be3f-a27fbc1d56c4"
+          },
+          {
+            "data": {
+              "ecf1420c-eb8a-50bf-8e97-3dd21532b82c": {
+                "en": {
+                  "direction": "ltr",
+                  "value": "Chapel class"
+                }
+              }
+            },
+            "nodegroup_id": "d5ef1baf-8ef1-53ac-ac49-f38f67847dad",
+            "parenttile_id": null,
+            "resourceinstance_id": "84cd7236-46ef-5f56-bb9a-a9a08eefebd4",
+            "sortorder": 0,
+            "tileid": "9888af6a-2fe1-5eec-865d-07fb6d4eb806"
+          },
+          {
+            "data": {
               "0f09414b-076f-5e90-8832-2c3fe5f5531b": {
                 "en": {
                   "direction": "ltr",
@@ -375,18 +406,13 @@
           },
           {
             "data": {
-              "ecf1420c-eb8a-50bf-8e97-3dd21532b82c": {
-                "en": {
-                  "direction": "ltr",
-                  "value": "Chapel class"
-                }
-              }
+              "80468870-acda-59ee-be3a-96051aeddd99": "1f567a5d-e819-506c-b1ae-5e2e23248276"
             },
-            "nodegroup_id": "d5ef1baf-8ef1-53ac-ac49-f38f67847dad",
+            "nodegroup_id": "80468870-acda-59ee-be3a-96051aeddd99",
             "parenttile_id": null,
             "resourceinstance_id": "84cd7236-46ef-5f56-bb9a-a9a08eefebd4",
             "sortorder": 0,
-            "tileid": "9888af6a-2fe1-5eec-865d-07fb6d4eb806"
+            "tileid": "1992bb9e-925f-5bd1-b0f6-5e4d59c3f7c0"
           },
           {
             "data": {
@@ -412,32 +438,6 @@
             "resourceinstance_id": "84cd7236-46ef-5f56-bb9a-a9a08eefebd4",
             "sortorder": 0,
             "tileid": "6f7aef51-1e28-5469-b819-a9a4e653c927"
-          },
-          {
-            "data": {
-              "80468870-acda-59ee-be3a-96051aeddd99": "1f567a5d-e819-506c-b1ae-5e2e23248276"
-            },
-            "nodegroup_id": "80468870-acda-59ee-be3a-96051aeddd99",
-            "parenttile_id": null,
-            "resourceinstance_id": "84cd7236-46ef-5f56-bb9a-a9a08eefebd4",
-            "sortorder": 0,
-            "tileid": "1992bb9e-925f-5bd1-b0f6-5e4d59c3f7c0"
-          },
-          {
-            "data": {
-              "1e7e5a58-6983-5b7e-8ecc-718b987c5e7b": "ebb62f3f-a0a1-5981-926a-38edaa3397bd",
-              "ec6bffbe-df73-50df-9efb-1eff3e91933a": {
-                "en": {
-                  "direction": "ltr",
-                  "value": "Dunmere Chapel"
-                }
-              }
-            },
-            "nodegroup_id": "985efe9d-183f-55fd-9736-46ccd5e6dd0e",
-            "parenttile_id": null,
-            "resourceinstance_id": "84cd7236-46ef-5f56-bb9a-a9a08eefebd4",
-            "sortorder": 0,
-            "tileid": "0d637784-0582-5fd0-be3f-a27fbc1d56c4"
           },
           {
             "data": {
@@ -482,6 +482,37 @@
           },
           {
             "data": {
+              "1e7e5a58-6983-5b7e-8ecc-718b987c5e7b": "ebb62f3f-a0a1-5981-926a-38edaa3397bd",
+              "ec6bffbe-df73-50df-9efb-1eff3e91933a": {
+                "en": {
+                  "direction": "ltr",
+                  "value": "Elder Chapel"
+                }
+              }
+            },
+            "nodegroup_id": "985efe9d-183f-55fd-9736-46ccd5e6dd0e",
+            "parenttile_id": null,
+            "resourceinstance_id": "27712e1d-abbc-5965-8224-481e28a7e17e",
+            "sortorder": 0,
+            "tileid": "5b367d88-4173-5d91-a086-06c6ae4630af"
+          },
+          {
+            "data": {
+              "ecf1420c-eb8a-50bf-8e97-3dd21532b82c": {
+                "en": {
+                  "direction": "ltr",
+                  "value": "Chapel class"
+                }
+              }
+            },
+            "nodegroup_id": "d5ef1baf-8ef1-53ac-ac49-f38f67847dad",
+            "parenttile_id": null,
+            "resourceinstance_id": "27712e1d-abbc-5965-8224-481e28a7e17e",
+            "sortorder": 0,
+            "tileid": "09939597-734b-564f-99e1-e1459aab5257"
+          },
+          {
+            "data": {
               "0027fee6-5b45-5177-93d3-c7b2f5368f4d": {
                 "features": [
                   {
@@ -507,21 +538,6 @@
           },
           {
             "data": {
-              "ecf1420c-eb8a-50bf-8e97-3dd21532b82c": {
-                "en": {
-                  "direction": "ltr",
-                  "value": "Chapel class"
-                }
-              }
-            },
-            "nodegroup_id": "d5ef1baf-8ef1-53ac-ac49-f38f67847dad",
-            "parenttile_id": null,
-            "resourceinstance_id": "27712e1d-abbc-5965-8224-481e28a7e17e",
-            "sortorder": 0,
-            "tileid": "09939597-734b-564f-99e1-e1459aab5257"
-          },
-          {
-            "data": {
               "80468870-acda-59ee-be3a-96051aeddd99": "6223551c-e191-5143-bd53-174b369498a9"
             },
             "nodegroup_id": "80468870-acda-59ee-be3a-96051aeddd99",
@@ -529,22 +545,6 @@
             "resourceinstance_id": "27712e1d-abbc-5965-8224-481e28a7e17e",
             "sortorder": 0,
             "tileid": "ed865406-dec8-53cd-ae8d-7d0f006c8fe6"
-          },
-          {
-            "data": {
-              "1e7e5a58-6983-5b7e-8ecc-718b987c5e7b": "ebb62f3f-a0a1-5981-926a-38edaa3397bd",
-              "ec6bffbe-df73-50df-9efb-1eff3e91933a": {
-                "en": {
-                  "direction": "ltr",
-                  "value": "Elder Chapel"
-                }
-              }
-            },
-            "nodegroup_id": "985efe9d-183f-55fd-9736-46ccd5e6dd0e",
-            "parenttile_id": null,
-            "resourceinstance_id": "27712e1d-abbc-5965-8224-481e28a7e17e",
-            "sortorder": 0,
-            "tileid": "5b367d88-4173-5d91-a086-06c6ae4630af"
           },
           {
             "data": {

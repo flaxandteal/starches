@@ -615,21 +615,6 @@ exports[`builder output over the fixtures (includePrivate: true) writes the defi
     },
     "graphs/_all.json": {
       "models": {
-        "00000000-0000-4000-8000-000000000001": {
-          "cards": 2,
-          "cards_x_nodes_x_widgets": 2,
-          "edges": 2,
-          "graphid": "00000000-0000-4000-8000-000000000001",
-          "is_editable": true,
-          "isresource": true,
-          "name": {
-            "en": "Registry",
-          },
-          "nodegroups": 2,
-          "nodes": 3,
-          "slug": "registry",
-          "version": "1",
-        },
         "1878a189-d21a-5c1a-8eb1-e609b97abe70": {
           "cards": 8,
           "cards_x_nodes_x_widgets": 14,
@@ -658,6 +643,21 @@ exports[`builder output over the fixtures (includePrivate: true) writes the defi
           "nodegroups": 2,
           "nodes": 3,
           "slug": "person",
+          "version": "1",
+        },
+        "c8a3b083-e953-5558-b7f3-641466c68534": {
+          "cards": 1,
+          "cards_x_nodes_x_widgets": 1,
+          "edges": 1,
+          "graphid": "c8a3b083-e953-5558-b7f3-641466c68534",
+          "is_editable": true,
+          "isresource": true,
+          "name": {
+            "en": "Registry",
+          },
+          "nodegroups": 1,
+          "nodes": 2,
+          "slug": "registry",
           "version": "1",
         },
       },

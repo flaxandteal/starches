@@ -1,0 +1,159 @@
+{
+  "graph": [
+    {
+      "author": null,
+      "cards": [
+        {
+          "active": true,
+          "cardid": "b14fe554-0cff-51bc-9de0-791b5811c1f2",
+          "component_id": "f05e4d3a-53c1-11e8-b0ea-784f435179ea",
+          "constraints": [],
+          "description": null,
+          "graph_id": "c8a3b083-e953-5558-b7f3-641466c68534",
+          "helpenabled": false,
+          "helptext": {},
+          "helptitle": {},
+          "instructions": {},
+          "is_editable": true,
+          "name": {
+            "en": "Registry Name"
+          },
+          "nodegroup_id": "6b452492-02f9-56eb-834b-cd4bc2a99ef0",
+          "sortorder": 0,
+          "visible": true
+        }
+      ],
+      "cards_x_nodes_x_widgets": [
+        {
+          "card_id": "b14fe554-0cff-51bc-9de0-791b5811c1f2",
+          "config": {
+            "label": "Registry Name",
+            "maxLength": null,
+            "placeholder": "Enter text",
+            "width": "100%"
+          },
+          "id": "0e289d38-0f3c-5043-91bd-066d8182bfac",
+          "label": {
+            "en": "Registry Name"
+          },
+          "node_id": "6b452492-02f9-56eb-834b-cd4bc2a99ef0",
+          "sortorder": 0,
+          "visible": true,
+          "widget_id": "10000000-0000-0000-0000-000000000001"
+        }
+      ],
+      "color": null,
+      "config": {},
+      "deploymentdate": null,
+      "deploymentfile": null,
+      "description": null,
+      "edges": [
+        {
+          "description": null,
+          "domainnode_id": "bd0db3cb-ebfa-5c91-9df4-628349e1f454",
+          "edgeid": "0af8073f-528b-51f1-b840-1db1223c57c9",
+          "graph_id": "c8a3b083-e953-5558-b7f3-641466c68534",
+          "name": null,
+          "ontologyproperty": "http://www.cidoc-crm.org/cidoc-crm/P1_is_identified_by",
+          "rangenode_id": "6b452492-02f9-56eb-834b-cd4bc2a99ef0"
+        }
+      ],
+      "functions_x_graphs": [],
+      "graphid": "c8a3b083-e953-5558-b7f3-641466c68534",
+      "iconclass": null,
+      "is_active": true,
+      "is_editable": true,
+      "isresource": true,
+      "jsonldcontext": null,
+      "name": {
+        "en": "Registry"
+      },
+      "nodegroups": [
+        {
+          "cardinality": "1",
+          "legacygroupid": null,
+          "nodegroupid": "6b452492-02f9-56eb-834b-cd4bc2a99ef0",
+          "parentnodegroup_id": null
+        }
+      ],
+      "nodes": [
+        {
+          "alias": "registry",
+          "config": {},
+          "datatype": "semantic",
+          "description": null,
+          "exportable": true,
+          "fieldname": null,
+          "graph_id": "c8a3b083-e953-5558-b7f3-641466c68534",
+          "hascustomalias": false,
+          "is_collector": false,
+          "isrequired": false,
+          "issearchable": true,
+          "istopnode": true,
+          "name": "Registry",
+          "nodegroup_id": null,
+          "nodeid": "bd0db3cb-ebfa-5c91-9df4-628349e1f454",
+          "ontologyclass": "http://www.cidoc-crm.org/cidoc-crm/E27_Site",
+          "parentproperty": null,
+          "sortorder": 0,
+          "sourcebranchpublication_id": null
+        },
+        {
+          "alias": "registry_name",
+          "config": {},
+          "datatype": "string",
+          "description": null,
+          "exportable": false,
+          "fieldname": null,
+          "graph_id": "c8a3b083-e953-5558-b7f3-641466c68534",
+          "hascustomalias": false,
+          "is_collector": false,
+          "isrequired": false,
+          "issearchable": true,
+          "istopnode": false,
+          "name": "Registry Name",
+          "nodegroup_id": "6b452492-02f9-56eb-834b-cd4bc2a99ef0",
+          "nodeid": "6b452492-02f9-56eb-834b-cd4bc2a99ef0",
+          "ontologyclass": "http://www.cidoc-crm.org/cidoc-crm/E41_Appellation",
+          "parentproperty": "http://www.cidoc-crm.org/cidoc-crm/P1_is_identified_by",
+          "sortorder": 0,
+          "sourcebranchpublication_id": null
+        }
+      ],
+      "ontology_id": null,
+      "publication": {
+        "graph_id": "c8a3b083-e953-5558-b7f3-641466c68534",
+        "notes": null,
+        "publicationid": "00000000-e953-5558-b7f3-641466c68534",
+        "published_time": "2000-01-01T00:00:00.000"
+      },
+      "relatable_resource_model_ids": [],
+      "resource_2_resource_constraints": null,
+      "root": {
+        "alias": "registry",
+        "config": {},
+        "datatype": "semantic",
+        "description": null,
+        "exportable": true,
+        "fieldname": null,
+        "graph_id": "c8a3b083-e953-5558-b7f3-641466c68534",
+        "hascustomalias": false,
+        "is_collector": false,
+        "isrequired": false,
+        "issearchable": true,
+        "istopnode": true,
+        "name": "Registry",
+        "nodegroup_id": null,
+        "nodeid": "bd0db3cb-ebfa-5c91-9df4-628349e1f454",
+        "ontologyclass": "http://www.cidoc-crm.org/cidoc-crm/E27_Site",
+        "parentproperty": null,
+        "sortorder": 0,
+        "sourcebranchpublication_id": null
+      },
+      "slug": "registry",
+      "subtitle": null,
+      "template_id": "50000000-0000-0000-0000-000000000001",
+      "version": "1"
+    }
+  ]
+}

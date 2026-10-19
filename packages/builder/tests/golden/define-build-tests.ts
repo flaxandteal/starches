@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
-import fs from "fs";
 import path from "path";
 
 import { cli_etl, cli_index } from "../../src/cli/index";
@@ -20,12 +19,6 @@ export function defineBuildTests(includePrivate: boolean) {
 
     beforeAll(async () => {
       const workDir = trackedWorkDir();
-      // place-13 has no resourceinstanceid and fails its whole file (see missing-id.test.ts).
-      const placePublic = path.join(workDir, "prebuild/business_data/place-public.json");
-      const data = JSON.parse(fs.readFileSync(placePublic, "utf8"));
-      data.business_data.resources = data.business_data.resources.filter((r: any) => r.resourceinstance.resourceinstanceid);
-      fs.writeFileSync(placePublic, JSON.stringify(data));
-
       await quietly(() => inDir(workDir, async () => {
         for (const name of BUSINESS_DATA) {
           await cli_etl(`prebuild/business_data/${name}.json`, undefined, includePrivate);

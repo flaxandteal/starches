@@ -10,7 +10,7 @@ const jsonFiles = (dir: string): string[] =>
     .filter((e) => e.isFile() && e.name.endsWith('.json'))
     .map((e) => join(e.parentPath, e.name));
 
-const businessFiles = ['place-public', 'place-private', 'person'];
+const businessFiles = ['place-public', 'place-private', 'place-missing-id', 'person'];
 const resources = (name: string) => readJson(`prebuild/business_data/${name}.json`).business_data.resources;
 const allResources = businessFiles.flatMap(resources);
 const cases: Record<string, { key: string; resourceinstanceid: string | null }[]> = readJson('cases.json');
@@ -30,7 +30,7 @@ describe('fixture files', () => {
   });
 
   it('has 40 places and 10 people', () => {
-    expect(businessFiles.slice(0, 2).flatMap(resources)).toHaveLength(40);
+    expect(businessFiles.slice(0, 3).flatMap(resources)).toHaveLength(40);
     expect(resources('person')).toHaveLength(10);
   });
 
@@ -43,6 +43,50 @@ describe('fixture files', () => {
 
   it('every resource belongs to a graph listed in graphs.json', () => {
     for (const r of allResources) expect(graphs[r.resourceinstance.graph_id]).toBeDefined();
+  });
+
+  it('graphs.json names have no .json and each names a model file', () => {
+    const entries = Object.entries<any>(graphs);
+    expect(entries.length).toBe(3);
+    for (const [id, { name }] of entries) {
+      expect(name).not.toMatch(/\.json$/);
+      expect(readJson(`prebuild/graphs/resource_models/${name}.json`).graph[0].graphid).toBe(id);
+    }
+  });
+
+  it('a Registry model exists', () => {
+    const registry = readJson('prebuild/graphs/resource_models/Registry.json').graph[0];
+    expect(registry.nodes.map((n: any) => n.alias)).toContain('registry_name');
+    expect(Object.values<any>(graphs).map((g) => g.name)).toContain('Registry');
+  });
+
+  it("public sources' resources carry __scopes public, private ones do not", () => {
+    const { sources } = readJson('prebuild/prebuild.json');
+    for (const s of sources) {
+      const list = readJson(s.resources).business_data.resources;
+      expect(list.length).toBeGreaterThan(0);
+      for (const r of list) expect(r.__scopes).toEqual(s.public ? ['public'] : undefined);
+    }
+  });
+
+  it('place-public.json has no resource without an id; place-missing-id.json has exactly place-13', () => {
+    const idOf = (r: any) => r.resourceinstance.resourceinstanceid;
+    expect(resources('place-public').length).toBeGreaterThan(0);
+    expect(resources('place-public').every((r: any) => idOf(r))).toBe(true);
+    const missing = resources('place-missing-id');
+    expect(missing.map((r: any) => r.resourceinstance.legacyid)).toEqual(['place-13']);
+    expect(idOf(missing[0])).toBeUndefined();
+  });
+
+  it('permissions.json allows the expected nodegroups', () => {
+    const permissions = readJson('prebuild/permissions.json');
+    const groups = placeGraph.nodes.filter((n: any) => n.nodegroup_id === n.nodeid && n.alias);
+    expect(Object.keys(permissions.Place).sort()).toEqual(['', ...groups.map((n: any) => n.alias)].sort());
+    expect(permissions.Place.descriptions).toEqual({
+      path: `.data.${nodeId('description_type')}`,
+      allowed: [conceptIdFor('Summary')],
+    });
+    expect(permissions.Person).toBe(true);
   });
 
   it('every source in prebuild.json points at a business data file', () => {
