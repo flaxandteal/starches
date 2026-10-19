@@ -21,20 +21,50 @@ function toCsv(columns, resources) {
 }
 
 function buildResources(built, columns, resources) {
-  return buildResourcesFromBusinessCsv(toCsv(columns, resources), built.graph, built.collections).business_data.resources;
+  const loaded = buildResourcesFromBusinessCsv(toCsv(columns, resources), built.graph, built.collections).business_data.resources;
+  useValueIds(built.graph, built.collections, loaded);
+  return loaded;
 }
 
 function nodeId(graph, alias) {
   return graph.nodes.find((n) => n.alias === alias).nodeid;
 }
 
-function conceptId(collections, label) {
+function conceptValueIds(collections) {
+  const valueIds = new Map();
   for (const collection of collections) {
     for (const [id, concept] of Object.entries(JSON.parse(JSON.stringify(collection)).__allConcepts)) {
-      if (Object.values(concept.prefLabels).some((l) => l.value === label)) return id;
+      const labels = concept.prefLabels;
+      valueIds.set(id, { id: (labels.en ?? Object.values(labels)[0]).id, label: labels.en?.value });
     }
   }
+  return valueIds;
+}
+
+function conceptValueId(collections, label) {
+  for (const { id, label: l } of conceptValueIds(collections).values()) {
+    if (l === label) return id;
+  }
   throw new Error(`no concept labelled ${label}`);
+}
+
+// Arches stores a concept's value id in tile data; the CSV loader writes the concept id.
+function useValueIds(graph, collections, resources) {
+  const valueIds = conceptValueIds(collections);
+  const conceptNodes = graph.nodes.filter((n) => n.datatype === "concept" || n.datatype === "concept-list").map((n) => n.nodeid);
+  const toValueId = (id) => {
+    if (!valueIds.has(id)) throw new Error(`no concept ${id}`);
+    return valueIds.get(id).id;
+  };
+  for (const resource of resources) {
+    for (const tile of resource.tiles) {
+      for (const node of conceptNodes) {
+        const value = tile.data[node];
+        if (value == null) continue;
+        tile.data[node] = Array.isArray(value) ? value.map(toValueId) : toValueId(value);
+      }
+    }
+  }
 }
 
 function readme(cases) {
@@ -120,7 +150,7 @@ async function generate(out) {
     ],
   });
 
-  const summary = conceptId([...collections.values()], "Summary");
+  const summary = conceptValueId([...collections.values()], "Summary");
   json("prebuild/permissions.json", {
     Place: {
       "": true,

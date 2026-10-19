@@ -57,6 +57,7 @@ How to measure:
 - **023** Markdown page-template parser (`packages/templates`): turns the new page format into a typed structure, with line-numbered errors.
 - **024** Page-template planner: resolves each field alias to its path in the graph, finds repeating groups, suggests the closest alias on a typo.
 - **026** Starter page templates generated from a graph, and a converter from the old Handlebars templates (converts what it can, leaves marked TODOs with a report).
+- **072** Test data stores concept value IDs, as real Arches data does, so concept fields resolve to labels.
 - **029** Golden-output tests for the builder.
 - **030** Search and navigation store stable IDs; prev/next slug bug fixed (P7).
 - **031** Check that packages stay splittable.

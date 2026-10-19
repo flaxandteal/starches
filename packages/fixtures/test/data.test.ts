@@ -84,9 +84,38 @@ describe('fixture files', () => {
     expect(Object.keys(permissions.Place).sort()).toEqual(['', ...groups.map((n: any) => n.alias)].sort());
     expect(permissions.Place.descriptions).toEqual({
       path: `.data.${nodeId('description_type')}`,
-      allowed: [conceptIdFor('Summary')],
+      allowed: [valueIdFor('Summary')],
     });
     expect(permissions.Person).toBe(true);
+  });
+
+  it('concept tile values are value ids', () => {
+    const valueIds = new Set(collectionConcepts().map((c) => c.prefLabels.en.id));
+    const conceptIds = new Set(collectionConcepts().map((c) => c.id));
+    const conceptNodes = new Set(
+      placeGraph.nodes.filter((n: any) => n.datatype === 'concept' || n.datatype === 'concept-list').map((n: any) => n.nodeid),
+    );
+    let checked = 0;
+    for (const r of businessFiles.slice(0, 3).flatMap(resources)) {
+      for (const tile of r.tiles) {
+        for (const node of conceptNodes) {
+          if (!(node in tile.data)) continue;
+          for (const value of [tile.data[node]].flat()) {
+            expect(valueIds.has(value), value).toBe(true);
+            expect(conceptIds.has(value), value).toBe(false);
+            checked++;
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(40);
+  });
+
+  it('descriptions permission allows the Summary value id', () => {
+    const { allowed } = readJson('prebuild/permissions.json').Place.descriptions;
+    expect(allowed).toEqual([valueIdFor('Summary')]);
+    const summaries = allResources.flatMap((r: any) => valuesOf(r, 'description_type')).filter((v: any) => allowed.includes(v));
+    expect(summaries.length).toBeGreaterThan(0);
   });
 
   it('every source in prebuild.json points at a business data file', () => {
@@ -119,7 +148,7 @@ describe('cases', () => {
   const forCase = (name: string) => cases[name].map((c) => byId(c.resourceinstanceid!));
 
   it('multi-name cases have several names, with and without a Primary', () => {
-    const primaryId = conceptIdFor('Primary');
+    const primaryId = valueIdFor('Primary');
     const hasPrimary = (r: any) => valuesOf(r, 'name_use_type').includes(primaryId);
     for (const r of forCase('multi-name-with-primary')) {
       expect(tilesOf(r, 'name_value').length).toBeGreaterThan(1);
@@ -182,12 +211,15 @@ describe('cases', () => {
   });
 });
 
-function conceptIdFor(label: string): string {
-  for (const file of jsonFiles('prebuild/reference_data/collections')) {
-    const collection = JSON.parse(readFileSync(file, 'utf8'));
-    for (const [id, concept] of Object.entries<any>(collection.__allConcepts)) {
-      if (concept.prefLabels.en.value === label) return id;
-    }
+function collectionConcepts(): any[] {
+  return jsonFiles('prebuild/reference_data/collections').flatMap((file) =>
+    Object.values<any>(JSON.parse(readFileSync(file, 'utf8')).__allConcepts),
+  );
+}
+
+function valueIdFor(label: string): string {
+  for (const concept of collectionConcepts()) {
+    if (concept.prefLabels.en.value === label) return concept.prefLabels.en.id;
   }
   throw new Error(`no concept ${label}`);
 }
