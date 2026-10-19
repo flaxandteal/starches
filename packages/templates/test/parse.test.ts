@@ -1,0 +1,199 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parse, parseFieldRule } from '../src/index.js';
+
+const example = readFileSync(new URL('./fixtures/c11-example.md', import.meta.url), 'utf8');
+
+const FORMS =
+  'a "## Section" heading, a "### Group" heading with optional {icon=name repeats=rows|list|first}, ' +
+  'a "- Label: field" list item, a field rule on its own line, or HTML';
+const QUALIFIERS = 'where <field> is <value>, else the first, the rest, as date, as link, as markdown';
+
+const withModel = (body: string, frontmatter = '') => `---\nmodel: Asset\n${frontmatter}---\n${body}`;
+const inGroup = (line: string) => withModel(`## S\n### G\n${line}\n`);
+
+describe('parse', () => {
+  it('parses the C11 example', () => {
+    const primary = {
+      target: 'monument_name',
+      where: { field: 'monument_name_use_type', value: 'Primary' },
+      elseFirst: true,
+    };
+    const { page, errors } = parse(example);
+    expect(errors).toEqual([]);
+    expect(page).toEqual({
+      frontmatter: {
+        model: 'Heritage Asset',
+        title: primary,
+        hideEmpty: true,
+        repeats: 'rows',
+        icons: true,
+        view: 'public',
+      },
+      intro: [],
+      sections: [
+        {
+          type: 'section',
+          line: 9,
+          title: 'Overview',
+          blocks: [
+            {
+              type: 'group',
+              line: 11,
+              title: 'Names',
+              attrs: { icon: 'label', repeats: 'list' },
+              items: [
+                { type: 'field', line: 12, label: 'Place Name', rule: primary },
+                { type: 'field', line: 13, label: 'Alternative Name', rule: { target: 'monument_name', rest: true } },
+              ],
+            },
+            {
+              type: 'group',
+              line: 15,
+              title: 'Address',
+              attrs: { icon: 'place' },
+              items: [
+                { type: 'field', line: 16, label: 'Local Government Area', rule: { target: 'county_value' } },
+                { type: 'field', line: 17, label: 'Street Address', rule: { target: 'street_value' } },
+                { type: 'field', line: 18, label: 'Suburb', rule: { target: 'town_or_city_value' } },
+                { type: 'field', line: 19, label: 'Postcode', rule: { target: 'postcode_value' } },
+              ],
+            },
+            {
+              type: 'group',
+              line: 21,
+              title: 'Summary',
+              attrs: { icon: 'description' },
+              items: [
+                {
+                  type: 'text',
+                  line: 22,
+                  rule: { target: 'description', where: { field: 'description_type', value: 'Summary' } },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          type: 'section',
+          line: 24,
+          title: 'Location',
+          blocks: [{ type: 'html', line: 25, html: '<site-map></site-map>' }],
+        },
+      ],
+    });
+  });
+
+  it('applies frontmatter defaults', () => {
+    const { page, errors } = parse('---\nmodel: Asset\n---\n');
+    expect(errors).toEqual([]);
+    expect(page.frontmatter).toEqual({ model: 'Asset', hideEmpty: true, repeats: 'rows', icons: true, view: 'public' });
+  });
+
+  it('reads explicit frontmatter values', () => {
+    const { page, errors } = parse(withModel('', 'hide-empty: false\nrepeats: first\nicons: false\nview: full\n'));
+    expect(errors).toEqual([]);
+    expect(page.frontmatter).toMatchObject({ hideEmpty: false, repeats: 'first', icons: false, view: 'full' });
+  });
+
+  it.each([
+    ['name_value', 'name_value'],
+    ['names.name_value', 'names.name_value'],
+  ])('accepts an alias or a dotted path: %s', (text, target) => {
+    const { page, errors } = parse(inGroup(`- Name: ${text}`));
+    expect(errors).toEqual([]);
+    expect(page.sections[0].blocks[0]).toMatchObject({ items: [{ rule: { target } }] });
+  });
+
+  it.each([
+    ['as date', { target: 'a', as: 'date' }],
+    ['as link', { target: 'a', as: 'link' }],
+    ['as markdown', { target: 'a', as: 'markdown' }],
+    ['the rest', { target: 'a', rest: true }],
+    ['where b is Some Value', { target: 'a', where: { field: 'b', value: 'Some Value' } }],
+    ['where b is X, else the first', { target: 'a', where: { field: 'b', value: 'X' }, elseFirst: true }],
+    ['where b is X, as date', { target: 'a', where: { field: 'b', value: 'X' }, as: 'date' }],
+  ])('parses every qualifier: %s', (qualifier, rule) => {
+    expect(parseFieldRule(`a, ${qualifier}`, 3)).toEqual({ rule });
+  });
+
+  it('passes HTML through unchanged', () => {
+    const html = '<div class="x">\n  <site-map data-a="1"></site-map>\n</div>';
+    const { page, errors } = parse(withModel(`${html}\n\n## S\n${html}\n\n### G\n${html}\n`));
+    expect(errors).toEqual([]);
+    const items = [page.intro[0], page.sections[0].blocks[0], (page.sections[0].blocks[1] as any).items[0]];
+    expect(items.map((item) => (item as any).html)).toEqual([html, html, html]);
+  });
+
+  it('counts the frontmatter lines in error line numbers', () => {
+    const source = '---\nmodel: Asset\nrepeats: rows\nicons: true\n---\n#### Deep\n';
+    expect(source.split('\n').indexOf('---', 1) + 1).toBe(5);
+    expect(parse(source).errors).toEqual([{ line: 6, message: `A level 4 heading is not allowed. Allowed forms: ${FORMS}` }]);
+  });
+
+  it('never throws on invalid frontmatter YAML', () => {
+    const { errors } = parse('---\nmodel: [unclosed\n---\n');
+    expect(errors).toHaveLength(1);
+    expect(errors[0].message).toMatch(/^Invalid frontmatter YAML/);
+  });
+
+  const cases: [string, string, number, string][] = [
+    ['missing model', '---\ntitle: a\n---\n', 1, 'Missing required frontmatter key "model" (the name of the Arches model)'],
+    ['hide-empty maybe', withModel('', 'hide-empty: maybe\n'), 3, 'Invalid hide-empty "maybe". Allowed: true, false'],
+    ['repeats some', withModel('', 'repeats: some\n'), 3, 'Invalid repeats "some". Allowed: rows, list, first'],
+    ['view private', withModel('', 'view: private\n'), 3, 'Invalid view "private". Allowed: public, full'],
+    [
+      'unknown frontmatter key',
+      withModel('', 'colour: red\n'),
+      3,
+      'Unknown frontmatter key "colour". Allowed: model, title, hide-empty, repeats, icons, view',
+    ],
+    [
+      'unknown group attribute',
+      withModel('## S\n### G {size=big}\n'),
+      5,
+      'Unknown group attribute "size". Allowed: icon, repeats',
+    ],
+    ['invalid group repeats', withModel('## S\n### G {repeats=some}\n'), 5, 'Invalid repeats "some". Allowed: rows, list, first'],
+    [
+      'else the first without where',
+      inGroup('- A: a, else the first'),
+      6,
+      '"else the first" must come straight after a "where" qualifier',
+    ],
+    [
+      'unknown qualifier',
+      inGroup('- A: a, as colour'),
+      6,
+      `Unknown qualifier "as colour". Allowed: ${QUALIFIERS}`,
+    ],
+    ['duplicate qualifier', inGroup('- A: a, the rest, the rest'), 6, 'Duplicate qualifier "the rest"'],
+    ['field outside a group', withModel('## S\n- A: a\n'), 5, 'A field must sit under a ### group'],
+    ['text block outside a group', withModel('## S\na\n'), 5, 'A text block must sit under a ### group'],
+    ['#### heading', withModel('## S\n### G\n#### Deep\n'), 6, `A level 4 heading is not allowed. Allowed forms: ${FORMS}`],
+    ['nested list', inGroup('- A: a\n  - B: b'), 6, `A nested list is not allowed. Allowed forms: ${FORMS}`],
+    ['code block', inGroup('```\ncode\n```'), 6, `A code block is not allowed. Allowed forms: ${FORMS}`],
+    [
+      'capital letter in target',
+      inGroup('- A: Name_value'),
+      6,
+      'Invalid field target "Name_value". Use an alias such as name_value or a dotted path such as names.name_value (lowercase letters, digits and underscores)',
+    ],
+    [
+      'space in target',
+      inGroup('- A: name value'),
+      6,
+      'Invalid field target "name value". Use an alias such as name_value or a dotted path such as names.name_value (lowercase letters, digits and underscores)',
+    ],
+    ['field line without a label', inGroup('- just_a_field'), 6, 'Invalid field line "just_a_field". Write it as "- Label: field"'],
+  ];
+
+  it.each(cases)('reports one error for %s', (_name, source, line, message) => {
+    expect(parse(source).errors).toEqual([{ line, message }]);
+  });
+
+  it('numbers list items individually', () => {
+    const { errors } = parse(inGroup('- A: a\n- B: b\n- C: C'));
+    expect(errors.map((e) => e.line)).toEqual([8]);
+  });
+});

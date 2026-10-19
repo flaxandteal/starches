@@ -1,0 +1,64 @@
+export type Repeats = 'rows' | 'list' | 'first';
+
+export interface FieldRule {
+  target: string;
+  where?: { field: string; value: string };
+  elseFirst?: true;
+  rest?: true;
+  as?: 'date' | 'link' | 'markdown';
+}
+
+export interface ParseError {
+  line: number;
+  message: string;
+}
+
+export interface Frontmatter {
+  model: string;
+  title?: FieldRule;
+  hideEmpty: boolean;
+  repeats: Repeats;
+  icons: boolean;
+  view: 'public' | 'full';
+}
+
+export interface Field {
+  type: 'field';
+  line: number;
+  label: string;
+  rule: FieldRule;
+}
+
+export interface TextBlock {
+  type: 'text';
+  line: number;
+  rule: FieldRule;
+}
+
+export interface Html {
+  type: 'html';
+  line: number;
+  html: string;
+}
+
+export interface Group {
+  type: 'group';
+  line: number;
+  title: string;
+  attrs: { icon?: string; repeats?: Repeats };
+  items: (Field | TextBlock | Html)[];
+}
+
+export interface Section {
+  type: 'section';
+  line: number;
+  title: string;
+  blocks: (Group | Html)[];
+}
+
+export interface Page {
+  frontmatter: Frontmatter;
+  /** HTML that appears before the first `##` heading. */
+  intro: Html[];
+  sections: Section[];
+}

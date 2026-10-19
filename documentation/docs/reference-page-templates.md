@@ -1,0 +1,97 @@
+# Page templates
+
+A page template is a Markdown file that says which fields of an Arches model a detail page shows, and in what order. {{ product }} compiles it to a page at build time. See [decision 0008](decisions/0008-markdown-page-templates.md).
+
+The parser checks the shape of the file only. Whether a field exists in the model is checked in a later build step.
+
+## Frontmatter
+
+The file starts with a frontmatter block between `---` lines.
+
+| Key | Values | Default | Meaning |
+|---|---|---|---|
+| `model` | the model's name | required | Which Arches model this page is for |
+| `title` | a field rule | the model's name descriptor | The page title |
+| `hide-empty` | `true` or `false` | `true` | Hide empty fields and groups |
+| `repeats` | `rows`, `list` or `first` | `rows` | How a group with several entries is shown |
+| `icons` | `true` or `false` | `true` | Show group icons |
+| `view` | `public` or `full` | `public` | Which permission view the template is for |
+
+Any other key is an error.
+
+## Sections and groups
+
+- `## Heading` starts a page section.
+- `### Heading` starts a group inside a section. Fields and text blocks must sit under a group.
+- Group settings go in braces after the heading: `### Names {icon=label repeats=list}`. A group setting overrides the frontmatter.
+
+| Attribute | Values |
+|---|---|
+| `icon` | An icon name from the theme's icon set |
+| `repeats` | `rows`, `list` or `first` |
+
+Any other attribute is an error. No other heading level is allowed.
+
+## Fields
+
+A field is a list item written as `- Label: field rule` under a group. A line of text with only a field rule, under a group, is a text block with no label.
+
+A field target is a node alias such as `name_value`, or a dotted path such as `names.name_value`. Use lowercase letters, digits and underscores.
+
+## Qualifiers
+
+Qualifiers follow the target, each after a comma.
+
+| Qualifier | Meaning |
+|---|---|
+| `where <field> is <value>` | Only values whose sibling field has this value |
+| `else the first` | If nothing matches the `where`, use the first value. It must come straight after a `where` |
+| `the rest` | Every value except the first |
+| `as date` | Show as a date |
+| `as link` | Show as a link |
+| `as markdown` | Render as Markdown |
+
+Each qualifier can appear once.
+
+## HTML
+
+HTML can sit anywhere and is passed through unchanged. This includes a component such as `<{{ element_prefix }}-map></{{ element_prefix }}-map>`.
+
+## Example
+
+```markdown
+---
+model: Heritage Asset
+title: monument_name, where monument_name_use_type is Primary, else the first
+---
+
+## Overview
+
+### Names {icon=label repeats=list}
+- Place Name: monument_name, where monument_name_use_type is Primary, else the first
+- Alternative Name: monument_name, the rest
+
+### Summary {icon=description}
+description, where description_type is Summary
+
+## Location
+<{{ element_prefix }}-map></{{ element_prefix }}-map>
+```
+
+## Errors
+
+Each error names its line. The messages a writer will see:
+
+| Message | Cause |
+|---|---|
+| `Missing required frontmatter key "model"` | No `model` in the frontmatter |
+| `Unknown frontmatter key "colour"` | A key not in the table above |
+| `Invalid view "private". Allowed: public, full` | A bad value for `view`, `repeats`, `hide-empty` or `icons` |
+| `Unknown group attribute "size"` | An attribute other than `icon` or `repeats` |
+| `Unknown qualifier "as colour"` | A qualifier outside the list, shown with the allowed forms |
+| `"else the first" must come straight after a "where" qualifier` | `else the first` with no `where` before it |
+| `Invalid field target "Name value"` | A target with a capital letter, a space or another character |
+| `A field must sit under a ### group` | A field list outside a group |
+| `A level 4 heading is not allowed` | A heading other than `##` or `###`; the message lists the allowed forms |
+| `A nested list is not allowed` | A list inside a field list |
+| `A code block is not allowed` | A code block, table or block quote |
