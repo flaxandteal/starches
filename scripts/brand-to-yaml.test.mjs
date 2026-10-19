@@ -1,0 +1,25 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { brand } from "../packages/contracts/src/brand.ts";
+import { brandToYaml } from "./brand-to-yaml.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+describe("brand-to-yaml", () => {
+  it("writes every brand field with its value", () => {
+    execFileSync("node", ["scripts/brand-to-yaml.mjs"], { cwd: root });
+    const yaml = readFileSync(join(root, "documentation/brand.yml"), "utf8");
+    expect(Object.keys(brand).length).toBeGreaterThan(0);
+    for (const [key, value] of Object.entries(brand)) {
+      expect(yaml).toContain(`${key}: ${JSON.stringify(value)}\n`);
+    }
+  });
+
+  it("quotes values so a name with a colon stays one string", () => {
+    expect(brandToYaml({ name: "Foo: Bar" })).toBe('name: "Foo: Bar"\n');
+  });
+});

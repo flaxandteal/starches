@@ -1,0 +1,54 @@
+site_name: "{{ product }} Documentation"
+site_description: Documentation for publishing Arches cultural heritage data as static websites
+site_url: https://flaxandteal.github.io/starches-docs/
+repo_url: https://github.com/flaxandteal/starches
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+
+plugins:
+  - search
+  - macros
+
+nav:
+  - Home: index.md
+  - Tutorials:
+      - Getting Started: getting-started.md
+  - How-to:
+      - Customization: customization.md
+      - Deployment: deployment.md
+      - Development: development.md
+  - Reference:
+      - Configuration: configuration.md
+      - Templates: templates.md
+  - Explanation:
+      - Architecture: architecture.md
+      - Data Pipeline: data-pipeline.md
+      - How the name is set: explanation-naming.md
+
+markdown_extensions:
+  - tables
+  - fenced_code
+  - codehilite
+  - admonition
+  - toc:
+      permalink: true
