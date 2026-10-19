@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { bind } from '../src/bind.js';
+
+function render(html: string, data: Record<string, unknown>): HTMLElement {
+  const root = document.createElement('div');
+  root.innerHTML = html;
+  document.body.append(root);
+  bind(root, data);
+  return root;
+}
+
+describe('bind', () => {
+  it('data-field fills textContent', () => {
+    const root = render('<p data-field="a.b"></p>', { a: { b: 'hello' } });
+    expect(root.querySelector('p')?.textContent).toBe('hello');
+  });
+
+  it('an <img onerror> value renders as text', () => {
+    const value = '<img src=x onerror=alert(1)>';
+    const root = render('<p data-field="v"></p>', { v: value });
+    expect(root.querySelectorAll('img')).toHaveLength(0);
+    expect(root.querySelector('p')?.textContent).toBe(value);
+  });
+
+  it('data-attr sets the attribute', () => {
+    const root = render('<a data-field="u" data-attr="href">x</a>', { u: 'https://example.org/a' });
+    expect(root.querySelector('a')?.getAttribute('href')).toBe('https://example.org/a');
+  });
+
+  it('data-attr refuses a javascript: URL', () => {
+    for (const bad of ['javascript:alert(1)', ' JavaScript:alert(1)', 'java\nscript:alert(1)', 'data:text/html,x']) {
+      const root = render('<a data-field="u" data-attr="href">x</a>', { u: bad });
+      expect(root.querySelector('a')?.hasAttribute('href')).toBe(false);
+    }
+    const ok = render('<a data-field="u" data-attr="href">x</a>', { u: '/relative/path' });
+    expect(ok.querySelector('a')?.getAttribute('href')).toBe('/relative/path');
+  });
+
+  it('data-each repeats per item, and . binds a primitive item', () => {
+    const root = render('<ul><li data-each="tags" data-field="."></li></ul>', { tags: ['a', 'b', 'c'] });
+    expect([...root.querySelectorAll('li')].map(li => li.textContent)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('data-each binds nested fields against the item', () => {
+    const root = render('<ul><li data-each="rows"><b data-field="n"></b><i data-each="t" data-field="."></i></li></ul>', {
+      n: 'outer',
+      rows: [{ n: 'one', t: ['x', 'y'] }, { n: 'two', t: ['z'] }],
+    });
+    expect([...root.querySelectorAll('b')].map(b => b.textContent)).toEqual(['one', 'two']);
+    expect([...root.querySelectorAll('i')].map(i => i.textContent)).toEqual(['x', 'y', 'z']);
+  });
+
+  it('data-if removes the element when the value is empty', () => {
+    const cases: Record<string, unknown>[] = [{}, { v: '' }, { v: [] }];
+    for (const data of cases) {
+      const root = render('<p data-if="v">shown</p><span>kept</span>', data);
+      expect(root.querySelector('p')).toBeNull();
+      expect(root.querySelector('span')?.textContent).toBe('kept');
+    }
+    expect(render('<p data-if="v">shown</p>', { v: 'x' }).querySelector('p')?.textContent).toBe('shown');
+  });
+
+  it('data-markdown sanitises', () => {
+    const root = render('<div data-markdown="m"></div>', {
+      m: '**bold** <script>window.__x = 1</script><img src=x onerror="window.__x = 1">',
+    });
+    const div = root.querySelector('div')!;
+    expect(div.querySelector('strong')?.textContent).toBe('bold');
+    expect(div.querySelectorAll('script')).toHaveLength(0);
+    expect(div.innerHTML).not.toContain('onerror');
+  });
+
+  it('bind.ts sets innerHTML only for data-markdown', async () => {
+    const { default: source } = await import('../src/bind.ts?raw');
+    expect(source.match(/\.innerHTML\s*=/g)).toHaveLength(1);
+    expect(source).toMatch(/\.innerHTML = DOMPurify\.sanitize/);
+  });
+});
