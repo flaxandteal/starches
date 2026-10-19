@@ -3,8 +3,16 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 // debug.ts imports Hugo's @params, which does not exist outside a Hugo build.
 vi.mock('../debug', () => ({ debug: () => {}, debugWarn: () => {}, debugError: () => {} }));
 
+import { brand } from '../generated/brand';
+
+const CONTEXT_KEY = `${brand.slug}_search_context`;
+
 let getSearchParams: typeof import('../searchContext').getSearchParams;
 let makeSearchQuery: typeof import('../searchContext').makeSearchQuery;
+let getNavigation: typeof import('../searchContext').getNavigation;
+let getAssetUrlWithContext: typeof import('../searchContext').getAssetUrlWithContext;
+let readLastViewed: typeof import('../searchContext').readLastViewed;
+let writeLastViewed: typeof import('../searchContext').writeLastViewed;
 
 // updateParamsFromURL is not exported, so it is read through getSearchParams.
 async function paramsFor(query: string) {
@@ -13,12 +21,13 @@ async function paramsFor(query: string) {
 }
 
 beforeAll(async () => {
-  (window as any).STARCHES_BASE_CONFIGURATION = JSON.stringify({ allowSearchContext: false });
-  ({ getSearchParams, makeSearchQuery } = await import('../searchContext'));
+  (window as any).STARCHES_BASE_CONFIGURATION = JSON.stringify({ allowSearchContext: true });
+  ({ getSearchParams, makeSearchQuery, getNavigation, getAssetUrlWithContext, readLastViewed, writeLastViewed } = await import('../searchContext'));
   window.dispatchEvent(new Event('DOMContentLoaded'));
 });
 
 beforeEach(() => {
+  sessionStorage.clear();
   window.history.replaceState({}, '', '/search/');
 });
 
@@ -87,5 +96,48 @@ describe('malformed geoBounds', () => {
     const params = await paramsFor('?searchTerm=x&geoBounds=%5B1%2C2');
     expect(params.searchTerm).toBe('x');
     expect(params.geoBounds).toBeUndefined();
+  });
+});
+
+describe('stored result pairs', () => {
+  // The stored search params must match the URL's, or the context is discarded as stale
+  function saveContext(resultIds: unknown[]) {
+    sessionStorage.setItem(CONTEXT_KEY, JSON.stringify({ resultIds, searchParams: { searchTerm: 'x' }, timestamp: 1 }));
+    window.history.replaceState({}, '', '/asset/?searchTerm=x');
+  }
+
+  it('getNavigation matches by id after a rebuild changed the slug', async () => {
+    saveContext([{ id: 'W', slug: 'z' }, { id: 'X', slug: 'a_2' }, { id: 'Y', slug: 'b' }]);
+    const nav = await getNavigation({ id: 'X', slug: 'a_3' });
+    expect(nav).toEqual({ prev: { id: 'W', slug: 'z' }, next: { id: 'Y', slug: 'b' }, position: 2, total: 3 });
+  });
+
+  it('reads a context saved with slug strings', async () => {
+    saveContext(['one', 'two', 'three']);
+    const nav = await getNavigation({ id: 'X', slug: 'two' });
+    expect(nav).toEqual({ prev: { id: null, slug: 'one' }, next: { id: null, slug: 'three' }, position: 2, total: 3 });
+  });
+
+  it('does not substring-match ids', async () => {
+    saveContext([{ id: 'abcdef', slug: 'one' }, { id: 'ghi', slug: 'two' }]);
+    expect(await getNavigation({ id: 'abc', slug: 'other' })).toEqual({ prev: null, next: null });
+  });
+
+  it('getAssetUrlWithContext puts the slug in the URL with the search params', async () => {
+    window.history.replaceState({}, '', '/asset/?searchTerm=castle');
+    sessionStorage.setItem(CONTEXT_KEY, JSON.stringify({ resultIds: [], searchParams: { searchTerm: 'castle' }, timestamp: 1 }));
+    const url = new URL(await getAssetUrlWithContext({ id: 'X', slug: 'my_slug' }), 'http://x');
+    expect(url.pathname).toBe('/asset');
+    expect(url.searchParams.get('slug')).toBe('my_slug');
+    expect(url.searchParams.get('searchTerm')).toBe('castle');
+  });
+
+  it('readLastViewed reads a pair and a legacy plain slug, and clears it', () => {
+    writeLastViewed({ id: 'X', slug: 'a' });
+    expect(readLastViewed()).toEqual({ id: 'X', slug: 'a' });
+    expect(sessionStorage.getItem('lastViewedAsset')).toBeNull();
+    sessionStorage.setItem('lastViewedAsset', 'old_slug');
+    expect(readLastViewed()).toEqual({ id: null, slug: 'old_slug' });
+    expect(readLastViewed()).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import { getConfig } from './managers';
 import { getFilters, getTerm, updateSearchParams, getSelectionPolygon } from './searchContext';
 import { debug, debugWarn, debugError } from './debug';
 import { buildPagefind } from './pagefind';
+import { collectResultRefs } from './ids';
 import { saveSearchResults, makeSearchQuery } from "./searchContext";
 import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager } from './managers';
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
@@ -155,39 +156,18 @@ class SearchManager {
                   // Save search results to context for prev/next navigation
                   debug("Raw search results:", results.results);
                   
-                  // Extract slugs from results - we need to collect these before saving to context
-                  const collectSlugs = async () => {
-                    const slugs = [];
-                    for (const result of results.results) {
-                      try {
-                        const data = await result.data();
-                        debug("Result data for ID", result.id, "has slug:", data.meta.slug);
-                        if (data.meta.slug) {
-                          slugs.push(data.meta.slug);
-                        }
-                      } catch (e) {
-                        debugError("Error getting result data:", e);
-                      }
-                    }
-                    return slugs;
-                  };
-                  
                   this.fb = await getFlatbushManager();
                   const geoBounds = this.fb && this.fb.bounds;
                   const selectionPolygon = await getSelectionPolygon();
 
-                  collectSlugs().then(slugs => {
-                    debug("Extracted slugs for navigation:", slugs);
-
-                    const searchContextParams: SearchParams = {
+                  collectResultRefs(results.results).then(refs => {
+                    saveSearchResults(refs, {
                       searchTerm: this.lastTerm,
                       geoBounds: geoBounds,
                       searchFilters: this.lastFilters,
                       selectionPolygon
-                    };
-
-                    saveSearchResults(slugs, searchContextParams);
-                    debug("Saved search context with " + slugs.length + " slugs", slugs);
+                    });
+                    debug("Saved search context with " + refs.length + " results");
                   });
 
                   await updateSearchParams({

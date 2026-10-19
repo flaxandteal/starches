@@ -12,9 +12,11 @@ import {
   ISearchContextManager
 } from './managers';
 import { debug, debugError, debugWarn } from './debug';
+import type { AssetRef } from './ids';
 
 // SessionStorage key for search context
 const STORAGE_KEY = 'starches_search_context';
+const LAST_VIEWED_KEY = 'lastViewedAsset';
 
 export interface SearchParamsKV {
   searchTerm?: string;
@@ -112,7 +114,7 @@ class UrlOnlySearchContextManager implements ISearchContextManager {
     // Nothing to do, as we do not keep context
   }
 
-  saveSearchResults(ids: string[], params: SearchParams): void {
+  saveSearchResults(ids: AssetRef[], params: SearchParams): void {
     // Nothing to do, as we do not keep context
   }
 }
@@ -141,6 +143,10 @@ class SessionStorageSearchContextManager implements ISearchContextManager {
         const storedContext = sessionStorage.getItem(STORAGE_KEY);
         if (storedContext) {
           context = JSON.parse(storedContext);
+          // Contexts saved by the previous release hold plain slug strings
+          context.resultIds = (context.resultIds ?? []).map(
+            (entry: string | AssetRef) => typeof entry === 'string' ? { id: null, slug: entry } : entry
+          );
           debug('Loaded search context from storage:', context);
         } else {
           debug('No search context found in storage, using empty context');
@@ -173,10 +179,10 @@ class SessionStorageSearchContextManager implements ISearchContextManager {
 
   /**
    * Save search results to context
-   * @param ids Array of asset IDs from search results
+   * @param ids Result refs in order
    * @param params Search parameters used to obtain results
    */
-  saveSearchResults(ids: string[], params: SearchParams): void {
+  saveSearchResults(ids: AssetRef[], params: SearchParams): void {
     debug('Saving search results to context:', { 
       count: ids.length, 
       ids, 
@@ -235,68 +241,41 @@ export async function updateSearchParams(searchParams: SearchParams): Promise<vo
  * @param ids Array of asset IDs from search results
  * @param params Search parameters used to obtain results
  */
-export async function saveSearchResults(ids: string[], params: SearchParams): void {
+export async function saveSearchResults(ids: AssetRef[], params: SearchParams): void {
   (await getSearchContextManager()).saveSearchResults(ids, params);
 }
 
 /**
- * Get the previous and next IDs for an asset in the search results
- * @param currentId Current asset ID
- * @returns Object containing previous and next IDs, position info, or null if not available
+ * Get the previous and next results for an asset in the search results
+ * @param current Current asset; matched by id when both sides have one, else by slug
+ * @returns Object containing previous and next refs, position info, or nulls if not available
  */
-export async function getNavigation(currentId: string): Promise<{
-  prev: string | null;
-  next: string | null;
+export async function getNavigation(current: AssetRef): Promise<{
+  prev: AssetRef | null;
+  next: AssetRef | null;
   position?: number;
   total?: number;
 }> {
-  const context = await (await getSearchContextManager()).loadContext();
-  const { resultIds } = context;
-  
-  debug('Getting navigation for ID:', currentId);
-  debug('Available result IDs:', resultIds);
-  debug('Storage context timestamp:', context.timestamp);
-  
-  if (!resultIds.length) {
-    debug('No result IDs available');
+  const { resultIds } = await (await getSearchContextManager()).loadContext();
+
+  let currentIndex = resultIds.findIndex(r => r.id && current.id && r.id === current.id);
+  if (currentIndex === -1) {
+    currentIndex = resultIds.findIndex(r => r.slug === current.slug);
+  }
+  if (currentIndex === -1) {
+    // Substring match for slugs stored in a different format; never applied to ids
+    currentIndex = resultIds.findIndex(r => r.slug.includes(current.slug) || current.slug.includes(r.slug));
+  }
+  if (currentIndex === -1) {
     return { prev: null, next: null };
   }
-  
-  // Try with exact match
-  let currentIndex = resultIds.indexOf(currentId);
-  debug('Current index in results (exact match):', currentIndex);
-  
-  // If current ID is not in results, try to find a partial match
-  // This helps with IDs that might be stored with different formats
-  if (currentIndex === -1) {
-    debug('Exact match not found, trying partial matches...');
-    
-    // Try to find a match by checking if any result ID contains or is contained in the current ID
-    for (let i = 0; i < resultIds.length; i++) {
-      const resultId = resultIds[i];
-      if (resultId.includes(currentId) || currentId.includes(resultId)) {
-        debug(`Found partial match: Current ID "${currentId}" matches with result ID "${resultId}"`);
-        currentIndex = i;
-        break;
-      }
-    }
-    
-    // Still not found
-    if (currentIndex === -1) {
-      debug('Current ID not found in results, even with partial matching');
-      return { prev: null, next: null };
-    }
-  }
-  
-  const prev = currentIndex > 0 ? resultIds[currentIndex - 1] : null;
-  const next = currentIndex < resultIds.length - 1 ? resultIds[currentIndex + 1] : null;
-  
-  // Calculate position (1-based) and total for display
-  const position = currentIndex + 1;
-  const total = resultIds.length;
-  
-  debug('Navigation results:', { prev, next, position, total });
-  return { prev, next, position, total };
+
+  return {
+    prev: currentIndex > 0 ? resultIds[currentIndex - 1] : null,
+    next: currentIndex < resultIds.length - 1 ? resultIds[currentIndex + 1] : null,
+    position: currentIndex + 1,
+    total: resultIds.length
+  };
 }
 
 /**
@@ -324,8 +303,33 @@ export async function getSearchUrlWithContext(assetId: string): Promise<string> 
 /**
  * Get URL for navigating to asset with preserved search context
  */
-export async function getAssetUrlWithContext(assetId: string): Promise<string> {
-  return makeSearchQuery("/asset");
+export async function getAssetUrlWithContext(ref: AssetRef): Promise<string> {
+  const url = new URL(await makeSearchQuery("/asset"), window.location.origin);
+  url.searchParams.set('slug', ref.slug);
+  return url.pathname + url.search;
+}
+
+/** Remembers the asset being viewed so the search page can focus its card on return. */
+export function writeLastViewed(ref: AssetRef): void {
+  try {
+    sessionStorage.setItem(LAST_VIEWED_KEY, JSON.stringify(ref));
+  } catch (error) {
+    debugError('Error saving last viewed asset:', error);
+  }
+}
+
+/** Reads and clears the last viewed asset; a plain string is a value saved by the previous release. */
+export function readLastViewed(): AssetRef | null {
+  const stored = sessionStorage.getItem(LAST_VIEWED_KEY);
+  sessionStorage.removeItem(LAST_VIEWED_KEY);
+  if (!stored) return null;
+  try {
+    const ref = JSON.parse(stored);
+    if (ref && typeof ref.slug === 'string') return ref;
+  } catch {
+    // not JSON: a legacy plain slug
+  }
+  return { id: null, slug: stored };
 }
 
 /**

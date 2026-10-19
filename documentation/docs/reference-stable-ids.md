@@ -40,3 +40,18 @@ or `allowMissingIds` in `prebuild/prebuild.json`:
 ```
 
 With it set, the build prints the same list as a warning and writes `null` as those records' ID. A duplicate slug or duplicate ID always fails the build.
+
+## What pages store
+
+Pages keep two values in `sessionStorage`. Both hold `{id, slug}` pairs, where `id` is the `resourceinstanceid`. A hash is never stored.
+
+- The search context (`<brand>_search_context`) holds `resultIds`, the ordered results of the last search. The asset page matches its own record by `id`, so prev/next still work after a rebuild changed slugs.
+- `lastViewedAsset` holds the pair of the asset page last opened. The search page reads it once, to focus that card by its slug.
+
+```json
+{ "resultIds": [{ "id": "30040168-1b6d-5243-9070-baeea80dd085", "slug": "PL_town-hall" }] }
+```
+
+Search builds the list from `ids.json`, fetched once on the first search. A result missing from `ids.json` (a map-only result, or a site built before `ids.json` existed) is looked up with `data()`.
+
+Values saved by the previous release still read. A `resultIds` entry that is a plain string reads as `{id: null, slug}`, and a `lastViewedAsset` that is not JSON reads as a slug. A pair with no `id` is matched by slug.

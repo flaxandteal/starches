@@ -7,11 +7,13 @@ import {
   getNavigation,
   hasSearchContext,
   getAssetUrlWithContext,
+  writeLastViewed,
   getSearchParams as getSearchContextParams,
   updateBreadcrumbs,
   makeSearchQuery
 } from './searchContext';
 import { debug, debugError } from './debug';
+import type { AssetRef } from './ids';
 import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templateForGraph } from './manifest';
 import { loadAndRenderRelations } from './relations';
 import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig } from './managers';
@@ -1348,8 +1350,8 @@ class AssetManager implements IAssetManager {
 }
 
 // Navigation setup
-async function setupAssetNavigation(currentId: string): Promise<void> {
-  debug("Setting up asset navigation for:", currentId);
+async function setupAssetNavigation(current: AssetRef): Promise<void> {
+  debug("Setting up asset navigation for:", current);
 
   const searchParams = await getSearchContextParams();
   updateBreadcrumbs(searchParams);
@@ -1361,7 +1363,7 @@ async function setupAssetNavigation(currentId: string): Promise<void> {
   }
 
   debug("Search context found");
-  const { prev, next, position, total } = await getNavigation(currentId);
+  const { prev, next, position, total } = await getNavigation(current);
   debug("Navigation:", { prev, next, position, total });
 
   const sections = [
@@ -1625,10 +1627,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Navigation setup with slight delay for localStorage availability
-  setTimeout(() => setupAssetNavigation(slug), 100);
+  const currentRef = { id: asset.meta.resourceinstanceid ?? null, slug };
+  setTimeout(() => setupAssetNavigation(currentRef), 100);
 
-  // Store current slug for browser back button focus behavior
-  sessionStorage.setItem('lastViewedAsset', slug);
+  // Store current asset for browser back button focus behavior
+  writeLastViewed(currentRef);
 
   history.pushState({}, "", `?slug=${slug}&full=${!publicView}`);
 }, { once: true });

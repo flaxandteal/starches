@@ -28,8 +28,8 @@ export interface SearchParams {
 }
 
 export interface SearchContext {
-  /** Array of asset IDs from search results */
-  resultIds: string[];
+  /** Search results in order; `id` is the resourceinstanceid, null when only a slug was saved */
+  resultIds: { id: string | null; slug: string }[];
   /** Search parameters that produced these results */
   searchParams: SearchParams;
   /** Timestamp when search was performed */
@@ -39,7 +39,7 @@ export interface SearchContext {
 export interface ISearchContextManager {
   loadContext(): Promise<SearchContext>;
   saveContext(context: SearchContext): void;
-  saveSearchResults(ids: string[], params: SearchParams): void;
+  saveSearchResults(ids: { id: string | null; slug: string }[], params: SearchParams): void;
 }
 
 export interface IFlatbushManager {

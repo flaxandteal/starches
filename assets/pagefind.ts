@@ -2,7 +2,7 @@ import * as PagefindModularUI from "@pagefind/modular-ui";
 import { marked } from 'marked';
 import { customFilterPills } from "filterPills";
 
-import { makeSearchQuery, updateSearchParams } from "./searchContext";
+import { makeSearchQuery, readLastViewed, updateSearchParams } from "./searchContext";
 import { getConfig } from './managers';
 import { renderFilters, addActiveFilter } from "./map-ui";
 
@@ -297,10 +297,8 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
     }
 
     // Scroll to focused result when returning from asset page
-    const focusResult = sessionStorage.getItem('lastViewedAsset');
+    const focusResult = readLastViewed()?.slug;
     if (focusResult) {
-        // Clear the sessionStorage to avoid applying on future visits
-        sessionStorage.removeItem('lastViewedAsset');
         
         // Use MutationObserver to detect when results are rendered
         const observer = new MutationObserver(() => {
