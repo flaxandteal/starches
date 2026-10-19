@@ -46,7 +46,8 @@
     "generate-wasm-fallback": "node scripts/generate-wasm-fallback.mjs",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest --coverage"
+    "test:coverage": "vitest --coverage",
+    "verify": "node scripts/verify.mjs && vitest run --passWithNoTests"
   },
   "author": "Phil Weir",
   "license": "Apache-2.0",
