@@ -2,6 +2,7 @@ import { marked, Token, Tokens } from 'marked';
 import * as Handlebars from 'handlebars';
 import { Map as MLMap } from 'maplibre-gl';
 import { AlizarinModel, client, RDM, graphManager, staticStore, staticTypes, viewModels, renderers, wasmReady, slugify } from './alizarin-loader';
+import { createRecords } from '@starches/core/alizarin';
 import { addMarkerImage } from 'map-tools';
 import {
   getNavigation,
@@ -16,7 +17,6 @@ import { debug, debugError } from './debug';
 import type { AssetRef } from './ids';
 import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templateForGraph } from './manifest';
 import { loadAndRenderRelations } from './relations';
-import { withMetadataFallback } from './asset-geometry';
 import { parseAssetUrlParams, setupSwapLink, isInitiallyCollapsed, usesCardRendering, relationsOptions } from './asset-config';
 import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig } from './managers';
 import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
@@ -86,50 +86,6 @@ declare global {
   }
 }
 
-// Alizarin-specific setup (Handlebars helpers are registered in static/js/handlebars-helpers.js)
-function initializeAlizarinConfig(): void {
-  viewModels.CUSTOM_DATATYPES.set("tm65centrepoint", "non-localized-string");
-}
-
-// Builder-written record metadata by resource id, kept from the fetch the client already makes.
-const recordMetadata = new Map<string, unknown>();
-
-// Alizarin initialization
-async function initializeAlizarin(): Promise<typeof graphManager> {
-  await wasmReady;
-
-  const archesClient = new client.ArchesClientRemoteStatic('', definitionsClient(await loadManifest()));
-
-  const fetchResource = archesClient.getResource.bind(archesClient);
-  archesClient.getResource = async (resourceId: string) => {
-    const resource = await fetchResource(resourceId);
-    recordMetadata.set(resource.resourceinstance.resourceinstanceid, resource.metadata);
-    return resource;
-  };
-
-  graphManager.archesClient = archesClient;
-  staticStore.archesClient = archesClient;
-  RDM.archesClient = archesClient;
-
-  await graphManager.initialize({ graphs: null, defaultAllowAllNodegroups: true });
-  return graphManager;
-}
-
-// Asset loading
-async function loadAsset(slug: string, gm: typeof graphManager): Promise<Asset> {
-  const asset = await gm.getResource(slug, false);
-  debug('Loaded asset from graph manager');
-  const meta = await getAssetMetadata(asset);
-  return { asset, meta };
-}
-
-async function loadModelAsset(slug: string, gm: typeof graphManager, modelClassName: string): Promise<Asset> {
-  const Model = await gm.get(modelClassName);
-  const asset = await Model.find(slug, false);
-  const meta = await getAssetMetadata(asset);
-  return { asset, meta };
-}
-
 async function fetchTemplate(asset: AlizarinModel<any>): Promise<HandlebarsTemplateDelegate | undefined> {
   const graphId = asset.__.wkrm.graphId;
   const template = templateForGraph(await loadManifest(), graphId, MODEL_FILES[graphId]?.template);
@@ -143,110 +99,6 @@ async function fetchTemplate(asset: AlizarinModel<any>): Promise<HandlebarsTempl
       return Handlebars.compile(await response.text());
     }
   }
-}
-
-async function getAssetMetadata(asset: AlizarinModel<any>): Promise<AssetMetadata> {
-  let location: [number, number] | null = null;
-  let geometry: any = null;
-
-  const hasLocation = await asset.__has('location_data');
-  if (hasLocation && await asset.location_data) {
-    const locationData = await asset.location_data;
-
-    const geometryData = await locationData.geometry;
-    console.debug('[getAssetMetadata] geometryData:', geometryData, 'isArray:', Array.isArray(geometryData));
-    if (Array.isArray(geometryData)) {
-      if (await geometryData[0] && await geometryData[0].geospatial_coordinates) {
-        geometry = await (await geometryData[0].geospatial_coordinates).forJson();
-        console.debug('[getAssetMetadata] geometry forJson:', JSON.stringify(geometry)?.slice(0, 200));
-        location = extractCentrePoint(geometry);
-      }
-
-      const lastGeometry = geometryData.length - 1; // Will be the polygon, if one.
-      if (await geometryData[lastGeometry] && await geometryData[lastGeometry].geospatial_coordinates) {
-        geometry = await (await geometryData[lastGeometry].geospatial_coordinates).forJson();
-      }
-    } else {
-      if (geometryData && await geometryData.geospatial_coordinates) {
-        geometry = await (await geometryData.geospatial_coordinates).forJson();
-        console.debug('[getAssetMetadata] geometry forJson (non-array):', JSON.stringify(geometry)?.slice(0, 200));
-        location = extractCentrePoint(geometry);
-      }
-    }
-  }
-  ({ geometry, location } = withMetadataFallback(hasLocation && !!await asset.location_data, { geometry, location }, recordMetadata.get(`${await asset.id}`)));
-
-  return {
-    resourceinstanceid: `${await asset.id}`,
-    geometry,
-    location,
-    title: await asset.$.getName()
-  };
-}
-
-function extractCentrePoint(geometry: any): [number, number] | null {
-  if (!geometry?.features?.[0]?.geometry?.coordinates) {
-    return null;
-  }
-
-  const geomType = geometry.features[0].geometry.type;
-  const coordinates = geometry.features[0].geometry.coordinates;
-
-  // If it's already a point, return coordinates directly
-  if (geomType === 'Point' || !Array.isArray(coordinates[0])) {
-    const [lng, lat] = coordinates;
-    if (typeof lng !== 'number' || typeof lat !== 'number' || isNaN(lng) || isNaN(lat)) {
-      console.warn('[extractCentrePoint] Invalid point coordinates:', coordinates);
-      return null;
-    }
-    return [lng, lat];
-  }
-
-  // Determine the polygon ring. GeoJSON Polygon coordinates should be
-  // [ring, ...] where each ring is [[x,y], ...]. But some sources omit
-  // the outer ring wrapper, giving [[x,y], ...] directly.
-  let ring: [number, number][];
-  if (Array.isArray(coordinates[0][0])) {
-    // Standard: coordinates[0] is the outer ring = [[x,y], [x,y], ...]
-    ring = coordinates[0];
-    // Handle MultiPolygon-style nesting
-    if (Array.isArray(ring[0]?.[0])) {
-      ring = ring.flat();
-    }
-  } else if (typeof coordinates[0][0] === 'number') {
-    // Non-standard: coordinates IS the ring = [[x,y], [x,y], ...]
-    ring = coordinates;
-  } else {
-    console.warn('[extractCentrePoint] Unrecognised coordinate structure:', coordinates);
-    return null;
-  }
-
-  if (ring.length === 0) {
-    console.warn('[extractCentrePoint] Empty polygon ring');
-    return null;
-  }
-
-  const centre = ring.reduce(
-    (c: [number, number], p: [number, number]) => {
-      c[0] += p[0] / ring.length;
-      c[1] += p[1] / ring.length;
-      return c;
-    },
-    [0, 0] as [number, number]
-  );
-
-  if (isNaN(centre[0]) || isNaN(centre[1])) {
-    console.warn('[extractCentrePoint] Centroid produced NaN from ring:', ring);
-    return null;
-  }
-
-  // Reject projected coordinates (not WGS84) — valid lng/lat is within ±180/±90
-  if (Math.abs(centre[0]) > 180 || Math.abs(centre[1]) > 90) {
-    console.warn('[extractCentrePoint] Coordinates appear projected (not WGS84):', centre);
-    return null;
-  }
-
-  return centre;
 }
 
 // GeoJSON modal registry — stores GeoJSON data for modal map display
@@ -1255,36 +1107,39 @@ function addAssetToMap(asset: Asset) {
 
 // Asset page manager
 class AssetManager implements IAssetManager {
-  private graphManager: typeof graphManager | null = null;
+  private records: ReturnType<typeof createRecords> | null = null;
   private asset: Asset | null = null;
   private dialogs: Record<string, Dialog> = {};
 
   async initialize(): Promise<void> {
-    initializeAlizarinConfig();
-    this.graphManager = await initializeAlizarin();
+    this.records = createRecords(
+      { client, graphManager, staticStore, RDM, viewModels, wasmReady },
+      { paths: definitionsClient(await loadManifest()), customDatatypes: { tm65centrepoint: 'non-localized-string' } }
+    );
+    await this.records.init();
     debug("Alizarin initialized");
   }
 
-  private async loadBySlug(slug: string, gm: typeof graphManager): Promise<Asset> {
+  private async loadBySlug(slug: string, records: ReturnType<typeof createRecords>): Promise<Asset> {
     const manifest = await loadManifest();
     if (!hasSlugPrefixes(manifest)) {
       const isMaritime = slug.startsWith('MAR') || slug.startsWith('MAL');
-      return isMaritime ? loadModelAsset(slug, gm, "MaritimeVessel") : loadAsset(slug, gm);
+      return records.load(slug, isMaritime ? "MaritimeVessel" : undefined);
     }
     const graphId = graphIdForSlug(manifest, slug);
-    const model = Array.from(gm.wkrms).find(([, wkrm]) => wkrm.graphId === graphId);
-    return model ? loadModelAsset(slug, gm, model[0]) : loadAsset(slug, gm);
+    const model = Array.from(records.graphManager.wkrms).find(([, wkrm]) => wkrm.graphId === graphId);
+    return records.load(slug, model?.[0]);
   }
 
   async loadAssetFromUrl(): Promise<Asset> {
     const { slug, publicView } = parseAssetUrlParams(await getConfig());
     debug("Loading asset:", slug, "publicView:", publicView);
 
-    if (!this.graphManager) {
+    if (!this.records) {
       throw new Error("AssetManager not initialized");
     }
 
-    this.asset = await this.loadBySlug(slug, this.graphManager);
+    this.asset = await this.loadBySlug(slug, this.records);
 
     window.alizarinAsset = this.asset;
     debug("Asset loaded and attached to window.alizarinAsset");
@@ -1334,7 +1189,7 @@ class AssetManager implements IAssetManager {
   }
 
   getGraphManager(): typeof graphManager | null {
-    return this.graphManager;
+    return this.records?.graphManager ?? null;
   }
 }
 

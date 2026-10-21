@@ -12,3 +12,10 @@ Subpath exports are added by the providers that need them.
 npm run build -w packages/core
 npm test -w packages/core
 ```
+
+## The `alizarin` subpath
+
+`createRecords(alizarin, { paths, customDatatypes })` sets up the Alizarin static client once and returns `{ init, load, graphManager }`.
+`load(slug, model?)` gives `{ asset, meta }`, where `meta` has the resource id, geometry, centre point and title.
+The caller passes the loader's exports (client, stores, `wasmReady`) and the data paths, so core never imports Alizarin and the WASM loader stays swappable.
+Alizarin is an optional peer dependency: a site without detail pages never installs it.

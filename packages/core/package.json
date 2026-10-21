@@ -16,6 +16,10 @@
     "./pagefind": {
       "types": "./dist/pagefind.d.ts",
       "import": "./dist/pagefind.js"
+    },
+    "./alizarin": {
+      "types": "./dist/alizarin.d.ts",
+      "import": "./dist/alizarin.js"
     }
   },
   "scripts": {
@@ -33,6 +37,15 @@
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
+    "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-2.0.0-alpha.130.tgz",
     "vitest": "^3.2.3"
+  },
+  "peerDependencies": {
+    "alizarin": "*"
+  },
+  "peerDependenciesMeta": {
+    "alizarin": {
+      "optional": true
+    }
   }
 }
