@@ -166,7 +166,7 @@ Of the 25 source files at 005: 12 are untouched, 2 were split up (`etl.ts`, `rei
   - 121: `ids.json`, `flatbush.json`, `flatbush.bin`, `global-assets.fgb` and the manifest (less `buildId` and `builder`) byte-identical; 3.9 s on `next` against 4.5 s on the branch (noise).
   - 122: the same files plus the whole `definitions` tree identical; 5.0 s on `next` against 4.3 s on the branch.
 - **Timing:** 119, golden suite median 3.91 s before, 3.34 s after (busy machine). 120, full Quartz etl: 68.8 s and 63.4 s before, 65.9 s and 45.1 s after. Not slower.
-- **Gap:** for 119 and 120 (the etl half) the evidence of identical output is the golden snapshots only. The Quartz runs for 120 recorded time and a clean exit, not a byte comparison of the etl output.
+- **119 and 120 (the etl half), checked on real data (orchestrator, 2026-10-21):** the builder from just before 119 (`99691a2`) and the current builder ran `etl` over all 1,798 public Quartz records. After sorting each record's tiles by `tileid`, all 1,799 output files are identical. The raw files differ only in tile order, and that order also changes between two runs of the *same* builder, so it is not caused by 119/120: the builder's tile order is not deterministic (see round 2).
 
 ### Builder files changed in place (since 005)
 
