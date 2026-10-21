@@ -78,6 +78,7 @@ How to measure:
 - **040** One site instance in core (`createSiteInstance`: a registry plus events) replaces the seven window promises in `managers.ts`; bundles share it through a `Symbol.for` key. Asset, asset-list, map and search bundles each ~1.1 KB smaller. Quartz pages checked.
 - **041** The spatial index (Flatbush + FlatGeobuf) is a core provider (`loadSpatial`/`createSpatial`); `fbwrapper.ts` delegates to it with the same surface. Quartz checked: identical results and requests before and after. Map +289 B.
 - **042** The map viewport (bounds, the in-view set, the record cache, polygon clipping) is a core module; `fbwrapper.ts` delegates to it. Quartz checks identical. Map +316 B. Behaviour change: with the polygon off screen and no term, the in-view list is now empty instead of the previous area's records. Bench (quiet machine, 3 runs each): map pan 0.044 ms before 042 vs 0.051 ms after, viewport region 0.074 → 0.068 ms, all 0.488 → 0.449 ms: no regression. The same rows fail against `bench/baseline.json` before 042 too, so the baseline (recorded on a loaded laptop) needs re-recording (P2).
+- **043** The search decision (gates, cache, viewport intersection, polygon filter, cap) is core's `createSearch().run()`; `search.ts` is a shim. Quartz and demo checks identical. Search +438 B.
 - **047** New `packages/ros-madair`: the relations provider (`createRelations`), ported from `assets/relations.ts` on the v1 engine, memoised per provider; `window.sparqlStore` is gone. Not wired into pages yet (048).
 - **055** Fixtures run through the builder unpatched.
 - **056** Page templates in `pages/` are compiled at build time to one JSON plan per model (`page-plans/<graphid>.json`), listed in the manifest; template errors stop the build with file and line.
@@ -109,6 +110,7 @@ How to measure:
 - **088** A search with a drawn polygon reads each result's point from the spatial index instead of fetching it: Quartz "house" over Queensland 189 → 5 fragment requests (P19).
 - **090** Previous/Next on asset pages work again (broken for months: an empty filter set counted as a change, and the asset page dropped the search params from its URL). Checked on the demo: "Result 2 of 10" with working links.
 - **118** The contracts package defines the builder's interfaces (`Source`, `Stage`, `Emitter`, `BuildContext`, `SourceRecord`, `IndexEntry`), type-checked in its tests. Section 8 builds on them.
+- **120** The builder reads Arches exports through a `Source` (`ArchesExportSource`) and one record runner (`runRecords`); output byte-identical. Full Quartz etl not slower (66 s / 45 s vs 69 s / 63 s).
 
 ## Needs a person / not yet proven
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.

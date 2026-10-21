@@ -3,7 +3,7 @@ import Flatbush from "flatbush";
 import { createSpatial } from "@starches/core/spatial";
 import { FlatbushManager } from "../assets/fbwrapper";
 import { buildMarkers } from "../assets/markers";
-import { filterByPolygon } from "../assets/polygon-filter";
+import { createSearch, filterByPolygon } from "@starches/core";
 import { gzipSync } from "node:zlib";
 import { serialize, deserialize } from "flatgeobuf/lib/mjs/geojson.js";
 import { decodeFragment } from "../assets/pagefind-fragment";
@@ -125,12 +125,26 @@ const polygon = { type: "Polygon", coordinates: [[[region[0], region[1]], [regio
 const polygonResults = (spy: ReturnType<typeof vi.fn>) => results.map((r) => ({ id: r.id, data: spy }));
 const polyOldSpy = vi.fn(async () => ({ meta: { location: "[-6,54.6]" } }));
 const polyNewSpy = vi.fn();
-await filterByPolygon(polygonResults(polyOldSpy), polygon, undefined);
-await filterByPolygon(polygonResults(polyNewSpy), polygon, fb);
+const pointOf = (hash: string) => fb.pointOf(hash)?.point;
+await filterByPolygon(polygonResults(polyOldSpy), polygon, () => undefined);
+await filterByPolygon(polygonResults(polyNewSpy), polygon, pointOf);
 console.table({
   "fragment requests per polygon search (1000 results)": { old: polyOldSpy.mock.calls.length, new: polyNewSpy.mock.calls.length },
 });
 
 bench("polygon filter: 1000 results from the index", async () => {
-  await filterByPolygon(polygonResults(polyNewSpy), polygon, fb);
+  await filterByPolygon(polygonResults(polyNewSpy), polygon, pointOf);
+});
+
+const textSearch = createSearch({
+  text: { search: async () => ({ results: results.map((r) => ({ id: r.id as string })) }) },
+  viewport: { ids: () => filtered, records: async () => null },
+  toResult: (record) => record,
+  pointOf,
+  config: { minSearchLength: 3, minSearchZoom: 10, maxMapPoints: MAX_MAP_POINTS },
+  emit: () => {},
+});
+
+bench("search run: text, 1000 results in viewport", async () => {
+  await textSearch.run("church", undefined, { zoom: 14 });
 });

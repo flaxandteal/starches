@@ -8,3 +8,5 @@ export type { SearchContextOptions } from './search-context.js';
 export { createSiteInstance } from './create-instance.js';
 export { createViewport, clipToPolygon } from './viewport.js';
 export type { Viewport } from './viewport.js';
+export { createSearch, filterByPolygon } from './search.js';
+export type { Search, SearchDeps, SearchOutcome, SearchResult, SearchSettings, SearchFilters } from './search.js';

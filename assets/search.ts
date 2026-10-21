@@ -1,13 +1,13 @@
-import { slugify } from '@starches/core';
+import { slugify, createSearch } from '@starches/core';
+import type { Search } from '@starches/core';
 import { getConfig } from './managers';
 import { getFilters, getTerm, updateSearchParams, getSelectionPolygon } from './searchContext';
 import { debug, debugWarn, debugError } from './debug';
 import { buildPagefind } from './pagefind';
 import { collectResultRefs } from './ids';
 import { saveSearchResults, makeSearchQuery } from "./searchContext";
-import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager } from './managers';
+import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager, getSiteInstance } from './managers';
 import { buildMarkers } from './markers';
-import { filterByPolygon } from "./polygon-filter";
 
 /** Shows the "search to begin" text while there are no results, and hides it once there are. */
 export function toggleInstructions(hasResults: boolean) {
@@ -58,7 +58,7 @@ class SearchManager {
   pagefind;
   lastTerm;
   lastFilters;
-  cachedResults;
+  core: Search;
   fb;
   _searchSeq = 0;
 
@@ -197,81 +197,37 @@ class SearchManager {
     }
 
     const map = await getMap();
-    const zoom = map && map.getZoom();
     const config = await getConfig();
-    const shortTerm = (!term || term.trim().length < config.minSearchLength);
-
-    // if (!(settings && settings.filters && Object.keys(settings.filters).length) && term && term.length < MIN_SEARCH_LENGTH) {
-    if (
-        (!zoom || zoom < config.minSearchZoom) &&
-        (!term || term.trim().length < config.minSearchLength)
-    ) {
-        mapManager.setMapCover(true);
-        return {results: []};
+    this.core ??= this.makeCore(pagefind, config);
+    const results = await this.core.run(term, settings, {
+        zoom: map && map.getZoom(),
+        polygon: await getSelectionPolygon(),
+    });
+    mapManager.setMapCover(results.covered);
+    if (!results.covered) {
+        this.lastTerm = term;
+        this.lastFilters = settings?.filters && JSON.parse(JSON.stringify(settings.filters));
     }
-    mapManager.setMapCover(false);
-    let results;
-    let filtersChanged = true;
-    let hasFilters = settings && settings.filters && Object.values(settings.filters).reduce((acc, flt) => acc || flt.length > 0, false);
-    let hadFilters = this.lastFilters && Object.values(this.lastFilters).reduce((acc, flt) => acc || flt.length > 0, false);
-
-    if (hasFilters && hadFilters) {
-      filtersChanged = false;
-      const filters = new Set([...Object.keys(this.lastFilters), ...Object.keys(settings.filters)]);
-      for (const filter of filters) {
-          if (settings.filters[filter] && this.lastFilters[filter]) {
-              filtersChanged = filtersChanged || (JSON.stringify(settings.filters[filter]) !== JSON.stringify(this.lastFilters[filter]));
-          }
-      }
-    } else {
-      filtersChanged = hasFilters !== hadFilters;
-    }
-
-    if (!term || shortTerm) {
-      // No term, or term below minSearchLength — use geo-only results.
-      results = {
-          results: this.fb && await this.fb.getFiltered(true),
-          unfilteredResultCount: this.fb && this.fb.totalFeatures
-      };
-      if (hasFilters) {
-          results.results = results.results?.filter(result => Object.entries(settings.filters).reduce((match, [flt, vals]) => {
-              // AND on filters, OR on individual filter values
-              return match && (result.filters && result.filters[flt] && (new Set(result.filters[flt])).intersection(new Set(vals)).size);
-          }, true));
-      }
-      // TODO: prevent searching again if no change and cachedResults
-      // i.e. if !hadFilters and !lastTerm, then we could do sometimes without reloading geo
-    } else {
-      if (!this.cachedResults || this.lastTerm !== term || filtersChanged) {
-        // We have changes (beyond potentially bounding box), so assume results do not exist
-        const trimmed = term.trim().replace(/^"+|"+$/g, '');
-        const searchTerm = (trimmed.length <= 2) ? `"${trimmed}"` : term;
-        results = await pagefind.search(searchTerm, settings);
-        this.cachedResults = results;
-        results.unfilteredResults = results.results;
-      } else {
-        results = this.cachedResults;
-        results.results = results.unfilteredResults;
-      }
-      const filtered = this.fb && await this.fb.getFiltered();
-      if (filtered) {
-          results.results = results.results.filter(r => filtered.has(r.id));
-      }
-    }
-
-    // Filter by selection polygon if set
-    const selectionPolygon = await getSelectionPolygon();
-    if (selectionPolygon && results.results) {
-      results.results = await filterByPolygon(results.results, selectionPolygon, this.fb);
-    }
-
-    this.lastTerm = term;
-    // Ensure we have an independent copy
-    this.lastFilters = JSON.parse(JSON.stringify(settings && settings.filters));
-    results.context = {term, settings};
-    results.results = (results.results || []).slice(0, config.maxMapPoints);
-    results.geofilteredResultCount = results.results.length;
     return results;
+  }
+
+  // The adapter reads this.fb on each call because it is not set until the first results arrive.
+  makeCore(pagefind, config): Search {
+    return createSearch({
+        text: pagefind,
+        viewport: {
+            ids: () => this.fb?.__filtered__ ?? null,
+            records: async (onHeader) => {
+                const records = this.fb && await this.fb.getFiltered(true);
+                if (this.fb?.totalFeatures !== undefined) onHeader?.({ featuresCount: this.fb.totalFeatures });
+                return records;
+            },
+        },
+        toResult: (record) => record,
+        pointOf: (hash) => this.fb?.pointOf(hash)?.point,
+        config,
+        emit: (name, detail) => getSiteInstance().emit(name, detail),
+    });
   }
 };
 
