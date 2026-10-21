@@ -22,6 +22,8 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "paths": {
+      "@starches/contracts": ["../contracts/src/index.ts"],
+      "@starches/contracts/node": ["../contracts/src/validate-outputs.ts"],
       "@starches/templates": ["../templates/src/index.ts"],
       "@starches/templates/runtime": ["../templates/src/runtime/index.ts"]
     }

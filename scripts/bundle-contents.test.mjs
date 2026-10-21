@@ -16,6 +16,16 @@ describe("pages that must not load Alizarin", () => {
   }, 60000);
 });
 
+describe("Node-only output validation", () => {
+  it("no page bundle includes it or ajv", async () => {
+    for (const entry of ["asset", "asset-list", "map", "search"]) {
+      const inputs = await inputsOf(entry);
+      expect(inputs).toContain(`assets/${entry}.ts`);
+      expect(inputs.filter((path) => path.includes("validate-outputs.ts") || path.includes("node_modules/ajv/"))).toEqual([]);
+    }
+  }, 120000);
+});
+
 describe("the relations engine package", () => {
   const inPackage = (path) => path.includes("packages/ros-madair");
 

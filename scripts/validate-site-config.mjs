@@ -2,12 +2,19 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readBrand } from "./name-patterns.mjs";
+import { build } from "esbuild";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 export async function validateSiteConfig(raw) {
-  const { validateConfig } = await import(`${readBrand(root).npmScope}/contracts`);
+  const result = await build({
+    entryPoints: [join(root, "packages/contracts/src/validate-config.ts")],
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    write: false,
+  });
+  const { validateConfig } = await import(`data:text/javascript,${encodeURIComponent(result.outputFiles[0].text)}`);
   return validateConfig(raw);
 }
 

@@ -73,7 +73,3 @@ declare const validate: { (data: unknown): boolean; errors?: ErrorObject[] | nul
 export default validate;
 `,
 );
-
-// tsc does not copy .js files, so put the validator where the built validate-config.js imports it from.
-mkdirSync(join(root, "dist/generated"), { recursive: true });
-copyFileSync(join(root, "src/generated/config-validate.js"), join(root, "dist/generated/config-validate.js"));

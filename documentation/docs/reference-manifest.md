@@ -65,14 +65,7 @@ Without a manifest (it is missing, or cannot be read), every page uses today's p
 
 ## Checking a build
 
-`validateOutputs` reads a build directory and returns `{errors, warnings}`. Each issue is `{file, message}`. It lives behind the `./node` entry, because it needs Node and a few dependencies; the main entry has none.
-
-```js
-import { validateOutputs } from '@starches/contracts/node';
-
-const { errors, warnings } = await validateOutputs('export');
-for (const issue of errors) console.error(`${issue.file}: ${issue.message}`);
-```
+`validateOutputs` reads a build directory and returns `{errors, warnings}`. Each issue is `{file, message}`. It lives in `packages/contracts/src/validate-outputs.ts`, because it needs Node and a few dependencies; the builder's `index` step runs it, and no page bundle includes it.
 
 Errors include a missing or invalid manifest, an unsupported `formatVersion`, unsorted registers, a listed file missing on disk, and records or spatial files that break their schema. Without a manifest it reports that and checks today's default layout.
 

@@ -1,5 +1,5 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { build as bundle } from 'esbuild';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -260,18 +260,17 @@ describe('card schema', () => {
 });
 
 describe('package entry points', () => {
-  it('main entry has no runtime dependencies', () => {
-    execFileSync('npx', ['tsc', '-p', 'tsconfig.json'], { cwd: packageRoot });
-    const files = ['index.js', 'brand.js', 'generated/types.js', 'generated/schemas.js'];
-    let relativeImports = 0;
-    for (const file of files) {
-      const source = readFileSync(join(packageRoot, 'dist', file), 'utf8');
-      for (const match of source.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
-        expect(match[1], `${file} imports ${match[1]}`).toMatch(/^\./);
-        relativeImports++;
-      }
-    }
-    expect(relativeImports).toBeGreaterThan(0);
-    expect(readdirSync(join(packageRoot, 'dist'))).toContain('validate-outputs.js');
+  it('main entry has no runtime dependencies', async () => {
+    const result = await bundle({
+      entryPoints: [join(packageRoot, 'src/index.ts')],
+      bundle: true,
+      format: 'esm',
+      platform: 'node',
+      write: false,
+      metafile: true,
+    });
+    const inputs = Object.keys(result.metafile.inputs);
+    expect(inputs.some((path) => path.endsWith('src/index.ts'))).toBe(true);
+    expect(inputs.filter((path) => path.includes('node_modules') || path.includes('validate-outputs'))).toEqual([]);
   }, 30_000);
 });

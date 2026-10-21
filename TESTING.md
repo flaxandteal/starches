@@ -1,11 +1,11 @@
 # Testing
 
-Vitest runs three projects, all configured in `vitest.config.ts`. The builder uses jest, and contracts and fixtures have their own config, so the root run skips them.
+Vitest runs three projects, all configured in `vitest.config.ts`. The builder uses jest, and fixtures has its own config, so the root run skips them.
 
 | Project | Environment | Files | Use for |
 |---|---|---|---|
 | `unit` | jsdom | `**/*.test.ts` | pure logic, URL handling, config parsing |
-| `packages` | node | `packages/{core,ros-madair,templates,ui-build,cli}/test/**/*.test.ts` | the plain-folder packages, which have no config of their own |
+| `packages` | node | `packages/{core,ros-madair,templates,ui-build,cli,contracts}/test/**/*.test.ts` | the plain-folder packages, which have no config of their own |
 | `browser` | Chromium via Playwright | `**/*.browser.test.ts`, including `packages/components` | anything needing real layout, focus or accessibility checks |
 
 Unit tests live in `assets/__tests__/`. Browser tests sit in `test/` (or next to the code) and must end in `.browser.test.ts`.

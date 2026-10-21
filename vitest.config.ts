@@ -8,7 +8,7 @@ const alias = {
   '@utils': path.resolve(__dirname, './utils')
 };
 
-// The builder uses jest and contracts has its own config; the other packages run in the packages and browser projects.
+// The builder uses jest; the other packages run in the packages and browser projects.
 const exclude = [...configDefaults.exclude, 'packages/**'];
 
 export default defineConfig({
@@ -43,7 +43,7 @@ export default defineConfig({
         test: {
           name: 'packages',
           environment: 'node',
-          include: ['packages/{core,ros-madair,templates,ui-build,cli}/test/**/*.test.ts'],
+          include: ['packages/{core,ros-madair,templates,ui-build,cli,contracts}/test/**/*.test.ts'],
           testTimeout: 60000
         }
       },

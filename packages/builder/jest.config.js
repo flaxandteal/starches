@@ -5,6 +5,8 @@ export default {
   extensionsToTreatAsEsm: [".ts"],
   moduleNameMapper: {
     "^(\\.{1,2}/.*)\\.js$": "$1",
+    "^@[^/]+/contracts$": "<rootDir>/../contracts/src/index.ts",
+    "^@[^/]+/contracts/node$": "<rootDir>/../contracts/src/validate-outputs.ts",
     "^@[^/]+/templates$": "<rootDir>/../templates/src/index.ts",
     "^@[^/]+/templates/runtime$": "<rootDir>/../templates/src/runtime/index.ts",
   },

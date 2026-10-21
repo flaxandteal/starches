@@ -18,7 +18,7 @@ function run(config) {
 
 describe("validate-site-config", () => {
   beforeAll(() => {
-    execFileSync("npm", ["run", "build", "-w", "packages/contracts"], { cwd: root });
+    execFileSync("npm", ["run", "gen:types"], { cwd: root });
   }, 120000);
 
   it("passes the Quartz map config", () => {

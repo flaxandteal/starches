@@ -4,7 +4,7 @@ Three layers, each catching a different kind of change.
 
 | Layer | Runner | Where | Catches |
 |---|---|---|---|
-| Unit | Vitest (jsdom) | `assets/__tests__/`, `packages/contracts` | Logic errors in URL handling, config parsing and contracts |
+| Unit | Vitest (jsdom, and node for packages) | `assets/__tests__/`, the root `packages` project | Logic errors in URL handling, config parsing and contracts |
 | Browser | Vitest with Playwright (Chromium) | `*.browser.test.ts` | Layout, focus and accessibility problems that need a real browser |
 | Golden | Jest | `packages/builder/tests/golden/` | Any change to what the builder writes |
 

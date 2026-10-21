@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { buildSync } from 'esbuild';
+import { fileURLToPath } from 'node:url';
 import { brand } from '../src/brand.js';
 import {
   CONTRACTS_VERSION,
@@ -35,7 +36,7 @@ describe('runtime', () => {
 
   it('bundles without reaching a generated file', () => {
     const result = buildSync({
-      entryPoints: ['src/runtime.ts'],
+      entryPoints: [fileURLToPath(new URL('../src/runtime.ts', import.meta.url))],
       bundle: true,
       write: false,
       metafile: true,
