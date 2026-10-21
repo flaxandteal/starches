@@ -7,7 +7,7 @@
   "map_config" (.Params.map_config | default dict)
   "map_api_keys" (site.Params.map_api_keys | default dict)
   "map_icons" (site.Params.map_icons | default dict)
-  "node_config" (site.Params.node_config | default dict)
+  "node_config" (merge (site.Params.nodeconfig | default dict) (site.Params.node_config | default dict))
   "ros_madair" (site.Params.ros_madair | default dict)
   "carousel" (site.Params.carousel | default dict)
   (printf "%s_config" $slug) (merge (index site.Params (printf "%s_config" $slug) | default dict) (index .Params (printf "%s_config" $slug) | default dict))

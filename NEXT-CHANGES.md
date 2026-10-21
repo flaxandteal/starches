@@ -58,24 +58,28 @@ How to measure:
 - **022** Components package: plain-HTML binding and the result card (P11).
 - **023** Markdown page-template parser (`packages/templates`): turns the new page format into a typed structure, with line-numbered errors.
 - **024** Page-template planner: resolves each field alias to its path in the graph, finds repeating groups, suggests the closest alias on a typo.
-- **026** Starter page templates generated from a graph, and a converter from the old Handlebars templates (converts what it can, leaves marked TODOs with a report).
-- **063** `bench-compare` no longer drops the first results file when `--wasm` is not given.
-- **064** The manifest is fetched once per page, shared by every bundle on it (was once per bundle).
-- **070** `flatbush.json` rows gain a third column, the map category, so markers can pick their icon without fetching the record (P17). Old two-column files still validate.
-- **072** Test data stores concept value IDs, as real Arches data does, so concept fields resolve to labels.
 - **025** Page-template renderer: turns a plan into plain data (sections, groups, rows, values), matching today's render on 310 values across 35 test records (P16).
+- **026** Starter page templates generated from a graph, and a converter from the old Handlebars templates (converts what it can, leaves marked TODOs with a report).
 - **027** Search definition: an optional `search/<model>.yaml` per model sets what is indexed, card fields, filters and thumbnail by field alias; anything it leaves out falls back to today's `prebuild.json` settings. Search weights are checked but not applied until Pagefind 1.5 (021).
+- **028** Command-line tool (`packages/cli`): `init` sets a site up (config, search definitions, starter page templates), `build` runs the builder then the components bundle, `template init/convert` make and convert page templates.
 - **029** Golden-output tests for the builder.
 - **030** Search and navigation store stable IDs; prev/next slug bug fixed (P7).
 - **031** Check that packages stay splittable.
 - **032** Malformed search URLs no longer break search.
+- **036** Search no longer loads Alizarin: `slugify` is a small local module, the search bundle drops from 568,338 B to 89,284 B (minified) and no longer fetches the 4.2 MB WASM. A test fails if Alizarin returns to the search or map bundle.
 - **055** Fixtures run through the builder unpatched.
 - **056** Page templates in `pages/` are compiled at build time to one JSON plan per model (`page-plans/<graphid>.json`), listed in the manifest; template errors stop the build with file and line.
 - **057** ui-build: per-site component overrides (P11).
 - **058** Card fields: the manifest lists each model's card fields and types; a site's `result-card.html` override is checked at build time against them (unknown field names fail with a did-you-mean). Builder warns when a model's average card passes 2 KB.
 - **060** Basemap preset names (osm, openfreemap-*) expand in the map; a site with no map config gets a working default map.
 - **061** Asset-page config reads moved to a small module and tested (24 tests; +111 B asset bundle).
-- **036** Search no longer loads Alizarin: `slugify` is a small local module, the search bundle drops from 568,338 B to 89,284 B (minified) and no longer fetches the 4.2 MB WASM. A test fails if Alizarin returns to the search or map bundle.
+- **063** `bench-compare` no longer drops the first results file when `--wasm` is not given.
+- **064** The manifest is fetched once per page, shared by every bundle on it (was once per bundle).
+- **066** No more false "unknown graph" warnings: one shared graph-name normaliser for validation and matching.
+- **067** A failed data build no longer leaves an empty `.pi` file: the file is written to a temp name and only replaces the old one on success.
+- **069** Sites using `nodeConfig` (camelCase, as Quartz does) get it into the config block; Hugo lowercases it to `nodeconfig`, which the partial now reads. A Hugo-run test covers it.
+- **070** `flatbush.json` rows gain a third column, the map category, so markers can pick their icon without fetching the record (P17). Old two-column files still validate.
+- **072** Test data stores concept value IDs, as real Arches data does, so concept fields resolve to labels.
 
 ## Needs a person / not yet proven
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.
