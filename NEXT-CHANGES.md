@@ -23,7 +23,7 @@ How to measure:
 | P5 | **Manifest module** (015) | Paths come from the build manifest (`<slug>-manifest.json`). Adds 1.2–1.7 KB per bundle **and one request per page** (cached) | network panel: the manifest fetch | Falls back to today's hard-coded paths if there's no manifest | Done. Fetched once per page: bundles share one promise on `globalThis` (064). Check: network panel on the map page shows one manifest request |
 | P6 | **graph-detail reads config without the manager** (018) | graph-detail +3.3 KB rather than +6 KB | verify size table | n/a | Done |
 | P7 | **`ids.json` replaces one-fetch-per-result after a search** (019, 030) | Up to 300 sequential fragment requests per search become one lazily loaded file. At Quartz scale that file is about **1.54 MB raw / 760 KB gzip** (random-data worst case), parsed in about 9 ms | network panel after the first search; bench | Falls back to per-result `data()` if `ids.json` is missing | Markers no longer fetch fragments (065: 300 → 0 in the bench). **Quartz test 2026-10-21: no change in requests per search** ("hotel": 75 results, 75 fragment requests before and after; "house": 189 and 189), because the result list renders a card for every result and fetches each fragment itself. The real fix is a list that loads cards as they scroll into view (draft 076). **076 (Quartz copy, headless Chromium): "hotel" 75 results, 75 → 5 fragment requests on load; "house" 189 results, 189 → 5; scrolling the list 2000px loads 5 more.** `result-list.ts` observes the nearest ancestor that really scrolls (search bundle +1,110 B). Range requests: 062 |
-| P8 | **Range-request lookups for `ids.json`** (062, planned) | Fetch only the byte ranges for the hashes a search needs, instead of the whole file | network panel: `206 Partial Content` requests and their bytes | Whole-file load (P7) as the fallback | Planned |
+| P8 | **Range-request lookups for `ids.json`** (062, planned) | Fetch only the byte ranges for the hashes a search needs, instead of the whole file | network panel: `206 Partial Content` requests and their bytes | Whole-file load (P7) as the fallback | **Dropped (Stu, 2026-10-21)**: see "Direction: retire ids.json" below |
 | P9 | **Slim FGB option** (016) | FGB 8× smaller: Quartz about 10 MB → 1.2 MB, region read 1.65 MB → 0.2 MB, about 1.7× faster to read | ADR 0005 table; bench | Builder option `slimFgb`, **off by default** | Off. Markers no longer read the FGB at all (065 draws them from the Flatbush index), so the slim FGB is only for the asset-page map; making it the default is a section 4 call (041) |
 | P10 | **Fragment loader** (016) | Card-by-hash without a search (replaces the broken `getDocByHash`) | bench; +781 B map / +598 B search | n/a | Done |
 | P11 | **Components bundle** (Lit + DOMPurify, 022/057/077) | about 28 KB gzip **when used**, the same for every site. A site adds only its own component files as page templates. Not on any live page yet | `buildUi` output size; size of `<slug>-templates.html` | Pages don't load it yet | Built, not wired in |
@@ -36,6 +36,34 @@ How to measure:
 | P13 | **FGB property columns** (live-site finding) | FlatGeobuf keeps only the columns present on the first feature, so `category` can vanish | Inspect a built FGB | n/a | Recorded in `LIVE-MAINTENANCE.md`; fix pending |
 | P19 | **Selection-polygon filter reads points from the index** (088) | A search with a polygon drawn no longer fetches a fragment per result to read its location: fragment requests per polygon search, 1000 results: 1000 → 0 (bench). Search bundle +90 B | bench table "fragment requests per polygon search"; network panel `.pf_fragment` count with a polygon drawn | `data()` for hashes the index lacks (old two-column `flatbush.json`) | Done. **Quartz test copy (orchestrator, 2026-10-21): "house" with a polygon over Queensland, 189 results either way; fragment requests 189 → 5** (the 5 are the visible cards, 076) |
 | P20 | **Search context parsed once per query string** (038) | Repeated `getSelectionPolygon()`/`getSearchParams()` calls no longer re-read and parse sessionStorage: "search context: 3 reads, 300 stored refs" 0.250 ms to 0.003 ms; "search context: 10 map moves" 1.020 ms to 0.012 ms (medians of 3 runs, laptop). Page bundles 330-344 B smaller | bench rows "search context: ..." (`npm run bench`, `node scripts/bench-compare.mjs`) | None | Done. Browser check (two-bundle map page, prev/next, back) not run here |
+
+### Direction: retire `ids.json` (Stu, 2026-10-21)
+
+Decision: drop `ids.json` (P7) and the range-request plan (P8), and make better use of files the pages already load. Don't add another index.
+
+Why:
+- **Little gain for the cost.** On the Quartz test copy (1,798 records), `ids.json` is 74 KB gzip; a Pagefind fragment averages 484 B. At full Quartz scale (about 740 KB gzip), the file only saves bytes on searches of more than about 1,500 results. A typical 20–300-result search downloads 5–70× more than fetching the fragments.
+- **Most of what it fixed is fixed elsewhere.**
+  - The result list loads only the visible cards (076).
+  - Polygon search reads points from the index (P19).
+  - Markers get points and categories from `flatbush.json` (065/070).
+- **Range requests don't help broad searches.** Hashes are random, so 300 results touch about 200 of roughly 360 blocks: either about 200 requests, or close to the whole file.
+- **Slugs in `flatbush.json` cost about +330 KB gzip at Quartz scale.** That's a second index under another name. The UUIDs are about half of `ids.json`'s gzip size and don't compress.
+
+Planned route (needs specs):
+1. **Markers keep the Pagefind hash, not the slug.**
+   - The slug comes from one `data()` call when a marker is clicked.
+   - Duplicates are removed by hash.
+   - With no per-marker fetch, the 300 `maxMapPoints` cap becomes a rendering choice (clustering), not a network one.
+2. **Prev/next ("Result N of M" on asset pages, working again since 090) is collected when a result is clicked, not after every search.**
+   - It covers a window of about ±50 results around the clicked one, read with `data()` (mostly already cached from the visible cards).
+   - `data().meta` still gives `resourceinstanceid`, so matching by ID survives.
+   - Trade-off: prev/next stops at the edge of the window.
+3. **Then remove `ids.json`** from the builder and `assets/ids.ts`.
+
+Phil (2026-10-21): duplicating data in the FGB is cheap, because the browser only reads the features it needs through range requests. The full FGB already carries each record's whole fragment, slug included (`fbwrapper.ts` `getFiltered`), so slugs for markers in view cost nothing extra. That argues for keeping the full FGB as the default over the slim one (P9). The FGB is indexed by location, not by hash, so it can't look up results that are off-screen or have no location; prev/next still uses the click-time window.
+
+Check before speccing: on full Quartz, how many records have no location (they get no marker), and how many bytes a click window fetches.
 
 ## Merged tasks (plain English)
 
@@ -80,6 +108,7 @@ How to measure:
 - **042** The map viewport (bounds, the in-view set, the record cache, polygon clipping) is a core module; `fbwrapper.ts` delegates to it. Quartz checks identical. Map +316 B. Behaviour change: with the polygon off screen and no term, the in-view list is now empty instead of the previous area's records. Bench (quiet machine, 3 runs each): map pan 0.044 ms before 042 vs 0.051 ms after, viewport region 0.074 → 0.068 ms, all 0.488 → 0.449 ms: no regression. The same rows fail against `bench/baseline.json` before 042 too, so the baseline (recorded on a loaded laptop) needs re-recording (P2).
 - **043** The search decision (gates, cache, viewport intersection, polygon filter, cap) is core's `createSearch().run()`; `search.ts` is a shim. Quartz and demo checks identical. Search +438 B.
 - **044** Pagefind access is a core provider (`createFragmentLoader`, `pagefindTextSearch`, the `.txt` fallback for blocked binary files); the dead `getDocByHash` is gone. Quartz search identical.
+- **045** Loading a record through Alizarin is a core provider (`createRecords`: memoised init, `load(slug)` with 085's metadata fallback). Asset pages checked on Quartz and the demo (point and multi-geometry records).
 - **047** New `packages/ros-madair`: the relations provider (`createRelations`), ported from `assets/relations.ts` on the v1 engine, memoised per provider; `window.sparqlStore` is gone. Not wired into pages yet (048).
 - **055** Fixtures run through the builder unpatched.
 - **056** Page templates in `pages/` are compiled at build time to one JSON plan per model (`page-plans/<graphid>.json`), listed in the manifest; template errors stop the build with file and line.
