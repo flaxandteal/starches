@@ -11,6 +11,7 @@ let getSearchParams: typeof import('../searchContext').getSearchParams;
 let makeSearchQuery: typeof import('../searchContext').makeSearchQuery;
 let getNavigation: typeof import('../searchContext').getNavigation;
 let getAssetUrlWithContext: typeof import('../searchContext').getAssetUrlWithContext;
+let updateSearchParams: typeof import('../searchContext').updateSearchParams;
 let readLastViewed: typeof import('../searchContext').readLastViewed;
 let writeLastViewed: typeof import('../searchContext').writeLastViewed;
 
@@ -22,7 +23,7 @@ async function paramsFor(query: string) {
 
 beforeAll(async () => {
   (window as any).STARCHES_BASE_CONFIGURATION = JSON.stringify({ allowSearchContext: true });
-  ({ resetSearchContextForTests, getSearchParams, makeSearchQuery, getNavigation, getAssetUrlWithContext, readLastViewed, writeLastViewed } = await import('../searchContext'));
+  ({ resetSearchContextForTests, updateSearchParams, getSearchParams, makeSearchQuery, getNavigation, getAssetUrlWithContext, readLastViewed, writeLastViewed } = await import('../searchContext'));
   window.dispatchEvent(new Event('DOMContentLoaded'));
 });
 
@@ -140,5 +141,58 @@ describe('stored result pairs', () => {
     sessionStorage.setItem('lastViewedAsset', 'old_slug');
     expect(readLastViewed()).toEqual({ id: null, slug: 'old_slug' });
     expect(readLastViewed()).toBeNull();
+  });
+});
+
+describe('updateSearchParams history entries', () => {
+  const bounds = [1, 2, 3, 4];
+  const boundsUrl = '/search/?geoBounds=' + encodeURIComponent(JSON.stringify(bounds));
+
+  it('pushes an entry when the term changes', async () => {
+    window.history.replaceState({}, '', boundsUrl);
+    const push = vi.spyOn(history, 'pushState');
+    const replace = vi.spyOn(history, 'replaceState');
+    await updateSearchParams({ searchTerm: 'castle', geoBounds: bounds } as any);
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(replace).not.toHaveBeenCalled();
+    push.mockRestore();
+    replace.mockRestore();
+  });
+
+  it('replaces the entry when only the bounds change', async () => {
+    window.history.replaceState({}, '', '/search/?searchTerm=castle');
+    const push = vi.spyOn(history, 'pushState');
+    const replace = vi.spyOn(history, 'replaceState');
+    await updateSearchParams({ searchTerm: 'castle', geoBounds: bounds } as any);
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
+    push.mockRestore();
+    replace.mockRestore();
+  });
+
+  it('does nothing when the params match the URL', async () => {
+    window.history.replaceState({}, '', boundsUrl);
+    const push = vi.spyOn(history, 'pushState');
+    const replace = vi.spyOn(history, 'replaceState');
+    await updateSearchParams({ geoBounds: [...bounds] } as any);
+    expect(push).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+    push.mockRestore();
+    replace.mockRestore();
+  });
+
+  it('writes the new term to the URL and adds no entry when it is applied again', async () => {
+    await updateSearchParams({ searchTerm: 'castle' } as any);
+    expect(window.location.search).toBe('?searchTerm=castle');
+    const push = vi.spyOn(history, 'pushState');
+    await updateSearchParams({ searchTerm: 'castle' } as any);
+    expect(push).not.toHaveBeenCalled();
+    push.mockRestore();
+  });
+
+  it('writes the new bounds to the URL on a map move', async () => {
+    window.history.replaceState({}, '', '/search/?searchTerm=castle');
+    await updateSearchParams({ searchTerm: 'castle', geoBounds: bounds } as any);
+    expect(new URL(window.location.href).searchParams.get('geoBounds')).toBe(JSON.stringify(bounds));
   });
 });

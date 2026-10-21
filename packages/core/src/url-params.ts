@@ -13,7 +13,7 @@ function parseJson(name: string, text: string, warn?: (message: string) => void)
 
 /**
  * Reads the four public search params from a query string into `base` (mutated).
- * `changed` compares filters and bounds by identity, so any parsed value counts as changed.
+ * `changed` compares each param by value against what `base` held.
  */
 export function parseSearchParams(
   search: string,
@@ -46,7 +46,7 @@ export function parseSearchParams(
   const parsedFilters = urlFilters && urlFilters !== '{}' && /^[_0-9a-z ."'-:{}@\[\]]*$/i.exec(urlFilters)
     ? parseJson('searchFilters', urlFilters, warn) : undefined;
   if (parsedFilters !== undefined) {
-    changed ||= (params.searchFilters !== parsedFilters);
+    changed ||= (JSON.stringify(params.searchFilters) !== JSON.stringify(parsedFilters));
     params.searchFilters = parsedFilters;
   } else {
     changed ||= !!params.searchFilters && Object.keys(params.searchFilters).length > 0;
@@ -56,7 +56,7 @@ export function parseSearchParams(
   const parsedBounds = urlBounds && /^[-,\[\]_0-9a-f.{}@]*$/i.exec(urlBounds)
     ? parseJson('geoBounds', urlBounds, warn) : undefined;
   if (parsedBounds !== undefined) {
-    changed ||= (params.geoBounds !== parsedBounds);
+    changed ||= (JSON.stringify(params.geoBounds) !== JSON.stringify(parsedBounds));
     params.geoBounds = parsedBounds;
   } else {
     changed ||= !!params.geoBounds;

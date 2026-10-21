@@ -41,25 +41,38 @@ export function resetSearchContextForTests(): void {
   localContext?.reset();
 }
 
+function sameApartFromBounds(a: SearchParams, b: SearchParams): boolean {
+  const key = (p: SearchParams) => JSON.stringify([
+    p.searchTerm || null,
+    p.searchFilters && Object.keys(p.searchFilters).length > 0 ? p.searchFilters : null,
+    p.selectionPolygon || null
+  ]);
+  return key(a) === key(b);
+}
+
 /**
- * Save search results to contexty
+ * Pushes or replaces the history entry when the params differ from the URL
  * @param ids Array of asset IDs from search results
  * @param params Search parameters used to obtain results
  */
 export async function updateSearchParams(searchParams: SearchParams): Promise<void> {
-  let [mergedSearchParams, changed] = updateParamsFromURL(Object.assign({}, searchParams), true);
+  const [urlParams, changed] = updateParamsFromURL({ ...searchParams }, true);
 
   if (changed) {
     const flattenedSearchParams: SearchParamsKV = {
-      searchTerm: mergedSearchParams.searchTerm,
-      searchFilters: mergedSearchParams.searchFilters ? JSON.stringify(mergedSearchParams.searchFilters) : undefined,
-      geoBounds: mergedSearchParams.geoBounds ? JSON.stringify(mergedSearchParams.geoBounds) : undefined,
-      selectionPolygon: mergedSearchParams.selectionPolygon ? JSON.stringify(mergedSearchParams.selectionPolygon) : undefined,
+      searchTerm: searchParams.searchTerm,
+      searchFilters: searchParams.searchFilters ? JSON.stringify(searchParams.searchFilters) : undefined,
+      geoBounds: searchParams.geoBounds ? JSON.stringify(searchParams.geoBounds) : undefined,
+      selectionPolygon: searchParams.selectionPolygon ? JSON.stringify(searchParams.selectionPolygon) : undefined,
     };
-    const url = await makeSearchQuery(null, mergedSearchParams);
-    history.pushState(flattenedSearchParams, "", url);
-    // Update the cached URL params so subsequent reads see the new values
-    updateBreadcrumbs(mergedSearchParams);
+    const url = await makeSearchQuery(null, searchParams);
+    // A map move only rewrites the URL; a new term, filter or polygon is a new history entry.
+    if (sameApartFromBounds(searchParams, urlParams)) {
+      history.replaceState(flattenedSearchParams, "", url);
+    } else {
+      history.pushState(flattenedSearchParams, "", url);
+    }
+    updateBreadcrumbs(searchParams);
   }
 }
 

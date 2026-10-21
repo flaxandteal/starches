@@ -98,13 +98,18 @@ describe('the changed flag', () => {
     expect(parseSearchParams('?searchTerm=x', { searchTerm: 'x', searchFilters: { T: ['a'] } })[1]).toBe(true);
   });
 
-  // Pinned quirk: filters and bounds compare by identity, so equal values still count as changed.
-  it('is true for equal filters', () => {
+  it('is false for equal filters', () => {
     const search = '?searchFilters=' + encodeURIComponent(JSON.stringify({ T: ['a'] }));
-    expect(parseSearchParams(search, { searchFilters: { T: ['a'] } })[1]).toBe(true);
+    expect(parseSearchParams(search, { searchFilters: { T: ['a'] } })[1]).toBe(false);
   });
 
-  it('is true for equal bounds', () => {
-    expect(parseSearchParams('?geoBounds=%5B1%2C2%2C3%2C4%5D', { geoBounds: [1, 2, 3, 4] })[1]).toBe(true);
+  it('is false for equal bounds', () => {
+    expect(parseSearchParams('?geoBounds=%5B1%2C2%2C3%2C4%5D', { geoBounds: [1, 2, 3, 4] })[1]).toBe(false);
+  });
+
+  it('is true for different filters and different bounds', () => {
+    const filters = '?searchFilters=' + encodeURIComponent(JSON.stringify({ T: ['a'] }));
+    expect(parseSearchParams(filters, { searchFilters: { T: ['b'] } })[1]).toBe(true);
+    expect(parseSearchParams('?geoBounds=%5B1%2C2%2C3%2C4%5D', { geoBounds: [1, 2, 3, 5] })[1]).toBe(true);
   });
 });
