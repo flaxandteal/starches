@@ -20,3 +20,7 @@ The generated reference page is `documentation/docs/reference-config-schema.md`;
 ## Runtime interfaces
 
 The `./runtime` subpath exports the provider interfaces, event names, plugin shape and extension points (`src/runtime.ts`), plus `CONTRACTS_VERSION` and `brand`. It uses `import type` for generated config types, so it loads nothing from `src/generated/` and bundles on sites that have not built this package. Core code imports from this subpath, not the main export.
+
+## Builder interfaces
+
+`src/builder.ts` (exported from the main entry) holds `Source`, `Stage`, `Emitter`, `BuildContext`, `SourceRecord` and `IndexEntry`: the shapes the builder pieces and the spreadsheet source code against. Types only; the runner lives in the builder. See `documentation/docs/reference-builder-interfaces.md`.
