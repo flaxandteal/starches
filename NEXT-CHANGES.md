@@ -17,7 +17,7 @@ How to measure:
 | # | Change | Expected effect | How to measure | Switch / fallback | Status |
 |---|---|---|---|---|---|
 | P1 | **Bundle byte budgets** in `npm run verify` (task 008) | Stops any page bundle growing unnoticed; every increase needs a reason | verify size table | None (it's a gate) | Live on `next` |
-| P2 | **Benchmarks** for search, viewport filter and asset render (008) | Catch slow-downs in the hot paths | `npm run bench` + bench-compare | n/a | On `next`; **timing baseline must be re-recorded on CI** (recorded on a loaded laptop); bench-compare argument bug (063) |
+| P2 | **Benchmarks** for search, viewport filter and asset render (008) | Catch slow-downs in the hot paths | `npm run bench` + bench-compare | n/a | On `next`; **timing baseline must be re-recorded on CI** (recorded on a loaded laptop) |
 | P3 | **Unused 11 MB FGB no longer published** (`global-assets-wo-index.fgb`, task 011) | About 11 MB less in every site's output | Size of `docs/fgb/` after a build | n/a | Done |
 | P4 | **Config validated at build time, not in the browser** (017) | Avoids about 11.6 KB gzip of validator on every page; the browser gets a 1.5 KB normaliser instead | verify size table; `scripts/validate-site-config.mjs` | Old `data-config` / window routes still read, with a deprecation warning | Done |
 | P5 | **Manifest module** (015) | Paths come from the build manifest (`<slug>-manifest.json`). Adds 1.2–1.7 KB per bundle **and one request per page** (cached) | network panel: the manifest fetch | Falls back to today's hard-coded paths if there's no manifest | Done. **Quartz test: fetched twice on the map page (one per bundle). Fix: 064** |

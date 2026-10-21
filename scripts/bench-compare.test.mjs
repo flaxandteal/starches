@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compare } from "./bench-compare.mjs";
+import { compare, parseArgs } from "./bench-compare.mjs";
 
 const CAL = "calibrate: loop";
 const baseline = {
@@ -41,5 +41,23 @@ describe("bench-compare", () => {
     const name = "render: place-01 (typical)";
     expect(verdict(compare(runs(), { [name]: 701 }, baseline), `${name} (WASM calls)`)).toBe("FAIL");
     expect(verdict(compare(runs(), { [name]: 700 }, baseline), `${name} (WASM calls)`)).toBe("ok");
+  });
+});
+
+describe("parseArgs", () => {
+  it("keeps a single run file without --wasm", () => {
+    expect(parseArgs(["a.json"])).toEqual({ runFiles: ["a.json"], wasmFile: null, write: false });
+  });
+
+  it("keeps every run file without --wasm", () => {
+    expect(parseArgs(["a.json", "b.json", "c.json"]).runFiles).toEqual(["a.json", "b.json", "c.json"]);
+  });
+
+  it("takes the file after --wasm as the WASM counts, not a run", () => {
+    expect(parseArgs(["a.json", "--wasm", "w.json", "b.json", "--write"])).toEqual({
+      runFiles: ["a.json", "b.json"],
+      wasmFile: "w.json",
+      write: true,
+    });
   });
 });

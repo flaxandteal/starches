@@ -57,11 +57,16 @@ function printRows(rows) {
   }
 }
 
-function main(args) {
+// Splits the command line into run files, the optional --wasm file, and the --write flag.
+export function parseArgs(args) {
   const wasmIndex = args.indexOf("--wasm");
   const wasmFile = wasmIndex === -1 ? null : args[wasmIndex + 1];
-  const write = args.includes("--write");
-  const runFiles = args.filter((a, i) => !a.startsWith("--") && i !== wasmIndex + 1);
+  const runFiles = args.filter((a, i) => !a.startsWith("--") && (wasmIndex === -1 || i !== wasmIndex + 1));
+  return { runFiles, wasmFile, write: args.includes("--write") };
+}
+
+function main(args) {
+  const { runFiles, wasmFile, write } = parseArgs(args);
   if (runFiles.length === 0) {
     console.error("usage: bench-compare.mjs <run.json>... [--wasm <file>] [--write]");
     process.exit(2);
