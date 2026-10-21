@@ -8,7 +8,7 @@ jest.unstable_mockModule("../../src/assets.ts", () => ({
   assetFunctions: { getAllFrom: (...args: any[]) => getAllFrom() },
 }));
 
-const { buildPreindex } = await import("../../src/etl.ts");
+const { buildPreindex, JsonArrayWriter } = await import("../../src/etl.ts");
 
 const stub = { initialize: async () => {} };
 const run = () => buildPreindex(stub, "x.json", ["x.json"], undefined);
@@ -41,5 +41,17 @@ describe("buildPreindex failure handling", () => {
     await run();
     expect(JSON.parse(fs.readFileSync("prebuild/preindex/x.json.pi", "utf8"))).toEqual([]);
     expect(fs.readdirSync("prebuild/preindex")).toEqual(["x.json.pi"]);
+  });
+});
+
+describe("JsonArrayWriter.abort", () => {
+  it("returns when the stream is already destroyed", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "abort-"));
+    const writer = new JsonArrayWriter(path.join(dir, "x.pi"));
+    const stream = (writer as any).stream as fs.WriteStream;
+    await new Promise<void>((resolve) => { stream.on("close", resolve); stream.destroy(); });
+    const result = await Promise.race([writer.abort().then(() => "done"), new Promise((r) => setTimeout(() => r("hung"), 1000))]);
+    expect(result).toBe("done");
+    expect(fs.existsSync(path.join(dir, "x.pi.tmp"))).toBe(false);
   });
 });

@@ -448,10 +448,13 @@ export class JsonArrayWriter {
 
   /** Discards the tmp file, leaving any previous good file in place. */
   async abort(): Promise<void> {
-    await new Promise<void>((resolve) => {
-      this.stream.on('close', resolve);
-      this.stream.destroy();
-    });
+    // A stream already closed or destroyed never emits 'close' again, so waiting for it would hang the build.
+    if (!this.stream.closed && !this.stream.destroyed) {
+      await new Promise<void>((resolve) => {
+        this.stream.on('close', resolve);
+        this.stream.destroy();
+      });
+    }
     await fs.promises.rm(this.tmpPath, { force: true });
   }
 }
