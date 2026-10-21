@@ -58,6 +58,7 @@ nav:
       - How the name is set: explanation-naming.md
       - How it is tested: explanation-testing.md
       - How speed is kept: explanation-performance.md
+      - Where the old code went: refactor-map.md
   - Decisions:
       - Overview: decisions/index.md
       - "0001. Stable IDs, and the Pagefind hash as the search join": decisions/0001-stable-ids.md
