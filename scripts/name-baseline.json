@@ -14,6 +14,7 @@
   "assets/managers.ts": 52,
   "assets/map-ui.ts": 2,
   "assets/searchContext.ts": 1,
+  "bench/search-context.bench.ts": 1,
   "data/brand.json": 10,
   "debug/assets/debug.ts": 1,
   "debug/go.mod": 1,

@@ -6,6 +6,7 @@ import { brand } from '../generated/brand';
 
 const CONTEXT_KEY = `${brand.slug}_search_context`;
 
+let resetSearchContextForTests: typeof import('../searchContext').resetSearchContextForTests;
 let getSearchParams: typeof import('../searchContext').getSearchParams;
 let makeSearchQuery: typeof import('../searchContext').makeSearchQuery;
 let getNavigation: typeof import('../searchContext').getNavigation;
@@ -21,11 +22,12 @@ async function paramsFor(query: string) {
 
 beforeAll(async () => {
   (window as any).STARCHES_BASE_CONFIGURATION = JSON.stringify({ allowSearchContext: true });
-  ({ getSearchParams, makeSearchQuery, getNavigation, getAssetUrlWithContext, readLastViewed, writeLastViewed } = await import('../searchContext'));
+  ({ resetSearchContextForTests, getSearchParams, makeSearchQuery, getNavigation, getAssetUrlWithContext, readLastViewed, writeLastViewed } = await import('../searchContext'));
   window.dispatchEvent(new Event('DOMContentLoaded'));
 });
 
 beforeEach(() => {
+  resetSearchContextForTests();
   sessionStorage.clear();
   window.history.replaceState({}, '', '/search/');
 });

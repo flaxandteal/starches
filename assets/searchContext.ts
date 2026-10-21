@@ -8,15 +8,13 @@ import {
   getSearchContextManager,
   resolveSearchContextManagerWith,
   SearchParams,
-  SearchContext,
-  ISearchContextManager
+  SearchContext
 } from './managers';
 import { debug, debugError, debugWarn } from './debug';
 import type { AssetRef } from './ids';
-import { buildSearchUrl, neighbours, parseSearchParams } from '@starches/core';
+import { brand } from './generated/brand';
+import { buildSearchUrl, createSearchContext, neighbours, parseSearchParams } from '@starches/core';
 
-// SessionStorage key for search context
-const STORAGE_KEY = 'starches_search_context';
 const LAST_VIEWED_KEY = 'lastViewedAsset';
 
 export interface SearchParamsKV {
@@ -26,7 +24,6 @@ export interface SearchParamsKV {
   selectionPolygon?: string;
 }
 
-// Default empty context
 const emptyContext: SearchContext = {
   resultIds: [],
   searchParams: {},
@@ -37,119 +34,11 @@ function updateParamsFromURL(searchParams?: SearchParams, compareEmpty: boolean=
   return parseSearchParams(window.location.search, searchParams, compareEmpty, debugWarn);
 }
 
-class UrlOnlySearchContextManager implements ISearchContextManager {
-  /**
-   * Update search context from URL parameters
-   */
-  async loadContext(): Promise<SearchContext> {
-    let [searchParams, changed] = updateParamsFromURL({});
-    const context = { ...emptyContext };
-    context.searchParams = searchParams;
-    return context;
-  }
+let localContext: ReturnType<typeof createSearchContext> | undefined;
 
-  saveContext(context: SearchContext): void {
-    // Nothing to do, as we do not keep context
-  }
-
-  saveSearchResults(ids: AssetRef[], params: SearchParams): void {
-    // Nothing to do, as we do not keep context
-  }
-}
-class SessionStorageSearchContextManager implements ISearchContextManager {
-  /**
-   * Check if URL has search context params (indicates return from asset page)
-   */
-  private hasUrlSearchParams(): boolean {
-    const urlParams = new URLSearchParams(window.location.search);
-    return !!(urlParams.get('searchTerm') || urlParams.get('searchFilters') || urlParams.get('geoBounds') || urlParams.get('selectionPolygon') || urlParams.get('focusResult'));
-  }
-
-  /**
-   * Load search context from sessionStorage
-   */
-  async loadContext(): Promise<SearchContext> {
-    let context;
-
-    // Only restore from sessionStorage if URL has search params (returning from asset page)
-    // Fresh navigation without params should start with empty context
-    const hasParams = this.hasUrlSearchParams();
-    debug('URL has search params:', hasParams);
-
-    if (hasParams) {
-      try {
-        const storedContext = sessionStorage.getItem(STORAGE_KEY);
-        if (storedContext) {
-          context = JSON.parse(storedContext);
-          // Contexts saved by the previous release hold plain slug strings
-          context.resultIds = (context.resultIds ?? []).map(
-            (entry: string | AssetRef) => typeof entry === 'string' ? { id: null, slug: entry } : entry
-          );
-          debug('Loaded search context from storage:', context);
-        } else {
-          debug('No search context found in storage, using empty context');
-        }
-      } catch (error) {
-        debug('Error loading search context from sessionStorage:', error);
-      }
-    } else {
-      debug('Fresh navigation, starting with empty context');
-    }
-
-    let [searchParams, changed] = updateParamsFromURL(context && context.searchParams);
-    if (changed || !context) {
-      context = { ...emptyContext };
-      context.searchParams = searchParams;
-    }
-    return context || { ...emptyContext };
-  }
-
-  /**
-   * Save context to sessionStorage
-   */
-  saveContext(context: SearchContext): void {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(context));
-    } catch (error) {
-      debugError('Error saving search context to sessionStorage:', error);
-    }
-  }
-
-  /**
-   * Save search results to context
-   * @param ids Result refs in order
-   * @param params Search parameters used to obtain results
-   */
-  saveSearchResults(ids: AssetRef[], params: SearchParams): void {
-    debug('Saving search results to context:', { 
-      count: ids.length, 
-      ids, 
-      params 
-    });
-
-    const context: SearchContext = {
-      resultIds: ids,
-      searchParams: { ...params },
-      timestamp: Date.now()
-    };
-
-    this.saveContext(context);
-
-    // Verify storage immediately
-    try {
-      const storedContext = sessionStorage.getItem(STORAGE_KEY);
-      if (storedContext) {
-        const parsed = JSON.parse(storedContext);
-        debug('Verified stored context:', { 
-          count: parsed.resultIds.length,
-          storedTimestamp: parsed.timestamp
-        });
-      }
-    } catch (error) {
-      debugError('Error verifying stored context:', error);
-    }
-  }
-
+/** Drops the cached context so tests can change the URL and storage between calls. */
+export function resetSearchContextForTests(): void {
+  localContext?.reset();
 }
 
 /**
@@ -346,11 +235,12 @@ export async function makeSearchQuery(path: string | null, searchParams?: Search
 window.addEventListener('DOMContentLoaded', async (event) => {
   const config = await getConfig();
 
-  let contextManager: ISearchContextManager;
-  if (config.allowSearchContext) {
-    contextManager = new SessionStorageSearchContextManager();
-  } else {
-    contextManager = new UrlOnlySearchContextManager();
-  }
-  resolveSearchContextManagerWith(contextManager);
+  localContext = createSearchContext({
+    storage: sessionStorage,
+    storageKey: `${brand.slug}_search_context`,
+    currentSearch: () => window.location.search,
+    persist: !!config.allowSearchContext,
+    onError: debugError
+  });
+  resolveSearchContextManagerWith(localContext);
 });
