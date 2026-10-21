@@ -72,7 +72,7 @@ Each key falls back on its own. A key the definition sets replaces the `prebuild
 - no `filters` key: the `filters` from `graphSettings` or the top level are used;
 - no `thumbnail`: the `thumbnail` settings are used;
 - no `geometry` or `location`: `paths.geometry` and `paths.location` are used;
-- no `index`, or no `card`: the index template is still rendered, and supplies the indexed text, or the excerpt, that the definition does not.
+- no `index`, no `excerpt` in `card`, or an empty excerpt for a record: the index template is still rendered, and supplies the indexed text, or the excerpt, that the definition does not.
 
 ## Errors
 

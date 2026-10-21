@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from "@jest/globals";
+import { afterAll, jest, beforeEach, describe, expect, it } from "@jest/globals";
 import fs from "fs";
 import path from "path";
 import { brand } from "@starches/contracts";
@@ -108,6 +108,67 @@ describe("search definition", () => {
     expect(meta.meta.rawContent).toBe("A description");
     expect(meta.meta.status).toBe("Listed");
     expect(meta.meta.register).toBe('["Listed"]');
+  });
+
+  describe("excerpt fallback", () => {
+    function stubAsset(description: string[] = []) {
+      const values: Record<string, string[]> = {
+        "names.name_value": ["Alpha"],
+        "descriptions.description": description,
+        register: ["Listed"],
+      };
+      return {
+        __: { wkrm: { modelClassName: "Place", graphId: PLACE_ID } },
+        $: {
+          getName: async () => "Alpha",
+          getValuesAtPath: (valuePath: string) => values[valuePath] ?? [],
+          wasmWrapper: { getValuesAtPath: () => ({ totalValues: 0, getAllValues: () => [{ tileId: "t1" }] }) },
+          resource: { scopes: ["public"], resourceinstance: { resourceinstanceid: "r1", descriptors: { slug: "alpha" } } },
+        },
+      };
+    }
+
+    async function metaFor(yaml: string, description?: string[]) {
+      writeDefinition(yaml);
+      const template = jest.fn(async () => "index text$$$template excerpt");
+      const extractor = new MetadataExtractor({} as any, {} as any);
+      (extractor as any).templateManager = { getTemplateForGraph: () => template };
+      extractor.setConfig({ indexTemplates: {}, sources: [], paths: {}, filters: [] } as any);
+      const meta = await inDir(workDir, () => extractor.getMeta(stubAsset(description), { id: "r1" }, undefined, false, {}));
+      return { meta, template };
+    }
+
+    it.each([
+      ["card: {}", "index:\n  - name_value\ncard: {}\n"],
+      ["no card", "index:\n  - name_value\n"],
+      ["a card without excerpt", "index:\n  - name_value\ncard:\n  status: register\n"],
+      ["an empty excerpt", "index:\n  - name_value\ncard:\n  excerpt: description\n"],
+    ])("renders the index template for %s", async (_name, yaml) => {
+      const { meta, template } = await metaFor(yaml);
+      expect(template).toHaveBeenCalledTimes(1);
+      expect(meta.meta.rawContent).toBe("template excerpt");
+      expect(meta.content).toBe("Alpha");
+    });
+
+    it("keeps the other card keys when the excerpt falls back", async () => {
+      const { meta } = await metaFor("index:\n  - name_value\ncard:\n  status: register\n");
+      expect(meta.meta.status).toBe("Listed");
+    });
+
+    it("does not render the template when the excerpt resolves", async () => {
+      const { meta, template } = await metaFor("index:\n  - name_value\ncard:\n  excerpt: description\n", ["A description"]);
+      expect(template).not.toHaveBeenCalled();
+      expect(meta.meta.rawContent).toBe("A description");
+    });
+
+    it("writes an empty rawContent when there is no template to fall back on", async () => {
+      writeDefinition("index:\n  - name_value\ncard:\n  excerpt: description\n");
+      const extractor = new MetadataExtractor({} as any, {} as any);
+      (extractor as any).templateManager = { getTemplateForGraph: () => undefined };
+      extractor.setConfig({ indexTemplates: {}, sources: [], paths: {}, filters: [] } as any);
+      const meta = await inDir(workDir, () => extractor.getMeta(stubAsset(), { id: "r1" }, undefined, false, {}));
+      expect(meta.meta.rawContent).toBe("");
+    });
   });
 
   it("fills a variant once per tile", async () => {

@@ -55,6 +55,7 @@ describe('init', () => {
     expect(created).toHaveLength(7);
     expect(readFileSync(join(root(site), 'pages/place.md'), 'utf8')).toContain('model: Place');
     expect(readFileSync(join(root(site), 'search/place.yaml'), 'utf8')).toMatch(/^index:\n {2}- \w+/);
+    expect(readFileSync(join(root(site), 'search/place.yaml'), 'utf8')).not.toMatch(/^card:/m);
   });
 
   it('running init twice changes nothing', () => {

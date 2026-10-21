@@ -98,7 +98,7 @@ export function init(siteDir: string): InitResult {
   for (const { slug, graph } of siteGraphs(siteDir)) {
     writeIfMissing(result, join(root, 'pages', `${slug}.md`), scaffold(graph));
     const aliases = graph.nodes.filter((node) => node.alias && node.datatype === 'string').map((node) => node.alias);
-    writeIfMissing(result, join(root, 'search', `${slug}.yaml`), `index:\n${aliases.map((alias) => `  - ${alias}`).join('\n')}\ncard: {}\n`);
+    writeIfMissing(result, join(root, 'search', `${slug}.yaml`), `index:\n${aliases.map((alias) => `  - ${alias}`).join('\n')}\n# card:\n#   excerpt: description\n`);
   }
   writeIfMissing(result, join(root, 'components', 'README.md'), README);
   return result;

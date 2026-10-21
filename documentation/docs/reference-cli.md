@@ -7,7 +7,7 @@ The `{{ cli }}` command is installed by the CLI package. Every command takes `--
 Creates `<projectFolder>/` in the site, and never overwrites a file. Each file is reported as `created` or `kept`, so running it twice changes nothing.
 
 - `pages/<model>.md`: a starter [page template](howto-write-a-page-template.md) for each graph in `prebuild/graphs/resource_models/`.
-- `search/<model>.yaml`: a [search definition](howto-define-search.md) indexing the model's string fields, with an empty `card`.
+- `search/<model>.yaml`: a [search definition](howto-define-search.md) indexing the model's string fields, with a commented-out `card` showing an `excerpt` line.
 - `components/README.md`: where component overrides go.
 
 If `prebuild/prebuild.json` is missing, `init` runs the builder's own `init` in a temporary directory and copies only the `prebuild/` files the site does not have.

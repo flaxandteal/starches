@@ -280,30 +280,34 @@ export class MetadataExtractor {
 
     const applied = searchDef ? await applySearchDefinition(asset, searchDef) : undefined;
     let plaintext = applied?.content;
-    let rawContent: string | undefined;
-    if (!searchDef?.index || !searchDef.card) {
+    const excerpt = applied?.meta.rawContent;
+    let rawContent: string | undefined = excerpt;
+    if (!searchDef?.index || !excerpt) {
       const template = this.templateManager.getTemplateForGraph(graphId, modelType);
-      if (!template) {
+      if (!template && !searchDef?.index) {
         throw Error(`No template found for graph ${graphId} (${modelType})`);
       }
-      // Use displayAsset for templates if provided (has display-friendly strings),
-      // otherwise fall back to staticAsset
-      const templateData = displayAsset ?? staticAsset;
+      if (template) {
+        // Use displayAsset for templates if provided (has display-friendly strings),
+        // otherwise fall back to staticAsset
+        const templateData = displayAsset ?? staticAsset;
 
-      const md = await template({ type: modelType, title: meta.meta.title, ha: templateData }, {
-        allowProtoPropertiesByDefault: true,
-        allowProtoMethodsByDefault: true,
-      });
-      const [indexOnly, description] = md.split('$$$');
-      plaintext ??= (await new Marked({ gfm: true })
-        .use(markedPlaintify())
-        .parse(indexOnly))
-        .replace("\n", " ");
-      rawContent = description || md;
+        const md = await template({ type: modelType, title: meta.meta.title, ha: templateData }, {
+          allowProtoPropertiesByDefault: true,
+          allowProtoMethodsByDefault: true,
+        });
+        const [indexOnly, description] = md.split('$$$');
+        plaintext ??= (await new Marked({ gfm: true })
+          .use(markedPlaintify())
+          .parse(indexOnly))
+          .replace("\n", " ");
+        rawContent ||= description || md;
+      } else {
+        rawContent ||= "";
+      }
     }
     if (applied && searchDef?.card) {
-      const { rawContent: excerpt, ...card } = applied.meta;
-      rawContent = excerpt;
+      const { rawContent: _excerpt, ...card } = applied.meta;
       Object.assign(meta.meta, card);
     }
     if (gc.indexCharactersWarnOnly) {
