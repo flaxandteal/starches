@@ -31,6 +31,8 @@ These can be used as-is or overridden by placing a file at the same path in your
 | `filter-list-template.html` | Individual filter pill entry |
 | `heritage-asset-public-hb.md` | Markdown template defining asset page content and sections |
 
+{{ product }} ships plain defaults for the first four in its own `static/templates/`, so a site with no theme works out of the box. To override one, place a file at the same path in your site's `static/templates/`; the site's file wins. The defaults use no framework classes and no inline handlers, and the "View on map" link is an `a.view-button` with a `data-location` attribute that the search script handles.
+
 ---
 
 ## Map Page (`map.html`)

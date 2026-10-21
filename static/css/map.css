@@ -368,3 +368,59 @@ p.acknowledgement {
 #filterContent {
     visibility: hidden
 }
+
+.result-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 0.3rem;
+  background: #fff;
+}
+
+.result-card-image {
+  width: 8rem;
+  height: 6rem;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.result-card-body {
+  flex-grow: 1;
+}
+
+.result-card-title {
+  margin: 0 0 0.5rem 0;
+}
+
+.result-card-links {
+  display: flex;
+  gap: 1rem;
+  margin: 0.5rem 0 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-option {
+  margin: 0.25rem 0;
+}
+
+.nodegroup {
+  border: 1px solid #ccc;
+  margin-bottom: 0.5rem;
+}
+
+.nodegroup > summary {
+  padding: 0.75rem 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.nodegroup-body {
+  padding: 0 1rem 1rem 1rem;
+}
+
+.nodegroup dt {
+  font-weight: bold;
+}

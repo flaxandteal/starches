@@ -87,6 +87,7 @@ How to measure:
 - **075** Dynamic filters work again (Quartz's Category: 0 → 1,798 of 1,798 records on the test copy) and descriptor recomputation no longer fails for every record. Same bug is live: see LIVE-MAINTENANCE.md.
 - **076** The result list fetches a record only when its card scrolls into view: on the Quartz copy "house" (189 results) went from 189 fragment requests to 5 on load (P7).
 - **077** Components are plain Lit (`static styles`, `render()`); a site customises one with a `<template data-<slug>="name">` in the page, generated from `components/<name>.html` + `.css` by a Hugo partial or `buildUi`; its CSS is scoped to the component. One components bundle for every site (078 folded in).
+- **081** The package ships default Handlebars templates (result card, filter list, map dialog, asset section) that work without any theme: one card per result, no inline handlers, styled by the package CSS.
 
 ## Needs a person / not yet proven
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.

@@ -1,0 +1,15 @@
+<details class="nodegroup" id="{{id}}" data-section="{{sectionId}}"{{#if initiallyExpanded}} open{{/if}}>
+  <summary>{{title}}</summary>
+  <div class="nodegroup-body">
+    {{#if fields}}
+    <dl>
+      {{#each fields}}
+      <dt>{{label}}</dt>
+      <dd>{{{value}}}</dd>
+      {{/each}}
+    </dl>
+    {{else}}
+    {{{body}}}
+    {{/if}}
+  </div>
+</details>
