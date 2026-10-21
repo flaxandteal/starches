@@ -53,7 +53,7 @@
     "build": "npm --prefix ../contracts run build && npm --prefix ../templates run build && npm run build:native && tsup",
     "bundle": "npm run build",
     "upload": "npm run bundle && npm publish",
-    "pretest": "npm --prefix ../contracts run build && npm --prefix ../templates run build",
+    "pretest": "npm --prefix ../contracts run build && npm --prefix ../templates run build && tsup",
     "test": "NODE_OPTIONS='--experimental-vm-modules' jest --verbose ./tests",
     "lint": "eslint js --ext .ts",
     "artifacts": "napi artifacts",
@@ -78,6 +78,7 @@
   "dependencies": {
     "@starches/contracts": "*",
     "@starches/templates": "*",
+    "gray-matter": "^4.0.3",
     "@alizarin/clm": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.120/alizarin-clm-2.0.0-alpha.120.tgz",
     "@alizarin/filelist": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.120/alizarin-filelist-2.0.0-alpha.120.tgz",
     "@alizarin/napi": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.120/alizarin-napi-2.0.0-alpha.120.tgz",

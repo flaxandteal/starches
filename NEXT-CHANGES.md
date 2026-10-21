@@ -82,6 +82,7 @@ How to measure:
 - **069** Sites using `nodeConfig` (camelCase, as Quartz does) get it into the config block; Hugo lowercases it to `nodeconfig`, which the partial now reads. A Hugo-run test covers it.
 - **070** `flatbush.json` rows gain a third column, the map category, so markers can pick their icon without fetching the record (P17). Old two-column files still validate.
 - **072** Test data stores concept value IDs, as real Arches data does, so concept fields resolve to labels.
+- **073** The built builder CLI starts again (broken since 027 by a bundled CommonJS library); a test now starts it.
 
 ## Needs a person / not yet proven
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.
