@@ -1,4 +1,4 @@
-export const brand = Object.freeze({
+export const brand = /* @__PURE__ */ Object.freeze({
   name: "Starches",
   slug: "starches",
   elementPrefix: "starches",
