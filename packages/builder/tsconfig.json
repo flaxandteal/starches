@@ -20,7 +20,11 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+    "paths": {
+      "@starches/templates": ["../templates/src/index.ts"],
+      "@starches/templates/runtime": ["../templates/src/runtime/index.ts"]
+    }
   },
   "include": ["src", "tests"]
 }

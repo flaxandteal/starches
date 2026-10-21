@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { brand } from '@starches/contracts';
 import { describe, expect, it } from 'vitest';
 import { parse, plan, type GraphJson, type PlannedGroup, type PlannedRule } from '../src/index.js';
 
 const require = createRequire(import.meta.url);
-// The fixtures package shares this package's npm scope, so a rename needs no change here.
-const scope = require('../package.json').name.split('/')[0];
-const fixtures = path.dirname(require.resolve(`${scope}/fixtures/package.json`));
+
+const fixtures = path.dirname(require.resolve(`${brand.npmScope}/fixtures/package.json`));
 const placeFile = JSON.parse(readFileSync(path.join(fixtures, 'data/prebuild/graphs/resource_models/Place.json'), 'utf8'));
 
 const run = (body: string, graph = placeFile) => {

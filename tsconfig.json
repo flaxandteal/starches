@@ -26,7 +26,11 @@
       "@starches/contracts/*": ["./packages/contracts/src/*"],
       "@starches/core": ["./packages/core/src/index.ts"],
       "@starches/core/*": ["./packages/core/src/*"],
-      "@starches/ros-madair": ["./packages/ros-madair/src/index.ts"]
+      "@starches/components": ["./packages/components/src/index.ts"],
+      "@starches/ros-madair": ["./packages/ros-madair/src/index.ts"],
+      "@starches/templates": ["./packages/templates/src/index.ts"],
+      "@starches/templates/*": ["./packages/templates/src/*"],
+      "@starches/ui-build": ["./packages/ui-build/src/index.ts"]
     }
   },
   "include": ["static/js", "utils"]

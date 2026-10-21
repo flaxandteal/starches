@@ -20,7 +20,8 @@ export interface BuildUiResult {
   overrides: FoundOverride[];
 }
 
-const packageDir = join(dirname(fileURLToPath(import.meta.url)), '..');
+// This file sits two levels below the folder holding `components/` and `contracts/`, both as source and inside the bundled CLI.
+const packagesDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** Bundles the components to `<outDir>/<slug>-components.js` and writes the site's component files as `<outDir>/<slug>-templates.html`. */
 export async function buildUi({ siteDir, outDir, manifest }: BuildUiOptions): Promise<BuildUiResult> {
@@ -30,7 +31,12 @@ export async function buildUi({ siteDir, outDir, manifest }: BuildUiOptions): Pr
   await build({
     stdin: {
       contents: `import '${brand.npmScope}/components';`,
-      resolveDir: packageDir,
+      resolveDir: packagesDir,
+    },
+    // An explicit alias, because esbuild ignores tsconfig `paths` for files under a site's `node_modules`.
+    alias: {
+      [`${brand.npmScope}/components`]: join(packagesDir, 'components', 'src', 'index.ts'),
+      [`${brand.npmScope}/contracts`]: join(packagesDir, 'contracts', 'src', 'index.ts'),
     },
     bundle: true,
     format: 'esm',

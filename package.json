@@ -15,7 +15,8 @@
     "@types/leaflet": "^1.9.17",
     "@types/leaflet.markercluster": "^1.5.5",
     "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-2.0.0-alpha.130.tgz",
-    "dompurify": "^3.2.6",
+    "dompurify": "^3.3.1",
+    "esbuild": "^0.25.12",
     "flatbush": "^4.4.0",
     "flatgeobuf": "^4.0.1",
     "fs": "^0.0.1-security",
@@ -26,6 +27,7 @@
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
     "mapbox-gl-arcgis-featureserver": "^0.0.8",
+    "lit": "^3.0.0",
     "maplibre-gl": "^5.11.0",
     "marked": "^15.0.7",
     "marked-plaintify": "^1.1.1",
@@ -53,14 +55,16 @@
     "gen:config-runtime": "node packages/contracts/scripts/bundle-config-validator.mjs assets/generated/config-runtime.js",
     "gen:basemap-presets": "node packages/contracts/scripts/bundle-basemap-presets.mjs assets/generated/basemap-presets.js",
     "gen:types": "node packages/contracts/scripts/gen-types.mjs",
-    "typecheck": "npm run gen:types && tsc -p tsconfig.no-dom.json",
+    "build:cli": "npm run gen:types && node scripts/build-cli.mjs",
+    "pretest": "npm run build:cli",
+    "typecheck": "npm run gen:types && tsc -p tsconfig.no-dom.json && tsc -p tsconfig.packages.json",
     "docs:config": "node scripts/config-schema-docs.mjs",
     "test": "vitest run",
     "bench": "vitest bench --run --project unit",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
-    "verify": "node scripts/check-next-tags.mjs && node scripts/check-package-boundaries.mjs && node scripts/verify.mjs && vitest run --passWithNoTests && npm run typecheck && npm test -w packages/contracts && npm test -w packages/components && npm test -w packages/ui-build && npm test -w packages/templates && npm test -w packages/cli && npm test -w packages/fixtures && npm run build -w packages/fixtures && node scripts/check-name.mjs"
+    "verify": "node scripts/check-next-tags.mjs && node scripts/check-package-boundaries.mjs && node scripts/verify.mjs && npm test -- --passWithNoTests && npm run typecheck && npm test -w packages/contracts && npm test -w packages/fixtures && npm run build -w packages/fixtures && node scripts/check-name.mjs"
   },
   "author": "Phil Weir",
   "license": "Apache-2.0",
@@ -89,6 +93,7 @@
     "./assets/searchContext.ts",
     "./assets/search.ts",
     "./assets/pagefind.ts",
-    "./assets/config.ts"
+    "./assets/config.ts",
+    "./packages/components/src/**"
   ]
 }

@@ -2,10 +2,11 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { createRequire } from 'node:module';
+import { brand } from '@starches/contracts';
 import { client, graphManager, staticStore, staticTypes, RDM, initWasm } from 'alizarin';
 
 const require = createRequire(import.meta.url);
-const prebuild = path.join(path.dirname(require.resolve(`${require('../package.json').name.split('/')[0]}/fixtures/package.json`)), 'data/prebuild') + '/';
+const prebuild = path.join(path.dirname(require.resolve(`${brand.npmScope}/fixtures/package.json`)), 'data/prebuild') + '/';
 
 export const PLACE_GRAPH = '1878a189-d21a-5c1a-8eb1-e609b97abe70';
 export const placeGraphJson = JSON.parse(fs.readFileSync(prebuild + 'graphs/resource_models/Place.json', 'utf8'));
