@@ -31,6 +31,12 @@ describe('createSearchContext', () => {
     expect(await ctx.loadContext()).toMatchObject({ resultIds: [ref('a'), ref('b')], searchParams: { searchTerm: 'castle' } });
   });
 
+  it('restores storage saved with empty filters and null bounds', async () => {
+    const stored = { ...saved, searchParams: { searchTerm: 'castle', searchFilters: {}, geoBounds: null } };
+    const { ctx } = setup('?searchTerm=castle', stored);
+    expect((await ctx.loadContext()).resultIds).toEqual([ref('a'), ref('b')]);
+  });
+
   it('restores storage when the URL has only focusResult', async () => {
     const { ctx } = setup('?focusResult=a', saved);
     expect((await ctx.loadContext()).resultIds).toHaveLength(2);

@@ -26,6 +26,7 @@ import './w3c-treegrid.js';
 import './relations-treegrid.js';
 import { FileItemViewModel } from '@alizarin/filelist';
 import { CardRenderer } from './card-renderer';
+import { withFullParam } from './asset-url';
 
 // Types and interfaces
 interface Asset {
@@ -1602,5 +1603,5 @@ window.addEventListener('DOMContentLoaded', async () => {
   // Store current asset for browser back button focus behavior
   writeLastViewed(currentRef);
 
-  history.pushState({}, "", `?slug=${slug}&full=${!publicView}`);
+  history.pushState({}, "", withFullParam(window.location.href, !publicView));
 }, { once: true });

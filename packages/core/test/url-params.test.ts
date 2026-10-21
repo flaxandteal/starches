@@ -90,6 +90,14 @@ describe('the changed flag', () => {
     expect(parseSearchParams(search, { searchTerm: 'x', selectionPolygon: polygon })[1]).toBe(false);
   });
 
+  it('is false for stored empty filters when the URL has none', () => {
+    expect(parseSearchParams('?searchTerm=x', { searchTerm: 'x', searchFilters: {} })[1]).toBe(false);
+  });
+
+  it('is true for stored non-empty filters when the URL has none', () => {
+    expect(parseSearchParams('?searchTerm=x', { searchTerm: 'x', searchFilters: { T: ['a'] } })[1]).toBe(true);
+  });
+
   // Pinned quirk: filters and bounds compare by identity, so equal values still count as changed.
   it('is true for equal filters', () => {
     const search = '?searchFilters=' + encodeURIComponent(JSON.stringify({ T: ['a'] }));

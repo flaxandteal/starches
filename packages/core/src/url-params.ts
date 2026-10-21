@@ -49,7 +49,7 @@ export function parseSearchParams(
     changed ||= (params.searchFilters !== parsedFilters);
     params.searchFilters = parsedFilters;
   } else {
-    changed ||= !!params.searchFilters;
+    changed ||= !!params.searchFilters && Object.keys(params.searchFilters).length > 0;
     params.searchFilters = undefined;
   }
 

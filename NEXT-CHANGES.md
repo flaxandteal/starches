@@ -106,6 +106,8 @@ How to measure:
 - **085** The asset-page map falls back to the record's own geometry/location (already in every record) when a site has no `location_data` node, so non-Quartz sites get a map pin; Quartz's route is unchanged. +470 B asset bundle.
 - **086** Test data sits on land in Northern Ireland (inside the demo's map view) instead of the Atlantic; the search instructions hide once results show; the map cover hides on unthemed sites.
 - **088** A search with a drawn polygon reads each result's point from the spatial index instead of fetching it: Quartz "house" over Queensland 189 → 5 fragment requests (P19).
+- **090** Previous/Next on asset pages work again (broken for months: an empty filter set counted as a change, and the asset page dropped the search params from its URL). Checked on the demo: "Result 2 of 10" with working links.
+- **118** The contracts package defines the builder's interfaces (`Source`, `Stage`, `Emitter`, `BuildContext`, `SourceRecord`, `IndexEntry`), type-checked in its tests. Section 8 builds on them.
 
 ## Needs a person / not yet proven
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.
