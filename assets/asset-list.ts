@@ -1,4 +1,5 @@
 import { AlizarinModel, client, RDM, graphManager, staticStore, viewModels, wasmReady, slugify } from './alizarin-loader';
+import { createRecords } from '@starches/core/alizarin';
 import { debug } from './debug';
 import { definitionsClient, loadManifest, recordIndexPath } from './manifest';
 import { IAssetManager, AssetMetadata, resolveAssetManagerWith } from './managers';
@@ -16,13 +17,6 @@ interface Asset {
 
 type AssetList = Asset[];
 
-// Alizarin-specific setup (Handlebars helpers are registered in static/js/handlebars-helpers.js)
-function initializeAlizarinConfig(): void {
-  viewModels.CUSTOM_DATATYPES.set("tm65centrepoint", "non-localized-string");
-  // Arches 7 'reference' datatype — map to non-localized-string so values render as text
-  viewModels.CUSTOM_DATATYPES.set("reference", "non-localized-string");
-}
-
 // URL parameter parsing (distinct from search context params)
 function parseAssetUrlParams(): AssetUrlParams {
   const urlParams = new URLSearchParams(window.location.search);
@@ -38,20 +32,6 @@ function parseAssetUrlParams(): AssetUrlParams {
     model: model || '',
     publicView: urlParams.get("full") === "true"
   };
-}
-
-// Alizarin initialization
-async function initializeAlizarin(): Promise<typeof graphManager> {
-  await wasmReady;
-
-  const archesClient = new client.ArchesClientRemoteStatic('', definitionsClient(await loadManifest(), { recordIndex: true }));
-
-  graphManager.archesClient = archesClient;
-  staticStore.archesClient = archesClient;
-  RDM.archesClient = archesClient;
-
-  await graphManager.initialize({ graphs: null, defaultAllowAllNodegroups: true });
-  return graphManager;
 }
 
 // Asset loading
@@ -109,8 +89,18 @@ class AssetManager implements IAssetManager {
   private _publicView: boolean = true;
 
   async initialize(): Promise<void> {
-    initializeAlizarinConfig();
-    this.graphManager = await initializeAlizarin();
+    const records = createRecords(
+      { client, graphManager, staticStore, RDM, viewModels, wasmReady },
+      {
+        paths: definitionsClient(await loadManifest(), { recordIndex: true }),
+        customDatatypes: {
+          tm65centrepoint: 'non-localized-string',
+          // Arches 7 'reference' datatype: render values as text
+          reference: 'non-localized-string',
+        },
+      }
+    );
+    this.graphManager = await records.init();
     debug("Alizarin initialized");
   }
 

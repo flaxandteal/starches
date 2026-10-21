@@ -16,7 +16,8 @@
 // which sets the absolute /wasm/ URL (with base64 fallback). Importing wasmReady
 // straight from 'alizarin' uses the package's auto-init with a page-relative URL,
 // which 404s at the /graph/ route and serves the HTML error page as "wasm".
-import { graphManager, client, staticStore, RDM, staticTypes, wasmReady } from './alizarin-loader';
+import { graphManager, client, staticStore, RDM, staticTypes, viewModels, wasmReady } from './alizarin-loader';
+import { createRecords } from '@starches/core/alizarin';
 import { WKRM, ResourceModelWrapper, NodeViewModel } from 'alizarin';
 import type { GraphManager } from 'alizarin';
 import { debug, debugError } from './debug';
@@ -74,25 +75,14 @@ function cardinalityLabel(cardinality?: string): string {
   return '';
 }
 
-let graphManagerPromise: Promise<GraphManager> | null = null;
+let records: ReturnType<typeof createRecords> | null = null;
 
 async function initializeAlizarin(): Promise<GraphManager> {
-  if (graphManagerPromise) return graphManagerPromise;
-
-  graphManagerPromise = (async () => {
-    // Wait for WASM to be ready before initializing
-    await wasmReady;
-
-    const archesClient = new client.ArchesClientRemoteStatic('', definitionsClient(await loadManifest()));
-    graphManager.archesClient = archesClient;
-    staticStore.archesClient = archesClient;
-    RDM.archesClient = archesClient;
-
-    await graphManager.initialize({ graphs: null, defaultAllowAllNodegroups: true });
-    return graphManager;
-  })();
-
-  return graphManagerPromise;
+  records ??= createRecords(
+    { client, graphManager, staticStore, RDM, viewModels, wasmReady },
+    { paths: definitionsClient(await loadManifest()) }
+  );
+  return records.init();
 }
 
 function getGraphIdFromUrl(): string | null {

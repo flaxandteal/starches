@@ -109,6 +109,7 @@ Check before speccing: on full Quartz, how many records have no location (they g
 - **043** The search decision (gates, cache, viewport intersection, polygon filter, cap) is core's `createSearch().run()`; `search.ts` is a shim. Quartz and demo checks identical. Search +438 B.
 - **044** Pagefind access is a core provider (`createFragmentLoader`, `pagefindTextSearch`, the `.txt` fallback for blocked binary files); the dead `getDocByHash` is gone. Quartz search identical.
 - **045** Loading a record through Alizarin is a core provider (`createRecords`: memoised init, `load(slug)` with 085's metadata fallback). Asset pages checked on Quartz and the demo (point and multi-geometry records).
+- **046** The asset-list and graph pages load records through core's `createRecords` too. Asset-list identical on Quartz (1,798 records). Each of those bundles +~2.5 KB.
 - **047** New `packages/ros-madair`: the relations provider (`createRelations`), ported from `assets/relations.ts` on the v1 engine, memoised per provider; `window.sparqlStore` is gone. Not wired into pages yet (048).
 - **055** Fixtures run through the builder unpatched.
 - **056** Page templates in `pages/` are compiled at build time to one JSON plan per model (`page-plans/<graphid>.json`), listed in the manifest; template errors stop the build with file and line.
