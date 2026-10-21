@@ -8,7 +8,7 @@ const alias = {
   '@utils': path.resolve(__dirname, './utils')
 };
 
-// packages/ hold their own test setups (builder uses jest, contracts has its own config)
+// Other packages keep their own test setups (builder uses jest, contracts has its own config); core and ros-madair run in the packages project.
 const exclude = [...configDefaults.exclude, 'packages/**'];
 
 export default defineConfig({
@@ -36,6 +36,14 @@ export default defineConfig({
           setupFiles: ['./assets/__tests__/setup.ts'],
           include: ['**/*.test.ts', 'scripts/**/*.test.mjs'],
           exclude: [...exclude, '**/*.browser.test.ts']
+        }
+      },
+      {
+        resolve: { alias },
+        test: {
+          name: 'packages',
+          environment: 'node',
+          include: ['packages/{core,ros-madair}/test/**/*.test.ts']
         }
       },
       {

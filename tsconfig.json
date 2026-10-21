@@ -18,7 +18,16 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+
+    /* Browser packages are plain folders, imported by scope */
+    "paths": {
+      "@starches/contracts": ["./packages/contracts/src/index.ts"],
+      "@starches/contracts/*": ["./packages/contracts/src/*"],
+      "@starches/core": ["./packages/core/src/index.ts"],
+      "@starches/core/*": ["./packages/core/src/*"],
+      "@starches/ros-madair": ["./packages/ros-madair/src/index.ts"]
+    }
   },
   "include": ["static/js", "utils"]
 }

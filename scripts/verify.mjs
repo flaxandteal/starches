@@ -5,6 +5,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readBrand } from "./name-patterns.mjs";
 
 const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "csp-actions", "pagefind-wasm-fallback", "index", "search"];
 const SITE_PROVIDED = ["html-to-pdfmake", "@mapbox/mapbox-gl-draw", "swiper", "swiper/*", "@esri/maplibre-arcgis"];
@@ -13,14 +14,13 @@ const dir = mkdtempSync(join(tmpdir(), "verify-"));
 const paramsStub = join(dir, "params.js");
 writeFileSync(paramsStub, "export default {};\n");
 
-// Package name -> source dir, so entries bundle workspace packages without building them first.
+// Scoped folder name -> source dir, so entries bundle packages without building them first.
 export function workspaceAliases() {
+  const { npmScope } = readBrand(".");
   const aliases = {};
   for (const entry of readdirSync("packages", { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
-    const pkgDir = resolve("packages", entry.name);
-    const { name } = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
-    aliases[name] = join(pkgDir, "src");
+    aliases[`${npmScope}/${entry.name}`] = resolve("packages", entry.name, "src");
   }
   return aliases;
 }

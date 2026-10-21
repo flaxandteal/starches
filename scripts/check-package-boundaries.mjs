@@ -1,4 +1,4 @@
-// Fails if a package under packages/ imports outside itself by relative path or lacks what it needs to stand alone.
+// Fails if a package under packages/ imports outside itself by relative path.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,28 +37,6 @@ function importViolations(pkg, pkgDir) {
   return violations;
 }
 
-function missingFiles(pkg, pkgDir) {
-  const missing = (detail) => ({ pkg, file: "", line: 0, kind: "missing", detail });
-  const violations = [];
-  const manifestPath = join(pkgDir, "package.json");
-  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : null;
-  if (!manifest) {
-    violations.push(missing("package.json"));
-  } else {
-    for (const script of ["build", "test"]) {
-      if (!manifest.scripts?.[script]) violations.push(missing(`scripts.${script} in package.json`));
-    }
-  }
-  for (const name of ["tsconfig.json", "README.md"]) {
-    if (!existsSync(join(pkgDir, name))) violations.push(missing(name));
-  }
-  const hasTestConfig =
-    manifest?.jest ||
-    readdirSync(pkgDir).some((name) => name.startsWith("vitest.config.") || name.startsWith("jest.config."));
-  if (!hasTestConfig) violations.push(missing("test config (vitest.config.*, jest.config.* or jest in package.json)"));
-  return violations;
-}
-
 export function findViolations(rootDir) {
   const packagesDir = join(resolve(rootDir), "packages");
   if (!existsSync(packagesDir)) return [];
@@ -66,7 +44,7 @@ export function findViolations(rootDir) {
   for (const entry of readdirSync(packagesDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const pkgDir = join(packagesDir, entry.name);
-    violations.push(...missingFiles(entry.name, pkgDir), ...importViolations(entry.name, pkgDir));
+    violations.push(...importViolations(entry.name, pkgDir));
   }
   return violations;
 }

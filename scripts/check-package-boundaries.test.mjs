@@ -5,25 +5,14 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { findViolations } from "./check-package-boundaries.mjs";
 
-const MANIFEST = { scripts: { build: "tsc", test: "vitest run" } };
-
 function write(root, path, content) {
   const full = join(root, path);
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, content);
 }
 
-function tree({ src = "export const a = 1;\n", omit = [], manifest = MANIFEST } = {}) {
+function tree({ src = "export const a = 1;\n" } = {}) {
   const root = mkdtempSync(join(tmpdir(), "boundaries-"));
-  const files = {
-    "package.json": JSON.stringify(manifest),
-    "tsconfig.json": "{}",
-    "vitest.config.ts": "export default {};",
-    "README.md": "# a",
-  };
-  for (const [name, content] of Object.entries(files)) {
-    if (!omit.includes(name)) write(root, `packages/a/${name}`, content);
-  }
   write(root, "packages/a/src/index.ts", src);
   write(root, "packages/a/src/util.ts", "export const u = 1;\n");
   return root;
@@ -56,26 +45,5 @@ describe("findViolations", () => {
   it("allows a package-name import and a relative import inside the package", () => {
     const root = tree({ src: "import { c } from '@starches/contracts';\nimport { u } from './util';\nimport { u as v } from '../src/util';\n" });
     expect(findViolations(root)).toEqual([]);
-  });
-
-  it("reports a missing README", () => {
-    const violations = findViolations(tree({ omit: ["README.md"] }));
-    expect(violations).toEqual([{ pkg: "a", file: "", line: 0, kind: "missing", detail: "README.md" }]);
-  });
-
-  it("reports a missing test config", () => {
-    const violations = findViolations(tree({ omit: ["vitest.config.ts"] }));
-    expect(violations).toHaveLength(1);
-    expect(violations[0].detail).toContain("test config");
-  });
-
-  it("counts a jest config in package.json", () => {
-    const root = tree({ omit: ["vitest.config.ts"], manifest: { ...MANIFEST, jest: { preset: "ts-jest" } } });
-    expect(findViolations(root)).toEqual([]);
-  });
-
-  it("reports a missing build script", () => {
-    const violations = findViolations(tree({ manifest: { scripts: { test: "x" } } }));
-    expect(violations.map((v) => v.detail)).toEqual(["scripts.build in package.json"]);
   });
 });

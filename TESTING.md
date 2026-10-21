@@ -1,10 +1,11 @@
 # Testing
 
-Vitest runs two projects, both configured in `vitest.config.ts`. `packages/**` is excluded: the builder uses jest and contracts has its own config.
+Vitest runs three projects, all configured in `vitest.config.ts`. Other `packages/**` are excluded: the builder uses jest and contracts has its own config.
 
 | Project | Environment | Files | Use for |
 |---|---|---|---|
 | `unit` | jsdom | `**/*.test.ts` | pure logic, URL handling, config parsing |
+| `packages` | node | `packages/{core,ros-madair}/test/**/*.test.ts` | the plain-folder packages, which have no config of their own |
 | `browser` | Chromium via Playwright | `**/*.browser.test.ts` | anything needing real layout, focus or accessibility checks |
 
 Unit tests live in `assets/__tests__/`. Browser tests sit in `test/` (or next to the code) and must end in `.browser.test.ts`.
@@ -13,9 +14,9 @@ Unit tests live in `assets/__tests__/`. Browser tests sit in `test/` (or next to
 
 ```bash
 npx playwright install chromium   # once, for the browser project
-npm test                          # both projects, once
+npm test                          # all projects, once
 npm run test:watch                # watch mode
-npm run test:coverage             # both projects with coverage
+npm run test:coverage             # all projects with coverage
 npx vitest run --project unit     # one project
 npm run verify                    # runs the full suite as part of the gate
 ```

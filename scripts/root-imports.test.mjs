@@ -1,6 +1,8 @@
+// @vitest-environment node
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { workspaceAliases } from "./verify.mjs";
 
 // Provided by the site's build, not by this package, until they become plugins (tasks 050-054).
 const SITE_PROVIDED = ["html-to-pdfmake", "@mapbox/mapbox-gl-draw", "swiper", "@esri/maplibre-arcgis"];
@@ -14,9 +16,7 @@ const KNOWN_UNDECLARED = {
 const ROOT = process.cwd();
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const declared = new Set([...Object.keys(pkg.dependencies), ...Object.keys(pkg.devDependencies)]);
-for (const dir of readdirSync(join(ROOT, "packages")).filter((d) => existsSync(join(ROOT, "packages", d, "package.json")))) {
-  declared.add(JSON.parse(readFileSync(join(ROOT, "packages", dir, "package.json"), "utf8")).name);
-}
+for (const name of Object.keys(workspaceAliases())) declared.add(name);
 
 const IMPORT = /(?:^|[\s;])(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s*)?["']([^"']+)["']|import\(\s*["']([^"']+)["']/g;
 
