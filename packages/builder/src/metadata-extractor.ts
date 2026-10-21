@@ -85,6 +85,26 @@ interface ResolvedGraphConfig {
   files: FileConfig[]
 }
 
+/** Reads the values at a graph path, then walks the remaining view-model properties of each; duplicates are dropped. */
+export async function dynamicFilterValues(asset: any, graphPrefix: string, vmSuffix: string[]): Promise<any[]> {
+  const found = asset.$.getValuesAtPath(graphPrefix);
+  const items = Array.isArray(found) ? found : found == null ? [] : [found];
+  const walk = async (v: any, rest: string[]): Promise<any> => {
+    v = await v;
+    if (v == null || rest.length === 0) return v;
+    const [seg, ...tail] = rest;
+    if (seg === '*') return Array.isArray(v) ? (await Promise.all(v.map(x => walk(x, tail)))).flat() : walk(v, tail);
+    return walk(v[seg], tail);
+  };
+  const values: any[] = [];
+  for (const item of items) {
+    const val = await walk(item, vmSuffix);
+    if (Array.isArray(val)) values.push(...val.filter(x => x != null));
+    else if (val != null) values.push(val);
+  }
+  return [...new Set(values)];
+}
+
 export class MetadataExtractor {
   config?: PrebuildConfiguration;
   slugGenerator: SlugGenerator;
@@ -325,37 +345,7 @@ export class MetadataExtractor {
           this.warningCollector?.warn("dynamic filter had no valid graph prefix", `${displayName}: dynamic filter '${filterConfig.name}' — no valid graph prefix found in path '${filterConfig.path}'`);
         }
         if (graphPrefix) {
-          const pseudoList = asset.$.getValuesAtPath(graphPrefix);
-          const values: any[] = [];
-          const allValues = pseudoList.getAllValues?.() ?? [];
-          for (const pv of allValues) {
-            let val = await pv.getValue();
-            // Walk remaining ViewModel suffix
-            for (const seg of vmSuffix) {
-              if (val == null) break;
-              if (seg === '*' && Array.isArray(val)) {
-                // Expand array - flatten remaining suffix across all elements
-                const rest = vmSuffix.slice(vmSuffix.indexOf(seg) + 1);
-                const expanded = await Promise.all(val.map(async (v: any) => {
-                  let r = await v;
-                  for (const s of rest) { r = r?.[s]; r = await r; }
-                  return r;
-                }));
-                val = expanded;
-                vmSuffix = []; // consumed
-                break;
-              }
-              val = val?.[seg];
-              val = await val;
-            }
-            if (val != null) {
-              if (Array.isArray(val)) {
-                values.push(...val);
-              } else {
-                values.push(val);
-              }
-            }
-          }
+          const values = await dynamicFilterValues(asset, graphPrefix, vmSuffix);
           rawValue = values.length === 1 ? values[0] : values.length > 0 ? values : null;
         }
       } else {

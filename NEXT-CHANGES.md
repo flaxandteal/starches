@@ -84,6 +84,7 @@ How to measure:
 - **070** `flatbush.json` rows gain a third column, the map category, so markers can pick their icon without fetching the record (P17). Old two-column files still validate.
 - **072** Test data stores concept value IDs, as real Arches data does, so concept fields resolve to labels.
 - **073** The built builder CLI starts again (broken since 027 by a bundled CommonJS library); a test now starts it.
+- **075** Dynamic filters work again (Quartz's Category: 0 → 1,798 of 1,798 records on the test copy) and descriptor recomputation no longer fails for every record. Same bug is live: see LIVE-MAINTENANCE.md.
 - **076** The result list fetches a record only when its card scrolls into view: on the Quartz copy "house" (189 results) went from 189 fragment requests to 5 on load (P7).
 - **077** Components are plain Lit (`static styles`, `render()`); a site customises one with a `<template data-<slug>="name">` in the page, generated from `components/<name>.html` + `.css` by a Hugo partial or `buildUi`; its CSS is scoped to the component. One components bundle for every site (078 folded in).
 

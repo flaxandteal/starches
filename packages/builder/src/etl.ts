@@ -65,6 +65,28 @@ let warned = false;
 let descriptorFailures = 0;
 let versionStripped = 0;
 const VERSION_SUFFIX_RE = /\s+\d+\.\d+$/;
+/** Replaces the resource's name and descriptors with ones recomputed from its tiles; false if the wasm call threw. */
+export function applyDescriptors(resource: any, wasmWrapper: any): boolean {
+  if (!wasmWrapper || typeof wasmWrapper.getDescriptors !== 'function') return true;
+  try {
+    const descriptors = wasmWrapper.getDescriptors(true);
+    if (descriptors && Object.keys(descriptors).length > 0) {
+      if (descriptors.name) {
+        resource.resourceinstance.name = descriptors.name;
+      }
+      resource.resourceinstance.descriptors = {
+        name: descriptors.name || null,
+        description: descriptors.description || null,
+        slug: descriptors.slug || null,
+        map_popup: descriptors.map_popup || null,
+      };
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function processAsset(assetPromise: Promise<viewModels.ResourceInstanceViewModel<any>>, resourcePrefix: string | undefined, includePrivate: boolean=false, minify: boolean=false): Promise<Asset | null> {
   return tracer.startActiveSpan('processAsset', async (span: any) => {
     // ViewModel internals (__.wkrm, $.resource, $.wasmWrapper) are dynamically
@@ -198,26 +220,8 @@ async function processAsset(assetPromise: Promise<viewModels.ResourceInstanceVie
       resource.tiles = JSON.parse(asset.$.wasmWrapper.exportTilesJson());
     }
 
-    // Recompute descriptors from tile data so stale names (e.g. with version
-    // suffixes baked into the export) are replaced by the graph's descriptor
-    // template output.
-    if (asset.$.wasmWrapper && typeof asset.$.wasmWrapper.getDescriptors === 'function') {
-      try {
-        const descriptors = asset.$.wasmWrapper.getDescriptors(true);
-        if (descriptors && !descriptors.isEmpty()) {
-          if (descriptors.name) {
-            resource.resourceinstance.name = descriptors.name;
-          }
-          resource.resourceinstance.descriptors = {
-            name: descriptors.name || null,
-            description: descriptors.description || null,
-            slug: descriptors.slug || null,
-            map_popup: descriptors.mapPopup || null,
-          };
-        }
-      } catch (e) {
-        descriptorFailures++;
-      }
+    if (!applyDescriptors(resource, asset.$.wasmWrapper)) {
+      descriptorFailures++;
     }
 
     const staticAsset = await tracer.startActiveSpan('forJson', async () => {
