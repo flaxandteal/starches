@@ -30,8 +30,10 @@ async function fetchManifest(): Promise<Manifest | null> {
   }
 }
 
-// Started when this module is evaluated, so the request runs alongside page setup; every caller shares it.
-const manifestPromise = fetchManifest();
+// Started when this module is evaluated, so the request runs alongside page setup; every bundle on the page shares it.
+const manifestKey = Symbol.for(`${brand.slug}:manifest`);
+const shared = globalThis as unknown as Record<symbol, Promise<Manifest | null> | undefined>;
+const manifestPromise = (shared[manifestKey] ??= fetchManifest());
 
 export function loadManifest(): Promise<Manifest | null> {
   return manifestPromise;

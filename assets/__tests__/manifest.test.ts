@@ -41,9 +41,14 @@ function mockFetch(body: unknown, status = 200) {
   return fetchMock;
 }
 
+function clearShared() {
+  delete (globalThis as any)[Symbol.for(`${brand.slug}:manifest`)];
+}
+
 // The manifest request starts when the module loads, so each test loads a fresh copy after mocking fetch.
 async function load(body: unknown, status = 200) {
   const fetchMock = mockFetch(body, status);
+  clearShared();
   vi.resetModules();
   const m = await import('../manifest');
   return { m, manifest: await m.loadManifest(), fetchMock };
@@ -151,5 +156,31 @@ describe('manifest', () => {
     expect(m.templateForGraph(manifest, GRAPH, '/old.md')).toBe('/templates/vessel.md');
     expect(m.templateForGraph(manifest, 'other', '/old.md')).toBe('/old.md');
     expect(m.templateForGraph(manifest, 'other')).toBeUndefined();
+  });
+
+  it('two bundles on one page share one manifest request', async () => {
+    const fetchMock = mockFetch(TODAY_MANIFEST);
+    clearShared();
+    vi.resetModules();
+    const first = await import('../manifest');
+    vi.resetModules();
+    const second = await import('../manifest');
+    expect(second).not.toBe(first);
+    const [a, b] = await Promise.all([first.loadManifest(), second.loadManifest()]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(a).toEqual(TODAY_MANIFEST);
+    expect(b).toBe(a);
+  });
+
+  it('shows one version alert for two bundles', async () => {
+    mockFetch({ ...TODAY_MANIFEST, formatVersion: 2 });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    clearShared();
+    vi.resetModules();
+    const first = await import('../manifest');
+    vi.resetModules();
+    const second = await import('../manifest');
+    await Promise.all([first.loadManifest(), second.loadManifest()]);
+    expect(document.querySelectorAll('[role=alert]')).toHaveLength(1);
   });
 });
