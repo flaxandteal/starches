@@ -1,7 +1,7 @@
 // utils/precompile-templates.ts
 import Handlebars from 'handlebars';
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'fs';
-import { join, resolve } from 'path';
+import { dirname, join, resolve } from 'path';
 import { execSync } from 'child_process';
 
 interface TemplateSource {
@@ -30,8 +30,7 @@ interface HugoMount {
   dir: string;
 }
 
-function loadConfig(): TemplateConfig {
-  const configPath = join(process.cwd(), 'starches.templates.json');
+function loadConfig(configPath: string): TemplateConfig {
   const raw = readFileSync(configPath, 'utf-8');
   return JSON.parse(raw) as TemplateConfig;
 }
@@ -103,8 +102,16 @@ async function fetchTemplate(name: string, dir: string, cdnBase: string): Promis
   return await res.text();
 }
 
-export async function precompileTemplates() {
-  const config = loadConfig();
+export const DEFAULT_CONFIG = 'starches.templates.json';
+
+export interface PrecompileOptions {
+  config?: string;
+  outFile?: string;
+}
+
+/** Precompiles the templates named by a config file (by default the one in the cwd) into one JS file. */
+export async function precompileTemplates({ config: configFile = DEFAULT_CONFIG, outFile }: PrecompileOptions = {}) {
+  const config = loadConfig(resolve(process.cwd(), configFile));
   const output: Record<string, { template?: string; partials?: Record<string, string> }> = {};
 
   const cdnBase = config.cdnBase ?? '';
@@ -157,11 +164,10 @@ export async function precompileTemplates() {
   }
 
   // Write output
-  const outputDir = config.outputDir ?? 'static/js';
-  const outputFile = config.outputFile ?? 'precompiled-templates.js';
-  mkdirSync(join(process.cwd(), outputDir), { recursive: true });
-
-  const outputPath = join(process.cwd(), outputDir, outputFile);
+  const outputPath = outFile
+    ? resolve(process.cwd(), outFile)
+    : resolve(process.cwd(), config.outputDir ?? 'static/js', config.outputFile ?? 'precompiled-templates.js');
+  mkdirSync(dirname(outputPath), { recursive: true });
 
   let jsContent = '// Auto-generated precompiled Handlebars templates\n';
   jsContent += 'window.__PRECOMPILED_TEMPLATES = {};\n\n';

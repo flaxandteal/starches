@@ -2,7 +2,8 @@
 
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
-import { cli_index, cli_etl, cli_precompile, cli_build_ros_madair } from './cli/index.ts';
+import { precompileTemplates } from './precompile-templates.ts';
+import { cli_index, cli_etl, cli_build_ros_madair } from './cli/index.ts';
 import { init } from './init.ts';
 import { createRequire } from 'module';
 import { version as alizarinVersion, autoDetectBackend, setBackend, setNapiModule, getBackend } from 'alizarin/inline';
@@ -181,8 +182,16 @@ yargs(hideBin(process.argv))
   })
   .command("precompileTemplates", "precompile Handlebars templates for faster client-side rendering", function (yargs) {
     return yargs
-  }, async (_argv) => {
-    await cli_precompile();
+      .option("config", {
+        description: "template config file",
+        type: "string"
+      })
+      .option("out-file", {
+        description: "file to write, instead of the config's outputDir and outputFile",
+        type: "string"
+      })
+  }, async (argv) => {
+    await precompileTemplates({ config: argv.config as string | undefined, outFile: argv.outFile as string | undefined });
   })
   .help()
   .fail((msg, err, yargs) => {

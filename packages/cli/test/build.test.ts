@@ -19,6 +19,8 @@ if (args[0] === 'init') {
 }
 `;
 
+const TEMPLATE_NAMES = ['result-card-template.html', 'filter-list-template.html', 'asset-nodegroup-template.html', 'map-dialog-template.html'];
+
 // Stands in for the builder bin, which loads a native module; it records its arguments and init writes a sample prebuild/.
 const tempDir = () => mkdtempSync(join(tmpdir(), 'cli-test-'));
 const binEnv = `${brand.slug.toUpperCase()}_BUILDER_BIN`;
@@ -36,6 +38,16 @@ function fixtureSite(): string {
   return site;
 }
 
+/** Installs a fake root package holding every default template into `site`, and returns its templates folder. */
+function installPackageTemplates(site: string): string {
+  const root = join(site, 'node_modules', brand.slug);
+  const templates = join(root, 'static', 'templates');
+  mkdirSync(templates, { recursive: true });
+  writeFileSync(join(root, 'package.json'), '{"name":"x"}');
+  for (const name of TEMPLATE_NAMES) writeFileSync(join(templates, name), 'package');
+  return templates;
+}
+
 let log: string;
 beforeEach(() => {
   useStub();
@@ -51,16 +63,46 @@ afterEach(() => {
 describe('build', () => {
   it('runs etl per source, then index, then the UI bundle, in order', async () => {
     const site = fixtureSite();
+    installPackageTemplates(site);
     const out = join(tempDir(), 'out');
     mkdirSync(out);
     await build({ siteDir: site, out });
     const calls = readFileSync(log, 'utf8').trim().split('\n');
-    expect(calls.map((call) => call.split(' ')[0])).toEqual(['etl', 'etl', 'etl', 'index']);
+    expect(calls.map((call) => call.split(' ')[0])).toEqual(['etl', 'etl', 'etl', 'index', 'precompileTemplates']);
     expect(calls[0]).toContain('place-public.json');
     expect(calls[0]).toContain(`--prefix PL_ --site ${out}`);
     expect(calls[3]).toContain(`--site ${out}`);
     expect(existsSync(join(out, `${brand.slug}-components.js`))).toBe(true);
     expect(existsSync(join(out, `${brand.slug}-templates.html`))).toBe(true);
+  });
+
+  it('precompiles each template from the site if it has one, else from the package', async () => {
+    const site = fixtureSite();
+    const out = join(tempDir(), 'out');
+    const packageTemplates = installPackageTemplates(site);
+    mkdirSync(join(site, 'static', 'templates'), { recursive: true });
+    writeFileSync(join(site, 'static', 'templates', 'result-card-template.html'), 'site');
+    await build({ siteDir: site, out });
+    const call = readFileSync(log, 'utf8').trim().split('\n').find((line) => line.startsWith('precompileTemplates'))!.split(' ');
+    expect(call[call.indexOf('--out-file') + 1]).toBe(join(out, 'js', 'precompiled-templates.js'));
+    const { templateSources } = JSON.parse(readFileSync(call[call.indexOf('--config') + 1], 'utf8'));
+    expect(templateSources).toEqual([
+      { dir: join(site, 'static', 'templates'), htmlTemplates: ['result-card-template.html'] },
+      { dir: packageTemplates, htmlTemplates: TEMPLATE_NAMES.slice(1) },
+    ]);
+  });
+
+  it("passes the site's own templates config through", async () => {
+    const site = fixtureSite();
+    writeFileSync(join(site, `${brand.slug}.templates.json`), '{}');
+    await build({ siteDir: site, out: join(tempDir(), 'out') });
+    const call = readFileSync(log, 'utf8').trim().split('\n').find((line) => line.startsWith('precompileTemplates'))!;
+    expect(call).toContain(`--config ${join(site, `${brand.slug}.templates.json`)}`);
+  });
+
+  it('fails the templates step naming a template that neither the site nor the package has', async () => {
+    const site = fixtureSite();
+    await expect(build({ siteDir: site, out: join(tempDir(), 'out') })).rejects.toThrow(/^templates failed: result-card-template\.html/);
   });
 
   it('stops and names the failing step', async () => {
