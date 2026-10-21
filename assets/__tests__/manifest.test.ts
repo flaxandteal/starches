@@ -183,4 +183,50 @@ describe('manifest', () => {
     await Promise.all([first.loadManifest(), second.loadManifest()]);
     expect(document.querySelectorAll('[role=alert]')).toHaveLength(1);
   });
+
+  describe('filter labels', () => {
+    const LABELS = { registry: { mar: 'Maritime' } };
+
+    // Answers the manifest and labels URLs separately; any other URL is a 404.
+    async function loadLabels(manifest: unknown, labelsUrl: string, labelsStatus = 200) {
+      const fetchMock = vi.fn(async (url: string) => {
+        const [ok, body] =
+          url === `/${brand.manifestFile}` ? [manifest !== null, manifest] : [url === labelsUrl && labelsStatus === 200, LABELS];
+        return { ok, status: ok ? 200 : 404, json: async () => body };
+      });
+      vi.stubGlobal('fetch', fetchMock);
+      clearShared();
+      vi.resetModules();
+      const m = await import('../manifest');
+      const labels = await m.loadFilterLabels(await m.loadManifest());
+      const labelRequests = fetchMock.mock.calls.map(([url]) => url).filter((url) => url !== `/${brand.manifestFile}`);
+      return { labels, labelRequests };
+    }
+
+    it('filter labels come from the manifest path', async () => {
+      const manifest = { ...TODAY_MANIFEST, outputs: { ...TODAY_MANIFEST.outputs, filterLabels: { path: 'search/labels.json' } } };
+      const { labels, labelRequests } = await loadLabels(manifest, '/search/labels.json');
+      expect(labels).toEqual(LABELS);
+      expect(labelRequests).toEqual(['/search/labels.json']);
+    });
+
+    it('filter labels use the root path when there is no manifest', async () => {
+      const { labels, labelRequests } = await loadLabels(null, '/pagefind/filter-labels.json');
+      expect(labels).toEqual(LABELS);
+      expect(labelRequests).toEqual(['/pagefind/filter-labels.json']);
+    });
+
+    it('no labels request when the manifest lists none', async () => {
+      const { labels, labelRequests } = await loadLabels(TODAY_MANIFEST, '/pagefind/filter-labels.json');
+      expect(labels).toEqual({});
+      expect(labelRequests).toEqual([]);
+    });
+
+    it('a missing labels file gives no labels', async () => {
+      const manifest = { ...TODAY_MANIFEST, outputs: { ...TODAY_MANIFEST.outputs, filterLabels: { path: 'search/labels.json' } } };
+      const { labels, labelRequests } = await loadLabels(manifest, '/search/labels.json', 404);
+      expect(labels).toEqual({});
+      expect(labelRequests).toEqual(['/search/labels.json']);
+    });
+  });
 });

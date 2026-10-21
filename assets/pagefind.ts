@@ -4,6 +4,7 @@ import { customFilterPills } from "filterPills";
 
 import { makeSearchQuery, readLastViewed, updateSearchParams } from "./searchContext";
 import { getConfig } from './managers';
+import { loadFilterLabels, loadManifest } from "./manifest";
 import { renderFilters, addActiveFilter } from "./map-ui";
 
 // Enterprise proxies (Zscaler, TrustWave) block pagefind's gzip-compressed
@@ -207,15 +208,7 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
     console.debug('[pagefind] filters:', JSON.stringify(Object.keys(filterList)), 'total keys:', Object.keys(filterList).length);
 
     // Load filter value labels (e.g. registry slug → human-readable name)
-    let filterLabels: Record<string, Record<string, string>> = {};
-    try {
-        const resp = await fetch('./pagefind/filter-labels.json');
-        if (resp.ok) {
-            filterLabels = await resp.json();
-        }
-    } catch {
-        // No filter labels available — pills will show raw values
-    }
+    const filterLabels = await loadFilterLabels(await loadManifest());
 
     if (Object.keys(filterList).length > 0) {
         renderFilters(Object.keys(filterList));

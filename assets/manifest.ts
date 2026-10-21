@@ -55,6 +55,17 @@ export function outputUrl(manifest: Manifest | null, key: string, fallback: stri
   return path ? `/${fill(path, values)}` : fallback;
 }
 
+/** Filter pill labels by filter name; none when a manifest-described build wrote no labels file. */
+export async function loadFilterLabels(manifest: Manifest | null): Promise<Record<string, Record<string, string>>> {
+  if (manifest && !outputPath(manifest, 'filterLabels')) return {};
+  try {
+    const response = await fetch(outputUrl(manifest, 'filterLabels', '/pagefind/filter-labels.json'));
+    return response.ok ? await response.json() : {};
+  } catch {
+    return {};
+  }
+}
+
 /** Path config shared by every page's `ArchesClientRemoteStatic`; the record index is for pages that list a model's records. */
 export function definitionsClient(manifest: Manifest | null, options: { recordIndex?: boolean } = {}) {
   const relative = (key: string, fallback: string, values?: PathValues) =>
