@@ -89,6 +89,7 @@ How to measure:
 - **077** Components are plain Lit (`static styles`, `render()`); a site customises one with a `<template data-<slug>="name">` in the page, generated from `components/<name>.html` + `.css` by a Hugo partial or `buildUi`; its CSS is scoped to the component. One components bundle for every site (078 folded in).
 - **079** A search definition with an empty or missing card no longer breaks result cards: the excerpt falls back to the index template, and `init` no longer writes `card: {}`.
 - **081** The package ships default Handlebars templates (result card, filter list, map dialog, asset section) that work without any theme: one card per result, no inline handlers, styled by the package CSS.
+- **086** Test data sits on land in Northern Ireland (inside the demo's map view) instead of the Atlantic; the search instructions hide once results show; the map cover hides on unthemed sites.
 
 ## Needs a person / not yet proven
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.

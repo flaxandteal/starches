@@ -159,6 +159,10 @@ div.govuk-header__container {
     top: 0;
 }
 
+#map-cover.hidden {
+    display: none;
+}
+
 #filter-warning a {
     color: #000;
     font-weight: bold;
