@@ -57,6 +57,7 @@ describe('build', () => {
     const calls = readFileSync(log, 'utf8').trim().split('\n');
     expect(calls.map((call) => call.split(' ')[0])).toEqual(['etl', 'etl', 'etl', 'index']);
     expect(calls[0]).toContain('place-public.json');
+    expect(calls[0]).toContain(`--prefix PL_ --site ${out}`);
     expect(calls[3]).toContain(`--site ${out}`);
     expect(existsSync(join(out, `${brand.slug}-components.js`))).toBe(true);
     expect(existsSync(join(out, `${brand.slug}-templates.html`))).toBe(true);

@@ -146,8 +146,13 @@ yargs(hideBin(process.argv))
         type: "string",
         default: "docs/static/ros-madair"
       })
+      .option("site", {
+        description: "output directory for the site; business data goes under <site>/definitions (give index the same one)",
+        type: "string",
+        default: "docs"
+      })
   }, async (argv) => {
-    await cli_etl(argv.file as string, argv.prefix as string, argv.includePrivate as boolean, argv.tui as boolean, argv.lazy as boolean, argv.summary as boolean, argv.verbose as boolean, argv.minify as boolean, argv.buildRosMadair as boolean, argv.rosMadairBin as string, argv.rosMadairOutput as string);
+    await cli_etl(argv.file as string, argv.prefix as string, argv.includePrivate as boolean, argv.tui as boolean, argv.lazy as boolean, argv.summary as boolean, argv.verbose as boolean, argv.minify as boolean, argv.buildRosMadair as boolean, argv.rosMadairBin as string, argv.rosMadairOutput as string, argv.site as string);
   })
   .command("build-ros-madair", "build Rós Madair SPARQL index from a prebuild-layout directory", function (yargs) {
     return yargs

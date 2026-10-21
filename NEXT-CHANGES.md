@@ -90,6 +90,7 @@ How to measure:
 - **079** A search definition with an empty or missing card no longer breaks result cards: the excerpt falls back to the index template, and `init` no longer writes `card: {}`.
 - **080** `init` scaffolds what a Hugo site needs (base and home layouts, search and asset pages) when a Hugo config exists, prints the full mounts snippet (with `noJSConfigInAssets`), and the CLI bin is executable.
 - **081** The package ships default Handlebars templates (result card, filter list, map dialog, asset section) that work without any theme: one card per result, no inline handlers, styled by the package CSS.
+- **082** `build --out <dir>` puts everything in that folder (etl gained `--site`, default `docs`), and slugs use `slugPrefix` from `prebuild.json` instead of the file name.
 - **084** `maplibre-gl` is a declared dependency of the package; a test fails if the frontend imports anything undeclared (known exceptions listed, the list can only shrink).
 - **085** The asset-page map falls back to the record's own geometry/location (already in every record) when a site has no `location_data` node, so non-Quartz sites get a map pin; Quartz's route is unchanged. +470 B asset bundle.
 - **086** Test data sits on land in Northern Ireland (inside the demo's map view) instead of the Atlantic; the search instructions hide once results show; the map cover hides on unthemed sites.

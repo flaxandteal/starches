@@ -308,7 +308,7 @@ async function generateResourceIndexes(
     const modelGraphIds = new Set(models.map(rmw => rmw.wkrm.graphId));
 
     await Promise.all(assetMetadata.map(async (asset) => {
-        const businessDataDir = 'docs/definitions/business_data';
+        const businessDataDir = `${outputDir}/definitions/business_data`;
         const resourceFile = safeJoinPath(businessDataDir, `${asset.slug}.json`);
         if (!fs.existsSync(resourceFile)) {
             return;
@@ -376,7 +376,7 @@ async function generateArchesBusinessData(
         ];
     }));
     const resources = await Promise.all(assetMetadata.map(async (asset) => {
-        const businessDataDir = 'docs/definitions/business_data';
+        const businessDataDir = `${outputDir}/definitions/business_data`;
         const resourceFile = safeJoinPath(businessDataDir, `${asset.slug}.json`);
         if (!fs.existsSync(resourceFile)) {
             console.warn("Missing resource file", resourceFile, "referenced in metadata");

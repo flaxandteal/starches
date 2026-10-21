@@ -35,8 +35,6 @@ import { WarningCollector } from './warning-collector';
 import type { GraphConfiguration, PrebuildSource } from './types';
 import { getProgressDisplay, enableProgress } from './progress.ts';
 
-const PUBLIC_FOLDER = 'docs';
-
 /**
  * Initialize asset functions and validate configuration
  */
@@ -87,7 +85,7 @@ export function applyDescriptors(resource: any, wasmWrapper: any): boolean {
   }
 }
 
-async function processAsset(assetPromise: Promise<viewModels.ResourceInstanceViewModel<any>>, resourcePrefix: string | undefined, includePrivate: boolean=false, minify: boolean=false): Promise<Asset | null> {
+async function processAsset(assetPromise: Promise<viewModels.ResourceInstanceViewModel<any>>, resourcePrefix: string | undefined, includePrivate: boolean=false, minify: boolean=false, siteDir: string='docs'): Promise<Asset | null> {
   return tracer.startActiveSpan('processAsset', async (span: any) => {
     // ViewModel internals (__.wkrm, $.resource, $.wasmWrapper) are dynamically
     // typed and not fully expressed in alizarin's strict TS declarations.
@@ -266,7 +264,7 @@ async function processAsset(assetPromise: Promise<viewModels.ResourceInstanceVie
       return value;
     }
 
-    await fs.promises.mkdir(`${PUBLIC_FOLDER}/definitions/business_data`, {"recursive": true});
+    await fs.promises.mkdir(`${siteDir}/definitions/business_data`, {"recursive": true});
 
     // Build cache in getValueCache format: {tileId: {nodeId: entry}}
     // Entry formats:
@@ -405,7 +403,7 @@ async function processAsset(assetPromise: Promise<viewModels.ResourceInstanceVie
       versionStripped++;
     }
 
-    const businessDataDir = `${PUBLIC_FOLDER}/definitions/business_data`;
+    const businessDataDir = `${siteDir}/definitions/business_data`;
     const safeFilePath = safeJoinPath(businessDataDir, `${meta.slug}.json`);
     await fs.promises.writeFile(safeFilePath, serial);
 
@@ -458,7 +456,7 @@ export class JsonArrayWriter {
   }
 }
 
-export async function buildPreindex(graphManager: any, resourceFile: string | null, allResourceFiles: string[], resourcePrefix: string | undefined, includePrivate: boolean=false, lazy: boolean=false, minify: boolean=false) {
+export async function buildPreindex(graphManager: any, resourceFile: string | null, allResourceFiles: string[], resourcePrefix: string | undefined, includePrivate: boolean=false, lazy: boolean=false, minify: boolean=false, siteDir: string='docs') {
     await graphManager.initialize({ graphs: null, defaultAllowAllNodegroups: includePrivate });
     log("Loading for preindex: " + resourceFile);
     if (includePrivate) {
@@ -521,7 +519,7 @@ export async function buildPreindex(graphManager: any, resourceFile: string | nu
           progress('batch-processing', 'Processing assets', totalProcessed, totalProcessed + 100); // Estimate
 
           let assetBatch: Asset[] = await tracer.startActiveSpan('processBatch', { 'batch.index': batchNumber, 'batch.size': batchAssets.length }, async () => {
-            const results = await Promise.all(batchAssets.map(a => processAsset(Promise.resolve(a), resourcePrefix, includePrivate, minify)));
+            const results = await Promise.all(batchAssets.map(a => processAsset(Promise.resolve(a), resourcePrefix, includePrivate, minify, siteDir)));
             return results.filter(a => a !== null);
           });
 
@@ -548,7 +546,7 @@ export async function buildPreindex(graphManager: any, resourceFile: string | nu
       // Process any remaining assets in the final partial batch
       if (batchAssets.length > 0) {
         let assetBatch: Asset[] = await tracer.startActiveSpan('processBatch', { 'batch.index': batchNumber, 'batch.size': batchAssets.length }, async () => {
-          const results = await Promise.all(batchAssets.map(a => processAsset(Promise.resolve(a), resourcePrefix, includePrivate, minify)));
+          const results = await Promise.all(batchAssets.map(a => processAsset(Promise.resolve(a), resourcePrefix, includePrivate, minify, siteDir)));
           return results.filter(a => a !== null);
         });
 
@@ -596,7 +594,7 @@ export async function buildPreindex(graphManager: any, resourceFile: string | nu
     await Promise.all(promises);
 }
 
-async function buildOnePreindex(resourceFile: string, resourcePrefix: string, includePrivate: boolean=false, lazy: boolean=false, minify: boolean=false, warningCollector?: WarningCollector) {
+async function buildOnePreindex(resourceFile: string, resourcePrefix: string, includePrivate: boolean=false, lazy: boolean=false, minify: boolean=false, warningCollector?: WarningCollector, siteDir: string='docs') {
   const graphs = await ensureAssetFunctionsInitialized();
 
   let resourceFiles = [];
@@ -645,7 +643,7 @@ async function buildOnePreindex(resourceFile: string, resourcePrefix: string, in
   if (warningCollector) {
     assetFunctions.setWarningCollector(warningCollector);
   }
-  await buildPreindex(gm, resourceFile || null, resourceFiles, resourcePrefix, includePrivate, lazy, minify);
+  await buildPreindex(gm, resourceFile || null, resourceFiles, resourcePrefix, includePrivate, lazy, minify, siteDir);
 }
 
 // Helper to log to either progress display or console
@@ -660,7 +658,7 @@ function progress(id: string, label: string, current: number, total: number) {
   display.progress(id, label, current, total);
 }
 
-export async function etl(resourceFile: string, resourcePrefix: string | undefined, includePrivate: boolean=false, useTui: boolean=false, lazy: boolean=false, showSummary: boolean=false, verbose: boolean=false, minify: boolean=false, buildRosMadair: boolean=false, rosMadairBin: string="build_from_prebuild", rosMadairOutput: string="docs/static/ros-madair") {
+export async function etl(resourceFile: string, resourcePrefix: string | undefined, includePrivate: boolean=false, useTui: boolean=false, lazy: boolean=false, showSummary: boolean=false, verbose: boolean=false, minify: boolean=false, buildRosMadair: boolean=false, rosMadairBin: string="build_from_prebuild", rosMadairOutput: string="docs/static/ros-madair", siteDir: string="docs") {
   if (!resourceFile.endsWith('.json')) {
     console.error(`Tried to run with a non .json file: ${resourceFile}`);
     process.exit(1);
@@ -677,13 +675,13 @@ export async function etl(resourceFile: string, resourcePrefix: string | undefin
 
   try {
     log("Pre-indexing " + resourceFile);
-    await buildOnePreindex(resourceFile, resourcePrefix || "", includePrivate, lazy, minify, warningCollector);
+    await buildOnePreindex(resourceFile, resourcePrefix || "", includePrivate, lazy, minify, warningCollector, siteDir);
 
     if (buildRosMadair) {
       log("Building Rós Madair index...");
       const { buildRosMadairIndex } = await import('./ros-madair.ts');
       await buildRosMadairIndex({
-        prebuildDir: `${PUBLIC_FOLDER}/definitions`,
+        prebuildDir: `${siteDir}/definitions`,
         outputDir: rosMadairOutput,
         bin: rosMadairBin,
       });

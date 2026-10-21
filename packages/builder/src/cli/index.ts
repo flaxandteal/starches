@@ -28,8 +28,8 @@ export async function cli_index(definitions: string, preIndexDirectory: string, 
   return reindex(preIndexFiles, definitions, site, includePrivate, minify, strictOutputs, allowMissingIds);
 }
 
-export async function cli_etl(resourceFile: string, resourcePrefix: string | undefined, includePrivate: boolean, useTui: boolean = false, lazy: boolean = false, summary: boolean = false, verbose: boolean = false, minify: boolean = false, buildRosMadair: boolean = false, rosMadairBin: string = "build_from_prebuild", rosMadairOutput: string = "docs/static/ros-madair") {
-  return etl(resourceFile, resourcePrefix, includePrivate, useTui, lazy, summary, verbose, minify, buildRosMadair, rosMadairBin, rosMadairOutput);
+export async function cli_etl(resourceFile: string, resourcePrefix: string | undefined, includePrivate: boolean, useTui: boolean = false, lazy: boolean = false, summary: boolean = false, verbose: boolean = false, minify: boolean = false, buildRosMadair: boolean = false, rosMadairBin: string = "build_from_prebuild", rosMadairOutput: string = "docs/static/ros-madair", siteDir: string = "docs") {
+  return etl(resourceFile, resourcePrefix, includePrivate, useTui, lazy, summary, verbose, minify, buildRosMadair, rosMadairBin, rosMadairOutput, siteDir);
 }
 
 export async function cli_precompile() {

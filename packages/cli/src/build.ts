@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 import { brand } from '@starches/contracts';
 import { buildUi } from '@starches/ui-build';
 import { runBuilder } from './init.js';
@@ -15,7 +15,7 @@ export async function build({ siteDir, out, includePrivate = false }: BuildOptio
   const prebuild = join(siteDir, 'prebuild');
   const config = join(prebuild, 'prebuild.json');
   if (!existsSync(config)) throw new Error(`${config} not found; run "${brand.cliName} init" first`);
-  const sources: { resources: string }[] = JSON.parse(readFileSync(config, 'utf8')).sources ?? [];
+  const sources: { resources: string; slugPrefix?: string }[] = JSON.parse(readFileSync(config, 'utf8')).sources ?? [];
   const privateFlag = includePrivate ? ['--include-private'] : [];
 
   async function step(name: string, run: () => void | Promise<void>) {
@@ -26,9 +26,9 @@ export async function build({ siteDir, out, includePrivate = false }: BuildOptio
     }
   }
 
-  for (const { resources } of sources) {
+  for (const { resources, slugPrefix } of sources) {
     const file = join(siteDir, resources);
-    await step(`etl ${resources}`, () => runBuilder(['etl', '--file', file, '--prefix', basename(file, '.json'), ...privateFlag]));
+    await step(`etl ${resources}`, () => runBuilder(['etl', '--file', file, '--prefix', slugPrefix ?? '', '--site', out, ...privateFlag]));
   }
   await step('index', () =>
     runBuilder(['index', '--definitions', prebuild, '--preindex', join(prebuild, 'preindex'), '--site', out, ...privateFlag]),

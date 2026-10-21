@@ -44,10 +44,12 @@ Runs the builder's `etl` for each source in `prebuild/prebuild.json`, then `inde
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--out <dir>` | `public` | Output directory. |
+| `--out <dir>` | `public` | Output directory. Holds everything, including each resource's business data under `definitions/`. |
 | `--include-private` | off | Passed to `etl` and `index`. |
 
-A failing step stops the build and the error names it.
+Each source's slugs start with its `slugPrefix` from `prebuild.json`. A failing step stops the build and the error names it.
+
+When you run the builder yourself, `etl --site <dir>` (default `docs`) and `index --site <dir>` must name the same folder: `index` reads each resource's business data from `<site>/definitions/business_data`.
 
 ## `{{ cli }} template init <model>`
 
