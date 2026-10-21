@@ -72,6 +72,7 @@ How to measure:
 - **034** New `packages/core`: the headless core package (no DOM types allowed), importing only the contracts' runtime entry. Empty for now; section 3 fills it.
 - **035** Core reaches the browser bundles through Hugo module mounts (`assets/@<scope>/core`, `…/contracts`); verify, tests and Hugo share one alias list. `slugify` moved into core as the proof. Search bundle unchanged after marking `brand` pure.
 - **036** Search no longer loads Alizarin: `slugify` is a small local module, the search bundle drops from 568,338 B to 89,284 B (minified) and no longer fetches the 4.2 MB WASM. A test fails if Alizarin returns to the search or map bundle.
+- **037** Search URL parameters and prev/next navigation live in core (`parseSearchParams`, `buildSearchUrl`, `neighbours`); `searchContext.ts` only calls them. Behaviour unchanged, including the history-entry quirk (fix: 089).
 - **055** Fixtures run through the builder unpatched.
 - **056** Page templates in `pages/` are compiled at build time to one JSON plan per model (`page-plans/<graphid>.json`), listed in the manifest; template errors stop the build with file and line.
 - **057** ui-build: per-site component overrides (P11).

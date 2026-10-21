@@ -13,6 +13,7 @@ import {
 } from './managers';
 import { debug, debugError, debugWarn } from './debug';
 import type { AssetRef } from './ids';
+import { buildSearchUrl, neighbours, parseSearchParams } from '@starches/core';
 
 // SessionStorage key for search context
 const STORAGE_KEY = 'starches_search_context';
@@ -32,71 +33,8 @@ const emptyContext: SearchContext = {
   timestamp: 0
 };
 
-function parseJson(name: string, text: string): any {
-  try {
-    return JSON.parse(text);
-  } catch {
-    debugWarn(`Ignoring malformed JSON in URL parameter ${name}`);
-    return undefined;
-  }
-}
-
 function updateParamsFromURL(searchParams?: SearchParams, compareEmpty: boolean=false): [SearchParams, boolean] {
-  let changed = false;
-
-  // This prevents later URL updates overwriting the original search params
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlFilters = urlParams instanceof URLSearchParams ? urlParams.get('searchFilters') : undefined;
-  const urlBounds = urlParams instanceof URLSearchParams ? urlParams.get('geoBounds') : undefined;
-  const urlTerm = urlParams instanceof URLSearchParams ? urlParams.get('searchTerm') : undefined;
-  const urlPolygon = urlParams instanceof URLSearchParams ? urlParams.get('selectionPolygon') : undefined;
-
-  // If there are no URL parameters set, then there is no comparison needed.
-  if (!(urlFilters || urlTerm || urlBounds || urlPolygon) && !compareEmpty) {
-    return [searchParams || {}, false];
-  }
-
-  searchParams = searchParams || {};
-
-  if (urlTerm && urlTerm != 'null' && /^[_0-9a-z ."'-:{}@]*$/i.exec(urlTerm)) {
-    changed ||= (searchParams.searchTerm !== urlTerm);
-    searchParams.searchTerm = urlTerm;
-  } else {
-    changed ||= !!searchParams.searchTerm;
-    searchParams.searchTerm = undefined;
-  }
-  
-  const parsedUrlFilters = urlFilters && urlFilters !== '{}' && /^[_0-9a-z ."'-:{}@\[\]]*$/i.exec(urlFilters)
-    ? parseJson('searchFilters', urlFilters) : undefined;
-  if (parsedUrlFilters !== undefined) {
-    changed ||= (searchParams.searchFilters !== parsedUrlFilters);
-    searchParams.searchFilters = parsedUrlFilters;
-  } else {
-    changed ||= !!searchParams.searchFilters;
-    searchParams.searchFilters = undefined;
-  }
-  
-  const parsedGeoBounds = urlBounds && /^[-,\[\]_0-9a-f.{}@]*$/i.exec(urlBounds)
-    ? parseJson('geoBounds', urlBounds) : undefined;
-  if (parsedGeoBounds !== undefined) {
-    changed ||= (searchParams.geoBounds !== parsedGeoBounds);
-    searchParams.geoBounds = parsedGeoBounds;
-  } else {
-    changed ||= !!searchParams.geoBounds;
-    searchParams.geoBounds = undefined;
-  }
-
-  const parsedPolygon = urlPolygon && /^[-,\[\]_0-9a-z."':{}@]*$/i.exec(urlPolygon)
-    ? parseJson('selectionPolygon', urlPolygon) : undefined;
-  if (parsedPolygon !== undefined) {
-    changed ||= (JSON.stringify(searchParams.selectionPolygon) !== urlPolygon);
-    searchParams.selectionPolygon = parsedPolygon;
-  } else {
-    changed ||= !!searchParams.selectionPolygon;
-    searchParams.selectionPolygon = undefined;
-  }
-
-  return [searchParams, changed];
+  return parseSearchParams(window.location.search, searchParams, compareEmpty, debugWarn);
 }
 
 class UrlOnlySearchContextManager implements ISearchContextManager {
@@ -258,24 +196,7 @@ export async function getNavigation(current: AssetRef): Promise<{
 }> {
   const { resultIds } = await (await getSearchContextManager()).loadContext();
 
-  let currentIndex = resultIds.findIndex(r => r.id && current.id && r.id === current.id);
-  if (currentIndex === -1) {
-    currentIndex = resultIds.findIndex(r => r.slug === current.slug);
-  }
-  if (currentIndex === -1) {
-    // Substring match for slugs stored in a different format; never applied to ids
-    currentIndex = resultIds.findIndex(r => r.slug.includes(current.slug) || current.slug.includes(r.slug));
-  }
-  if (currentIndex === -1) {
-    return { prev: null, next: null };
-  }
-
-  return {
-    prev: currentIndex > 0 ? resultIds[currentIndex - 1] : null,
-    next: currentIndex < resultIds.length - 1 ? resultIds[currentIndex + 1] : null,
-    position: currentIndex + 1,
-    total: resultIds.length
-  };
+  return neighbours(resultIds, current);
 }
 
 /**
@@ -291,13 +212,6 @@ export async function hasSearchContext(): Promise<boolean> {
  */
 export async function clearSearchContext(): Promise<void> {
   (await getSearchContextManager()).saveContext(emptyContext);
-}
-
-/**
- * Get URL for repeating a search with preserved search context
- */
-export async function getSearchUrlWithContext(assetId: string): Promise<string> {
-  return makeSearchQuery(null);
 }
 
 /**
@@ -426,25 +340,7 @@ export async function makeSearchQuery(path: string | null, searchParams?: Search
     searchParams = await getSearchParams();
   }
 
-  const urlObj = new URL(path ?? window.location.pathname, window.location.origin);
-
-  if (searchParams.searchTerm) {
-    urlObj.searchParams.set('searchTerm', searchParams.searchTerm);
-  }
-
-  if (searchParams.geoBounds) {
-    urlObj.searchParams.set('geoBounds', JSON.stringify(searchParams.geoBounds));
-  }
-
-  if (searchParams.searchFilters) {
-    urlObj.searchParams.set('searchFilters', JSON.stringify(searchParams.searchFilters));
-  }
-
-  if (searchParams.selectionPolygon) {
-    urlObj.searchParams.set('selectionPolygon', JSON.stringify(searchParams.selectionPolygon));
-  }
-
-  return urlObj.pathname + urlObj.search;
+  return buildSearchUrl(path ?? window.location.pathname, searchParams);
 }
 
 window.addEventListener('DOMContentLoaded', async (event) => {
