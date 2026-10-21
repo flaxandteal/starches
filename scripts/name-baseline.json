@@ -62,6 +62,7 @@
   "packages/builder/src/resource-loader.ts": 1,
   "packages/builder/src/utils.ts": 2,
   "packages/builder/tsup.config.ts": 1,
+  "packages/cli/package.json": 1,
   "packages/contracts/README.md": 3,
   "README.md": 12,
   "scripts/check-name.test.mjs": 20,

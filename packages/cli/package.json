@@ -1,0 +1,27 @@
+{
+  "name": "@starches/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "bin": {
+    "starches": "dist/bin.js"
+  },
+  "scripts": {
+    "prebuild": "npm --prefix ../contracts run build && npm --prefix ../templates run build && npm --prefix ../components run build && npm --prefix ../ui-build run build",
+    "build": "node scripts/sync-bin.mjs && tsc -p tsconfig.json",
+    "pretest": "npm run build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@starches/builder": "*",
+    "@starches/contracts": "*",
+    "@starches/templates": "*",
+    "@starches/ui-build": "*"
+  },
+  "devDependencies": {
+    "@starches/fixtures": "*",
+    "@types/node": "^22.14.0",
+    "vitest": "^3.2.3"
+  }
+}

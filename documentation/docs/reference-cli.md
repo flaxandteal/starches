@@ -1,0 +1,45 @@
+# Command line
+
+The `{{ cli }}` command is installed by the CLI package. Every command takes `--dir <dir>` (the site directory, default `.`) and `-h`/`--help`.
+
+## `{{ cli }} init`
+
+Creates `<projectFolder>/` in the site, and never overwrites a file. Each file is reported as `created` or `kept`, so running it twice changes nothing.
+
+- `pages/<model>.md`: a starter [page template](howto-write-a-page-template.md) for each graph in `prebuild/graphs/resource_models/`.
+- `search/<model>.yaml`: a [search definition](howto-define-search.md) indexing the model's string fields, with an empty `card`.
+- `components/README.md`: where component overrides go.
+
+If `prebuild/prebuild.json` is missing, `init` runs the builder's own `init` in a temporary directory and copies only the `prebuild/` files the site does not have.
+
+It then prints a Hugo `module.mounts` snippet, an alternative to the Hugo module for sites that install from npm:
+
+```yaml
+module:
+  mounts:
+    - source: node_modules/alizarin/dist/alizarin_bg.wasm
+      target: static/wasm/alizarin_bg.wasm
+    - source: <projectFolder>
+      target: assets/<projectFolder>
+```
+
+## `{{ cli }} build`
+
+Runs the builder's `etl` for each source in `prebuild/prebuild.json`, then `index`, then bundles the components with your overrides.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--out <dir>` | `public` | Output directory. |
+| `--include-private` | off | Passed to `etl` and `index`. |
+
+A failing step stops the build and the error names it.
+
+## `{{ cli }} template init <model>`
+
+Writes `pages/<model>.md` from the model's graph unless it exists.
+
+## `{{ cli }} template convert <file> [--model <name>]`
+
+Converts a Handlebars template. The result is written beside the input as `<name>.md` (a trailing `-hb` is dropped), and the report is printed. See [Write a page template](howto-write-a-page-template.md).
+
+An unknown command prints the usage and exits 1.

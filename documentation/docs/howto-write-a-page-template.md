@@ -64,3 +64,10 @@ Anything else, such as the helpers `clean`, `or`, `any` and `pointToCoords`, or 
 Each comment has a matching entry in `report.todo`, with the source line number, the reason and the original text. `report.converted` counts the field lines written.
 
 The converter's bar is "converts, with a report". It does not promise that the new template renders the same as the old one. Read the report, then work through the TODO comments one at a time: write the field line by hand, or delete the comment if you no longer want the field. A converted template always parses, so you can check it as you go.
+
+## Commands
+
+- `{{ cli }} template init <model>` writes a starter template for a model into `<projectFolder>/pages/`, unless one is there.
+- `{{ cli }} template convert <file> --model <model>` converts a Handlebars template and prints the report.
+
+See [Command line](reference-cli.md) for the rest.
