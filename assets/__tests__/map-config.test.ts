@@ -9,7 +9,8 @@ vi.mock('../debug', () => ({ debugWarn: (...args: any[]) => debugWarn(...args), 
 
 vi.mock('maplibre-gl', () => ({ Map: class {}, Marker: class {} }));
 
-import { resolveMapConfig, substituteApiKeys, type MapConfig } from '../map-config';
+import { resolveMapConfig, substituteApiKeys, registerBasemapLoader, getBasemapLoader, loadOverlay, type MapConfig } from '../map-config';
+import { getSiteInstance } from '../managers';
 import { buildIconConfig } from '../map-icons';
 import { basemapPresets } from '../generated/basemap-presets.js';
 
@@ -127,4 +128,62 @@ describe('generated basemap presets', () => {
     execFileSync('node', ['packages/contracts/scripts/bundle-basemap-presets.mjs', out], { cwd: root });
     expect(readFileSync(out, 'utf8')).toBe(readFileSync(join(root, 'assets/generated/basemap-presets.js'), 'utf8'));
   }, 60000);
+});
+
+function fakeMap() {
+  const calls: { kind: string; arg: any }[] = [];
+  const map = {
+    addSource: (id: string, spec: any) => calls.push({ kind: 'source', arg: { id, spec } }),
+    addLayer: (spec: any) => calls.push({ kind: 'layer', arg: spec }),
+    on: () => {},
+  };
+  return { map: map as any, calls };
+}
+
+describe('basemap loader registry', () => {
+  it('finds the built-in raster loader', () => {
+    expect(getBasemapLoader({ type: 'raster', tiles: 't' })).toBeDefined();
+  });
+
+  it('puts a registered loader on the basemap-loader extension point and picks the first that can load', () => {
+    const first = { canLoad: (c: any) => c.type === 'custom-a', load: vi.fn() };
+    const second = { canLoad: (c: any) => c.type === 'custom-a' || c.type === 'custom-b', load: vi.fn() };
+    registerBasemapLoader(first as any);
+    registerBasemapLoader(second as any);
+    const registered = getSiteInstance().extensions('basemap-loader');
+    expect(registered).toContain(first);
+    expect(registered).toContain(second);
+    expect(getBasemapLoader({ type: 'custom-a' } as any)).toBe(first);
+    expect(getBasemapLoader({ type: 'custom-b' } as any)).toBe(second);
+    expect(getBasemapLoader({ type: 'nothing' } as any)).toBeUndefined();
+  });
+});
+
+describe('loadOverlay', () => {
+  it('sends geojson-extrusion to its handler', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ type: 'FeatureCollection', features: [] }) })));
+    const { map, calls } = fakeMap();
+    const result = await loadOverlay(map, { id: 'ex', label: 'Ex', config: { type: 'geojson-extrusion', url: 'u' } });
+    vi.unstubAllGlobals();
+    expect(result).toEqual({ layerId: 'ex-layer', sourceId: 'ex-source' });
+    expect(calls.find(c => c.kind === 'source')?.arg.spec.type).toBe('geojson');
+    expect(calls.find(c => c.kind === 'layer')?.arg.type).toBe('fill-extrusion');
+  });
+
+  it.each(['raster', 'wms-export', 'unknown-type'])('loads %s as raster', async (type) => {
+    const { map, calls } = fakeMap();
+    const overlay = { id: 'r', label: 'R', visible: true, config: { type, tiles: 'https://t/{z}' } } as any;
+    await loadOverlay(map, overlay);
+    expect(calls.find(c => c.kind === 'source')?.arg.spec).toMatchObject({ type: 'raster', tiles: ['https://t/{z}'] });
+    expect(calls.find(c => c.kind === 'layer')?.arg).toMatchObject({ type: 'raster', layout: { visibility: 'visible' } });
+  });
+
+  it('uses a plugin handler registered for a new type', async () => {
+    const load = vi.fn(async () => ({ layerId: 'l', sourceId: 's' }));
+    getSiteInstance().extend('overlay-type', { type: 'historic', load } as any);
+    const { map } = fakeMap();
+    const overlay = { id: 'h', label: 'H', config: { type: 'historic' } } as any;
+    expect(await loadOverlay(map, overlay)).toEqual({ layerId: 'l', sourceId: 's' });
+    expect(load).toHaveBeenCalledWith(map, overlay);
+  });
 });

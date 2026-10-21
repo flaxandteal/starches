@@ -1,5 +1,7 @@
 import { Map as MLMap } from 'maplibre-gl';
+import type { ExtensionPoints, SiteInstance } from '@starches/contracts/runtime';
 import { debugWarn } from './debug';
+import { getSiteInstance } from './managers';
 import { basemapPresets, defaultBasemapPreset } from './generated/basemap-presets.js';
 
 // Basemap configuration types
@@ -85,15 +87,21 @@ export interface IBasemapLoader {
   load(map: MLMap, basemapId: string, config: BasemapConfig, insertBefore?: string): Promise<BasemapLoadResult>;
 }
 
-// Registry of basemap loaders
-const basemapLoaders: IBasemapLoader[] = [];
+type BasemapLoaderPoint = ExtensionPoints['basemap-loader'];
+type OverlayTypePoint = ExtensionPoints['overlay-type'];
+
+// getSiteInstance is typed as the narrower CoreApi, but always returns a full instance.
+function instance(): SiteInstance {
+  return getSiteInstance() as SiteInstance;
+}
 
 export function registerBasemapLoader(loader: IBasemapLoader): void {
-  basemapLoaders.push(loader);
+  instance().extend('basemap-loader', loader as unknown as BasemapLoaderPoint);
 }
 
 export function getBasemapLoader(config: BasemapConfig): IBasemapLoader | undefined {
-  return basemapLoaders.find(loader => loader.canLoad(config));
+  const loaders = instance().extensions('basemap-loader') as unknown as IBasemapLoader[];
+  return loaders.find(loader => loader.canLoad(config));
 }
 
 // Raster basemap loader (built-in)
@@ -131,20 +139,24 @@ export class RasterBasemapLoader implements IBasemapLoader {
   }
 }
 
-// Overlay loader (handles raster and geojson-extrusion types)
+// Loads an overlay through the registered handler for its type; unregistered types load as raster.
 export async function loadOverlay(
+  map: MLMap,
+  overlay: OverlayDefinition
+): Promise<{ layerId: string; sourceId: string }> {
+  const handlers = instance().extensions('overlay-type');
+  const handler = handlers.find(h => h.type === overlay.config.type);
+  if (handler) return handler.load(map, overlay as never);
+  return loadRasterOverlay(map, overlay);
+}
+
+async function loadRasterOverlay(
   map: MLMap,
   overlay: OverlayDefinition
 ): Promise<{ layerId: string; sourceId: string }> {
   const sourceId = `${overlay.id}-source`;
   const layerId = `${overlay.id}-layer`;
-  const config = overlay.config;
-
-  if (config.type === 'geojson-extrusion') {
-    return loadGeoJSONExtrusionOverlay(map, overlay, config);
-  }
-
-  const rasterConfig = config as RasterOverlayConfig;
+  const rasterConfig = overlay.config as RasterOverlayConfig;
   const tiles = Array.isArray(rasterConfig.tiles)
     ? rasterConfig.tiles
     : [rasterConfig.tiles];
@@ -256,5 +268,14 @@ export function resolveMapConfig(raw: any): MapConfig {
   return substituteApiKeys(resolved as MapConfig, raw?.apiKeys || {});
 }
 
-// Register the built-in raster loader
+// Register the built-in raster loader and overlay types
 registerBasemapLoader(new RasterBasemapLoader());
+const builtInOverlays: OverlayTypePoint[] = [
+  { type: 'raster', load: (map, overlay) => loadRasterOverlay(map as MLMap, overlay as never) },
+  {
+    type: 'geojson-extrusion',
+    load: (map, overlay) =>
+      loadGeoJSONExtrusionOverlay(map as MLMap, overlay as never, (overlay as never as OverlayDefinition).config as GeoJSONExtrusionOverlayConfig),
+  },
+];
+for (const handler of builtInOverlays) instance().extend('overlay-type', handler);
