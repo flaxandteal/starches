@@ -57,7 +57,7 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
-    "verify": "node scripts/check-next-tags.mjs && node scripts/check-package-boundaries.mjs && node scripts/verify.mjs && vitest run --passWithNoTests && npm test -w packages/contracts && npm test -w packages/components && npm test -w packages/ui-build && npm test -w packages/templates && npm test -w packages/cli && npm test -w packages/fixtures && npm run build -w packages/fixtures && node scripts/check-name.mjs"
+    "verify": "node scripts/check-next-tags.mjs && node scripts/check-package-boundaries.mjs && node scripts/verify.mjs && vitest run --passWithNoTests && npm test -w packages/contracts && npm test -w packages/core && npm test -w packages/components && npm test -w packages/ui-build && npm test -w packages/templates && npm test -w packages/cli && npm test -w packages/fixtures && npm run build -w packages/fixtures && node scripts/check-name.mjs"
   },
   "author": "Phil Weir",
   "license": "Apache-2.0",

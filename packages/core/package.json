@@ -1,0 +1,26 @@
+{
+  "name": "@starches/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "prebuild": "npm --prefix ../contracts run build",
+    "build": "tsc -p tsconfig.json",
+    "pretest": "npm --prefix ../contracts run build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@starches/contracts": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "vitest": "^3.2.3"
+  }
+}
