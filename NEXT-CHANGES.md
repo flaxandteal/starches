@@ -59,6 +59,8 @@ How to measure:
 - **023** Markdown page-template parser (`packages/templates`): turns the new page format into a typed structure, with line-numbered errors.
 - **024** Page-template planner: resolves each field alias to its path in the graph, finds repeating groups, suggests the closest alias on a typo.
 - **026** Starter page templates generated from a graph, and a converter from the old Handlebars templates (converts what it can, leaves marked TODOs with a report).
+- **063** `bench-compare` no longer drops the first results file when `--wasm` is not given.
+- **070** `flatbush.json` rows gain a third column, the map category, so markers can pick their icon without fetching the record (P17). Old two-column files still validate.
 - **072** Test data stores concept value IDs, as real Arches data does, so concept fields resolve to labels.
 - **025** Page-template renderer: turns a plan into plain data (sections, groups, rows, values), matching today's render on 310 values across 35 test records (P16).
 - **027** Search definition: an optional `search/<model>.yaml` per model sets what is indexed, card fields, filters and thumbnail by field alias; anything it leaves out falls back to today's `prebuild.json` settings. Search weights are checked but not applied until Pagefind 1.5 (021).

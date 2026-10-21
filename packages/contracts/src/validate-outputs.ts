@@ -37,7 +37,7 @@ const TODAY: BuildManifest = {
   },
 };
 
-const ajv = new Ajv({ allErrors: true });
+const ajv = new Ajv({ allErrors: true, strictTuples: false });
 ajv.addSchema(manifestSchema);
 ajv.addSchema(pagefindRecordSchema);
 ajv.addSchema(spatialSchema);
