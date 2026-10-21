@@ -128,9 +128,16 @@ This software is licensed under the GNU Affero General Public License v3.0 (AGPL
 
 ## Emitters
 
-`reindex` runs a list of emitters through `runEmitters` (`src/run-emitters.ts`). Each writes its own output and returns the manifest `outputs` entries it wrote; `buildManifest` lists those plus the fixed ones. The emitters are in `src/emitters/`:
+`reindex` loads nothing itself: it picks a list (`defaultEmitters`, or `archesEmitters` when `FOR_ARCHES` is set), runs it through `runEmitters` (`src/run-emitters.ts`), writes the manifest and validates the outputs. Each emitter writes its own output and returns the manifest `outputs` entries it wrote; `buildManifest` lists those plus the fixed ones. The emitters are in `src/emitters/`, in the order they run:
 
 - `pagefind` builds the search index, finds the located records and writes `ids.json`. It leaves the assets, registries, located entries and Pagefind catalogue hashes in `ctx.shared.pagefind`.
-- `spatial` writes the register `.fgb` files, `global-assets.fgb`, `flatbush.bin` and `flatbush.json`. It reads the hashes from `ctx.shared.pagefind`, so it must come after `pagefind`; run first, it throws.
+- `spatial` writes the register `.fgb` files, `global-assets.fgb`, `flatbush.bin` and `flatbush.json`. It reads the hashes from `ctx.shared.pagefind`, so it must come after `pagefind`; run first, it throws. Not in the Arches list.
+- `graphs` writes the permitted graphs and `definitions/graphs/_all.json`, and leaves the models in `ctx.shared.graphs`.
+- `reference-data` copies the collections the models use to `definitions/reference_data`.
+- `resource-indexes` writes `definitions/business_data/_{graphid}.json`.
+- `filter-labels` writes `pagefind/filter-labels.json` and leaves the labels in `ctx.shared.labels`.
+- `page-plans` writes `page-plans/{graphid}.json` and leaves the graph ids in `ctx.shared.pagePlans`.
+- `cards` works out each model's card schema and leaves it in `ctx.shared.cards`; it writes no file, the schema goes in the manifest.
+- `arches-business-data` (Arches list only) writes the chunked `definitions/business_data/{Model}_{n}.json` files.
 
-Leave an emitter out of the list and its keys are absent from the manifest. In Arches-importable mode (`FOR_ARCHES`) only `pagefind` runs, without `ids.json`.
+An emitter that reads `ctx.shared` throws a message naming the emitter it needs if that one has not run. Leave an emitter out of the list and its keys are absent from the manifest. The Arches list runs `pagefind` without `ids.json` and without `spatial`.

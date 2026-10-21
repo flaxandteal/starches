@@ -76,6 +76,23 @@ npm run reindex
 
 This clears existing indexes, pre-processes each business data file, then runs the full reindex.
 
+### What the index step writes
+
+`index` runs a list of emitters in order. Each writes one kind of output, and the build manifest records what was written.
+
+| Emitter | Writes |
+|---------|--------|
+| `pagefind` | the search index, and `ids.json` |
+| `spatial` | FlatGeobuf files per register, `flatbush.bin` and `flatbush.json` |
+| `graphs` | the permitted resource models, and `definitions/graphs/_all.json` |
+| `reference-data` | the collections the models use |
+| `resource-indexes` | `definitions/business_data/_{graphid}.json`, a name and id list per model |
+| `filter-labels` | `pagefind/filter-labels.json`, readable names for the registers |
+| `page-plans` | `page-plans/{graphid}.json`, compiled page templates |
+| `cards` | nothing: each model's card schema goes in the manifest |
+
+With `FOR_ARCHES=true` the build is for importing back into Arches: `spatial` and `ids.json` are left out, and `arches-business-data` is added to write the resources in chunks per model.
+
 ## Source Configuration
 
 Each entry in `prebuild.json` → `sources` defines a data file to process:

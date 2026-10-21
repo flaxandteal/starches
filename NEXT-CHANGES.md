@@ -142,6 +142,7 @@ Check before speccing: on full Quartz, how many records have no location (they g
 - **118** The contracts package defines the builder's interfaces (`Source`, `Stage`, `Emitter`, `BuildContext`, `SourceRecord`, `IndexEntry`), type-checked in its tests. Section 8 builds on them.
 - **120** The builder reads Arches exports through a `Source` (`ArchesExportSource`) and one record runner (`runRecords`); output byte-identical. Full Quartz etl not slower (66 s / 45 s vs 69 s / 63 s).
 - **121** The builder's search and spatial outputs are emitters (`pagefindEmitter`, `spatialEmitter`, `runEmitters`) and the manifest is built from what they return. Quartz index output byte-identical.
+- **122** Every remaining reindex step is an emitter; `reindex()` is a short runner over `defaultEmitters`/`archesEmitters`, and the duplicate `initialize()` calls are gone. Quartz index output identical.
 
 ## Needs a person / not yet proven
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.
