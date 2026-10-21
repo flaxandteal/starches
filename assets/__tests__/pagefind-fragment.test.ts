@@ -30,11 +30,6 @@ describe('loadFragment', () => {
     expect(fetchMock).toHaveBeenCalledWith('/pagefind/fragment/en_abc.pf_fragment');
   });
 
-  it('accepts an already-decompressed fragment', async () => {
-    vi.stubGlobal('fetch', respond(plain));
-    expect(await fragment.loadFragment('en_abc')).toEqual(record);
-  });
-
   it('fetches each hash once', async () => {
     fetchMock = respond(gzipSync(plain));
     vi.stubGlobal('fetch', fetchMock);

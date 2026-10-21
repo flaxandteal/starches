@@ -295,7 +295,6 @@ class ResetViewControl extends NavigationControl {
 class LayerManager implements ILayerManager {
   map: Promise<TargetingMap>;
   fb?: FlatbushManager;
-  hashToDoc?: (hash: string) => unknown;
   _mapResolve?: (map: TargetingMap) => void;
   registers?: Promise<Map<string, string | boolean> | false>;
   _config?: Awaited<ReturnType<typeof getConfig>>;
@@ -304,9 +303,8 @@ class LayerManager implements ILayerManager {
     this.map = new Promise(resolve => { this._mapResolve = resolve; });
   }
 
-  async initialize(map: TargetingMap, fb: FlatbushManager, hashToDoc: (hash: string) => unknown) {
+  async initialize(map: TargetingMap, fb: FlatbushManager) {
     this.fb = fb;
-    this.hashToDoc = hashToDoc;
     this._config = await getConfig();
     this._mapResolve?.(map);
   }
@@ -528,8 +526,7 @@ class MapManager implements IMapManager {
       const fb = await getFlatbushManager();
       const sm = await getSearchManager();
       if (sm) {
-        const hashToDoc = sm.getDocByHash
-        lm.initialize(map, fb, hashToDoc);
+        lm.initialize(map, fb);
         resolve(lm);
       } else {
         resolve(undefined);

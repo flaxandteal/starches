@@ -174,10 +174,6 @@ class SearchManager {
     return this.pagefind;
   }
 
-  async getDocByHash(hsh: string) {
-    return loadFragment(hsh);
-  }
-
   async searchAction(pagefind, term: string, settings: SearchFilters) {
     const mapManager = await getMapManager();
     if (settings && settings.filters) {

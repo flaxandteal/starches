@@ -12,6 +12,10 @@
     "./spatial": {
       "types": "./dist/spatial.d.ts",
       "import": "./dist/spatial.js"
+    },
+    "./pagefind": {
+      "types": "./dist/pagefind.d.ts",
+      "import": "./dist/pagefind.js"
     }
   },
   "scripts": {
