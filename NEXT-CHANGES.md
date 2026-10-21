@@ -37,33 +37,38 @@ How to measure:
 | P19 | **Selection-polygon filter reads points from the index** (088) | A search with a polygon drawn no longer fetches a fragment per result to read its location: fragment requests per polygon search, 1000 results: 1000 → 0 (bench). Search bundle +90 B | bench table "fragment requests per polygon search"; network panel `.pf_fragment` count with a polygon drawn | `data()` for hashes the index lacks (old two-column `flatbush.json`) | Done. **Quartz test copy (orchestrator, 2026-10-21): "house" with a polygon over Queensland, 189 results either way; fragment requests 189 → 5** (the 5 are the visible cards, 076) |
 | P20 | **Search context parsed once per query string** (038) | Repeated `getSelectionPolygon()`/`getSearchParams()` calls no longer re-read and parse sessionStorage: "search context: 3 reads, 300 stored refs" 0.250 ms to 0.003 ms; "search context: 10 map moves" 1.020 ms to 0.012 ms (medians of 3 runs, laptop). Page bundles 330-344 B smaller | bench rows "search context: ..." (`npm run bench`, `node scripts/bench-compare.mjs`) | None | Done. Browser check (two-bundle map page, prev/next, back) not run here |
 
-### Direction: retire `ids.json` (Stu, 2026-10-21)
+### Direction: retire `ids.json`, use what pages already load (Stu, 2026-10-21)
 
-Decision: drop `ids.json` (P7) and the range-request plan (P8), and make better use of files the pages already load. Don't add another index.
+Drop `ids.json` (P7) and range requests (P8). Don't add another index. With these changes no page fetches fragments in bulk:
 
-Why:
-- **Little gain for the cost.** On the Quartz test copy (1,798 records), `ids.json` is 74 KB gzip; a Pagefind fragment averages 484 B. At full Quartz scale (about 740 KB gzip), the file only saves bytes on searches of more than about 1,500 results. A typical 20–300-result search downloads 5–70× more than fetching the fragments.
-- **Most of what it fixed is fixed elsewhere.**
-  - The result list loads only the visible cards (076).
-  - Polygon search reads points from the index (P19).
-  - Markers get points and categories from `flatbush.json` (065/070).
-- **Range requests don't help broad searches.** Hashes are random, so 300 results touch about 200 of roughly 360 blocks: either about 200 requests, or close to the whole file.
-- **Slugs in `flatbush.json` cost about +330 KB gzip at Quartz scale.** That's a second index under another name. The UUIDs are about half of `ids.json`'s gzip size and don't compress.
+| Page / action | Fragments fetched |
+|---|---|
+| Search results | the 5–10 cards in view (076) |
+| Map browse, no search term | the cards in view; the slim FGB (P9) gives hash, regcode and filters only |
+| Map markers | none: points and categories from Flatbush (065/070) |
+| Marker popup | 1, on click |
+| Click a result | none: save the hash list and position |
+| Asset page prev/next | 2, the neighbours, via `loadFragment` (P10); often already in the browser cache from the results page |
 
-Planned route (needs specs):
+To build (needs specs):
 1. **Markers keep the Pagefind hash, not the slug.**
-   - The slug comes from one `data()` call when a marker is clicked.
+   - The popup loads the fragment when the marker is clicked.
    - Duplicates are removed by hash.
-   - With no per-marker fetch, the 300 `maxMapPoints` cap becomes a rendering choice (clustering), not a network one.
-2. **Prev/next ("Result N of M" on asset pages, working again since 090) is collected when a result is clicked, not after every search.**
-   - It covers a window of about ±50 results around the clicked one, read with `data()` (mostly already cached from the visible cards).
-   - `data().meta` still gives `resourceinstanceid`, so matching by ID survives.
-   - Trade-off: prev/next stops at the edge of the window.
-3. **Then remove `ids.json`** from the builder and `assets/ids.ts`.
+   - With no per-marker fetch, the 300 `maxMapPoints` cap becomes a rendering choice, not a network one.
+2. **Prev/next: when a result is clicked, save `{buildId, hashes, position}` to sessionStorage.**
+   - The asset page fetches only the two neighbouring fragments.
+   - "Result N of M" comes from the position and the list length.
+   - If the manifest's `buildId` has changed, prev/next is hidden.
+   - **This stores a hash, which is an exception to ADR 0001** (recorded there).
+3. **Make the slim FGB the default.**
+   - The full FGB is only read in bulk when the map is browsed with no search term (`mapOnly`, `packages/core/src/search.ts`). Range requests still bring every feature in view, properties included: 1.65 MB against 0.2 MB per region read in the benchmark.
+4. **Remove `ids.json`** from the builder and `assets/ids.ts`.
 
-Phil (2026-10-21): duplicating data in the FGB is cheap, because the browser only reads the features it needs through range requests. The full FGB already carries each record's whole fragment, slug included (`fbwrapper.ts` `getFiltered`), so slugs for markers in view cost nothing extra. That argues for keeping the full FGB as the default over the slim one (P9). The FGB is indexed by location, not by hash, so it can't look up results that are off-screen or have no location; prev/next still uses the click-time window.
+Phil (2026-10-21) argued that duplicated FGB data is cheap because of range requests. That holds for popups, which read a tiny area, but not for map browsing, which reads the whole viewport.
 
-Check before speccing: on full Quartz, how many records have no location (they get no marker), and how many bytes a click window fetches.
+**If the stored hashes cause problems** (prev/next hidden after deploys, wrong neighbours), look for alternatives. The fallback is the earlier `{id, slug}` list built from `data()`, capped at about 300 results.
+
+Check first, on the Quartz test copy: delete `ids.json` and count `.pf_fragment` requests for "house". Next already falls back to `data()` when it's missing.
 
 ## Merged tasks (plain English)
 

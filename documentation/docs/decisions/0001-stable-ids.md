@@ -18,3 +18,8 @@ Records are joined across the text index, the spatial index and the map features
 - Search, then detail, then back works across a rebuild, because only IDs are stored.
 - Any code that stores a hash in a URL or in session storage is a bug.
 - A small number of existing records lack an ID and will need fixing at source.
+
+## Exception (2026-10-21)
+- Prev/next navigation stores the ordered Pagefind hashes of a search, with the manifest's `buildId`, in session storage. That way the asset page fetches only its two neighbours, and needs no ID index (`ids.json`).
+- The asset page ignores the stored list when the `buildId` differs, so a hash is never used outside its build.
+- If this causes problems, revisit. The fallback is storing `{id, slug}` pairs from `data()`, capped. See NEXT-CHANGES.md, "Direction: retire `ids.json`".
