@@ -1,6 +1,8 @@
 import { createSpatial, loadSpatial } from '@starches/core/spatial';
 import type { Spatial } from '@starches/core/spatial';
-import { resolveFlatbushManagerWith } from './managers';
+import { createViewport } from '@starches/core';
+import type { Viewport } from '@starches/core';
+import { getSiteInstance, resolveFlatbushManagerWith } from './managers';
 import { loadFragment } from './pagefind-fragment';
 import { loadManifest, outputUrl } from './manifest';
 
@@ -10,11 +12,27 @@ export function ensureFlatbushLoaded() {
 }
 
 export class FlatbushManager {
-    __filtered__: null | false | Set<[number, number]> = null;
-    __filteredWithMetadata__: null | false | Set<[number, number]> = null;
-    spatial: Spatial | null = null;
-    bounds: null | [number, number, number, number] = null;
+    private _spatial: Spatial | null = null;
+    private viewport: Viewport | null = null;
+    private mapped: { source: unknown; records: any[] } | null = null;
     totalFeatures?: number;
+
+    get spatial(): Spatial | null {
+        return this._spatial;
+    }
+
+    set spatial(spatial: Spatial | null) {
+        this._spatial = spatial;
+        this.viewport = spatial && createViewport(spatial, (name, bbox) => getSiteInstance().emit(name, bbox));
+    }
+
+    get bounds(): [number, number, number, number] | null {
+        return this.viewport?.bounds ?? null;
+    }
+
+    get __filtered__() {
+        return this.viewport?.ids() ?? null;
+    }
 
     async initialize(arrayBufferLocation: string, bounds: null | [number, number, number, number] = null): Promise<boolean> {
         const manifest = await loadManifest();
@@ -50,62 +68,59 @@ export class FlatbushManager {
     }
 
     async getFiltered(withMetadata?: boolean) {
-        if (withMetadata) {
-            if (!this.__filteredWithMetadata__) {
-                if (!this.bounds) {
-                    return null;
-                }
-                const records = await this.spatial?.inBounds(this.bounds, this.handleHeader.bind(this)) ?? [];
-                this.__filteredWithMetadata__ = records.map((re) => {
-                    const hash = re.hash;
-                    const slim = hash && !re.properties.meta;
-                    return {
-                        // Needs corrected to the hash
-                        id: hash ?? re.id,
-                        excerpt: slim ? '' : re.properties.content,
-                        filters: re.properties?.filters,
-                        data: async () => {
-                            if (slim) {
-                                const fragment = await loadFragment(hash);
-                                return { ...fragment, excerpt: fragment.content || '' };
-                            }
-                            const data = {};
-                            Object.assign(data, re.properties);
-                            data.excerpt = re.properties.content || '';
-                            return data;
-                        }
-                    };
-                });
-            }
-            return this.__filteredWithMetadata__;
-        } else {
+        if (!withMetadata) {
             return this.__filtered__;
         }
+        const source = await this.viewport?.records(this.handleHeader.bind(this));
+        if (!source) {
+            return null;
+        }
+        if (this.mapped?.source !== source) {
+            this.mapped = { source, records: source.map((re) => {
+                const hash = re.hash;
+                const slim = hash && !re.properties.meta;
+                return {
+                    // Needs corrected to the hash
+                    id: hash ?? re.id,
+                    excerpt: slim ? '' : re.properties.content,
+                    filters: re.properties?.filters,
+                    data: async () => {
+                        if (slim) {
+                            const fragment = await loadFragment(hash);
+                            return { ...fragment, excerpt: fragment.content || '' };
+                        }
+                        const data = {};
+                        Object.assign(data, re.properties);
+                        data.excerpt = re.properties.content || '';
+                        return data;
+                    }
+                };
+            }) };
+        }
+        return this.mapped.records;
     }
 
     filter(bounds: [number, number, number, number]) {
-        this.setFiltered(this.spatial.idsInBounds(bounds));
-        this.bounds = bounds;
+        this.showWarning(true);
+        this.viewport!.setBounds(bounds);
     }
 
     async nearest(loc: [number, number], regcode: number | undefined) {
         return this.spatial.nearest(loc, regcode);
     }
 
-    setFiltered(val) {
-        if (!val) {
-            this.bounds = null;
-        }
-        let filterWarning = document.getElementById("filter-warning");
-        if (val) {
-            filterWarning.classList.add("filter-warning-visible");
-            filterWarning.classList.remove("filter-warning-hidden");
-        } else {
-            filterWarning.classList.add("filter-warning-hidden");
-            filterWarning.classList.remove("filter-warning-visible");
-        }
-        this.__filtered__ = val;
-        this.__filteredWithMetadata__ = null;
+    /** Applies a limit: null for none, false for off, a Set for nothing in view (a bbox limit goes through filter). */
+    setFiltered(val: null | false | Set<string>) {
+        this.showWarning(!!val);
+        if (val === null) this.viewport?.clear();
+        else if (val === false) this.viewport?.disable();
+        else this.viewport?.setEmpty();
+    }
+
+    private showWarning(visible: boolean) {
+        const filterWarning = document.getElementById("filter-warning");
+        filterWarning.classList.toggle("filter-warning-visible", visible);
+        filterWarning.classList.toggle("filter-warning-hidden", !visible);
     }
 };
 

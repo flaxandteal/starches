@@ -4,6 +4,7 @@ import type { FeatureCollection } from 'geojson';
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson';
 import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
 import { isTouch } from './utils';
+import { clipToPolygon } from '@starches/core';
 import { getConfig } from './managers';
 import {
   MapConfig,
@@ -472,45 +473,15 @@ async function updateBounds(map: TargetingMap) {
 
   if (fb && (await fb.getFiltered()) === false) {
     fb.setFiltered(null);
-  } else {
+  } else if (fb) {
     const sw = mapBounds.getSouthWest();
     const ne = mapBounds.getNorthEast();
-    let filterBounds: [number, number, number, number] = [sw.lng, sw.lat, ne.lng, ne.lat];
-
-    // Check for selection polygon and intersect bounding boxes
-    const polygon = await getSelectionPolygon();
-    if (polygon && polygon.coordinates && polygon.coordinates[0]) {
-      // Calculate polygon bounding box
-      let polyMinLng = Infinity, polyMinLat = Infinity, polyMaxLng = -Infinity, polyMaxLat = -Infinity;
-      for (const coord of polygon.coordinates[0]) {
-        polyMinLng = Math.min(polyMinLng, coord[0]);
-        polyMinLat = Math.min(polyMinLat, coord[1]);
-        polyMaxLng = Math.max(polyMaxLng, coord[0]);
-        polyMaxLat = Math.max(polyMaxLat, coord[1]);
-      }
-
-      // Intersect polygon bounds with map bounds
-      const intersectedBounds: [number, number, number, number] = [
-        Math.max(sw.lng, polyMinLng),
-        Math.max(sw.lat, polyMinLat),
-        Math.min(ne.lng, polyMaxLng),
-        Math.min(ne.lat, polyMaxLat)
-      ];
-
-      // Check if intersection is valid (polygon overlaps with map view)
-      if (intersectedBounds[0] < intersectedBounds[2] && intersectedBounds[1] < intersectedBounds[3]) {
-        filterBounds = intersectedBounds;
-      } else {
-        // No overlap - use empty bounds to return no results
-        fb && fb.setFiltered(new Set());
-        const sm = await getSearchManager();
-        const instance = await sm.getPagefindInstance();
-        instance.retriggerSearch();
-        return;
-      }
+    const clipped = clipToPolygon([sw.lng, sw.lat, ne.lng, ne.lat], await getSelectionPolygon());
+    if (clipped === 'empty') {
+      fb.setFiltered(new Set());
+    } else {
+      fb.filter(clipped);
     }
-
-    fb && fb.filter(filterBounds);
   }
 
   const sm = await getSearchManager();

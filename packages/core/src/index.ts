@@ -6,3 +6,5 @@ export type { Neighbours } from './navigation.js';
 export { createSearchContext } from './search-context.js';
 export type { SearchContextOptions } from './search-context.js';
 export { createSiteInstance } from './create-instance.js';
+export { createViewport, clipToPolygon } from './viewport.js';
+export type { Viewport } from './viewport.js';

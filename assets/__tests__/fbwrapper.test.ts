@@ -8,7 +8,7 @@ vi.mock('flatgeobuf/lib/mjs/geojson.js', () => ({
 }));
 vi.mock('../pagefind-fragment', () => ({ loadFragment }));
 vi.mock('../manifest', () => ({ loadManifest: async () => null, outputUrl: (_m: unknown, _k: string, fallback: string) => fallback }));
-vi.mock('../managers', () => ({ resolveFlatbushManagerWith: () => {} }));
+vi.mock('../managers', () => ({ resolveFlatbushManagerWith: () => {}, getSiteInstance: () => ({ emit: () => {} }) }));
 
 const { FlatbushManager } = await import('../fbwrapper');
 const { default: Flatbush } = await import('flatbush');
@@ -18,8 +18,12 @@ const geometry = { type: 'Point', coordinates: [0, 0] };
 
 async function filtered() {
   const fb = new FlatbushManager();
-  fb.spatial = createSpatial(new Flatbush(1), [], '/fgb/global-assets.fgb');
-  fb.bounds = [-1, -1, 1, 1];
+  const index = new Flatbush(1);
+  index.add(0, 0, 0, 0);
+  index.finish();
+  fb.spatial = createSpatial(index, [['near', 1]], '/fgb/global-assets.fgb');
+  document.body.innerHTML = '<div id="filter-warning"></div>';
+  fb.filter([-1, -1, 1, 1]);
   return (await fb.getFiltered(true)) as any[];
 }
 
