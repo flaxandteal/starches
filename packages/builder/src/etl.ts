@@ -414,13 +414,15 @@ async function processAsset(assetPromise: Promise<viewModels.ResourceInstanceVie
  * Streaming JSON array writer. Writes a valid JSON array to disk incrementally
  * so that the full array never needs to be held in memory.
  */
-class JsonArrayWriter {
+export class JsonArrayWriter {
   private stream: fs.WriteStream;
+  private tmpPath: string;
   private first = true;
   public count = 0;
 
-  constructor(filePath: string) {
-    this.stream = fs.createWriteStream(filePath);
+  constructor(private filePath: string) {
+    this.tmpPath = `${filePath}.tmp`;
+    this.stream = fs.createWriteStream(this.tmpPath);
     this.stream.write('[\n');
   }
 
@@ -431,17 +433,28 @@ class JsonArrayWriter {
     this.count++;
   }
 
-  close(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.stream.write('\n]');
-      this.stream.end();
+  /** Finishes the stream, then renames the tmp file over the target so readers never see a partial file. */
+  async close(): Promise<void> {
+    await new Promise<void>((resolve, reject) => {
       this.stream.on('finish', resolve);
       this.stream.on('error', reject);
+      this.stream.write('\n]');
+      this.stream.end();
     });
+    await fs.promises.rename(this.tmpPath, this.filePath);
+  }
+
+  /** Discards the tmp file, leaving any previous good file in place. */
+  async abort(): Promise<void> {
+    await new Promise<void>((resolve) => {
+      this.stream.on('close', resolve);
+      this.stream.destroy();
+    });
+    await fs.promises.rm(this.tmpPath, { force: true });
   }
 }
 
-async function buildPreindex(graphManager: any, resourceFile: string | null, allResourceFiles: string[], resourcePrefix: string | undefined, includePrivate: boolean=false, lazy: boolean=false, minify: boolean=false) {
+export async function buildPreindex(graphManager: any, resourceFile: string | null, allResourceFiles: string[], resourcePrefix: string | undefined, includePrivate: boolean=false, lazy: boolean=false, minify: boolean=false) {
     await graphManager.initialize({ graphs: null, defaultAllowAllNodegroups: includePrivate });
     log("Loading for preindex: " + resourceFile);
     if (includePrivate) {
@@ -470,49 +483,77 @@ async function buildPreindex(graphManager: any, resourceFile: string | null, all
     // Stream asset metadata to disk per-batch instead of accumulating in arrays.
     const piWriter = new JsonArrayWriter(preindexFile);
 
-    // getAllFrom now returns an async generator to avoid accumulating all resources in memory
-    const assetGenerator = assetFunctions.getAllFrom(graphManager, allResourceFiles, includePrivate, lazy);
-
     const registries: {[key: string]: [number, number][]} = {};
 
-    // Batch size for parallel processing
-    const n = 10;
-    let batchAssets: any[] = [];
-    let totalProcessed = 0;
-    let batchNumber = 0;
+    try {
+      // getAllFrom now returns an async generator to avoid accumulating all resources in memory
+      const assetGenerator = assetFunctions.getAllFrom(graphManager, allResourceFiles, includePrivate, lazy);
 
-    function addFeatures(asset: Asset) {
-      const assetRegistries = safeJsonParse<string[]>(asset.meta.registries, `asset ${asset.slug} registries`);
-      assetRegistries.forEach((reg: string) => {
-        if (asset.meta.location) {
-          if (!registries[reg]) {
-            registries[reg] = [];
+      // Batch size for parallel processing
+      const n = 10;
+      let batchAssets: any[] = [];
+      let totalProcessed = 0;
+      let batchNumber = 0;
+
+      function addFeatures(asset: Asset) {
+        const assetRegistries = safeJsonParse<string[]>(asset.meta.registries, `asset ${asset.slug} registries`);
+        assetRegistries.forEach((reg: string) => {
+          if (asset.meta.location) {
+            if (!registries[reg]) {
+              registries[reg] = [];
+            }
+            const location = safeJsonParse(asset.meta.location, `asset ${asset.slug} location`);
+            registries[reg].push(location);
           }
-          const location = safeJsonParse(asset.meta.location, `asset ${asset.slug} location`);
-          registries[reg].push(location);
+        });
+      }
+
+      // Process resources as they arrive from the generator
+      for await (const asset of assetGenerator) {
+        batchAssets.push(asset);
+
+        // Process when we have a full batch
+        if (batchAssets.length >= n) {
+          progress('batch-processing', 'Processing assets', totalProcessed, totalProcessed + 100); // Estimate
+
+          let assetBatch: Asset[] = await tracer.startActiveSpan('processBatch', { 'batch.index': batchNumber, 'batch.size': batchAssets.length }, async () => {
+            const results = await Promise.all(batchAssets.map(a => processAsset(Promise.resolve(a), resourcePrefix, includePrivate, minify)));
+            return results.filter(a => a !== null);
+          });
+
+          // Release WASM memory for processed resources to prevent memory exhaustion
+          for (const processedAsset of batchAssets) {
+            try {
+              processedAsset.$?.release?.();
+            } catch (e) {
+              // Ignore release errors - resource may already be cleaned up
+            }
+          }
+
+          assetBatch.map((a: Asset) => a.meta && a.meta.geometry ? addFeatures(a) : null);
+          for (const a of assetBatch) {
+            piWriter.write(a);
+          }
+
+          totalProcessed += batchAssets.length;
+          batchNumber++;
+          batchAssets = [];
         }
-      });
-    }
+      }
 
-    // Process resources as they arrive from the generator
-    for await (const asset of assetGenerator) {
-      batchAssets.push(asset);
-
-      // Process when we have a full batch
-      if (batchAssets.length >= n) {
-        progress('batch-processing', 'Processing assets', totalProcessed, totalProcessed + 100); // Estimate
-
+      // Process any remaining assets in the final partial batch
+      if (batchAssets.length > 0) {
         let assetBatch: Asset[] = await tracer.startActiveSpan('processBatch', { 'batch.index': batchNumber, 'batch.size': batchAssets.length }, async () => {
           const results = await Promise.all(batchAssets.map(a => processAsset(Promise.resolve(a), resourcePrefix, includePrivate, minify)));
           return results.filter(a => a !== null);
         });
 
-        // Release WASM memory for processed resources to prevent memory exhaustion
+        // Release WASM memory for processed resources
         for (const processedAsset of batchAssets) {
           try {
             processedAsset.$?.release?.();
           } catch (e) {
-            // Ignore release errors - resource may already be cleaned up
+            // Ignore release errors
           }
         }
 
@@ -522,44 +563,23 @@ async function buildPreindex(graphManager: any, resourceFile: string | null, all
         }
 
         totalProcessed += batchAssets.length;
-        batchNumber++;
-        batchAssets = [];
-      }
-    }
-
-    // Process any remaining assets in the final partial batch
-    if (batchAssets.length > 0) {
-      let assetBatch: Asset[] = await tracer.startActiveSpan('processBatch', { 'batch.index': batchNumber, 'batch.size': batchAssets.length }, async () => {
-        const results = await Promise.all(batchAssets.map(a => processAsset(Promise.resolve(a), resourcePrefix, includePrivate, minify)));
-        return results.filter(a => a !== null);
-      });
-
-      // Release WASM memory for processed resources
-      for (const processedAsset of batchAssets) {
-        try {
-          processedAsset.$?.release?.();
-        } catch (e) {
-          // Ignore release errors
-        }
       }
 
-      assetBatch.map((a: Asset) => a.meta && a.meta.geometry ? addFeatures(a) : null);
-      for (const a of assetBatch) {
-        piWriter.write(a);
+      log(`Processed ${totalProcessed} assets total`);
+      if (descriptorFailures > 0) {
+        log(`Warning: ${descriptorFailures} resource(s) failed descriptor recomputation`);
+      }
+      if (versionStripped > 0) {
+        log(`Warning: stripped version suffix from ${versionStripped} resource name(s) — graph export is missing descriptor_types, so names cannot be recomputed from tiles. Export descriptor_types in the graph JSON to fix this properly.`);
       }
 
-      totalProcessed += batchAssets.length;
+    await piWriter.close();
+    } catch (err) {
+      await piWriter.abort();
+      throw err;
     }
 
-    log(`Processed ${totalProcessed} assets total`);
-    if (descriptorFailures > 0) {
-      log(`Warning: ${descriptorFailures} resource(s) failed descriptor recomputation`);
-    }
-    if (versionStripped > 0) {
-      log(`Warning: stripped version suffix from ${versionStripped} resource name(s) — graph export is missing descriptor_types, so names cannot be recomputed from tiles. Export descriptor_types in the graph JSON to fix this properly.`);
-    }
-
-    const promises: Promise<void>[] = [piWriter.close()];
+    const promises: Promise<void>[] = [];
     if (piWriter.count > 0) {
       for (const [registry, points] of Object.entries(registries)) {
         if (points.length > 0) {
@@ -569,7 +589,7 @@ async function buildPreindex(graphManager: any, resourceFile: string | null, all
         }
       }
     }
-    return Promise.all(promises);
+    await Promise.all(promises);
 }
 
 async function buildOnePreindex(resourceFile: string, resourcePrefix: string, includePrivate: boolean=false, lazy: boolean=false, minify: boolean=false, warningCollector?: WarningCollector) {
