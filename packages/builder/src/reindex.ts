@@ -1,22 +1,17 @@
 import fs from "fs";
 import path from "path";
-import { serialize as fgbSerialize } from 'flatgeobuf/lib/mjs/geojson.js';
-import { type FeatureCollection, type Feature } from "geojson";
 import { createWKRM, ResourceModelWrapper, staticTypes, graphManager, staticStore } from 'alizarin/inline';
 
-import { IndexEntry } from "./types";
-import { catalogueHashes, getLocations } from "./locations";
-import { checkIdentities, idsEntries, writeIds } from "./ids";
-import { buildPagefind } from "./pagefind";
-import { buildFlatbush } from "./flatbush";
+import type { BuildContext, IndexEntry } from "@starches/contracts";
+import { pagefindEmitter, pagefindResult, spatialEmitter } from "./emitters";
+import { runEmitters } from "./run-emitters";
 import { Asset } from "./types";
-import { registriesToRegcode } from "./utils";
 import { validateOutputs } from "@starches/contracts/node";
 import { buildManifest, writeManifest } from "./manifest";
 import { compilePagePlans } from "./page-plans";
 import { CARD_BUDGET_BYTES, cardSchema, meanCardBytes, searchDefinitionFor, type CardField } from "./search-definition";
 import { FOR_ARCHES, CHUNK_SIZE_CHARS } from "./config";
-import { safeJsonParseFile, safeJsonParseFileSync, safeJoinPath } from "./safe-utils";
+import { safeJsonParseFile, safeJoinPath } from "./safe-utils";
 import { assetFunctions } from "./assets";
 import { initAlizarin } from "./alizarin-client";
 
@@ -428,61 +423,6 @@ async function generateArchesBusinessData(
 }
 
 /**
- * Generate FlatGeoBuf files for non-Arches mode
- */
-async function generateFlatGeoBuf(
-    outputDir: string,
-    locations: [IndexEntry, Feature][]
-): Promise<void> {
-    let fgbFiles: {[key: string]: any} = {};
-    fgbFiles = (await Promise.all(
-      (await fs.promises.readdir('prebuild/fgb').then(
-        (files) => files.filter(f => f.endsWith('.json'))
-      ))
-    )).reduce((acc, file) => {
-        const [registry, _] = file.split('---');
-        acc[registry] = acc[registry] || [];
-        acc[registry].push(file);
-        return acc;
-    }, fgbFiles);
-    await fs.promises.mkdir(`${outputDir}/fgb`, {"recursive": true});
-    const registries: {[key: string]: number} = {};
-    for (const [registry, filenames] of Object.entries(fgbFiles)) {
-        const regcode = registriesToRegcode([registry]);
-        registries[registry] = regcode;
-        const points = filenames.reduce((acc: string[], filename: string) => {
-            const filePath = `prebuild/fgb/${filename}`;
-            const filePoints = safeJsonParseFileSync<string[]>(filePath);
-            return [...acc, ...filePoints];
-        }, []);
-        const geoJson: FeatureCollection = {
-          "type": "FeatureCollection",
-          "features": [{
-            "type": "Feature",
-            "properties": {
-              "registry": registry,
-              "regcode": regcode
-            },
-            "geometry": {
-              "type": "MultiPoint",
-              "coordinates": points
-            }
-          }]
-        };
-        fs.writeFileSync(
-            `${outputDir}/fgb/${registry}.fgb`,
-            fgbSerialize(geoJson)
-        );
-    }
-    fs.writeFileSync(
-        `${outputDir}/fgb/index.json`,
-        JSON.stringify(registries)
-    );
-
-    await buildFlatbush(locations, outputDir);
-}
-
-/**
  * Resolve registry slugs to human-readable names via alizarin and write
  * the mapping as filter-labels.json alongside the pagefind index.
  */
@@ -573,6 +513,8 @@ function checkMissingBranches(branches: Set<string>, branchesFound: Set<string>)
     }
 }
 
+async function* noEntries(): AsyncGenerator<IndexEntry> {}
+
 /**
  * Main reindex function - coordinates the entire indexing process
  */
@@ -587,18 +529,13 @@ export async function reindex(
 ): Promise<void> {
     console.log(`Reindex mode: ${FOR_ARCHES ? 'FOR_ARCHES (chunked Arches-importable output)' : 'normal (pagefind + FlatGeoBuf)'}`);
 
-    // 1. Build search index and get locations
-    const { index, assetMetadata, registriesSet } = await buildPagefind(files, outputDir, includePrivate);
-    const locations = assetMetadata.length > 0
-        ? await getLocations(index, assetMetadata, includePrivate)
-        : [];
-
-    if (assetMetadata.length === 0) {
-        console.warn("No asset metadata was found");
-    }
+    // 1. Search index, ids and map layers. The emitters build their own entries, so none are passed in.
+    const ctx: BuildContext = { outDir: outputDir, workDir: process.cwd(), includePrivate, minify, warn: console.warn, shared: {} };
+    const pagefind = pagefindEmitter({ files, allowMissingIds, ids: !FOR_ARCHES });
+    const emitted = await runEmitters(noEntries(), FOR_ARCHES ? [pagefind] : [pagefind, spatialEmitter], ctx);
+    const { assetMetadata, registriesSet } = pagefindResult(ctx, "reindex");
 
     await assetFunctions.initialize();
-    checkIdentities(assetMetadata, allowMissingIds || assetFunctions.config?.allowMissingIds === true);
 
     // 2. Load and prepare graphs
     const graphs = await loadGraphsFromDefinitions(definitionsDir, outputDir);
@@ -634,14 +571,10 @@ export async function reindex(
     // 6. Generate resource index files (always, regardless of mode)
     await generateResourceIndexes(assetMetadata, models, outputDir, minify);
 
-    // 7. Generate format-specific outputs
+    // 7. Arches-importable business data (the other format's outputs come from the emitters)
     if (FOR_ARCHES) {
         await generateArchesBusinessData(assetMetadata, models, outputDir);
         checkMissingBranches(branches, branchesFound);
-    } else {
-        await generateFlatGeoBuf(outputDir, locations);
-        const hashes = assetMetadata.length > 0 ? await catalogueHashes(index) : {};
-        await writeIds(outputDir, idsEntries(locations, assetMetadata, hashes));
     }
 
     // 7b. Card schema per model, and a warning when its cards are heavy
@@ -663,9 +596,7 @@ export async function reindex(
         models: allMeta.models,
         labels,
         graphSettings: assetFunctions.config?.graphSettings,
-        forArches: FOR_ARCHES,
-        hasLocations: locations.length > 0,
-        hasIds: !FOR_ARCHES,
+        emitted,
         pagePlans: pagePlans.written,
         cards,
     }));

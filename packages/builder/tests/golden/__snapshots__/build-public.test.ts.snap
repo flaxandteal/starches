@@ -3464,3 +3464,40 @@ A mill recorded for the Tarn area.
   },
 ]
 `;
+
+exports[`snapshots the manifest outputs the build wrote 1`] = `
+{
+  "features": {
+    "path": "fgb/global-assets.fgb",
+  },
+  "graphs": {
+    "index": "definitions/graphs/_all.json",
+    "path": "definitions/graphs/resource_models/{name}.json",
+  },
+  "ids": {
+    "formatVersion": 1,
+    "path": "ids.json",
+    "type": "ids",
+  },
+  "recordIndex": {
+    "path": "definitions/business_data/_{graphid}.json",
+  },
+  "records": {
+    "path": "definitions/business_data/{slug}.json",
+  },
+  "reference": {
+    "path": "definitions/reference_data/collections/{id}.json",
+  },
+  "registerFeatures": {
+    "index": "fgb/index.json",
+    "path": "fgb/{registry}.fgb",
+  },
+  "spatial": {
+    "ids": "flatbush.json",
+    "path": "flatbush.bin",
+  },
+  "text": {
+    "path": "pagefind",
+  },
+}
+`;

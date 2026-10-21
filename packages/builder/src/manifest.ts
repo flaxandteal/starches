@@ -14,19 +14,21 @@ interface ManifestInput {
   models: {[graphId: string]: {name?: unknown}}
   labels: Record<string, string>
   graphSettings?: GraphSettings
-  forArches: boolean
-  hasLocations?: boolean
-  hasIds?: boolean
+  /** The `outputs` entries the emitters returned. */
+  emitted: Partial<BuildManifest["outputs"]>
   /** Graph ids that have a compiled page plan. */
   pagePlans?: string[]
   /** Card schema per graph id, for models whose search definition has a `card`. */
   cards?: {[graphId: string]: CardField[]}
 }
 
-/** Describes today's output layout, listing only the outputs this run actually wrote. */
-export function buildManifest({ models, labels, graphSettings, forArches, hasLocations = true, hasIds = !forArches, pagePlans = [], cards = {} }: ManifestInput): BuildManifest {
+/** Describes the output layout: the emitters' entries plus the fixed ones, listing only outputs this run wrote. */
+export function buildManifest({ models, labels, graphSettings, emitted, pagePlans = [], cards = {} }: ManifestInput): BuildManifest {
+  if (!emitted.text) {
+    throw new Error("no emitter produced the text index, so the manifest has no `text` output");
+  }
   const outputs: BuildManifest["outputs"] = {
-    text: { path: "pagefind" },
+    text: emitted.text,
     records: { path: "definitions/business_data/{slug}.json" },
     recordIndex: { path: "definitions/business_data/_{graphid}.json" },
     graphs: { path: "definitions/graphs/resource_models/{name}.json", index: "definitions/graphs/_all.json" },
@@ -35,16 +37,10 @@ export function buildManifest({ models, labels, graphSettings, forArches, hasLoc
   if (Object.keys(labels).length > 0) {
     outputs.filterLabels = { path: "pagefind/filter-labels.json" };
   }
-  if (hasIds) {
-    outputs.ids = { type: "ids", path: "ids.json", formatVersion: 1 };
-  }
-  if (!forArches) {
-    if (hasLocations) {
-      outputs.spatial = { path: "flatbush.bin", ids: "flatbush.json" };
-      outputs.features = { path: "fgb/global-assets.fgb" };
-    }
-    outputs.registerFeatures = { path: "fgb/{registry}.fgb", index: "fgb/index.json" };
-  }
+  if (emitted.ids) outputs.ids = emitted.ids;
+  if (emitted.spatial) outputs.spatial = emitted.spatial;
+  if (emitted.features) outputs.features = emitted.features;
+  if (emitted.registerFeatures) outputs.registerFeatures = emitted.registerFeatures;
 
   if (pagePlans.length > 0) {
     outputs.pagePlans = { path: "page-plans/{graphid}.json", formatVersion: 1 };

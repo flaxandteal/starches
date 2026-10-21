@@ -112,6 +112,7 @@ How to measure:
 - **090** Previous/Next on asset pages work again (broken for months: an empty filter set counted as a change, and the asset page dropped the search params from its URL). Checked on the demo: "Result 2 of 10" with working links.
 - **118** The contracts package defines the builder's interfaces (`Source`, `Stage`, `Emitter`, `BuildContext`, `SourceRecord`, `IndexEntry`), type-checked in its tests. Section 8 builds on them.
 - **120** The builder reads Arches exports through a `Source` (`ArchesExportSource`) and one record runner (`runRecords`); output byte-identical. Full Quartz etl not slower (66 s / 45 s vs 69 s / 63 s).
+- **121** The builder's search and spatial outputs are emitters (`pagefindEmitter`, `spatialEmitter`, `runEmitters`) and the manifest is built from what they return. Quartz index output byte-identical.
 
 ## Needs a person / not yet proven
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.

@@ -125,3 +125,12 @@ This software is licensed under the GNU Affero General Public License v3.0 (AGPL
 `runRecords` (`src/run-records.ts`) reads records from a `Source` (today `ArchesExportSource`, `src/sources/arches-export.ts`), in batches of 10, and runs the stages listed in `src/stages/index.ts`, in order, over each record: soft-delete, file-urls, descriptors, meta, thumbnail, related-cache, registries, attach-meta, version-suffix, write-record. A stage takes the record state and returns it, or `null` to drop the record. Add a step by writing a stage and placing it in `recordStages`; the order matters (for example, related-cache must run before attach-meta or the written key order changes).
 
 `runRecords` writes the preindex and the per-register point files under the directories it is given, relative to `ctx.workDir`, and releases each record's WASM memory after its batch. Another input is a new `Source` passed to `runRecords`.
+
+## Emitters
+
+`reindex` runs a list of emitters through `runEmitters` (`src/run-emitters.ts`). Each writes its own output and returns the manifest `outputs` entries it wrote; `buildManifest` lists those plus the fixed ones. The emitters are in `src/emitters/`:
+
+- `pagefind` builds the search index, finds the located records and writes `ids.json`. It leaves the assets, registries, located entries and Pagefind catalogue hashes in `ctx.shared.pagefind`.
+- `spatial` writes the register `.fgb` files, `global-assets.fgb`, `flatbush.bin` and `flatbush.json`. It reads the hashes from `ctx.shared.pagefind`, so it must come after `pagefind`; run first, it throws.
+
+Leave an emitter out of the list and its keys are absent from the manifest. In Arches-importable mode (`FOR_ARCHES`) only `pagefind` runs, without `ids.json`.
