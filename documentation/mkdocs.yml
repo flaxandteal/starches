@@ -49,6 +49,7 @@ nav:
       - Stable IDs: reference-stable-ids.md
       - Config schema: reference-config-schema.md
       - Binding attributes: reference-binding-attributes.md
+      - Runtime interfaces: reference-runtime-interfaces.md
   - Explanation:
       - Architecture: architecture.md
       - Data Pipeline: data-pipeline.md

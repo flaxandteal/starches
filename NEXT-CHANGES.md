@@ -67,6 +67,7 @@ How to measure:
 - **030** Search and navigation store stable IDs; prev/next slug bug fixed (P7).
 - **031** Check that packages stay splittable.
 - **032** Malformed search URLs no longer break search.
+- **033** The contracts package exports the runtime interfaces core and plugins are written against (`CoreApi`, `SiteInstance`, `SitePlugin`, providers, events, extension points) from a `./runtime` entry that needs no generated files.
 - **036** Search no longer loads Alizarin: `slugify` is a small local module, the search bundle drops from 568,338 B to 89,284 B (minified) and no longer fetches the 4.2 MB WASM. A test fails if Alizarin returns to the search or map bundle.
 - **055** Fixtures run through the builder unpatched.
 - **056** Page templates in `pages/` are compiled at build time to one JSON plan per model (`page-plans/<graphid>.json`), listed in the manifest; template errors stop the build with file and line.

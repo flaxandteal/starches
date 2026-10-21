@@ -9,4 +9,5 @@ def define_env(env):
     env.variables["product_slug"] = brand["slug"]
     env.variables["cli"] = brand["cliName"]
     env.variables["element_prefix"] = brand["elementPrefix"]
+    env.variables["event_prefix"] = brand["eventPrefix"]
     env.conf["site_name"] = f"{brand['name']} Documentation"
