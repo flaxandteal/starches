@@ -865,8 +865,8 @@ exports[`builder output over the fixtures (includePrivate: true) writes the flat
     {
       "geometry": {
         "coordinates": [
-          -27.998,
-          12.032,
+          -6.848,
+          54.502,
         ],
         "type": "Point",
       },
@@ -881,9 +881,9 @@ exports[`builder output over the fixtures (includePrivate: true) writes the flat
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.998,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.998,12.032]",
+          "location": "[-6.848,54.502]",
           "rawContent": "
 
 24 Quill Lane, Tarnside, ZZ6 3QA, Ravensfold
@@ -905,8 +905,8 @@ History of Ashby Bridge: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.978,
-          12.042,
+          -6.828,
+          54.512,
         ],
         "type": "Point",
       },
@@ -921,9 +921,9 @@ History of Ashby Bridge: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.978,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.978,12.042]",
+          "location": "[-6.828,54.512]",
           "rawContent": "
 
 34 Quill Lane, Tarnside, ZZ7 6QA, Ravensfold
@@ -944,8 +944,8 @@ A cairn recorded for the Ashby area.
     {
       "geometry": {
         "coordinates": [
-          -27.938,
-          12.012,
+          -6.788,
+          54.482,
         ],
         "type": "Point",
       },
@@ -960,9 +960,9 @@ A cairn recorded for the Ashby area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.938,12.012],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.938,12.012]",
+          "location": "[-6.788,54.482]",
           "rawContent": "
 
 14 Quill Lane, Tarnside, ZZ5 0QA, Ravensfold
@@ -983,8 +983,8 @@ A chapel recorded for the Ashby area.
     {
       "geometry": {
         "coordinates": [
-          -27.958,
-          12.002,
+          -6.808,
+          54.472,
         ],
         "type": "Point",
       },
@@ -1000,9 +1000,9 @@ Ashby Mill House
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.958,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.958,12.002]",
+          "location": "[-6.808,54.472]",
           "rawContent": "
 
 4 Quill Lane, Tarnside, ZZ4 4QA, Ravensfold
@@ -1023,8 +1023,8 @@ A mill recorded for the Ashby area.
     {
       "geometry": {
         "coordinates": [
-          -27.928,
-          12.022,
+          -6.778,
+          54.492,
         ],
         "type": "Point",
       },
@@ -1039,9 +1039,9 @@ A mill recorded for the Ashby area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.928,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.928,12.022]",
+          "location": "[-6.778,54.492]",
           "rawContent": "
 
 23 Quill Lane, Tarnside, ZZ5 2QA, Ravensfold
@@ -1062,8 +1062,8 @@ A bridge recorded for the Brindle area.
     {
       "geometry": {
         "coordinates": [
-          -27.988,
-          12.042,
+          -6.838,
+          54.512,
         ],
         "type": "Point",
       },
@@ -1078,9 +1078,9 @@ A bridge recorded for the Brindle area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.988,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.988,12.042]",
+          "location": "[-6.838,54.512]",
           "rawContent": "
 
 33 Quill Lane, Tarnside, ZZ6 5QA, Ravensfold
@@ -1102,8 +1102,8 @@ History of Brindle Cairn: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.968,
-          12.002,
+          -6.818,
+          54.472,
         ],
         "type": "Point",
       },
@@ -1119,9 +1119,9 @@ Brindle Mill House
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.968,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.968,12.002]",
+          "location": "[-6.818,54.472]",
           "rawContent": "
 
 3 Quill Lane, Tarnside, ZZ3 3QA, Ravensfold
@@ -1143,8 +1143,8 @@ History of Brindle Mill: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.988,
-          12.032,
+          -6.838,
+          54.502,
         ],
         "type": "Point",
       },
@@ -1159,9 +1159,9 @@ History of Brindle Mill: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.988,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.988,12.032]",
+          "location": "[-6.838,54.502]",
           "rawContent": "
 
 25 Quill Lane, Tarnside, ZZ7 4QA, Ravensfold
@@ -1182,8 +1182,8 @@ A bridge recorded for the Corvin area.
     {
       "geometry": {
         "coordinates": [
-          -27.968,
-          12.042,
+          -6.818,
+          54.512,
         ],
         "type": "Point",
       },
@@ -1198,9 +1198,9 @@ A bridge recorded for the Corvin area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.968,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.968,12.042]",
+          "location": "[-6.818,54.512]",
           "rawContent": "
 
 35 Quill Lane, Tarnside, ZZ8 0QA, Ravensfold
@@ -1221,8 +1221,8 @@ A cairn recorded for the Corvin area.
     {
       "geometry": {
         "coordinates": [
-          -27.928,
-          12.012,
+          -6.778,
+          54.482,
         ],
         "type": "Point",
       },
@@ -1237,9 +1237,9 @@ A cairn recorded for the Corvin area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.928,12.012],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.928,12.012]",
+          "location": "[-6.778,54.482]",
           "rawContent": "
 
 15 Quill Lane, Tarnside, ZZ6 1QA, Ravensfold
@@ -1261,8 +1261,8 @@ History of Corvin Chapel: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.948,
-          12.002,
+          -6.798,
+          54.472,
         ],
         "type": "Point",
       },
@@ -1277,9 +1277,9 @@ History of Corvin Chapel: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.948,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.948,12.002]",
+          "location": "[-6.798,54.472]",
           "rawContent": "
 
 5 Quill Lane, Tarnside, ZZ5 5QA, Ravensfold
@@ -1301,8 +1301,8 @@ A mill recorded for the Corvin area.
     {
       "geometry": {
         "coordinates": [
-          -27.978,
-          12.032,
+          -6.828,
+          54.502,
         ],
         "type": "Point",
       },
@@ -1317,9 +1317,9 @@ A mill recorded for the Corvin area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.978,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.978,12.032]",
+          "location": "[-6.828,54.502]",
           "rawContent": "
 
 26 Quill Lane, Tarnside, ZZ8 5QA, Ravensfold
@@ -1340,8 +1340,8 @@ A bridge recorded for the Dunmere area.
     {
       "geometry": {
         "coordinates": [
-          -27.958,
-          12.042,
+          -6.808,
+          54.512,
         ],
         "type": "Point",
       },
@@ -1356,9 +1356,9 @@ A bridge recorded for the Dunmere area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.958,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.958,12.042]",
+          "location": "[-6.808,54.512]",
           "rawContent": "
 
 36 Quill Lane, Tarnside, ZZ0 1QA, Ravensfold
@@ -1380,8 +1380,8 @@ History of Dunmere Cairn: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.998,
-          12.022,
+          -6.848,
+          54.492,
         ],
         "type": "Point",
       },
@@ -1396,9 +1396,9 @@ History of Dunmere Cairn: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.998,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.998,12.022]",
+          "location": "[-6.848,54.492]",
           "rawContent": "
 
 16 Quill Lane, Tarnside, ZZ7 2QA, Ravensfold
@@ -1419,8 +1419,8 @@ A chapel recorded for the Dunmere area.
     {
       "geometry": {
         "coordinates": [
-          -27.938,
-          12.002,
+          -6.788,
+          54.472,
         ],
         "type": "Point",
       },
@@ -1435,9 +1435,9 @@ A chapel recorded for the Dunmere area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.938,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.938,12.002]",
+          "location": "[-6.788,54.472]",
           "rawContent": "
 
 6 Quill Lane, Tarnside, ZZ6 6QA, Ravensfold
@@ -1460,8 +1460,8 @@ History of Dunmere Mill: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.968,
-          12.032,
+          -6.818,
+          54.502,
         ],
         "type": "Point",
       },
@@ -1476,9 +1476,9 @@ History of Dunmere Mill: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.968,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.968,12.032]",
+          "location": "[-6.818,54.502]",
           "rawContent": "
 
 27 Quill Lane, Tarnside, ZZ0 6QA, Ravensfold
@@ -1500,8 +1500,8 @@ History of Elder Bridge: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.948,
-          12.042,
+          -6.798,
+          54.512,
         ],
         "type": "Point",
       },
@@ -1516,9 +1516,9 @@ History of Elder Bridge: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.948,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.948,12.042]",
+          "location": "[-6.798,54.512]",
           "rawContent": "
 
 37 Quill Lane, Tarnside, ZZ1 2QA, Ravensfold
@@ -1539,8 +1539,8 @@ A cairn recorded for the Elder area.
     {
       "geometry": {
         "coordinates": [
-          -27.988,
-          12.022,
+          -6.838,
+          54.492,
         ],
         "type": "Point",
       },
@@ -1555,9 +1555,9 @@ A cairn recorded for the Elder area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.988,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.988,12.022]",
+          "location": "[-6.838,54.492]",
           "rawContent": "
 
 17 Quill Lane, Tarnside, ZZ8 3QA, Ravensfold
@@ -1578,8 +1578,8 @@ A chapel recorded for the Elder area.
     {
       "geometry": {
         "coordinates": [
-          -27.928,
-          12.002,
+          -6.778,
+          54.472,
         ],
         "type": "Point",
       },
@@ -1594,9 +1594,9 @@ A chapel recorded for the Elder area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.928,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.928,12.002]",
+          "location": "[-6.778,54.472]",
           "rawContent": "
 
 7 Quill Lane, Tarnside, ZZ7 0QA, Ravensfold
@@ -1617,8 +1617,8 @@ A mill recorded for the Elder area.
     {
       "geometry": {
         "coordinates": [
-          -27.958,
-          12.032,
+          -6.808,
+          54.502,
         ],
         "type": "Point",
       },
@@ -1633,9 +1633,9 @@ A mill recorded for the Elder area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.958,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.958,12.032]",
+          "location": "[-6.808,54.502]",
           "rawContent": "
 
 28 Quill Lane, Tarnside, ZZ1 0QA, Ravensfold
@@ -1656,8 +1656,8 @@ A bridge recorded for the Fenwick area.
     {
       "geometry": {
         "coordinates": [
-          -27.938,
-          12.042,
+          -6.788,
+          54.512,
         ],
         "type": "Point",
       },
@@ -1672,9 +1672,9 @@ A bridge recorded for the Fenwick area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.938,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.938,12.042]",
+          "location": "[-6.788,54.512]",
           "rawContent": "
 
 38 Quill Lane, Tarnside, ZZ2 3QA, Ravensfold
@@ -1695,8 +1695,8 @@ A cairn recorded for the Fenwick area.
     {
       "geometry": {
         "coordinates": [
-          -27.978,
-          12.022,
+          -6.828,
+          54.492,
         ],
         "type": "Point",
       },
@@ -1711,9 +1711,9 @@ A cairn recorded for the Fenwick area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.978,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.978,12.022]",
+          "location": "[-6.828,54.492]",
           "rawContent": "
 
 18 Quill Lane, Tarnside, ZZ0 4QA, Ravensfold
@@ -1735,8 +1735,8 @@ History of Fenwick Chapel: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.998,
-          12.012,
+          -6.848,
+          54.482,
         ],
         "type": "Point",
       },
@@ -1751,9 +1751,9 @@ History of Fenwick Chapel: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.998,12.012],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.998,12.012]",
+          "location": "[-6.848,54.482]",
           "rawContent": "
 
 8 Quill Lane, Tarnside, ZZ8 1QA, Ravensfold
@@ -1774,8 +1774,8 @@ A mill recorded for the Fenwick area.
     {
       "geometry": {
         "coordinates": [
-          -27.948,
-          12.032,
+          -6.798,
+          54.502,
         ],
         "type": "Point",
       },
@@ -1790,9 +1790,9 @@ A mill recorded for the Fenwick area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.948,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.948,12.032]",
+          "location": "[-6.798,54.502]",
           "rawContent": "
 
 29 Quill Lane, Tarnside, ZZ2 1QA, Ravensfold
@@ -1813,8 +1813,8 @@ A bridge recorded for the Gorse area.
     {
       "geometry": {
         "coordinates": [
-          -27.928,
-          12.042,
+          -6.778,
+          54.512,
         ],
         "type": "Point",
       },
@@ -1829,9 +1829,9 @@ A bridge recorded for the Gorse area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.928,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.928,12.042]",
+          "location": "[-6.778,54.512]",
           "rawContent": "
 
 39 Quill Lane, Tarnside, ZZ3 4QA, Ravensfold
@@ -1853,8 +1853,8 @@ History of Gorse Cairn: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.968,
-          12.022,
+          -6.818,
+          54.492,
         ],
         "type": "Point",
       },
@@ -1869,9 +1869,9 @@ History of Gorse Cairn: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.968,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.968,12.022]",
+          "location": "[-6.818,54.492]",
           "rawContent": "
 
 19 Quill Lane, Tarnside, ZZ1 5QA, Ravensfold
@@ -1892,8 +1892,8 @@ A chapel recorded for the Gorse area.
     {
       "geometry": {
         "coordinates": [
-          -27.988,
-          12.012,
+          -6.838,
+          54.482,
         ],
         "type": "Point",
       },
@@ -1908,9 +1908,9 @@ A chapel recorded for the Gorse area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.988,12.012],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.988,12.012]",
+          "location": "[-6.838,54.482]",
           "rawContent": "
 
 9 Quill Lane, Tarnside, ZZ0 2QA, Ravensfold
@@ -1932,8 +1932,8 @@ History of Gorse Mill: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.958,
-          12.022,
+          -6.808,
+          54.492,
         ],
         "type": "Point",
       },
@@ -1948,9 +1948,9 @@ History of Gorse Mill: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.958,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.958,12.022]",
+          "location": "[-6.808,54.492]",
           "rawContent": "
 
 20 Quill Lane, Tarnside, ZZ2 6QA, Ravensfold
@@ -1971,8 +1971,8 @@ A bridge recorded for the Harrow area.
     {
       "geometry": {
         "coordinates": [
-          -27.938,
-          12.032,
+          -6.788,
+          54.502,
         ],
         "type": "Point",
       },
@@ -1987,9 +1987,9 @@ A bridge recorded for the Harrow area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.938,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.938,12.032]",
+          "location": "[-6.788,54.502]",
           "rawContent": "
 
 30 Quill Lane, Tarnside, ZZ3 2QA, Ravensfold
@@ -2011,8 +2011,8 @@ History of Harrow Cairn: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.978,
-          12.012,
+          -6.828,
+          54.482,
         ],
         "type": "Point",
       },
@@ -2027,9 +2027,9 @@ History of Harrow Cairn: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.978,12.012],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.978,12.012]",
+          "location": "[-6.828,54.482]",
           "rawContent": "
 
 10 Quill Lane, Tarnside, ZZ1 3QA, Ravensfold
@@ -2050,8 +2050,8 @@ A chapel recorded for the Harrow area.
     {
       "geometry": {
         "coordinates": [
-          -27.998,
-          12.052,
+          -6.848,
+          54.522,
         ],
         "type": "Point",
       },
@@ -2066,9 +2066,9 @@ A chapel recorded for the Harrow area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.998,12.052],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.522],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.998,12.052]",
+          "location": "[-6.848,54.522]",
           "rawContent": "
 
 40 Quill Lane, Tarnside, ZZ4 5QA, Ravensfold
@@ -2089,8 +2089,8 @@ A mill recorded for the Harrow area.
     {
       "geometry": {
         "coordinates": [
-          -27.948,
-          12.022,
+          -6.798,
+          54.492,
         ],
         "type": "Point",
       },
@@ -2105,9 +2105,9 @@ A mill recorded for the Harrow area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.948,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.948,12.022]",
+          "location": "[-6.798,54.492]",
           "rawContent": "
 
 21 Quill Lane, Tarnside, ZZ3 0QA, Ravensfold
@@ -2129,8 +2129,8 @@ History of Quill Bridge: rebuilt after the flood.
     {
       "geometry": {
         "coordinates": [
-          -27.928,
-          12.032,
+          -6.778,
+          54.502,
         ],
         "type": "Point",
       },
@@ -2145,9 +2145,9 @@ History of Quill Bridge: rebuilt after the flood.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.928,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.928,12.032]",
+          "location": "[-6.778,54.502]",
           "rawContent": "
 
 31 Quill Lane, Tarnside, ZZ4 3QA, Ravensfold
@@ -2168,8 +2168,8 @@ A cairn recorded for the Quill area.
     {
       "geometry": {
         "coordinates": [
-          -27.988,
-          12.002,
+          -6.838,
+          54.472,
         ],
         "type": "Point",
       },
@@ -2186,9 +2186,9 @@ The Quill Mill
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.988,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.988,12.002]",
+          "location": "[-6.838,54.472]",
           "rawContent": "
 
 1 Quill Lane, Tarnside, ZZ1 1QA, Ravensfold
@@ -2209,8 +2209,8 @@ A mill recorded for the Quill area.
     {
       "geometry": {
         "coordinates": [
-          -27.938,
-          12.022,
+          -6.788,
+          54.492,
         ],
         "type": "Point",
       },
@@ -2225,9 +2225,9 @@ A mill recorded for the Quill area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.938,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.938,12.022]",
+          "location": "[-6.788,54.492]",
           "rawContent": "
 
 22 Quill Lane, Tarnside, ZZ4 1QA, Ravensfold
@@ -2248,8 +2248,8 @@ A bridge recorded for the Tarn area.
     {
       "geometry": {
         "coordinates": [
-          -27.998,
-          12.042,
+          -6.848,
+          54.512,
         ],
         "type": "Point",
       },
@@ -2264,9 +2264,9 @@ A bridge recorded for the Tarn area.
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.998,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.998,12.042]",
+          "location": "[-6.848,54.512]",
           "rawContent": "
 
 32 Quill Lane, Tarnside, ZZ5 4QA, Ravensfold
@@ -2287,8 +2287,8 @@ A cairn recorded for the Tarn area.
     {
       "geometry": {
         "coordinates": [
-          -27.978,
-          12.002,
+          -6.828,
+          54.472,
         ],
         "type": "Point",
       },
@@ -2305,9 +2305,9 @@ The Tarn Mill
         "language": "en",
         "meta": {
           "designations": "[]",
-          "geometry": "{"features":[{"geometry":{"coordinates":[-27.978,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+          "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
           "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-          "location": "[-27.978,12.002]",
+          "location": "[-6.828,54.472]",
           "rawContent": "
 
 2 Quill Lane, Tarnside, ZZ2 2QA, Ravensfold
@@ -2611,9 +2611,9 @@ exports[`builder output over the fixtures (includePrivate: true) writes the page
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.998,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.998,12.032]",
+      "location": "[-6.848,54.502]",
       "rawContent": "
 
 24 Quill Lane, Tarnside, ZZ6 3QA, Ravensfold
@@ -2639,9 +2639,9 @@ History of Ashby Bridge: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.978,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.978,12.042]",
+      "location": "[-6.828,54.512]",
       "rawContent": "
 
 34 Quill Lane, Tarnside, ZZ7 6QA, Ravensfold
@@ -2666,9 +2666,9 @@ A cairn recorded for the Ashby area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.938,12.012],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.938,12.012]",
+      "location": "[-6.788,54.482]",
       "rawContent": "
 
 14 Quill Lane, Tarnside, ZZ5 0QA, Ravensfold
@@ -2693,9 +2693,9 @@ A chapel recorded for the Ashby area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.958,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.958,12.002]",
+      "location": "[-6.808,54.472]",
       "rawContent": "
 
 4 Quill Lane, Tarnside, ZZ4 4QA, Ravensfold
@@ -2741,9 +2741,9 @@ A mill recorded for the Ashby area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.928,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.928,12.022]",
+      "location": "[-6.778,54.492]",
       "rawContent": "
 
 23 Quill Lane, Tarnside, ZZ5 2QA, Ravensfold
@@ -2768,9 +2768,9 @@ A bridge recorded for the Brindle area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.988,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.988,12.042]",
+      "location": "[-6.838,54.512]",
       "rawContent": "
 
 33 Quill Lane, Tarnside, ZZ6 5QA, Ravensfold
@@ -2796,9 +2796,9 @@ History of Brindle Cairn: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.968,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.968,12.002]",
+      "location": "[-6.818,54.472]",
       "rawContent": "
 
 3 Quill Lane, Tarnside, ZZ3 3QA, Ravensfold
@@ -2845,9 +2845,9 @@ History of Brindle Mill: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.988,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.988,12.032]",
+      "location": "[-6.838,54.502]",
       "rawContent": "
 
 25 Quill Lane, Tarnside, ZZ7 4QA, Ravensfold
@@ -2872,9 +2872,9 @@ A bridge recorded for the Corvin area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.968,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.968,12.042]",
+      "location": "[-6.818,54.512]",
       "rawContent": "
 
 35 Quill Lane, Tarnside, ZZ8 0QA, Ravensfold
@@ -2899,9 +2899,9 @@ A cairn recorded for the Corvin area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.928,12.012],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.928,12.012]",
+      "location": "[-6.778,54.482]",
       "rawContent": "
 
 15 Quill Lane, Tarnside, ZZ6 1QA, Ravensfold
@@ -2927,9 +2927,9 @@ History of Corvin Chapel: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.948,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.948,12.002]",
+      "location": "[-6.798,54.472]",
       "rawContent": "
 
 5 Quill Lane, Tarnside, ZZ5 5QA, Ravensfold
@@ -2976,9 +2976,9 @@ A mill recorded for the Corvin area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.978,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.978,12.032]",
+      "location": "[-6.828,54.502]",
       "rawContent": "
 
 26 Quill Lane, Tarnside, ZZ8 5QA, Ravensfold
@@ -3003,9 +3003,9 @@ A bridge recorded for the Dunmere area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.958,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.958,12.042]",
+      "location": "[-6.808,54.512]",
       "rawContent": "
 
 36 Quill Lane, Tarnside, ZZ0 1QA, Ravensfold
@@ -3031,9 +3031,9 @@ History of Dunmere Cairn: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.998,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.998,12.022]",
+      "location": "[-6.848,54.492]",
       "rawContent": "
 
 16 Quill Lane, Tarnside, ZZ7 2QA, Ravensfold
@@ -3058,9 +3058,9 @@ A chapel recorded for the Dunmere area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.938,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.938,12.002]",
+      "location": "[-6.788,54.472]",
       "rawContent": "
 
 6 Quill Lane, Tarnside, ZZ6 6QA, Ravensfold
@@ -3087,9 +3087,9 @@ History of Dunmere Mill: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.968,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.968,12.032]",
+      "location": "[-6.818,54.502]",
       "rawContent": "
 
 27 Quill Lane, Tarnside, ZZ0 6QA, Ravensfold
@@ -3115,9 +3115,9 @@ History of Elder Bridge: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.948,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.948,12.042]",
+      "location": "[-6.798,54.512]",
       "rawContent": "
 
 37 Quill Lane, Tarnside, ZZ1 2QA, Ravensfold
@@ -3142,9 +3142,9 @@ A cairn recorded for the Elder area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.988,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.988,12.022]",
+      "location": "[-6.838,54.492]",
       "rawContent": "
 
 17 Quill Lane, Tarnside, ZZ8 3QA, Ravensfold
@@ -3169,9 +3169,9 @@ A chapel recorded for the Elder area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.928,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.928,12.002]",
+      "location": "[-6.778,54.472]",
       "rawContent": "
 
 7 Quill Lane, Tarnside, ZZ7 0QA, Ravensfold
@@ -3238,9 +3238,9 @@ A mill recorded for the Elder area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.958,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.958,12.032]",
+      "location": "[-6.808,54.502]",
       "rawContent": "
 
 28 Quill Lane, Tarnside, ZZ1 0QA, Ravensfold
@@ -3265,9 +3265,9 @@ A bridge recorded for the Fenwick area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.938,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.938,12.042]",
+      "location": "[-6.788,54.512]",
       "rawContent": "
 
 38 Quill Lane, Tarnside, ZZ2 3QA, Ravensfold
@@ -3292,9 +3292,9 @@ A cairn recorded for the Fenwick area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.978,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.978,12.022]",
+      "location": "[-6.828,54.492]",
       "rawContent": "
 
 18 Quill Lane, Tarnside, ZZ0 4QA, Ravensfold
@@ -3320,9 +3320,9 @@ History of Fenwick Chapel: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.998,12.012],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.998,12.012]",
+      "location": "[-6.848,54.482]",
       "rawContent": "
 
 8 Quill Lane, Tarnside, ZZ8 1QA, Ravensfold
@@ -3347,9 +3347,9 @@ A mill recorded for the Fenwick area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.948,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.948,12.032]",
+      "location": "[-6.798,54.502]",
       "rawContent": "
 
 29 Quill Lane, Tarnside, ZZ2 1QA, Ravensfold
@@ -3374,9 +3374,9 @@ A bridge recorded for the Gorse area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.928,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.928,12.042]",
+      "location": "[-6.778,54.512]",
       "rawContent": "
 
 39 Quill Lane, Tarnside, ZZ3 4QA, Ravensfold
@@ -3402,9 +3402,9 @@ History of Gorse Cairn: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.968,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.968,12.022]",
+      "location": "[-6.818,54.492]",
       "rawContent": "
 
 19 Quill Lane, Tarnside, ZZ1 5QA, Ravensfold
@@ -3429,9 +3429,9 @@ A chapel recorded for the Gorse area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.988,12.012],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.988,12.012]",
+      "location": "[-6.838,54.482]",
       "rawContent": "
 
 9 Quill Lane, Tarnside, ZZ0 2QA, Ravensfold
@@ -3499,9 +3499,9 @@ History of Gorse Mill: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.958,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.958,12.022]",
+      "location": "[-6.808,54.492]",
       "rawContent": "
 
 20 Quill Lane, Tarnside, ZZ2 6QA, Ravensfold
@@ -3526,9 +3526,9 @@ A bridge recorded for the Harrow area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.938,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.938,12.032]",
+      "location": "[-6.788,54.502]",
       "rawContent": "
 
 30 Quill Lane, Tarnside, ZZ3 2QA, Ravensfold
@@ -3554,9 +3554,9 @@ History of Harrow Cairn: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.978,12.012],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.978,12.012]",
+      "location": "[-6.828,54.482]",
       "rawContent": "
 
 10 Quill Lane, Tarnside, ZZ1 3QA, Ravensfold
@@ -3581,9 +3581,9 @@ A chapel recorded for the Harrow area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.998,12.052],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.522],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.998,12.052]",
+      "location": "[-6.848,54.522]",
       "rawContent": "
 
 40 Quill Lane, Tarnside, ZZ4 5QA, Ravensfold
@@ -3650,9 +3650,9 @@ A mill recorded for the Harrow area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.948,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.948,12.022]",
+      "location": "[-6.798,54.492]",
       "rawContent": "
 
 21 Quill Lane, Tarnside, ZZ3 0QA, Ravensfold
@@ -3678,9 +3678,9 @@ History of Quill Bridge: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.928,12.032],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.928,12.032]",
+      "location": "[-6.778,54.502]",
       "rawContent": "
 
 31 Quill Lane, Tarnside, ZZ4 3QA, Ravensfold
@@ -3730,9 +3730,9 @@ A chapel recorded for the Quill area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.988,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.988,12.002]",
+      "location": "[-6.838,54.472]",
       "rawContent": "
 
 1 Quill Lane, Tarnside, ZZ1 1QA, Ravensfold
@@ -3757,9 +3757,9 @@ A mill recorded for the Quill area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.938,12.022],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.938,12.022]",
+      "location": "[-6.788,54.492]",
       "rawContent": "
 
 22 Quill Lane, Tarnside, ZZ4 1QA, Ravensfold
@@ -3784,9 +3784,9 @@ A bridge recorded for the Tarn area.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.998,12.042],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.998,12.042]",
+      "location": "[-6.848,54.512]",
       "rawContent": "
 
 32 Quill Lane, Tarnside, ZZ5 4QA, Ravensfold
@@ -3837,9 +3837,9 @@ History of Tarn Chapel: rebuilt after the flood.
     },
     "meta": {
       "designations": "[]",
-      "geometry": "{"features":[{"geometry":{"coordinates":[-27.978,12.002],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
+      "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "location": "[-27.978,12.002]",
+      "location": "[-6.828,54.472]",
       "rawContent": "
 
 2 Quill Lane, Tarnside, ZZ2 2QA, Ravensfold

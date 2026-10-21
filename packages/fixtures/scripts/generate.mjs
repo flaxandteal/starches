@@ -5,7 +5,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildGraphFromModelCsvs, buildResourcesFromBusinessCsv, wasmReady } from "alizarin/inline";
 import { MODELS, csvRow } from "../model/models.mjs";
-import { CASES, PEOPLE, PERSON_COLUMNS, PLACES, PLACE_COLUMNS } from "../model/resources.mjs";
+import { CASES, PEOPLE, PERSON_COLUMNS, PLACES, PLACE_COLUMNS, VIEW } from "../model/resources.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const modelDir = join(root, "model");
@@ -79,6 +79,8 @@ function readme(cases) {
     "",
     "`prebuild/` is a builder working directory: run the builder with it as the cwd. Everything in it is invented.",
     "`paths` in `prebuild.json` points location and geometry at the `geometry` nodegroup. The builder runs over it as shipped. `business_data/place-missing-id.json` holds the one resource without a `resourceinstanceid` and is not a source.",
+    "",
+    `The places sit on land in Northern Ireland. A map page frames them with \`center: "[${VIEW.center}]"\` and \`zoom: ${VIEW.zoom}\` in its front matter.`,
     "",
     "| Case | What it covers | Resources (key and resourceinstanceid) |",
     "| --- | --- | --- |",

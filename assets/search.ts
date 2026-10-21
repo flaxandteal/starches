@@ -9,6 +9,13 @@ import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager } f
 import { buildMarkers } from './markers';
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 
+/** Shows the "search to begin" text while there are no results, and hides it once there are. */
+export function toggleInstructions(hasResults: boolean) {
+  for (const id of ['map-instructions', 'instructions']) {
+    document.getElementById(id)?.classList.toggle('instructions-hidden', hasResults);
+  }
+}
+
 let resolveSearchManager;
 const searchManager: Promise<SearchManager> = new Promise((resolve) => { resolveSearchManager = resolve });
 
@@ -152,13 +159,8 @@ class SearchManager {
       }
 
       var target = document.querySelector('div#results')
-      var instructions = document.querySelector('div#map-instructions')
       var observer = new MutationObserver(() => {
-          if (target.childNodes.length === 0) {
-              instructions.classList = "";
-          } else {
-              instructions.classList = "instructions-hidden";
-          }
+          toggleInstructions(target.childNodes.length > 0);
       });
       var config = { characterData: true, attributes: false, childList: true, subtree: true };
       observer.observe(target, config);

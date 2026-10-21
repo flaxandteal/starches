@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { VIEW } from '../model/resources.mjs';
 
 const data = join(import.meta.dirname, '..', 'data');
 
@@ -223,3 +224,25 @@ function valueIdFor(label: string): string {
   }
   throw new Error(`no concept ${label}`);
 }
+
+describe('map view', () => {
+  // A phone-sized viewport is the smallest the view has to frame.
+  const [width, height] = [360, 640];
+  const lonSpan = (360 / (512 * 2 ** VIEW.zoom)) * width;
+  const latSpan = lonSpan * (height / width) * Math.cos((VIEW.center[1] * Math.PI) / 180);
+
+  const coordinates = (geometry: any): number[][] =>
+    geometry.type === 'Point' ? [geometry.coordinates]
+      : geometry.type === 'LineString' ? geometry.coordinates
+        : geometry.coordinates.flat();
+
+  it('frames every fixture coordinate', () => {
+    const points = allResources.flatMap((r: any) =>
+      valuesOf(r, 'geometry_feature').flatMap((v: any) => v.features.flatMap((f: any) => coordinates(f.geometry))));
+    expect(points.length).toBeGreaterThan(40);
+    for (const [lon, lat] of points) {
+      expect(Math.abs(lon - VIEW.center[0])).toBeLessThan(lonSpan / 2);
+      expect(Math.abs(lat - VIEW.center[1])).toBeLessThan(latSpan / 2);
+    }
+  });
+});

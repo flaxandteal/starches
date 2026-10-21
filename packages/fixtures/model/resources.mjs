@@ -1,4 +1,4 @@
-// Readable description of the fixture resources. Every value is invented; geometry sits in open sea.
+// Readable description of the fixture resources. Every value is invented; geometry sits on farmland inland in Northern Ireland, inside VIEW.
 // A resource lists the cases it exists to cover, and generate.mjs turns that into data/README.md and data/cases.json.
 
 const PLACE_STEMS = ["Harrow", "Quill", "Tarn", "Brindle", "Ashby", "Corvin", "Dunmere", "Elder", "Fenwick", "Gorse"];
@@ -20,9 +20,12 @@ function feature(geometry) {
   return JSON.stringify({ type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry }] });
 }
 
+// The map view that frames every fixture: the 8-column grid below, a few kilometres across.
+export const VIEW = { center: [-6.81, 54.49], zoom: 11 };
+
 function geometryFor(n, shape) {
-  const lon = -28 + (n % 8) * 0.01;
-  const lat = 12 + Math.floor(n / 8) * 0.01;
+  const lon = -6.85 + (n % 8) * 0.01;
+  const lat = 54.47 + Math.floor(n / 8) * 0.01;
   if (shape === "point") return feature({ type: "Point", coordinates: [lon + 0.002, lat + 0.002] });
   if (shape === "line") return feature({ type: "LineString", coordinates: [[lon, lat], [lon + 0.003, lat + 0.001], [lon + 0.006, lat + 0.004]] });
   return feature({ type: "Polygon", coordinates: [[[lon, lat], [lon + 0.004, lat], [lon + 0.004, lat + 0.004], [lon, lat + 0.004], [lon, lat]]] });
