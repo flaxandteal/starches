@@ -1,5 +1,4 @@
-import { utils } from './alizarin-loader';
-const { slugify } = utils;
+import { slugify } from './slugify';
 import { getConfig } from './managers';
 import { getFilters, getTerm, updateSearchParams, getSelectionPolygon } from './searchContext';
 import { debug, debugWarn, debugError } from './debug';
