@@ -1,7 +1,9 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 import path from 'path';
+import { workspaceAliases } from './scripts/verify.mjs';
 
 const alias = {
+  ...workspaceAliases(),
   '@': path.resolve(__dirname, './assets'),
   '@utils': path.resolve(__dirname, './utils')
 };

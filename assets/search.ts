@@ -1,4 +1,4 @@
-import { slugify } from './slugify';
+import { slugify } from '@starches/core';
 import { getConfig } from './managers';
 import { getFilters, getTerm, updateSearchParams, getSelectionPolygon } from './searchContext';
 import { debug, debugWarn, debugError } from './debug';

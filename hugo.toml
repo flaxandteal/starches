@@ -41,6 +41,14 @@ source = "assets"
 target = "assets"
 
 [[module.mounts]]
+source = "packages/contracts/src"
+target = "assets/@starches/contracts"
+
+[[module.mounts]]
+source = "packages/core/src"
+target = "assets/@starches/core"
+
+[[module.mounts]]
 source = "layouts"
 target = "layouts"
 

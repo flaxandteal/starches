@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { slugify } from '../slugify';
+import { slugify } from '../src/slugify.js';
 
 // Expected values were produced once by running Alizarin 2.0.0-alpha.130's slugify on each input.
 const cases: [string, unknown[], string][] = [

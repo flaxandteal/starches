@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { build } from "esbuild";
+import { workspaceAliases } from "../../scripts/verify.mjs";
 
 const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "csp-actions", "pagefind-wasm-fallback"];
 const SITE_PROVIDED = ["html-to-pdfmake", "@mapbox/mapbox-gl-draw", "swiper", "swiper/*", "@esri/maplibre-arcgis"];
@@ -12,6 +13,7 @@ describe("page bundles", () => {
       bundle: true,
       format: "esm",
       write: false,
+      alias: workspaceAliases(),
       external: SITE_PROVIDED,
       logLevel: "silent",
     });
