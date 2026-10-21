@@ -25,13 +25,13 @@ import { definitionsClient, loadManifest } from './manifest';
 import { buildCardTree } from './card-renderer';
 import { readConfigBlock } from './config-block';
 import { normaliseConfig } from './generated/config-runtime.js';
-import { createModelResourceSearch } from './relations';
-import type { RelationsConfig, ModelResource, ModelResourceSearch } from './relations';
+import { createRelations } from '@starches/ros-madair';
+import type { RosMadairRelations, ModelResource, ModelResourceSearch } from '@starches/ros-madair';
 // Registers the <graph-treegrid> W3C-APG accessible treegrid web component.
 import './graph-treegrid.js';
 
 // Rós Madair config (resource-by-model search). Absent → search stays hidden.
-let rosMadairConfig: RelationsConfig | null = null;
+let relationsProvider: RosMadairRelations | null = null;
 
 /** One card node, as produced by buildCardTree (interface is not exported). */
 type CardTreeNode = ReturnType<typeof buildCardTree>[number];
@@ -364,7 +364,7 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
   renderActiveTree();
 
   // Offer the resource-by-model search once a graph is loaded (Rós Madair only).
-  setResourceSearchVisible(!!rosMadairConfig);
+  setResourceSearchVisible(!!relationsProvider);
 
   debug("Graph tree display complete");
 }
@@ -431,10 +431,10 @@ function setResourceSearchBusy(busy: boolean): void {
 
 /** Begin a fresh search for the current model: load the first page of resources. */
 async function startModelSearch(): Promise<void> {
-  if (!currentGraphId || !rosMadairConfig) return;
+  if (!currentGraphId || !relationsProvider) return;
   setResourceSearchBusy(true);
   try {
-    modelSearch = await createModelResourceSearch(currentGraphId, rosMadairConfig);
+    modelSearch = await relationsProvider.modelResources(currentGraphId);
     modelSearchResults = [];
     const first = await modelSearch.loadNext();
     modelSearchResults.push(...first);
@@ -512,7 +512,8 @@ function setupResourceSearch(): void {
 }
 
 async function initializeGraphPage(): Promise<void> {
-  rosMadairConfig = normaliseConfig(readConfigBlock() ?? {}).config.relations ?? null;
+  const relationsConfig = normaliseConfig(readConfigBlock() ?? {}).config.relations;
+  relationsProvider = relationsConfig ? createRelations(relationsConfig) : null;
   const gm: GraphManager = await initializeAlizarin();
   const graphId: string | null = getGraphIdFromUrl();
 

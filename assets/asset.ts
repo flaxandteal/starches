@@ -17,6 +17,7 @@ import { debug, debugError } from './debug';
 import type { AssetRef } from './ids';
 import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templateForGraph } from './manifest';
 import { loadAndRenderRelations } from './relations';
+import { createRelations } from '@starches/ros-madair';
 import { parseAssetUrlParams, setupSwapLink, isInitiallyCollapsed, usesCardRendering, relationsOptions } from './asset-config';
 import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig } from './managers';
 import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
@@ -82,7 +83,6 @@ declare global {
     archesUrl?: string;
     alizarinAsset?: Asset;
     showDialog?: (dialogId: string) => void;
-    sparqlStore?: any;
   }
 }
 
@@ -1432,9 +1432,8 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
     } : undefined;
 
-    loadAndRenderRelations(asset.meta.resourceinstanceid, {
+    const provider = createRelations({
       ...relations,
-      resolveModelName,
       onMetaDiscovered: (resources) => {
         for (const r of resources) {
           try {
@@ -1448,7 +1447,8 @@ window.addEventListener('DOMContentLoaded', async () => {
           } catch { /* skip if summary creation fails */ }
         }
       },
-    }, publicView);
+    });
+    loadAndRenderRelations(asset.meta.resourceinstanceid, provider, publicView, resolveModelName);
   }
 
   // Navigation setup with slight delay for localStorage availability
