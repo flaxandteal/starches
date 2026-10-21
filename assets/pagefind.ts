@@ -1,4 +1,5 @@
 import * as PagefindModularUI from "@pagefind/modular-ui";
+import { ResultList } from "./result-list";
 import { marked } from 'marked';
 import { customFilterPills } from "filterPills";
 
@@ -195,7 +196,7 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
     };
 
     // build the results list with the supplied template
-    const resultList = new PagefindModularUI.ResultList({
+    const resultList = new ResultList({
         containerElement: "#results",
         resultTemplate
     });

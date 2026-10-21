@@ -31,7 +31,7 @@
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 {{ if .Params.includeSearch }}
     <div id="starches-has-search" hidden></div>
-    <div id="search-column">
+    <div id="search-column" class="search-column">
         <div id="search"></div>
         {{ partial "starches/map-filters.html" . }}
         <div id="result-count" class="result-count"></div>
