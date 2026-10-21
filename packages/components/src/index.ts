@@ -1,6 +1,6 @@
 import { definePageComponents } from './layout.js';
 
-export { bind, safeUrl } from './bind.js';
+export { bind, markdownToSafeHtml, safeUrl } from './bind.js';
 export { define } from './define.js';
 export { definePageComponents, pageTemplate, renderLayout } from './layout.js';
 export { ResultCard } from './result-card.js';

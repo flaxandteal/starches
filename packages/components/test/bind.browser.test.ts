@@ -73,6 +73,14 @@ describe('bind', () => {
   it('bind.ts sets innerHTML only for data-markdown', async () => {
     const { default: source } = await import('../src/bind.ts?raw');
     expect(source.match(/\.innerHTML\s*=/g)).toHaveLength(1);
-    expect(source).toMatch(/\.innerHTML = DOMPurify\.sanitize/);
+    expect(source).toMatch(/\.innerHTML = markdownToSafeHtml\(/);
+    expect(source).toMatch(/return DOMPurify\.sanitize\(marked\.parse/);
+  });
+
+  it('result-card passes only sanitised markdown to unsafeHTML', async () => {
+    const { default: source } = await import('../src/result-card.ts?raw');
+    const uses = source.match(/unsafeHTML\([^)]*\)/g) ?? [];
+    expect(uses.length).toBeGreaterThan(0);
+    for (const use of uses) expect(use).toMatch(/^unsafeHTML\(markdownToSafeHtml\(/);
   });
 });

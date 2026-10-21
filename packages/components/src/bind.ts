@@ -55,7 +55,7 @@ function bindElement(el: Element, scope: unknown): void {
   const markdownKey = el.getAttribute('data-markdown');
   if (markdownKey !== null) {
     const source = text(lookup(scope, markdownKey));
-    el.innerHTML = DOMPurify.sanitize(marked.parse(source, { async: false }));
+    el.innerHTML = markdownToSafeHtml(source);
   }
   const fieldKey = el.getAttribute('data-field');
   if (fieldKey === null) return;
@@ -74,6 +74,11 @@ function bindElement(el: Element, scope: unknown): void {
 function inEach(el: Element | null, root: ParentNode): boolean {
   const each = el?.closest('[data-each]');
   return !!each && root.contains(each);
+}
+
+/** Markdown rendered to HTML and sanitised with DOMPurify. */
+export function markdownToSafeHtml(source: string): string {
+  return DOMPurify.sanitize(marked.parse(source, { async: false }));
 }
 
 /** Fills plain HTML from data through data-field, data-attr, data-each, data-if and data-markdown. */
