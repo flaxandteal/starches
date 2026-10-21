@@ -1,3 +1,5 @@
+import type { BuildContext, SourceRecord, IndexEntry as IndexEntryContract } from "@starches/contracts";
+
 interface PrebuildSource {
   resources: string
   public: boolean
@@ -98,7 +100,7 @@ interface PrebuildConfiguration {
   [key: string]: any
 }
 
-class IndexEntry {
+class IndexEntry implements IndexEntryContract {
   loc: Array<number>
   hash: string
   regcode: number
@@ -169,5 +171,25 @@ interface IAssetFunctions {
   initialize(): Promise<void>;
 }
 
+/** One record travelling through the per-record stages, with the live Alizarin instance it came from. */
+interface RecordState extends SourceRecord {
+  resource: any
+  asset: any
+  /** The `processAsset` tracing span. */
+  span: any
+  /** Set by the meta stage. */
+  meta?: Asset
+  /** Set by the attach-meta stage: the record as written to disk. */
+  serial?: string
+}
+
+interface RecordContext extends BuildContext {
+  resourcePrefix: string | undefined
+  siteDir: string
+}
+
+/** Like the contracts `Stage`, over a record that carries its live instance. */
+type RecordStage = (state: RecordState, ctx: RecordContext) => Promise<RecordState | null>;
+
 export { Asset, ModelEntry, IndexEntry, DEFAULT_PREBUILD_PATHS };
-export type { AssetMetadata, IAssetFunctions, PrebuildConfiguration, GraphConfiguration, GraphSpecificSettings, PrebuildSource, PrebuildPaths, FilterConfig, FileConfig };
+export type { RecordState, RecordContext, RecordStage, AssetMetadata, IAssetFunctions, PrebuildConfiguration, GraphConfiguration, GraphSpecificSettings, PrebuildSource, PrebuildPaths, FilterConfig, FileConfig };

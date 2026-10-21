@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import { applyDescriptors } from "../../src/etl.ts";
+import { applyDescriptors } from "../../src/stages/descriptors.ts";
 
 const resource = () => ({ resourceinstance: { name: "Old 1.2", descriptors: null as any } });
 

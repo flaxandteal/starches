@@ -119,3 +119,7 @@ Email: phil.weir@flaxandteal.co.uk
 ## License Notice
 
 This software is licensed under the GNU Affero General Public License v3.0 (AGPLv3). Organizations using this software to provide network services must make the complete source code available to users of those services.
+
+## Per-record stages
+
+`processAsset` (`src/etl.ts`) runs the stages listed in `src/stages/index.ts`, in order, over each record: soft-delete, file-urls, descriptors, meta, thumbnail, related-cache, registries, attach-meta, version-suffix, write-record. A stage takes the record state and returns it, or `null` to drop the record. Add a step by writing a stage and placing it in `recordStages`; the order matters (for example, related-cache must run before attach-meta or the written key order changes).

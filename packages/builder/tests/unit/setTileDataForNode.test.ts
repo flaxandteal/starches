@@ -1,5 +1,5 @@
 import { describe, it, expect, jest } from "@jest/globals";
-import { setTileDataForNode } from "../../src/etl.ts";
+import { setTileDataForNode } from "../../src/stages/file-urls.ts";
 
 describe("setTileDataForNode", () => {
   it("calls wasmWrapper.setTileDataForNode (writes to wrapper's tile store)", () => {

@@ -1,6 +1,6 @@
 import * as path from 'path';
 import * as fs from "fs";
-import { version, slugify, graphManager, staticStore, viewModels, tracing } from 'alizarin/inline';
+import { version, slugify, viewModels, tracing } from 'alizarin/inline';
 // Import CLM to register display serializers for reference datatypes
 import '@alizarin/clm';
 import '@alizarin/filelist';
@@ -13,26 +13,15 @@ tracing.addGlobalExporter(globalSummaryExporter.export);
 
 import { Asset } from './types.ts';
 import { getFilesForRegex } from './utils.ts';
-import { mapsToObjects } from './metadata-extractor.ts';
 import { initAlizarin } from './alizarin-client.ts';
 
-/**
- * Set tile data for a node via the instance wrapper.
- * Both WASM and NAPI wrappers now expose setTileDataForNode directly.
- * The wrapper's tile store is what getValuesAtPath / forJson read from,
- * so mutations must go through it (not the StaticResource, which holds
- * an independent clone in WASM mode).
- */
-export function setTileDataForNode(resource: any, wasmWrapper: any, tileId: string, nodeId: string, value: any): boolean {
-  if (typeof wasmWrapper.setTileDataForNode !== 'function') {
-    throw new Error('setTileDataForNode not available on instance wrapper — is the backend module up to date?');
-  }
-  return wasmWrapper.setTileDataForNode(tileId, nodeId, value);
-}
 import { assetFunctions } from './assets';
-import { safeJsonParse, safeJoinPath } from './safe-utils';
+import { safeJsonParse } from './safe-utils';
 import { WarningCollector } from './warning-collector';
-import type { GraphConfiguration, PrebuildSource } from './types';
+import type { GraphConfiguration, PrebuildSource, RecordContext } from './types';
+import { recordStages, runStages } from './stages/index';
+import { DESCRIPTOR_FAILED } from './stages/descriptors';
+import { VERSION_SUFFIX_STRIPPED } from './stages/version-suffix';
 import { getProgressDisplay, enableProgress } from './progress.ts';
 
 /**
@@ -59,31 +48,8 @@ async function ensureAssetFunctionsInitialized(): Promise<GraphConfiguration> {
   return assetFunctions.graphs;
 }
 
-let warned = false;
-let descriptorFailures = 0;
-let versionStripped = 0;
-const VERSION_SUFFIX_RE = /\s+\d+\.\d+$/;
-/** Replaces the resource's name and descriptors with ones recomputed from its tiles; false if the wasm call threw. */
-export function applyDescriptors(resource: any, wasmWrapper: any): boolean {
-  if (!wasmWrapper || typeof wasmWrapper.getDescriptors !== 'function') return true;
-  try {
-    const descriptors = wasmWrapper.getDescriptors(true);
-    if (descriptors && Object.keys(descriptors).length > 0) {
-      if (descriptors.name) {
-        resource.resourceinstance.name = descriptors.name;
-      }
-      resource.resourceinstance.descriptors = {
-        name: descriptors.name || null,
-        description: descriptors.description || null,
-        slug: descriptors.slug || null,
-        map_popup: descriptors.map_popup || null,
-      };
-    }
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
+const warnings = new Map<string, number>();
+const sharedValues: Record<string, unknown> = {};
 
 async function processAsset(assetPromise: Promise<viewModels.ResourceInstanceViewModel<any>>, resourcePrefix: string | undefined, includePrivate: boolean=false, minify: boolean=false, siteDir: string='docs'): Promise<Asset | null> {
   return tracer.startActiveSpan('processAsset', async (span: any) => {
@@ -91,324 +57,15 @@ async function processAsset(assetPromise: Promise<viewModels.ResourceInstanceVie
     // typed and not fully expressed in alizarin's strict TS declarations.
     const asset: any = await assetPromise;
     span.setAttribute('asset.id', asset.id || 'unknown');
-
-    if (asset.__.wkrm.modelClassName !== "HeritageAsset") {
-      if (!warned) {
-        console.warn("No soft deletion, assuming all present", asset.__.wkrm.modelClassName)
-      }
-      warned = true;
-    } else {
-      const sd = await asset.soft_deleted;
-      if (sd) {
-        span.setAttribute('asset.soft_deleted', true);
-        return null;
-      }
-    }
-
-    // Rewrite file URLs before forJson/getMeta so rewritten URLs propagate to thumbnails etc.
-    const graphId = asset.__.wkrm.graphId;
-    const modelType = asset.__.wkrm.modelClassName;
-    const resource = asset.$.resource;
-    const filesConfig = assetFunctions.getFilesConfig(graphId, modelType);
-    if (filesConfig.length > 0 && resource.tiles) {
-      const wasmWrapper = asset.$.wasmWrapper;
-
-      for (const fileConfig of filesConfig) {
-        const prefix = fileConfig.prefix.endsWith('/') ? fileConfig.prefix : fileConfig.prefix + '/';
-
-        // getValuesAtPath resolves path entirely in Rust — one FFI call, no async ViewModel walk.
-        // Returns PseudoList with tileId, nodeId, tileData on each entry.
-        let pseudoList;
-        try {
-          pseudoList = wasmWrapper.getValuesAtPath(fileConfig.node);
-        } catch (e) {
-          console.warn(`[files] Could not resolve path "${fileConfig.node}": ${e}`);
-          continue;
-        }
-
-        const count = pseudoList.totalValues;
-        if (count === 0) continue;
-
-        // Resolve variants as children of the file node (e.g. .images.thumbnail)
-        const nodePath = fileConfig.node.replace(/^\./, '');
-
-        // Resolve variants via getValuesAtPath too — indexed by tileId for matching
-        const variantData: Array<{ sizeDir: string; byTile: Map<string, { nodeId: string; tileData: any }> }> = [];
-        if (fileConfig.variants) {
-          for (const [alias, sizeDir] of Object.entries(fileConfig.variants)) {
-            const variantPath = `.${nodePath}.${alias}`;
-            try {
-              const varPseudoList = wasmWrapper.getValuesAtPath(variantPath);
-              const byTile = new Map<string, { nodeId: string; tileData: any }>();
-              const varCount = varPseudoList.totalValues;
-              for (let j = 0; j < varCount; j++) {
-                const varEntry = varPseudoList.getValue(j);
-                const varTileId = varEntry.tileId;
-                if (varTileId) {
-                  byTile.set(varTileId, { nodeId: varEntry.nodeId, tileData: varEntry.tileData });
-                }
-              }
-              variantData.push({ sizeDir, byTile });
-            } catch (e) {
-              console.warn(`[files] Could not resolve variant path "${variantPath}": ${e}`);
-            }
-          }
-        }
-
-        for (let i = 0; i < count; i++) {
-          const pv = pseudoList.getValue(i);
-          const tileId = pv.tileId;
-          const nodeId = pv.nodeId;
-          let fileList = pv.tileData;
-
-          if (fileList instanceof Map) {
-            fileList = [fileList];
-          }
-          if (!tileId || !Array.isArray(fileList) || fileList.length !== 1) continue;
-          const entry = mapsToObjects(fileList[0]) as any;
-          if (!entry?.name) continue;
-          // Skip rewrite if matchUrlPrefix is set and the existing URL doesn't match
-          const name = encodeURI(entry.name);
-          if (fileConfig.matchUrlPrefix) {
-            if (!entry.url || !entry.url.startsWith(fileConfig.matchUrlPrefix)) {
-              continue;
-            }
-            entry.url = prefix + entry.url.substr(fileConfig.matchUrlPrefix.length + 1);
-          } else {
-            entry.url = prefix + name;
-          }
-
-          // Inject variant URLs directly into the file-list entry (no graph nodes needed)
-          if (fileConfig.variants) {
-            const previewDir = fileConfig.variants['preview'];
-            const thumbnailDir = fileConfig.variants['thumbnail'];
-            if (previewDir) {
-              entry.previewUrl = prefix + previewDir + '/' + name;
-            }
-            if (thumbnailDir) {
-              entry.thumbnailUrl = prefix + thumbnailDir + '/' + name;
-            }
-          }
-
-          setTileDataForNode(resource, wasmWrapper, tileId, nodeId, [entry]);
-
-          // Rewrite variant URLs on the same tile (for graphs that still have variant nodes)
-          for (const { sizeDir, byTile } of variantData) {
-            const varInfo = byTile.get(tileId);
-            if (!varInfo) continue;
-            const variantList = varInfo.tileData;
-            if (!Array.isArray(variantList)) continue;
-            const converted = variantList.map((v: unknown) => {
-              const obj = mapsToObjects(v) as any;
-              obj.url = prefix + sizeDir + '/' + name;
-              return obj;
-            });
-            setTileDataForNode(resource, wasmWrapper, tileId, varInfo.nodeId, converted);
-          }
-        }
-      }
-    }
-
-
-    // TILES SHOULD BE CONSIDERED IMMUTABLE FROM HERE, AS WE TAKE THEM BACK FROM ALIZARIN
-
-    // Export tiles from the wrapper — this includes mutations from setTileDataForNode
-    // and only tiles that passed permission filtering.
-    if (asset.$.wasmWrapper && typeof asset.$.wasmWrapper.exportTilesJson === 'function') {
-      resource.tiles = JSON.parse(asset.$.wasmWrapper.exportTilesJson());
-    }
-
-    if (!applyDescriptors(resource, asset.$.wasmWrapper)) {
-      descriptorFailures++;
-    }
-
-    const staticAsset = await tracer.startActiveSpan('forJson', async () => {
-      return await asset.forJson(true);
-    });
-
-    // Get display-friendly JSON for template rendering (resolves references to strings)
-    const displayAsset = await tracer.startActiveSpan('forDisplayJson', async () => {
-      return await asset.forDisplayJson(true);
-    });
-
-    const meta = await tracer.startActiveSpan('getMeta', async () => {
-      return await assetFunctions.getMeta(asset, staticAsset.root, resourcePrefix, includePrivate, displayAsset.root);
-    });
-
-    // Apply file URL rewrites to thumbnailUrl — getMeta reads from the stale ViewModel cache,
-    // so we rewrite the URL using the same prefix/variant logic applied to tiles above.
-    if (filesConfig.length > 0 && meta.meta.thumbnailUrl) {
-      const oldUrl: string = meta.meta.thumbnailUrl;
-      const filename = oldUrl.split('/').pop();
-      if (filename) {
-        for (const fileConfig of filesConfig) {
-          const thumbnailSizeDir = fileConfig.variants?.['thumbnail'];
-          if (!thumbnailSizeDir) continue;
-          // Skip if matchUrlPrefix is set and the existing thumbnail URL doesn't match
-          if (fileConfig.matchUrlPrefix && !oldUrl.startsWith(fileConfig.matchUrlPrefix)) continue;
-          const prefix = fileConfig.prefix.endsWith('/') ? fileConfig.prefix : fileConfig.prefix + '/';
-          meta.meta.thumbnailUrl = prefix + thumbnailSizeDir + '/' + filename;
-          break;
-        }
-      }
-    }
-
-    const replacer = function (_: string, value: any) {
-      if (value instanceof Map) {
-        const result = Object.fromEntries(value);
-        return result;
-      } else if (value && typeof value === 'object' && value.__wbg_ptr) {
-        const v = value.toJSON();
-        return v;
-      }
-      return value;
-    }
-
-    await fs.promises.mkdir(`${siteDir}/definitions/business_data`, {"recursive": true});
-
-    // Build cache in getValueCache format: {tileId: {nodeId: entry}}
-    // Entry formats:
-    // - resource-instance: {datatype, id, type, graphId, title, descriptors}
-    // - resource-instance-list: {datatype, _: [...entries...], meta}
-    type ResourceDescriptors = {name?: string | null, description?: string | null, slug?: string | null, map_popup?: string | null};
-    type SingleCacheEntry = {datatype: string, id: string, type: string, graphId: string, title?: string, descriptors?: ResourceDescriptors | null, meta?: any};
-    type ListCacheEntry = {datatype: string, _: SingleCacheEntry[], meta?: any};
-    type CacheEntry = SingleCacheEntry | ListCacheEntry;
-
-    // First pass: collect all entries per tile/node (since resource-instance-list can have multiple)
-    const collectedEntries: Record<string, Record<string, SingleCacheEntry[]>> = {};
-
-    if (resource.tiles) {
-      for (const tile of resource.tiles) {
-        if (tile.data) {
-          for (const [nodeId, value] of Object.entries(tile.data)) {
-            // Handle resource-instance and resource-instance-list data format: [{resourceId: "..."}]
-            if (Array.isArray(value)) {
-              for (const entry of value) {
-                if (entry && typeof entry === 'object' && 'resourceId' in entry) {
-                  const refId = entry.resourceId;
-                  // Look up in staticStore registry
-                  const cached = staticStore.registry.getFull(refId) || staticStore.registry.getSummary(refId);
-                  if (cached) {
-                    const meta = (cached as any).resourceinstance || cached;
-                    const graphId = meta.graph_id;
-                    // Get model class name from graphManager if available
-                    const wkrm = [...graphManager.wkrms.values()].find((w: any) => w.graphId === graphId);
-                    const modelClassName = wkrm?.modelClassName || graphId;
-
-                    // Initialize tile/node entry if needed
-                    if (!collectedEntries[tile.tileid]) {
-                      collectedEntries[tile.tileid] = {};
-                    }
-                    if (!collectedEntries[tile.tileid][nodeId]) {
-                      collectedEntries[tile.tileid][nodeId] = [];
-                    }
-                    // Collect all entries (don't dedupe - order matters)
-                    collectedEntries[tile.tileid][nodeId].push({
-                      datatype: 'resource-instance',
-                      id: refId,
-                      type: modelClassName,
-                      graphId: graphId,
-                      title: meta.name || meta.descriptors?.name || undefined,
-                      descriptors: meta.descriptors || null,
-                    });
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Second pass: convert to proper cache format based on entry count
-    const newCache: Record<string, Record<string, CacheEntry>> = {};
-    for (const [tileId, nodeEntries] of Object.entries(collectedEntries)) {
-      newCache[tileId] = {};
-      for (const [nodeId, entries] of Object.entries(nodeEntries)) {
-        if (entries.length === 1) {
-          // Single entry - use resource-instance format
-          newCache[tileId][nodeId] = entries[0];
-        } else if (entries.length > 1) {
-          // Multiple entries - use resource-instance-list format
-          newCache[tileId][nodeId] = {
-            datatype: 'resource-instance-list',
-            _: entries,
-            meta: {},
-          };
-        }
-      }
-    }
-
-    // Set __cache if we found any related resources
-    // Merge with existing cache (new entries win for conflicts)
-    if (Object.keys(newCache).length > 0) {
-      const existingCache = (resource.__cache || {}) as Record<string, Record<string, CacheEntry>>;
-      for (const [tileId, nodeEntries] of Object.entries(newCache)) {
-        if (!existingCache[tileId]) {
-          existingCache[tileId] = {};
-        }
-        for (const [nodeId, entry] of Object.entries(nodeEntries)) {
-          existingCache[tileId][nodeId] = entry;
-        }
-      }
-      resource.__cache = existingCache;
-    }
-
-    // Collect registry slugs via alizarin ViewModel (replaces the old
-    // loadRegistriesFromRefs which crashed under NAPI).
-    const registrySlugs: string[] = [];
-    if (await asset.__has('record_and_registry_membership')) {
-      try {
-        const membership = await asset.record_and_registry_membership;
-        const count = await membership.length;
-        for (let i = 0; i < count; i++) {
-          const entry = await membership[i];
-          const registry = await entry.record_or_registry;
-          if (registry) {
-            const slug = await registry.getSlug();
-            if (slug && !registrySlugs.includes(slug)) {
-              registrySlugs.push(slug);
-            }
-          }
-        }
-      } catch { /* failed to resolve registry references */ }
-    }
-    if (registrySlugs.length > 0) {
-      meta.meta["registries"] = JSON.stringify(registrySlugs);
-    }
-
-    resource.__scopes = resource.__scopes || safeJsonParse(meta.meta.scopes, 'resource scopes');
-    resource.metadata = meta.meta;
-
-    let serial = JSON.stringify(resource, replacer, minify ? undefined : 2)
-
-    // WORKAROUND: Strip version suffixes (e.g. " 3.0") from resource names.
-    // The graph export lacks descriptor_types, so descriptors cannot be
-    // recomputed from tiles. The version comes from the Arches descriptor
-    // template "<primary_reference_number> <monument_name> <version>" and is
-    // baked into resourceinstance.name in the export. Since the version
-    // nodegroup is not public, strip the suffix from the serialized output.
-    // Export descriptor_types in the graph JSON to fix this properly.
-    const parsed = JSON.parse(serial);
-    const riName: string | undefined = parsed.resourceinstance?.name;
-    if (riName && VERSION_SUFFIX_RE.test(riName)) {
-      const stripped = riName.replace(VERSION_SUFFIX_RE, '');
-      parsed.resourceinstance.name = stripped;
-      if (parsed.resourceinstance.descriptors?.name) {
-        parsed.resourceinstance.descriptors.name = stripped;
-      }
-      meta.meta.title = stripped;
-      serial = JSON.stringify(parsed, null, minify ? undefined : 2);
-      versionStripped++;
-    }
-
-    const businessDataDir = `${siteDir}/definitions/business_data`;
-    const safeFilePath = safeJoinPath(businessDataDir, `${meta.slug}.json`);
-    await fs.promises.writeFile(safeFilePath, serial);
-
-    span.setAttribute('asset.slug', meta.slug);
-    return meta;
+    const ctx: RecordContext = {
+      outDir: siteDir, workDir: process.cwd(), includePrivate, minify, resourcePrefix, siteDir,
+      warn: (message) => warnings.set(message, (warnings.get(message) ?? 0) + 1),
+      shared: sharedValues,
+    };
+    const state = await runStages(recordStages, { graphId: asset.__.wkrm.graphId, resource: asset.$.resource, asset, span }, ctx);
+    if (!state) return null;
+    span.setAttribute('asset.slug', state.meta!.slug);
+    return state.meta!;
   });
 }
 
@@ -571,9 +228,11 @@ export async function buildPreindex(graphManager: any, resourceFile: string | nu
       }
 
       log(`Processed ${totalProcessed} assets total`);
+      const descriptorFailures = warnings.get(DESCRIPTOR_FAILED) ?? 0;
       if (descriptorFailures > 0) {
         log(`Warning: ${descriptorFailures} resource(s) failed descriptor recomputation`);
       }
+      const versionStripped = warnings.get(VERSION_SUFFIX_STRIPPED) ?? 0;
       if (versionStripped > 0) {
         log(`Warning: stripped version suffix from ${versionStripped} resource name(s) — graph export is missing descriptor_types, so names cannot be recomputed from tiles. Export descriptor_types in the graph JSON to fix this properly.`);
       }
