@@ -3,11 +3,26 @@ import type { IAssetFunctions, GraphConfiguration, PrebuildConfiguration, FileCo
 import { GraphManager } from 'alizarin/inline';
 import { safeJsonParseFile } from './safe-utils';
 import { PermissionManager } from './permissions';
-import { TemplateManager } from './templates';
+import { TemplateManager, normalizeGraphName } from './templates';
 import { SlugGenerator } from './slug-generator';
 import { MetadataExtractor } from './metadata-extractor';
 import { ResourceLoader } from './resource-loader';
 import type { WarningCollector } from './warning-collector';
+
+/** Graph names in prebuild.json that match no model, comparing the way build-time matching does. */
+export function unrecognisedGraphNames(config: PrebuildConfiguration, graphs?: GraphConfiguration): string[] {
+  const known = new Set(Object.values(graphs?.models ?? {}).map(m => normalizeGraphName(m.name)));
+
+  const referenced = new Set<string>();
+  for (const f of config.filters ?? []) referenced.add(f.graph);
+  for (const t of config.thumbnail ?? []) if (t.graph !== '*') referenced.add(t.graph);
+  for (const f of config.files ?? []) referenced.add(f.graph);
+  for (const key of Object.keys(config.indexTemplates ?? {})) {
+    if (key !== '_unknown') referenced.add(key);
+  }
+
+  return [...referenced].filter(g => !known.has(normalizeGraphName(g)));
+}
 
 class AssetFunctions implements IAssetFunctions {
   config?: PrebuildConfiguration;
@@ -57,24 +72,14 @@ class AssetFunctions implements IAssetFunctions {
   }
 
   private validateGraphReferences() {
-    const knownNames = new Set(
-      Object.values(this.graphs?.models ?? {}).map(m => m.name)
-    );
-    if (knownNames.size === 0) return;
+    const knownNames = Object.values(this.graphs?.models ?? {}).map(m => m.name);
+    if (knownNames.length === 0) return;
 
-    const referenced = new Set<string>();
-    for (const f of this.config?.filters ?? []) referenced.add(f.graph);
-    for (const t of this.config?.thumbnail ?? []) if (t.graph !== '*') referenced.add(t.graph);
-    for (const f of this.config?.files ?? []) referenced.add(f.graph);
-    for (const key of Object.keys(this.config?.indexTemplates ?? {})) {
-      if (key !== '_unknown') referenced.add(key);
-    }
-
-    const unrecognised = [...referenced].filter(g => !knownNames.has(g));
+    const unrecognised = this.config ? unrecognisedGraphNames(this.config, this.graphs) : [];
     if (unrecognised.length > 0) {
       console.warn(
         `[prebuild] Unrecognised graph name(s) in prebuild.json: ${unrecognised.map(g => `"${g}"`).join(', ')}. ` +
-        `Known model names: ${[...knownNames].map(n => `"${n}"`).join(', ')}. ` +
+        `Known model names: ${knownNames.map(n => `"${n}"`).join(', ')}. ` +
         `These entries will never match any data.`
       );
     }

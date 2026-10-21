@@ -3,7 +3,7 @@ import markedPlaintify from 'marked-plaintify'
 import { Asset, DEFAULT_PREBUILD_PATHS } from "./types";
 import type { PrebuildConfiguration, FilterConfig, FileConfig } from "./types";
 import type { SlugGenerator } from "./slug-generator";
-import { TemplateManager } from './templates';
+import { TemplateManager, normalizeGraphName } from './templates';
 import type { WarningCollector } from './warning-collector';
 import { applySearchDefinition, searchDefinitionFor } from './search-definition';
 
@@ -104,16 +104,9 @@ export class MetadataExtractor {
     this.warningCollector = collector;
   }
 
-  /** Normalize a graph name for comparison: strip spaces & lowercase.
-   *  This allows prebuild.json to use either the display name ("Heritage Item")
-   *  or the modelClassName ("HeritageItem"). */
-  private static normalizeGraphName(name: string): string {
-    return name.replace(/\s+/g, '').toLowerCase();
-  }
-
   private matchesGraph(configGraph: string, modelType: string): boolean {
     return configGraph === modelType
-      || MetadataExtractor.normalizeGraphName(configGraph) === MetadataExtractor.normalizeGraphName(modelType);
+      || normalizeGraphName(configGraph) === normalizeGraphName(modelType);
   }
 
   private resolveGraphConfig(graphId: string, modelType: string): ResolvedGraphConfig {

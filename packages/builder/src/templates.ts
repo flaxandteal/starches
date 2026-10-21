@@ -3,16 +3,17 @@ import fs from "fs";
 import { registerHandlebarsHelpers } from "./utils";
 import type { PrebuildConfiguration } from "./types";
 
+/** Strip whitespace and lowercase, so "Heritage Place" and "HeritagePlace" compare equal. */
+export function normalizeGraphName(name: string): string {
+  return name.replace(/\s+/g, '').toLowerCase();
+}
+
 export class TemplateManager {
   config?: PrebuildConfiguration;
   templates: {[key: string]: HandlebarsTemplateDelegate<any>} = {};
   private normalizedTemplateKeys: {[normalized: string]: string} = {};
   // Cache for per-graph template overrides (keyed by graphId)
   private graphTemplateCache: {[graphId: string]: HandlebarsTemplateDelegate<any>} = {};
-
-  private static normalize(name: string): string {
-    return name.replace(/\s+/g, '').toLowerCase();
-  }
 
   async initialize(config: PrebuildConfiguration) {
     this.config = config;
@@ -28,12 +29,12 @@ export class TemplateManager {
     ));
     this.templates = Object.fromEntries(templates);
     this.normalizedTemplateKeys = Object.fromEntries(
-      Object.keys(this.templates).map(k => [TemplateManager.normalize(k), k])
+      Object.keys(this.templates).map(k => [normalizeGraphName(k), k])
     );
   }
 
   getTemplate(modelType: string): HandlebarsTemplateDelegate<any> | undefined {
-    const key = this.templates[modelType] ? modelType : this.normalizedTemplateKeys[TemplateManager.normalize(modelType)];
+    const key = this.templates[modelType] ? modelType : this.normalizedTemplateKeys[normalizeGraphName(modelType)];
     return (key ? this.templates[key] : undefined) || this.templates["_unknown"];
   }
 
