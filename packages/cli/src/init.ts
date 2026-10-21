@@ -69,16 +69,67 @@ function copyMissing(from: string, to: string): void {
   }
 }
 
+const HUGO_CONFIGS = ['hugo.toml', 'hugo.yaml', 'hugo.json', 'config.toml', 'config.yaml', 'config.json'];
+const MOUNTED_FOLDERS = ['layouts', 'static', 'assets', 'i18n', 'data'];
+
 /** The Hugo mounts that take the packages from node_modules, as an alternative to the Hugo module. */
 export function mountsSnippet(): string {
+  const mount = (source: string, target: string) => [`    - source: ${source}`, `      target: ${target}`];
   return [
+    'build:',
+    '  noJSConfigInAssets: true',
     'module:',
     '  mounts:',
-    '    - source: node_modules/alizarin/dist/alizarin_bg.wasm',
-    '      target: static/wasm/alizarin_bg.wasm',
-    `    - source: ${brand.projectFolder}`,
-    `      target: assets/${brand.projectFolder}`,
+    ...MOUNTED_FOLDERS.flatMap((folder) => mount(folder, folder)),
+    ...MOUNTED_FOLDERS.flatMap((folder) => mount(`node_modules/${brand.slug}/${folder}`, folder)),
+    ...mount('node_modules/alizarin/dist/alizarin_bg.wasm', 'static/wasm/alizarin_bg.wasm'),
+    ...mount(brand.projectFolder, `assets/${brand.projectFolder}`),
   ].join('\n');
+}
+
+const BASEOF = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ .Title }}</title>
+{{ partial "${brand.slug}/head.html" . }}
+</head>
+<body>
+{{ block "main" . }}{{ end }}
+</body>
+</html>
+`;
+
+const HOME = `{{ define "main" }}
+{{ partial "${brand.slug}/map.html" . }}
+{{ end }}
+`;
+
+const HOME_CONTENT = `---
+title: Search
+includeSearch: true
+center: "[0,20]"
+zoom: 2
+---
+`;
+
+const ASSET_CONTENT = `---
+title: Asset
+type: _default
+layout: asset
+---
+`;
+
+/** Writes the layouts and content pages a `hugo new site` lacks, where there is a Hugo config; says so if there is none. */
+function scaffoldHugo(siteDir: string, result: WriteResult): void {
+  if (!HUGO_CONFIGS.some((name) => existsSync(join(siteDir, name)))) {
+    console.log('No Hugo config found, so no layouts or content were written; run `hugo new site` first.');
+    return;
+  }
+  writeIfMissing(result, join(siteDir, 'layouts', '_default', 'baseof.html'), BASEOF);
+  writeIfMissing(result, join(siteDir, 'layouts', '_default', 'home.html'), HOME);
+  writeIfMissing(result, join(siteDir, 'content', '_index.md'), HOME_CONTENT);
+  writeIfMissing(result, join(siteDir, 'content', 'asset.md'), ASSET_CONTENT);
 }
 
 /** Sets up `<projectFolder>/` in a site without overwriting anything, and says what it created and what it kept. */
@@ -101,5 +152,6 @@ export function init(siteDir: string): InitResult {
     writeIfMissing(result, join(root, 'search', `${slug}.yaml`), `index:\n${aliases.map((alias) => `  - ${alias}`).join('\n')}\n# card:\n#   excerpt: description\n`);
   }
   writeIfMissing(result, join(root, 'components', 'README.md'), README);
+  scaffoldHugo(siteDir, result);
   return result;
 }

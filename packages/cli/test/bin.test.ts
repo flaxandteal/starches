@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,10 @@ describe('bin', () => {
   it('committed bin name matches brand.cliName', () => {
     const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
     expect(pkg.bin).toEqual({ [brand.cliName]: 'dist/bin.js' });
+  });
+
+  it('the built bin is executable', () => {
+    expect(statSync(bin).mode & 0o111).not.toBe(0);
   });
 
   it('template convert writes the output and prints the report', () => {

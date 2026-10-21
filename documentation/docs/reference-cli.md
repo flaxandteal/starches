@@ -10,13 +10,28 @@ Creates `<projectFolder>/` in the site, and never overwrites a file. Each file i
 - `search/<model>.yaml`: a [search definition](howto-define-search.md) indexing the model's string fields, with a commented-out `card` showing an `excerpt` line.
 - `components/README.md`: where component overrides go.
 
+In a Hugo site (one with `hugo.toml`, `hugo.yaml`, `hugo.json` or `config.{toml,yaml,json}`; run `hugo new site` first) it also writes, each only if missing:
+
+- `layouts/_default/baseof.html`: a base layout that loads the head partial.
+- `layouts/_default/home.html`: a search home page that renders the map partial.
+- `content/_index.md`: the home page content, with `includeSearch: true` and a neutral `center` and `zoom`.
+- `content/asset.md`: the asset page content, using the `asset` layout.
+
+Without a Hugo config it skips these and says so. It never writes or edits the Hugo config.
+
 If `prebuild/prebuild.json` is missing, `init` runs the builder's own `init` in a temporary directory and copies only the `prebuild/` files the site does not have.
 
-It then prints a Hugo `module.mounts` snippet, an alternative to the Hugo module for sites that install from npm:
+It then prints a Hugo config snippet, an alternative to the Hugo module for sites that install from npm. Pasted in as the only change to the Hugo config, it gives a site that builds. The site's own folders are listed first so that its files win, and `noJSConfigInAssets` stops Hugo writing `jsconfig.json` into the mounted `assets/`:
 
 ```yaml
+build:
+  noJSConfigInAssets: true
 module:
   mounts:
+    - source: layouts          # also static, assets, i18n and data
+      target: layouts
+    - source: node_modules/<package>/layouts   # likewise for the other four
+      target: layouts
     - source: node_modules/alizarin/dist/alizarin_bg.wasm
       target: static/wasm/alizarin_bg.wasm
     - source: <projectFolder>

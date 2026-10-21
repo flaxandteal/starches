@@ -9,7 +9,7 @@
   },
   "scripts": {
     "prebuild": "npm --prefix ../contracts run build && npm --prefix ../templates run build && npm --prefix ../components run build && npm --prefix ../ui-build run build",
-    "build": "node scripts/sync-bin.mjs && tsc -p tsconfig.json",
+    "build": "node scripts/sync-bin.mjs && tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/bin.js', 0o755)\"",
     "pretest": "npm run build",
     "test": "vitest run"
   },

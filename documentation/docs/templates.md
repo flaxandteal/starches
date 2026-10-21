@@ -16,7 +16,7 @@ There are two categories of templates:
 |--------|------|---------|
 | Map partial | `partials/starches/map.html` | Map and search results layout |
 | Asset partial | `partials/starches/asset.html` | Asset detail page layout |
-| Map search page | `_default/map-search.html` | Full map page with content areas above/below the map and search |
+| Home page | `_default/home.html` | Search home page, written by `init`; renders the map partial |
 | Asset page | `_default/asset.html` | Full asset detail page |
 
 These can be used as-is or overridden by placing a file at the same path in your project's `layouts/` directory.
@@ -68,7 +68,7 @@ Search results are injected into this element. You must also provide a `result-c
 
 ### Content Page Front Matter
 
-The map page is configured via Hugo front matter in `content/map.md`:
+The map page is configured via Hugo front matter in `content/_index.md`, rendered by the `home.html` that `init` writes:
 
 ```yaml
 ---
@@ -76,7 +76,6 @@ title: 'Heritage Register'
 tabTitle: 'Search: Heritage Register'
 url: '/map'                      # Route for the map page (default: /map)
 type: '_default'
-layout: 'map-search'             # Which Hugo layout to use
 includeSearch: true
 center: "[144, -22.5]"           # Map center [longitude, latitude]
 zoom: 4.5                        # Default zoom level

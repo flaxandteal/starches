@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { brand } from '@starches/contracts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { init } from '../src/init.js';
+import { init, mountsSnippet } from '../src/init.js';
 
 const STUB = `import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -45,6 +45,8 @@ afterEach(() => {
 
 const root = (site: string) => join(site, brand.projectFolder);
 
+const hugoFiles = ['layouts/_default/baseof.html', 'layouts/_default/home.html', 'content/_index.md', 'content/asset.md'];
+
 describe('init', () => {
   it('creates the project folder from the fixture graphs', () => {
     const site = fixtureSite();
@@ -56,6 +58,45 @@ describe('init', () => {
     expect(readFileSync(join(root(site), 'pages/place.md'), 'utf8')).toContain('model: Place');
     expect(readFileSync(join(root(site), 'search/place.yaml'), 'utf8')).toMatch(/^index:\n {2}- \w+/);
     expect(readFileSync(join(root(site), 'search/place.yaml'), 'utf8')).not.toMatch(/^card:/m);
+  });
+
+  it('writes the Hugo layouts and content when there is a hugo.toml', () => {
+    const site = fixtureSite();
+    writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
+    const { created } = init(site);
+    expect(created).toHaveLength(11);
+    expect(readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8')).toContain(`partial "${brand.slug}/head.html"`);
+    expect(readFileSync(join(site, 'layouts/_default/home.html'), 'utf8')).toContain(`partial "${brand.slug}/map.html"`);
+    expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('includeSearch: true');
+    expect(readFileSync(join(site, 'content/asset.md'), 'utf8')).toContain('layout: asset');
+    expect(readFileSync(join(site, 'hugo.toml'), 'utf8')).toBe('title = "x"\n');
+  });
+
+  it('skips the Hugo files without a Hugo config', () => {
+    const site = fixtureSite();
+    init(site);
+    for (const file of hugoFiles) expect(existsSync(join(site, file)), file).toBe(false);
+  });
+
+  it('never overwrites an edited Hugo file', () => {
+    const site = fixtureSite();
+    writeFileSync(join(site, 'hugo.yaml'), 'title: x\n');
+    mkdirSync(join(site, 'content'));
+    writeFileSync(join(site, 'content/_index.md'), 'mine\n');
+    const { kept } = init(site);
+    expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toBe('mine\n');
+    expect(kept).toContain(join(site, 'content/_index.md'));
+  });
+
+  it('prints mounts for the site, the root package, the wasm and the project folder', () => {
+    const snippet = mountsSnippet();
+    expect(snippet).toContain('noJSConfigInAssets: true');
+    for (const folder of ['layouts', 'static', 'assets', 'i18n', 'data']) {
+      expect(snippet).toContain(`- source: ${folder}\n      target: ${folder}`);
+      expect(snippet).toContain(`- source: node_modules/${brand.slug}/${folder}\n      target: ${folder}`);
+    }
+    expect(snippet).toContain('target: static/wasm/alizarin_bg.wasm');
+    expect(snippet).toContain(`- source: ${brand.projectFolder}\n      target: assets/${brand.projectFolder}`);
   });
 
   it('running init twice changes nothing', () => {
