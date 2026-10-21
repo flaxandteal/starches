@@ -1,12 +1,8 @@
-import Flatbush from "flatbush";
-import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson.js';
-import { nearestPoint } from "@turf/nearest-point";
+import { createSpatial, loadSpatial } from '@starches/core/spatial';
+import type { Spatial } from '@starches/core/spatial';
 import { resolveFlatbushManagerWith } from './managers';
 import { loadFragment } from './pagefind-fragment';
 import { loadManifest, outputUrl } from './manifest';
-import type { BuildManifest } from '@starches/contracts';
-
-const NEAREST_RADIUS = 0.03;
 
 export function ensureFlatbushLoaded() {
     // This is necessary because flatbush lazy-loads and hugo's build does not respect package.json side-effects.
@@ -16,26 +12,22 @@ export function ensureFlatbushLoaded() {
 export class FlatbushManager {
     __filtered__: null | false | Set<[number, number]> = null;
     __filteredWithMetadata__: null | false | Set<[number, number]> = null;
-    index: Flatbush | null = null;
-    locs: Array<[string, number, (string | null)?]> | null = null;
-    points: Map<string, { point: [number, number]; category: string | null }> | null = null;
+    spatial: Spatial | null = null;
     bounds: null | [number, number, number, number] = null;
     totalFeatures?: number;
-    manifest: BuildManifest | null = null;
 
     async initialize(arrayBufferLocation: string, bounds: null | [number, number, number, number] = null): Promise<boolean> {
-        let flatbushJson;
-        this.manifest = await loadManifest();
-        try {
-            const flatbushBin = await fetch(arrayBufferLocation)
-            const arrayBuffer = await flatbushBin.arrayBuffer()
-            this.index = Flatbush.from(arrayBuffer);
-
-            flatbushJson = await fetch(outputUrl(this.manifest, 'spatial.ids', '/flatbush.json'));
-            this.locs = await flatbushJson.json();
-        } catch (e) {
-            console.warn(`Could not load Flatbush: ${e}`);
-            this.locs = [];
+        const manifest = await loadManifest();
+        const featuresUrl = outputUrl(manifest, 'features', '/fgb/global-assets.fgb');
+        const loaded = await loadSpatial({
+            indexUrl: arrayBufferLocation,
+            rowsUrl: outputUrl(manifest, 'spatial.ids', '/flatbush.json'),
+            featuresUrl,
+            fetch: (...args) => fetch(...args),
+        });
+        // nearest() reads only the FGB, so it keeps working when the index failed to load.
+        this.spatial = loaded ?? createSpatial(null, [], featuresUrl);
+        if (!loaded) {
             this.setFiltered(null);
             return false;
         }
@@ -50,18 +42,7 @@ export class FlatbushManager {
 
     /** Point and icon category for a Pagefind hash, from the loaded index; undefined for an old two-column flatbush.json. */
     pointOf(hash: string): { point: [number, number]; category: string | null } | undefined {
-        if (!this.points) {
-            this.points = new Map();
-            const locs = this.locs ?? [];
-            if (this.index && locs.length && locs.every((row) => row.length === 3)) {
-                const points = this.points;
-                this.index.search(this.index.minX, this.index.minY, this.index.maxX, this.index.maxY, (i, x0, y0) => {
-                    points.set(locs[i][0], { point: [x0, y0], category: locs[i][2] ?? null });
-                    return false;
-                });
-            }
-        }
-        return this.points.get(hash);
+        return this.spatial?.pointOf(hash);
     }
 
     handleHeader(headerMeta) {
@@ -74,39 +55,27 @@ export class FlatbushManager {
                 if (!this.bounds) {
                     return null;
                 }
-                this.__filteredWithMetadata__ = [];
-                try {
-                    for await (const re of fgbDeserialize(
-                        outputUrl(this.manifest, 'features', '/fgb/global-assets.fgb'),
-                         { minX: this.bounds[0], minY: this.bounds[1], maxX: this.bounds[2], maxY: this.bounds[3] },
-                         this.handleHeader.bind(this)
-                    )) {
-                        // Skip features with null/invalid geometry
-                        if (!re || !re.geometry) {
-                            continue;
-                        }
-                        const hash = re.properties?.hash;
-                        const slim = hash && !re.properties.meta;
-                        this.__filteredWithMetadata__.push({
-                            // Needs corrected to the hash
-                            id: hash ?? re.id,
-                            excerpt: slim ? '' : re.properties.content,
-                            filters: re.properties?.filters,
-                            data: async () => {
-                                if (slim) {
-                                    const fragment = await loadFragment(hash);
-                                    return { ...fragment, excerpt: fragment.content || '' };
-                                }
-                                const data = {};
-                                Object.assign(data, re.properties);
-                                data.excerpt = re.properties.content || '';
-                                return data;
+                const records = await this.spatial?.inBounds(this.bounds, this.handleHeader.bind(this)) ?? [];
+                this.__filteredWithMetadata__ = records.map((re) => {
+                    const hash = re.hash;
+                    const slim = hash && !re.properties.meta;
+                    return {
+                        // Needs corrected to the hash
+                        id: hash ?? re.id,
+                        excerpt: slim ? '' : re.properties.content,
+                        filters: re.properties?.filters,
+                        data: async () => {
+                            if (slim) {
+                                const fragment = await loadFragment(hash);
+                                return { ...fragment, excerpt: fragment.content || '' };
                             }
-                        });
-                    }
-                } catch (e) {
-                    console.warn('Error deserializing FGB features:', e);
-                }
+                            const data = {};
+                            Object.assign(data, re.properties);
+                            data.excerpt = re.properties.content || '';
+                            return data;
+                        }
+                    };
+                });
             }
             return this.__filteredWithMetadata__;
         } else {
@@ -115,27 +84,12 @@ export class FlatbushManager {
     }
 
     filter(bounds: [number, number, number, number]) {
-        const set = new Set(this.index.search(...bounds).map((i) => this.locs[i][0]));
-        this.setFiltered(set);
+        this.setFiltered(this.spatial.idsInBounds(bounds));
         this.bounds = bounds;
     }
 
     async nearest(loc: [number, number], regcode: number | undefined) {
-        const fg: FeatureCollection = {
-            'type': 'FeatureCollection',
-            'features': []
-        };
-        for await (const re of fgbDeserialize(
-            outputUrl(this.manifest, 'features', '/fgb/global-assets.fgb'),
-             { minX: loc[0] - NEAREST_RADIUS, minY: loc[1] - NEAREST_RADIUS, maxX: loc[0] + NEAREST_RADIUS, maxY: loc[1] + NEAREST_RADIUS }
-        )) {
-            if (!regcode || re.properties.regcode === regcode) {
-                fg.features.push(re);
-            }
-        }
-        if (fg.features.length) {
-            return nearestPoint(loc, fg);
-        }
+        return this.spatial.nearest(loc, regcode);
     }
 
     setFiltered(val) {

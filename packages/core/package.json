@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./spatial": {
+      "types": "./dist/spatial.d.ts",
+      "import": "./dist/spatial.js"
     }
   },
   "scripts": {
@@ -17,7 +21,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@starches/contracts": "*"
+    "@starches/contracts": "*",
+    "@turf/nearest-point": "^7.2.0",
+    "flatbush": "^4.4.0",
+    "flatgeobuf": "^4.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

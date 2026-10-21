@@ -12,11 +12,13 @@ vi.mock('../managers', () => ({ resolveFlatbushManagerWith: () => {} }));
 
 const { FlatbushManager } = await import('../fbwrapper');
 const { default: Flatbush } = await import('flatbush');
+const { createSpatial } = await import('@starches/core/spatial');
 
 const geometry = { type: 'Point', coordinates: [0, 0] };
 
 async function filtered() {
   const fb = new FlatbushManager();
+  fb.spatial = createSpatial(new Flatbush(1), [], '/fgb/global-assets.fgb');
   fb.bounds = [-1, -1, 1, 1];
   return (await fb.getFiltered(true)) as any[];
 }
@@ -57,8 +59,7 @@ function withIndex(locs: any[]) {
   index.add(5, 6, 5, 6);
   index.finish();
   const fb = new FlatbushManager();
-  fb.index = index;
-  fb.locs = locs;
+  fb.spatial = createSpatial(index, locs, '/fgb/global-assets.fgb');
   return fb;
 }
 
@@ -74,5 +75,16 @@ describe('pointOf', () => {
   it('returns nothing for a two-column (old) flatbush.json', () => {
     const fb = withIndex([['a', 7], ['b', 7], ['c', 8]]);
     expect(fb.pointOf('a')).toBeUndefined();
+  });
+});
+
+describe('initialize with a failed index load', () => {
+  it('returns false but nearest still reads the FGB', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 404 })));
+    features.push({ geometry, properties: { regcode: 3 }, type: 'Feature' });
+    document.body.innerHTML = '<div id="filter-warning"></div>';
+    const fb = new FlatbushManager();
+    expect(await fb.initialize('/flatbush.bin')).toBe(false);
+    expect(await fb.nearest([0, 0], 3)).toBeDefined();
   });
 });

@@ -1,5 +1,6 @@
 import { bench, vi } from "vitest";
 import Flatbush from "flatbush";
+import { createSpatial } from "@starches/core/spatial";
 import { FlatbushManager } from "../assets/fbwrapper";
 import { buildMarkers } from "../assets/markers";
 import { filterByPolygon } from "../assets/polygon-filter";
@@ -19,8 +20,7 @@ for (const p of points) index.add(p.x, p.y, p.x, p.y);
 index.finish();
 
 const fb = new FlatbushManager();
-fb.index = index;
-fb.locs = points.map((p) => [p.hash, p.regcode, "Church"]);
+fb.spatial = createSpatial(index, points.map((p) => [p.hash, p.regcode, "Church"]), "/fgb/global-assets.fgb");
 
 type Bounds = [number, number, number, number];
 const city: Bounds = [-6.0, 54.5, -5.9, 54.6];
