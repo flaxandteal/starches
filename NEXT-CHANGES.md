@@ -34,6 +34,7 @@ How to measure:
 | P17 | **`flatbush.json` carries each point's map category** (070) | Third column `[hash, regcode, category\|null]`, so the map page can draw markers from files it already loads (065 reads it). Cost on the first map load, 5,000 synthetic points: 2 columns 135.1 KB raw / 56.4 KB gzip; with `null` 160.1 KB / 57.2 KB (+25 KB raw, +0.8 KB gzip); with 8 repeated categories 177.0 KB / 61.2 KB (+41.9 KB raw, +4.7 KB gzip). Synthetic test fixtures: +5 bytes raw per row (`,null`) | `bench/synthetic.ts` points, `JSON.stringify` and `gzipSync` of the rows; `flatbush.json` size after a build | Old two-column files still validate; the browser tells builds apart by row length | Builder half done; browser side is 065 |
 | P18 | **Filter labels from the manifest** (068) | Fixes a 404 on `/map/` (labels were fetched from a page-relative URL, so pills showed raw slugs), and skips the request when a build has no labels. +113 B on the search bundle | network panel on `/map/`: one request to the manifest's labels path, or none | No manifest: root-relative `/pagefind/filter-labels.json` | Done |
 | P13 | **FGB property columns** (live-site finding) | FlatGeobuf keeps only the columns present on the first feature, so `category` can vanish | Inspect a built FGB | n/a | Recorded in `LIVE-MAINTENANCE.md`; fix pending |
+| P19 | **Selection-polygon filter reads points from the index** (088) | A search with a polygon drawn no longer fetches a fragment per result to read its location: fragment requests per polygon search, 1000 results: 1000 → 0 (bench). Search bundle +90 B | bench table "fragment requests per polygon search"; network panel `.pf_fragment` count with a polygon drawn | `data()` for hashes the index lacks (old two-column `flatbush.json`) | Done. **Quartz test copy (orchestrator, 2026-10-21): "house" with a polygon over Queensland, 189 results either way; fragment requests 189 → 5** (the 5 are the visible cards, 076) |
 
 ## Merged tasks (plain English)
 
@@ -97,6 +98,7 @@ How to measure:
 - **084** `maplibre-gl` is a declared dependency of the package; a test fails if the frontend imports anything undeclared (known exceptions listed, the list can only shrink).
 - **085** The asset-page map falls back to the record's own geometry/location (already in every record) when a site has no `location_data` node, so non-Quartz sites get a map pin; Quartz's route is unchanged. +470 B asset bundle.
 - **086** Test data sits on land in Northern Ireland (inside the demo's map view) instead of the Atlantic; the search instructions hide once results show; the map cover hides on unthemed sites.
+- **088** A search with a drawn polygon reads each result's point from the spatial index instead of fetching it: Quartz "house" over Queensland 189 → 5 fragment requests (P19).
 
 ## Needs a person / not yet proven
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.

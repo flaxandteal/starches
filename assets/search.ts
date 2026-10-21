@@ -7,7 +7,7 @@ import { collectResultRefs } from './ids';
 import { saveSearchResults, makeSearchQuery } from "./searchContext";
 import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager } from './managers';
 import { buildMarkers } from './markers';
-import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
+import { filterByPolygon } from "./polygon-filter";
 
 /** Shows the "search to begin" text while there are no results, and hides it once there are. */
 export function toggleInstructions(hasResults: boolean) {
@@ -262,22 +262,7 @@ class SearchManager {
     // Filter by selection polygon if set
     const selectionPolygon = await getSelectionPolygon();
     if (selectionPolygon && results.results) {
-      const polygonFiltered = await Promise.all(
-        results.results.map(async (r) => {
-          try {
-            const data = await r.data();
-            if (data.meta?.location) {
-              const loc = JSON.parse(data.meta.location);
-              const point: GeoJSON.Point = { type: 'Point', coordinates: [loc[0], loc[1]] };
-              return booleanPointInPolygon(point, selectionPolygon) ? r : null;
-            }
-          } catch (e) {
-            debugWarn('Error checking point in polygon:', e);
-          }
-          return null;
-        })
-      );
-      results.results = polygonFiltered.filter((r): r is NonNullable<typeof r> => r !== null);
+      results.results = await filterByPolygon(results.results, selectionPolygon, this.fb);
     }
 
     this.lastTerm = term;

@@ -2,6 +2,7 @@ import { bench, vi } from "vitest";
 import Flatbush from "flatbush";
 import { FlatbushManager } from "../assets/fbwrapper";
 import { buildMarkers } from "../assets/markers";
+import { filterByPolygon } from "../assets/polygon-filter";
 import { gzipSync } from "node:zlib";
 import { serialize, deserialize } from "flatgeobuf/lib/mjs/geojson.js";
 import { decodeFragment } from "../assets/pagefind-fragment";
@@ -118,4 +119,18 @@ console.table({
 
 bench("markers: 300 results from the index", async () => {
   await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(newSpy), fb, MAX_MAP_POINTS);
+});
+
+const polygon = { type: "Polygon", coordinates: [[[region[0], region[1]], [region[2], region[1]], [region[2], region[3]], [region[0], region[3]], [region[0], region[1]]]] };
+const polygonResults = (spy: ReturnType<typeof vi.fn>) => results.map((r) => ({ id: r.id, data: spy }));
+const polyOldSpy = vi.fn(async () => ({ meta: { location: "[-6,54.6]" } }));
+const polyNewSpy = vi.fn();
+await filterByPolygon(polygonResults(polyOldSpy), polygon, undefined);
+await filterByPolygon(polygonResults(polyNewSpy), polygon, fb);
+console.table({
+  "fragment requests per polygon search (1000 results)": { old: polyOldSpy.mock.calls.length, new: polyNewSpy.mock.calls.length },
+});
+
+bench("polygon filter: 1000 results from the index", async () => {
+  await filterByPolygon(polygonResults(polyNewSpy), polygon, fb);
 });
