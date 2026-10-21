@@ -17,7 +17,8 @@ export class FlatbushManager {
     __filtered__: null | false | Set<[number, number]> = null;
     __filteredWithMetadata__: null | false | Set<[number, number]> = null;
     index: Flatbush | null = null;
-    locs: Array<[number, number]> | null = null;
+    locs: Array<[string, number, (string | null)?]> | null = null;
+    points: Map<string, { point: [number, number]; category: string | null }> | null = null;
     bounds: null | [number, number, number, number] = null;
     totalFeatures?: number;
     manifest: BuildManifest | null = null;
@@ -45,6 +46,22 @@ export class FlatbushManager {
         }
 
         return true;
+    }
+
+    /** Point and icon category for a Pagefind hash, from the loaded index; undefined for an old two-column flatbush.json. */
+    pointOf(hash: string): { point: [number, number]; category: string | null } | undefined {
+        if (!this.points) {
+            this.points = new Map();
+            const locs = this.locs ?? [];
+            if (this.index && locs.length && locs.every((row) => row.length === 3)) {
+                const points = this.points;
+                this.index.search(this.index.minX, this.index.minY, this.index.maxX, this.index.maxY, (i, x0, y0) => {
+                    points.set(locs[i][0], { point: [x0, y0], category: locs[i][2] ?? null });
+                    return false;
+                });
+            }
+        }
+        return this.points.get(hash);
     }
 
     handleHeader(headerMeta) {

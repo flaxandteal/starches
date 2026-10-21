@@ -6,7 +6,7 @@ import { buildPagefind } from './pagefind';
 import { collectResultRefs } from './ids';
 import { saveSearchResults, makeSearchQuery } from "./searchContext";
 import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager } from './managers';
-import { loadFragment } from './pagefind-fragment';
+import { buildMarkers } from './markers';
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 
 let resolveSearchManager;
@@ -44,66 +44,7 @@ async function handleResults(fg: FeatureCollection, results): Promise<FeatureCol
   } else {
       resultCount.innerHTML = "";
   }
-  const visibleIds = new Set(fg.features.map(marker => marker.properties.slug).filter(marker => marker));
-  return Promise.all((results.results || []).slice(0, config.maxMapPoints).map(r => {
-      let data = null;
-      try {
-          data = r.data().then(async re => {
-            if (re.meta.location) {
-              const loc = JSON.parse(re.meta.location);
-              const slug = re.meta.slug;
-              if (loc && !visibleIds.has(slug)) {
-                const url = await makeSearchQuery(re.url);
-                let [indexOnly, description] = re.content.split('$$$');
-                if (!(description && description.trim().length > 0)) {
-                    description = indexOnly;
-                }
-                let text = '';
-                if (re.meta.registries) {
-                    const registries = JSON.parse(re.meta.registries);
-                    text += `<p class='registry'>${registries.join(', ')}</p>`;
-                }
-                text += `<p class='description'>${description}</p>`;
-
-                let marker = {
-                    'type': 'Feature',
-                    'geometry': {
-                        'type': 'Point',
-                        'coordinates': [loc[0], loc[1]]
-                    },
-                    'properties': {
-                        'slug': slug,
-                        'title': re.meta.title,
-                        'description': re.meta.rawContent,
-                        'url': url,
-                        'category': JSON.parse(re.meta.Category || "[]")[0] || null
-                    },
-                };
-                fg.features.push(marker);
-              }
-            visibleIds.delete(slug);
-            }
-          }).catch(err => {
-            return null;
-          });
-    } catch (e) {
-        console.log(e);
-        return null;
-    }
-    return data;
-  })).then((promises) => {
-    const emptyPromises = promises.filter(p => p === null);
-    if (emptyPromises.length > 0) {
-        debugError("Some results could not be retrieved:", emptyPromises.length);
-    }
-    fg.features = fg.features.filter(marker => {
-      if (marker.properties.slug && visibleIds.has(marker.properties.slug)) {
-          return false;
-      }
-      return true;
-    });
-    return fg;
-  });
+  return buildMarkers(fg, results.results || [], await getFlatbushManager(), config.maxMapPoints);
 }
 
 class SearchManager {

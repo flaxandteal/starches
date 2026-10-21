@@ -2,7 +2,7 @@ import { Popup, Map as MLMap, NavigationControlOptions, NavigationControl, Geolo
 import MapboxDraw from '@mapbox/mapbox-gl-draw';
 import type { FeatureCollection } from 'geojson';
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson';
-import { getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
+import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
 import { isTouch } from './utils';
 import { getConfig } from './managers';
 import {
@@ -29,6 +29,7 @@ import { debug, debugWarn } from './debug';
 import { loadManifest, outputUrl } from './manifest';
 import { buildIconConfig, preloadCategoryIcons, preloadSelectedCategoryIcons, IconConfig, buildCategoryIconExpression, buildSelectedCategoryIconExpression } from './map-icons';
 import { marked } from 'marked';
+import { loadFragment } from './pagefind-fragment';
 
 // Read map layer styles from CSS custom properties (defined in map.css)
 const _rootStyle = getComputedStyle(document.documentElement);
@@ -90,6 +91,17 @@ function selectFeatureAtCoordinates(map: MLMap, lng: number, lat: number): GeoJS
   return null;
 }
 
+/** Popup text for a marker; markers drawn from the index carry no title, so it loads from the fragment on open. */
+async function popupFields(props: Record<string, any>): Promise<{ title: string; description: string; url: string }> {
+  if (props.title || !props.hash) return { title: props.title, description: props.description || '', url: props.url || '#' };
+  const fragment = await loadFragment(props.hash);
+  return {
+    title: fragment.meta.title,
+    description: fragment.meta.rawContent ?? '',
+    url: (await makeSearchQuery(fragment.url)) || '#',
+  };
+}
+
 /**
  * Render the dialog/offcanvas/popup for a feature without any click event context.
  * Used by resultFunction (click on map) and by the pagefind "view on map" flow,
@@ -99,8 +111,7 @@ async function showFeaturePopup(map: TargetingMap, feature: GeoJSON.Feature | nu
   if (!feature || feature.geometry.type !== 'Point') return;
   const coordinates = (feature.geometry as GeoJSON.Point).coordinates.slice() as [number, number];
   const props = (feature.properties || {}) as Record<string, unknown>;
-  const title = props.title as string | undefined;
-  const description = (props.description as string | undefined) || '';
+  const { title, description, url } = await popupFields(props);
   const excerpt = await marked.parse(description.trim());
 
   const mapDialogTemplate = await mapDialogTemplatePromise;
@@ -108,7 +119,6 @@ async function showFeaturePopup(map: TargetingMap, feature: GeoJSON.Feature | nu
     console.error('Map dialog template failed to load');
     return;
   }
-  const url = (props.url as string | undefined) || '#';
   const renderedHtml = mapDialogTemplate({ title, excerpt, location: coordinates, url });
 
   if (isTouch()) {
@@ -135,8 +145,7 @@ async function resultFunction(map: TargetingMap, e: MapMouseEvent & { features?:
 
   const feature = e.features[0];
   selectFeature(map, feature);
-  const title = feature.properties.title;
-  const description = feature.properties.description;
+  const { title, description, url } = await popupFields(feature.properties);
   const excerpt = await marked.parse(description.trim());
   const coordinates: number[] = feature.geometry.coordinates.slice();
   const lngLat = e.lngLat;
@@ -150,7 +159,6 @@ async function resultFunction(map: TargetingMap, e: MapMouseEvent & { features?:
     console.error('Map dialog template failed to load');
     return;
   }
-  const url = feature.properties.url || '#';
   const renderedHtml = mapDialogTemplate({ title, excerpt, location: coordinates, url });
 
   if (touch) {

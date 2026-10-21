@@ -1,11 +1,14 @@
-import { bench } from "vitest";
+import { bench, vi } from "vitest";
 import Flatbush from "flatbush";
 import { FlatbushManager } from "../assets/fbwrapper";
+import { buildMarkers } from "../assets/markers";
 import { gzipSync } from "node:zlib";
 import { serialize, deserialize } from "flatgeobuf/lib/mjs/geojson.js";
 import { decodeFragment } from "../assets/pagefind-fragment";
 import { BBOX, fatFeatures, fragmentBytes, slimFeatures, syntheticPoints } from "./synthetic";
 
+vi.mock("../assets/ids", () => ({ refForHash: async (hash: string) => ({ id: null, slug: hash }) }));
+vi.mock("../assets/searchContext", () => ({ makeSearchQuery: async (url: string) => url }));
 globalThis.fetch = (() => Promise.reject(new Error("no network in bench"))) as typeof fetch;
 document.body.innerHTML = '<div id="filter-warning"></div>';
 
@@ -16,7 +19,7 @@ index.finish();
 
 const fb = new FlatbushManager();
 fb.index = index;
-fb.locs = points.map((p) => [p.hash, p.x, p.y]) as unknown as Array<[number, number]>;
+fb.locs = points.map((p) => [p.hash, p.regcode, "Church"]);
 
 type Bounds = [number, number, number, number];
 const city: Bounds = [-6.0, 54.5, -5.9, 54.6];
@@ -100,4 +103,19 @@ bench("card: slim fragment decode", async () => {
 
 bench("viewport markers: slim fragment decodes", async () => {
   await Promise.all(fragments.map(decodeFragment));
+});
+
+// ids.json is fetched once per page, so it is not part of the per-search cost; bench it from a warm cache.
+const markerResults = (spy: ReturnType<typeof vi.fn>) =>
+  inside.slice(0, MAX_MAP_POINTS).map((p) => ({ id: p.hash, data: spy }));
+const oldSpy = vi.fn(async () => ({ url: "/asset/", meta: { location: "[0,0]", slug: "s", title: "t", rawContent: "d" } }));
+const newSpy = vi.fn();
+await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(oldSpy), undefined, MAX_MAP_POINTS);
+await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(newSpy), fb, MAX_MAP_POINTS);
+console.table({
+  "fragment requests per search (300 results)": { old: oldSpy.mock.calls.length, new: newSpy.mock.calls.length },
+});
+
+bench("markers: 300 results from the index", async () => {
+  await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(newSpy), fb, MAX_MAP_POINTS);
 });

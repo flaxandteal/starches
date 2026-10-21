@@ -11,6 +11,7 @@ vi.mock('../manifest', () => ({ loadManifest: async () => null, outputUrl: (_m: 
 vi.mock('../managers', () => ({ resolveFlatbushManagerWith: () => {} }));
 
 const { FlatbushManager } = await import('../fbwrapper');
+const { default: Flatbush } = await import('flatbush');
 
 const geometry = { type: 'Point', coordinates: [0, 0] };
 
@@ -46,5 +47,32 @@ describe('getFiltered(true)', () => {
     expect(await result.data()).toEqual({ ...properties, excerpt: 'A chapel' });
     expect(loadFragment).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+function withIndex(locs: any[]) {
+  const index = new Flatbush(3);
+  index.add(1, 2, 1, 2);
+  index.add(3, 4, 3, 4);
+  index.add(5, 6, 5, 6);
+  index.finish();
+  const fb = new FlatbushManager();
+  fb.index = index;
+  fb.locs = locs;
+  return fb;
+}
+
+describe('pointOf', () => {
+  it('reads points from the loaded index', () => {
+    const fb = withIndex([['a', 7, 'Church'], ['b', 7, null], ['c', 8, 'Hall']]);
+    expect(fb.pointOf('a')).toEqual({ point: [1, 2], category: 'Church' });
+    expect(fb.pointOf('b')).toEqual({ point: [3, 4], category: null });
+    expect(fb.pointOf('c')).toEqual({ point: [5, 6], category: 'Hall' });
+    expect(fb.pointOf('nope')).toBeUndefined();
+  });
+
+  it('returns nothing for a two-column (old) flatbush.json', () => {
+    const fb = withIndex([['a', 7], ['b', 7], ['c', 8]]);
+    expect(fb.pointOf('a')).toBeUndefined();
   });
 });
