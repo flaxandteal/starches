@@ -59,6 +59,7 @@ describe('build', () => {
     expect(calls[0]).toContain('place-public.json');
     expect(calls[3]).toContain(`--site ${out}`);
     expect(existsSync(join(out, `${brand.slug}-components.js`))).toBe(true);
+    expect(existsSync(join(out, `${brand.slug}-templates.html`))).toBe(true);
   });
 
   it('stops and names the failing step', async () => {

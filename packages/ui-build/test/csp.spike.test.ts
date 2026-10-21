@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { build } from 'esbuild';
 import { chromium, firefox, webkit, type BrowserType } from 'playwright';
 import { brand } from '@starches/contracts';
 import { buildUi } from '../src/bundle.js';
@@ -10,7 +9,6 @@ import { outDir, siteFrom } from './fixtures/site.js';
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:";
 const card = `${brand.elementPrefix}-result-card`;
 const hours = `${brand.elementPrefix}-opening-hours`;
-const packageDir = new URL('..', import.meta.url).pathname;
 
 const files = new Map<string, { type: string; body: string }>();
 let server: Server;
@@ -22,38 +20,23 @@ function page(body: string, scripts: string[]): string {
 }
 
 beforeAll(async () => {
-  const overridden = await buildUi({ siteDir: siteFrom('overrides'), outDir: outDir() });
-  const plain = await buildUi({ siteDir: siteFrom(), outDir: outDir() });
+  const built = await buildUi({ siteDir: siteFrom('overrides'), outDir: outDir() });
   const read = (file: string) => readFileSync(file, 'utf8');
-  const href = await build({
-    stdin: {
-      contents: `import { registerOverride } from '@starches/components';
-registerOverride('result-card', { html: '<p data-field="title">HREF-MARKER</p>', href: '/href.css' });`,
-      resolveDir: packageDir,
-    },
-    bundle: true,
-    format: 'esm',
-    write: false,
-  });
   const create = `for (const tag of ['${card}', '${hours}']) {
-  if (!customElements.get(tag)) continue;
   const el = document.createElement(tag);
   el.data = { title: 'Hello' };
   document.body.append(el);
 }`;
   const js = 'text/javascript';
-  files.set('/overrides.js', { type: js, body: read(overridden.file) });
-  files.set('/plain.js', { type: js, body: read(plain.file) });
-  files.set('/href.js', { type: js, body: href.outputFiles[0].text });
+  files.set('/components.js', { type: js, body: read(built.file) });
   files.set('/create.js', { type: js, body: create });
-  files.set('/href.css', { type: 'text/css', body: 'p { color: rgb(4, 5, 6); }' });
   const html = 'text/html';
-  files.set('/override.html', { type: html, body: page('', ['/overrides.js', '/create.js']) });
-  files.set('/template.html', {
+  // The inline script inside a template must not run when the card clones the template.
+  const inert = `<template data-${brand.slug}="badge"><script>window.inlineRan = true;</script></template>`;
+  files.set('/templates.html', {
     type: html,
-    body: page(`<template data-${brand.slug}="result-card"><p data-field="title">TEMPLATE-MARKER</p></template>`, ['/plain.js', '/create.js']),
+    body: page(read(built.templates) + inert, ['/components.js', '/create.js']),
   });
-  files.set('/href.html', { type: html, body: page('', ['/href.js', '/create.js']) });
   files.set('/inline.html', { type: html, body: page('<script>window.inlineRan = true;</script>', []) });
 
   server = createServer((req, res) => {
@@ -78,7 +61,7 @@ const engines: [string, BrowserType][] = [
 ];
 
 describe.each(engines)('strict CSP in %s', (_name, type) => {
-  it('renders overrides by every mechanism with no policy violation', async (ctx) => {
+  it('renders page templates and their styles with no policy violation', async (ctx) => {
     let browser;
     try {
       browser = await type.launch();
@@ -107,25 +90,13 @@ describe.each(engines)('strict CSP in %s', (_name, type) => {
           return p ? { text: p.textContent, color: getComputedStyle(p).color } : null;
         }, tag);
 
-      const override = await open('/override.html');
-      await override.waitForFunction((t) => document.querySelector(t)?.shadowRoot?.querySelector('p'), card);
-      expect(await inCard(override, card)).toEqual({ text: 'Hello', color: 'rgb(1, 2, 3)' });
-      await override.waitForFunction((t) => document.querySelector(t)?.shadowRoot?.querySelector('p'), hours);
-      expect((await inCard(override, hours))?.text).toBe('Hello');
-      expect(await violations(override)).toEqual([]);
-
-      const template = await open('/template.html');
-      await template.waitForFunction((t) => document.querySelector(t)?.shadowRoot?.querySelector('p'), card);
-      expect((await inCard(template, card))?.text).toBe('Hello');
-      expect(await violations(template)).toEqual([]);
-
-      const linked = await open('/href.html');
-      await linked.waitForFunction((t) => {
-        const p = document.querySelector(t)?.shadowRoot?.querySelector('p');
-        return p && getComputedStyle(p).color === 'rgb(4, 5, 6)';
-      }, card);
-      expect((await inCard(linked, card))?.text).toBe('Hello');
-      expect(await violations(linked)).toEqual([]);
+      const tab = await open('/templates.html');
+      await tab.waitForFunction((t) => document.querySelector(t)?.shadowRoot?.querySelector('p'), card);
+      expect(await inCard(tab, card)).toEqual({ text: 'Hello', color: 'rgb(1, 2, 3)' });
+      await tab.waitForFunction((t) => document.querySelector(t)?.shadowRoot?.querySelector('p'), hours);
+      expect((await inCard(tab, hours))?.text).toBe('Hello');
+      expect(await tab.evaluate(() => 'inlineRan' in window)).toBe(false);
+      expect(await violations(tab)).toEqual([]);
 
       // Proves the policy is enforced: without this, an empty violation list could mean nothing was checked.
       const inline = await open('/inline.html');

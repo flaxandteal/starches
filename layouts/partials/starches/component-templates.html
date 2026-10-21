@@ -1,0 +1,23 @@
+{{- $slug := site.Data.brand.slug -}}
+{{- $dir := path.Join site.Data.brand.projectFolder "components" -}}
+{{- if os.FileExists $dir -}}
+{{- $names := slice -}}
+{{- range os.ReadDir $dir -}}
+{{- $ext := path.Ext .Name -}}
+{{- if or (eq $ext ".html") (eq $ext ".css") -}}
+{{- $names = $names | append (strings.TrimSuffix $ext .Name) -}}
+{{- end -}}
+{{- end -}}
+{{- range $i, $name := uniq $names -}}
+{{- $html := "" -}}
+{{- $css := "" -}}
+{{- $htmlFile := path.Join $dir (printf "%s.html" $name) -}}
+{{- $cssFile := path.Join $dir (printf "%s.css" $name) -}}
+{{- if os.FileExists $htmlFile -}}{{- $html = os.ReadFile $htmlFile -}}{{- end -}}
+{{- if os.FileExists $cssFile -}}{{- $css = printf "<style>%s</style>" (os.ReadFile $cssFile) -}}{{- end -}}
+{{- if or (in $html "</template>") (in $css "</template>") -}}{{- errorf "component %q contains </template>" $name -}}{{- end -}}
+{{- if $i }}
+{{ end -}}
+{{- printf "<template data-%s=%q>%s%s</template>" $slug $name $css $html | safeHTML -}}
+{{- end -}}
+{{- end -}}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findOverrides } from '../src/resolve-overrides.js';
+import { findOverrides, templatesHtml } from '../src/resolve-overrides.js';
 import { siteFrom } from './fixtures/site.js';
 
 describe('findOverrides', () => {
@@ -26,5 +26,9 @@ describe('findOverrides', () => {
 
   it('rejects a stray stylesheet with no component', () => {
     expect(() => findOverrides(siteFrom('stray-css'))).toThrow('orphan.css');
+  });
+
+  it('rejects a component containing </template>', () => {
+    expect(() => templatesHtml([{ name: 'x', html: '<p></template><script>', isNew: true }])).toThrow('</template>');
   });
 });

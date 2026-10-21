@@ -1,6 +1,6 @@
 # Customise a component
 
-Drop plain files into your site and the build bundles them. No other change is needed.
+Drop plain files into your site. The build (or the Hugo partial) puts them in the page as templates, and the components render them. No site JavaScript is built.
 
 ## Folder layout
 
@@ -9,7 +9,7 @@ Drop plain files into your site and the build bundles them. No other change is n
   <projectFolder>/
     components/
       result-card.html     replaces the card's markup
-      result-card.css      replaces the card's design
+      result-card.css      its styles, scoped to the card
       opening-hours.html   a new component (optional .css beside it)
 ```
 
@@ -17,7 +17,14 @@ Drop plain files into your site and the build bundles them. No other change is n
 
 ## Replace a component's markup and design
 
-Write the markup with the [binding attributes](reference-binding-attributes.md), and put the look in the `.css`. Either file can be given alone. The structure stylesheet (focus outline, screen-reader-only text, reduced motion) always applies and is never replaced.
+Write the markup with the [binding attributes](reference-binding-attributes.md), and put the look in the `.css`. Either file can be given alone: a `.css` with no `.html` restyles the default markup. The structure styles (focus outline, screen-reader-only text, reduced motion) always apply.
+
+The card's default markup also exposes `part="card"`, `part="title"`, `part="image"` and `part="excerpt"`, and reads the `--<cssPrefix>-card-gap` token, so a site stylesheet can adjust the default without replacing it:
+
+```css
+<elementPrefix>-result-card::part(title) { font-size: 1.25rem; }
+<elementPrefix>-result-card { --<cssPrefix>-card-gap: 1rem; }
+```
 
 ## Add a new presentational component
 
@@ -37,25 +44,21 @@ Only `result-card.html` is checked this way. The fields of a new component are n
 
 | What | Lookup order |
 |---|---|
-| Component markup | `components/<name>.html`, then default markup |
-| Component design | `components/<name>.css`, then default design |
-| New component | `components/<new-name>.html` (and `.css`) with no default, registered as `<elementPrefix>-<new-name>` |
+| Component markup | the page's `<template data-<slug>="<name>">`, then default markup |
+| Component design | the `<style>` in that template, added after the default design |
+| New component | a template whose name has no default defines `<elementPrefix>-<name>` on load |
 
-A page with no build step can still put `<template data-<slug>="<name>">` in its HTML. A file from the build wins over such a template.
+## How it gets into the page
 
-## How it is built
+Each component file becomes one `<template data-<slug>="<name>">` holding the `.css` in a leading `<style>` and then the `.html`. A file containing `</template>` is refused.
 
-`buildUi({siteDir, outDir})` from the ui-build package bundles the components and your files into one ES module, `<outDir>/<slug>-components.js`. Load it with `<script type="module" src>`. Overrides are strings inside the bundle, registered when it loads, and are never fetched. The fixture bundle is about 27 KB gzipped.
+- **Hugo sites** include the `<projectFolder>/component-templates.html` partial, which reads `<projectFolder>/components/` and emits the templates. No ui-build step is needed for this.
+- **Other sites** run `buildUi({siteDir, outDir})` from the ui-build package, which writes `<outDir>/<slug>-templates.html` to paste or include in the page.
 
-## Content Security Policy results
+The components script, `<outDir>/<slug>-components.js`, is the same for every site; load it with `<script type="module" src>`. A site's cost is its own files. The bundle is about 28 KB gzipped.
 
-The spike serves the bundle under the strictest policy we ship: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:`, with no `'unsafe-inline'` or `'unsafe-eval'`. For each browser it checks that the markup renders, that the stylesheet applies, and that no `securitypolicyviolation` event fires. A fourth check loads an inline script to prove the policy is enforced.
+## Content Security Policy
 
-| Mechanism | Chromium | Firefox | WebKit |
-|---|---|---|---|
-| Registered override markup (bundle) | pass | run in CI | run in CI |
-| Override stylesheet through `adoptedStyleSheets` | pass | run in CI | run in CI |
-| Stylesheet `href` through the `<link>` fallback | pass | run in CI | run in CI |
-| `<template data-<slug>>` in the page | pass | run in CI | run in CI |
+The card does not render the template's `<style>` element, which a strict `style-src` blocks. It reads the text into a constructable stylesheet and adopts it inside the card, which the policy allows. A script inside a template stays inert.
 
-Chromium was run locally. Firefox and WebKit are installed only in CI, where a missing browser fails the test instead of skipping it; update this table from the first CI run.
+The spike serves the page under `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:`, with no `'unsafe-inline'` or `'unsafe-eval'`. For each browser it checks that the markup renders, that the template's style applies, and that no `securitypolicyviolation` event fires. A second page loads an inline script to prove the policy is enforced. Chromium was run locally; Firefox and WebKit run in CI, where a missing browser fails the test instead of skipping it.

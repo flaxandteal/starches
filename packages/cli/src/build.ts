@@ -33,5 +33,8 @@ export async function build({ siteDir, out, includePrivate = false }: BuildOptio
   await step('index', () =>
     runBuilder(['index', '--definitions', prebuild, '--preindex', join(prebuild, 'preindex'), '--site', out, ...privateFlag]),
   );
-  await step('ui bundle', () => buildUi({ siteDir, outDir: out, manifest: join(out, brand.manifestFile) }).then(() => undefined));
+  await step('ui bundle', async () => {
+    const { templates } = await buildUi({ siteDir, outDir: out, manifest: join(out, brand.manifestFile) });
+    console.log(`component templates: ${templates}`);
+  });
 }

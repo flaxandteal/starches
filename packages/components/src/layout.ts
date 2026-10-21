@@ -1,0 +1,79 @@
+import { brand } from '@starches/contracts';
+import { LitElement } from 'lit';
+import { bind } from './bind.js';
+import { define } from './define.js';
+
+export interface PageTemplate {
+  content: DocumentFragment;
+  sheet?: CSSStyleSheet;
+}
+
+const cache = new WeakMap<HTMLTemplateElement, PageTemplate>();
+
+/** Finds the page's <template data-<slug>="name"> and splits its <style> into a constructable sheet, so a strict CSP allows it. */
+export function pageTemplate(name: string): PageTemplate | undefined {
+  const template = document.querySelector<HTMLTemplateElement>(`template[data-${brand.slug}="${CSS.escape(name)}"]`);
+  if (!template) return undefined;
+  let found = cache.get(template);
+  if (!found) {
+    const content = template.content.cloneNode(true) as DocumentFragment;
+    const styles = [...content.querySelectorAll('style')];
+    found = { content };
+    if (styles.length > 0) {
+      found.sheet = new CSSStyleSheet();
+      found.sheet.replaceSync(styles.map(style => style.textContent).join('\n'));
+    }
+    for (const style of styles) style.remove();
+    cache.set(template, found);
+  }
+  return found;
+}
+
+/** False for a template holding only a <style> (and whitespace), which restyles a component's default markup. */
+export function hasMarkup(template: PageTemplate): boolean {
+  return [...template.content.childNodes].some(node => node instanceof Element || node.textContent?.trim());
+}
+
+/** A fresh copy of the template's markup with data bound in. */
+export function renderLayout(template: PageTemplate, data: unknown): DocumentFragment {
+  const fragment = template.content.cloneNode(true) as DocumentFragment;
+  bind(fragment, data);
+  return fragment;
+}
+
+/** Adds the page template's sheet after the component's own static styles; call after super.connectedCallback(). */
+export function adoptLayoutSheet(el: LitElement, name: string): void {
+  const sheet = pageTemplate(name)?.sheet;
+  const root = el.renderRoot as ShadowRoot;
+  if (sheet && !root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+}
+
+/** Defines `<elementPrefix>-<name>` for each page template whose name has no component yet; it renders only that layout. */
+export function definePageComponents(): void {
+  if (typeof document === 'undefined') return;
+  for (const template of document.querySelectorAll<HTMLTemplateElement>(`template[data-${brand.slug}]`)) {
+    const name = template.getAttribute(`data-${brand.slug}`)!;
+    define(
+      name,
+      class extends LitElement {
+        static properties = { data: { attribute: false } };
+        declare data: Record<string, unknown>;
+
+        constructor() {
+          super();
+          this.data = {};
+        }
+
+        connectedCallback(): void {
+          super.connectedCallback();
+          adoptLayoutSheet(this, name);
+        }
+
+        render() {
+          const layout = pageTemplate(name);
+          return layout ? renderLayout(layout, this.data) : null;
+        }
+      },
+    );
+  }
+}

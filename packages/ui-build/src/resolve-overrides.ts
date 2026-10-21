@@ -2,7 +2,6 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { brand } from '@starches/contracts';
 import { defaultComponents } from '@starches/components';
-import type { Plugin } from 'esbuild';
 
 export interface FoundOverride {
   name: string;
@@ -13,7 +12,6 @@ export interface FoundOverride {
 }
 
 const VALID_NAME = /^[a-z][a-z0-9-]*$/;
-const MODULE_ID = `${brand.slug}:overrides`;
 
 /** Reads `<siteDir>/<projectFolder>/components/*.html|.css`; throws naming any file it cannot use. */
 export function findOverrides(siteDir: string): FoundOverride[] {
@@ -39,29 +37,17 @@ export function findOverrides(siteDir: string): FoundOverride[] {
   return [...byName.values()];
 }
 
-function overridesModule(overrides: FoundOverride[]): string {
-  const lines = ["import { registerOverride, definePlain } from '@starches/components';"];
-  for (const { name, html, css, isNew } of overrides) {
-    lines.push(`registerOverride(${JSON.stringify(name)}, ${JSON.stringify({ html, css })});`);
-    if (isNew) lines.push(`definePlain(${JSON.stringify(name)});`);
+/** One `<template data-<slug>="name">` per component, its stylesheet in a leading `<style>`; the Hugo partial emits the same text. */
+export function templatesHtml(overrides: FoundOverride[]): string {
+  const templates: string[] = [];
+  for (const { name, html = '', css } of overrides) {
+    if (html.includes('</template>') || (css ?? '').includes('</template>')) {
+      throw new Error(`component "${name}" contains </template>, which would end its page template early`);
+    }
+    const style = css === undefined ? '' : `<style>${css}</style>`;
+    templates.push(`<template data-${brand.slug}="${name}">${style}${html}</template>`);
   }
-  return lines.join('\n');
-}
-
-/** esbuild plugin that resolves `<slug>:overrides` to code registering each override. */
-export function overridesPlugin(overrides: FoundOverride[], resolveDir: string): Plugin {
-  return {
-    name: 'overrides',
-    setup(build) {
-      build.onResolve({ filter: /^[^/.][^/]*:overrides$/ }, (args) =>
-        args.path === MODULE_ID ? { path: MODULE_ID, namespace: 'overrides' } : undefined,
-      );
-      build.onLoad({ filter: /.*/, namespace: 'overrides' }, () => ({
-        contents: overridesModule(overrides),
-        resolveDir,
-      }));
-    },
-  };
+  return templates.join('\n');
 }
 
 const FIXED_CARD_FIELDS = ['title', 'url', 'excerpt', 'thumbnailUrl', 'thumbnailAltText', 'slug', 'location'];

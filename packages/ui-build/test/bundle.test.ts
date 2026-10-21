@@ -1,35 +1,60 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { brand } from '@starches/contracts';
 import { buildUi } from '../src/bundle.js';
 import { outDir, siteFrom } from './fixtures/site.js';
 
+const repoRoot = new URL('../../..', import.meta.url).pathname;
+const hasHugo = spawnSync('hugo', ['version']).status === 0;
+if (!hasHugo && process.env.CI) throw new Error('hugo is required in CI to compare the templates with the Hugo partial');
+
+const slug = brand.slug;
+
 describe('buildUi', () => {
-  it('bundles with no overrides', async () => {
-    const { file, overrides } = await buildUi({ siteDir: siteFrom(), outDir: outDir() });
+  it('bundles with no overrides and writes an empty templates file', async () => {
+    const { file, templates, overrides } = await buildUi({ siteDir: siteFrom(), outDir: outDir() });
     const code = readFileSync(file, 'utf8');
-    expect(file.endsWith(`${brand.slug}-components.js`)).toBe(true);
+    expect(file.endsWith(`${slug}-components.js`)).toBe(true);
     expect(overrides).toEqual([]);
     expect(code).toContain('result-card');
+    expect(readFileSync(templates, 'utf8').trim()).toBe('');
+  });
+
+  it('the components bundle is identical for different sites', async () => {
+    const plain = await buildUi({ siteDir: siteFrom(), outDir: outDir() });
+    const custom = await buildUi({ siteDir: siteFrom('overrides'), outDir: outDir() });
+    const code = readFileSync(custom.file, 'utf8');
+    expect(code).toBe(readFileSync(plain.file, 'utf8'));
     expect(code).not.toContain('OVERRIDE-CARD-MARKER');
+    console.log(`components bundle gzip: ${gzipSync(code).length} bytes`);
   });
 
-  it('the bundle registers the result-card override', async () => {
-    const { file } = await buildUi({ siteDir: siteFrom('overrides'), outDir: outDir() });
-    const code = readFileSync(file, 'utf8');
-    expect(code).toContain('OVERRIDE-CARD-MARKER');
-    expect(code).toContain('rgb(1, 2, 3)');
-    // Minifying renames registerOverride, so match the shape of its call: name, then {html, css}.
-    expect(code).toMatch(/\("result-card",\{html:`[^`]*OVERRIDE-CARD-MARKER[^`]*`,css:`[^`]*rgb\(1, 2, 3\)/);
-    console.log(`fixture bundle gzip: ${gzipSync(code).length} bytes`);
+  it('writes each component file as a page template', async () => {
+    const { templates } = await buildUi({ siteDir: siteFrom('overrides'), outDir: outDir() });
+    expect(templates.endsWith(`${slug}-templates.html`)).toBe(true);
+    expect(readFileSync(templates, 'utf8')).toBe(
+      `<template data-${slug}="opening-hours"><p data-field="title">NEW-COMPONENT-MARKER</p>\n</template>\n` +
+        `<template data-${slug}="result-card"><style>p { color: rgb(1, 2, 3); }\n</style><p data-field="title">OVERRIDE-CARD-MARKER</p>\n</template>\n`,
+    );
   });
 
-  it('the bundle defines a new component from plain HTML', async () => {
-    const { file, overrides } = await buildUi({ siteDir: siteFrom('overrides'), outDir: outDir() });
-    const code = readFileSync(file, 'utf8');
-    expect(overrides.find((o) => o.name === 'opening-hours')?.isNew).toBe(true);
-    expect(code).toContain('NEW-COMPONENT-MARKER');
-    expect(code).toMatch(/\("opening-hours"\)/);
+  it.skipIf(!hasHugo)('writes the same templates as the Hugo partial', async () => {
+    const siteDir = siteFrom('overrides');
+    const { templates } = await buildUi({ siteDir, outDir: outDir() });
+    const partial = `partials/${brand.projectFolder}/component-templates.html`;
+    mkdirSync(join(siteDir, 'data'), { recursive: true });
+    mkdirSync(join(siteDir, 'layouts/partials', brand.projectFolder), { recursive: true });
+    cpSync(join(repoRoot, 'data/brand.json'), join(siteDir, 'data/brand.json'));
+    cpSync(join(repoRoot, 'layouts', partial), join(siteDir, 'layouts', partial));
+    writeFileSync(join(siteDir, 'layouts/index.html'), `[{{ partial "${brand.projectFolder}/component-templates.html" . }}]`);
+    writeFileSync(join(siteDir, 'hugo.yaml'), 'baseURL: http://localhost/\ndisableKinds: [taxonomy, term, RSS, sitemap, robotsTXT, 404]\n');
+    execFileSync('hugo', ['--source', siteDir, '--destination', join(siteDir, 'public'), '--quiet']);
+    const page = readFileSync(join(siteDir, 'public/index.html'), 'utf8').trim();
+    expect(page.length).toBeGreaterThan(2);
+    expect(readFileSync(templates, 'utf8')).toBe(`${page.slice(1, -1)}\n`);
   });
 });
