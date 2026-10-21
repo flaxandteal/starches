@@ -73,6 +73,9 @@ const HUGO_CONFIGS = ['hugo.toml', 'hugo.yaml', 'hugo.json', 'config.toml', 'con
 const MOUNTED_FOLDERS = ['layouts', 'static', 'assets', 'i18n', 'data'];
 
 /** The Hugo mounts that take the packages from node_modules, as an alternative to the Hugo module. */
+// Must match the package mounts in the root hugo.toml (035): bundles import these by scope name.
+const BROWSER_PACKAGES = ['contracts', 'core'];
+
 export function mountsSnippet(): string {
   const mount = (source: string, target: string) => [`    - source: ${source}`, `      target: ${target}`];
   return [
@@ -82,6 +85,7 @@ export function mountsSnippet(): string {
     '  mounts:',
     ...MOUNTED_FOLDERS.flatMap((folder) => mount(folder, folder)),
     ...MOUNTED_FOLDERS.flatMap((folder) => mount(`node_modules/${brand.slug}/${folder}`, folder)),
+    ...BROWSER_PACKAGES.flatMap((name) => mount(`node_modules/${brand.slug}/packages/${name}/src`, `assets/${brand.npmScope}/${name}`)),
     ...mount('node_modules/alizarin/dist/alizarin_bg.wasm', 'static/wasm/alizarin_bg.wasm'),
     ...mount(brand.projectFolder, `assets/${brand.projectFolder}`),
   ].join('\n');
