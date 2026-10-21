@@ -51,13 +51,13 @@ export async function fgbFeatures(siteDir: string): Promise<Record<string, any[]
 /** flatbush.json entries with the Pagefind hash replaced by the record url, plus the item count of flatbush.bin. */
 export function flatbushIds(siteDir: string) {
   const fragments = pagefindFragments(siteDir);
-  const entries: [string, number][] = readJson(path.join(siteDir, "flatbush.json"));
+  const entries: [string, number, string | null][] = readJson(path.join(siteDir, "flatbush.json"));
   const index = Flatbush.from(new Uint8Array(fs.readFileSync(path.join(siteDir, "flatbush.bin"))).buffer);
   return {
     count: index.numItems,
     // The builder writes these in a different order from run to run.
     ids: entries
-      .map(([hash, regcode]) => [fragments.get(hash)?.url ?? `UNKNOWN ${hash}`, regcode] as [string, number])
+      .map(([hash, regcode, category]) => [fragments.get(hash)?.url ?? `UNKNOWN ${hash}`, regcode, category] as [string, number, string | null])
       .sort((a, b) => a[0].localeCompare(b[0])),
   };
 }

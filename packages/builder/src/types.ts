@@ -104,13 +104,15 @@ class IndexEntry {
   regcode: number
   id: string | null
   slug: string
+  category: string | null
 
-  constructor(loc: Array<number>, hash: string, regcode: number, id: string | null, slug: string) {
+  constructor(loc: Array<number>, hash: string, regcode: number, id: string | null, slug: string, category: string | null = null) {
     this.loc = loc;
     this.hash = hash;
     this.regcode = regcode;
     this.id = id;
     this.slug = slug;
+    this.category = category;
   }
 };
 

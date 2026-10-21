@@ -673,150 +673,187 @@ exports[`builder output over the fixtures (includePrivate: true) writes the flat
     [
       "/asset/?slug=ashby-bridge-f5f19b",
       0,
+      null,
     ],
     [
       "/asset/?slug=ashby-cairn-919fe8",
       0,
+      null,
     ],
     [
       "/asset/?slug=ashby-chapel-99c472",
       0,
+      null,
     ],
     [
       "/asset/?slug=ashby-mill-0543e0",
       0,
+      null,
     ],
     [
       "/asset/?slug=brindle-bridge-f7dff1",
       0,
+      null,
     ],
     [
       "/asset/?slug=brindle-cairn-173458",
       0,
+      null,
     ],
     [
       "/asset/?slug=brindle-mill-42d643",
       0,
+      null,
     ],
     [
       "/asset/?slug=corvin-bridge-751494",
       0,
+      null,
     ],
     [
       "/asset/?slug=corvin-cairn-d455be",
       0,
+      null,
     ],
     [
       "/asset/?slug=corvin-chapel-c6e33e",
       0,
+      null,
     ],
     [
       "/asset/?slug=corvin-mill-ce6b5a",
       0,
+      null,
     ],
     [
       "/asset/?slug=dunmere-bridge-2878ab",
       0,
+      null,
     ],
     [
       "/asset/?slug=dunmere-cairn-ab2fd2",
       0,
+      null,
     ],
     [
       "/asset/?slug=dunmere-chapel-84cd72",
       0,
+      null,
     ],
     [
       "/asset/?slug=dunmere-mill-6dc17b",
       0,
+      null,
     ],
     [
       "/asset/?slug=elder-bridge-0c4b5d",
       0,
+      null,
     ],
     [
       "/asset/?slug=elder-cairn-68c58f",
       0,
+      null,
     ],
     [
       "/asset/?slug=elder-chapel-27712e",
       0,
+      null,
     ],
     [
       "/asset/?slug=elder-mill-a89c97",
       0,
+      null,
     ],
     [
       "/asset/?slug=fenwick-bridge-6d4462",
       0,
+      null,
     ],
     [
       "/asset/?slug=fenwick-cairn-02a11a",
       0,
+      null,
     ],
     [
       "/asset/?slug=fenwick-chapel-fdf195",
       0,
+      null,
     ],
     [
       "/asset/?slug=fenwick-mill-1235a8",
       0,
+      null,
     ],
     [
       "/asset/?slug=gorse-bridge-13255c",
       0,
+      null,
     ],
     [
       "/asset/?slug=gorse-cairn-90b2cd",
       0,
+      null,
     ],
     [
       "/asset/?slug=gorse-chapel-a0b034",
       0,
+      null,
     ],
     [
       "/asset/?slug=gorse-mill-61c8a5",
       0,
+      null,
     ],
     [
       "/asset/?slug=harrow-bridge-55e873",
       0,
+      null,
     ],
     [
       "/asset/?slug=harrow-cairn-dbd4f2",
       0,
+      null,
     ],
     [
       "/asset/?slug=harrow-chapel-24f714",
       0,
+      null,
     ],
     [
       "/asset/?slug=harrow-mill-0cca4d",
       0,
+      null,
     ],
     [
       "/asset/?slug=quill-bridge-c2acf3",
       0,
+      null,
     ],
     [
       "/asset/?slug=quill-cairn-69fbcd",
       0,
+      null,
     ],
     [
       "/asset/?slug=quill-mill-86bec9",
       0,
+      null,
     ],
     [
       "/asset/?slug=tarn-bridge-57cbfd",
       0,
+      null,
     ],
     [
       "/asset/?slug=tarn-cairn-696ce9",
       0,
+      null,
     ],
     [
       "/asset/?slug=tarn-mill-ca5516",
       0,
+      null,
     ],
   ],
 }

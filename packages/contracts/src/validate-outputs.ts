@@ -87,7 +87,7 @@ function isJsonObjectOrArray(text: string): boolean {
 type IdsEntry = [string, string | null, string, number];
 
 /** The first flatbush.json.length entries of ids.json must be the flatbush items, in order; later entries are unlocated records. */
-function checkIdsAgainstFlatbush(file: string, ids: IdsEntry[], flatbush: [string, number][], report: Report) {
+function checkIdsAgainstFlatbush(file: string, ids: IdsEntry[], flatbush: [string, number, (string | null)?][], report: Report) {
   const flatbushHashes = new Set(flatbush.map(([hash]) => hash));
   for (let i = 0; i < flatbush.length; i++) {
     const hash = ids[i]?.[0];
@@ -271,7 +271,7 @@ export async function validateOutputs(dir: string): Promise<Report> {
     if (message) {
       report.errors.push({ file: idsPath, message });
     } else if (ids && flatbush) {
-      checkIdsAgainstFlatbush(idsPath, ids as IdsEntry[], flatbush as [string, number][], report);
+      checkIdsAgainstFlatbush(idsPath, ids as IdsEntry[], flatbush as [string, number, (string | null)?][], report);
     }
   }
 

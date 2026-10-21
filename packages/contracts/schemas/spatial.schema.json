@@ -6,12 +6,12 @@
   "$defs": {
     "flatbushIds": {
       "type": "array",
-      "description": "Row order matches flatbush.bin. The hash is valid within one build only.",
+      "description": "[hash, regcode, category] in flatbush.bin row order. Category is the record's first Category value, or null. A build of this version always writes the third column; two-column files from older builds stay valid. The hash is valid within one build only.",
       "items": {
         "type": "array",
-        "items": [{ "type": "string" }, { "type": "integer" }],
+        "items": [{ "type": "string" }, { "type": "integer" }, { "type": ["string", "null"] }],
         "minItems": 2,
-        "maxItems": 2
+        "maxItems": 3
       }
     },
     "idsFile": {

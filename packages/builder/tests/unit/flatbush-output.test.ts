@@ -29,4 +29,21 @@ describe("buildFlatbush", () => {
     expect(fs.readdirSync(`${outputDir}/fgb`)).toEqual(["global-assets.fgb"]);
     expect(fs.statSync(`${outputDir}/fgb/global-assets.fgb`).size).toBeGreaterThan(0);
   });
+
+  it("writes the category as the third flatbush.json column", async () => {
+    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "flatbush-out-"));
+    fs.mkdirSync(`${outputDir}/fgb`);
+    const feature = (coordinates: number[]) => ({
+      type: "Feature" as const,
+      properties: {},
+      geometry: { type: "Point" as const, coordinates },
+    });
+    await buildFlatbush([
+      [new IndexEntry([1, 2], "hash1", 1, "id1", "slug1", "Church"), feature([1, 2])],
+      [new IndexEntry([3, 4], "hash2", 2, "id2", "slug2"), feature([3, 4])],
+    ], outputDir);
+
+    const rows = JSON.parse(fs.readFileSync(`${outputDir}/flatbush.json`, "utf8"));
+    expect(rows).toEqual([["hash1", 1, "Church"], ["hash2", 2, null]]);
+  });
 });

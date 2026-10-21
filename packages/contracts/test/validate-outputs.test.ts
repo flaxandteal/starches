@@ -192,6 +192,16 @@ describe('validateOutputs', () => {
     expect(await errorFiles(dir)).toEqual(['flatbush.json']);
   });
 
+  it('accepts three-column flatbush.json rows with a string or null category', async () => {
+    const dir = build((d) => write(d, 'flatbush.json', JSON.stringify([['aaa', 1, 'Church'], ['bbb', 2, null]])));
+    expect(await errorFiles(dir)).toEqual([]);
+  });
+
+  it('errors on a numeric flatbush.json category', async () => {
+    const dir = build((d) => write(d, 'flatbush.json', JSON.stringify([['aaa', 1, 5], ['bbb', 2]])));
+    expect(await errorFiles(dir)).toEqual(['flatbush.json']);
+  });
+
   it('errors on an fgb/index.json key that is not a register', async () => {
     const dir = build((d) => write(d, 'fgb/index.json', JSON.stringify({ a: 1, zzz: 3 })));
     const { errors } = await validateOutputs(dir);

@@ -51,7 +51,7 @@ export async function buildFlatbush(locpairs: [IndexEntry, Feature][], outputDir
     );
     fs.writeFileSync(
         `${outputDir}/flatbush.json`,
-        JSON.stringify(locations.map((loc: IndexEntry) => [loc.hash, loc.regcode]))
+        JSON.stringify(locations.map((loc: IndexEntry) => [loc.hash, loc.regcode, loc.category]))
     );
     // fs.writeFileSync(
     //     `${PUBLIC_FOLDER}/flatbushByCounty.json`,

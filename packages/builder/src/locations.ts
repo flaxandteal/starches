@@ -103,7 +103,8 @@ export async function getLocations(index: pagefind.PagefindIndex, assetMetadata:
                           hash,
                           regcode,
                           asset.meta.resourceinstanceid ?? null,
-                          asset.meta.slug
+                          asset.meta.slug,
+                          category ?? null
                       ),
                       feature
                   ];
