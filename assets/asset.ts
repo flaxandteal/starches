@@ -16,6 +16,7 @@ import { debug, debugError } from './debug';
 import type { AssetRef } from './ids';
 import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templateForGraph } from './manifest';
 import { loadAndRenderRelations } from './relations';
+import { withMetadataFallback } from './asset-geometry';
 import { parseAssetUrlParams, setupSwapLink, isInitiallyCollapsed, usesCardRendering, relationsOptions } from './asset-config';
 import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig } from './managers';
 import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
@@ -89,11 +90,21 @@ function initializeAlizarinConfig(): void {
   viewModels.CUSTOM_DATATYPES.set("tm65centrepoint", "non-localized-string");
 }
 
+// Builder-written record metadata by resource id, kept from the fetch the client already makes.
+const recordMetadata = new Map<string, unknown>();
+
 // Alizarin initialization
 async function initializeAlizarin(): Promise<typeof graphManager> {
   await wasmReady;
 
   const archesClient = new client.ArchesClientRemoteStatic('', definitionsClient(await loadManifest()));
+
+  const fetchResource = archesClient.getResource.bind(archesClient);
+  archesClient.getResource = async (resourceId: string) => {
+    const resource = await fetchResource(resourceId);
+    recordMetadata.set(resource.resourceinstance.resourceinstanceid, resource.metadata);
+    return resource;
+  };
 
   graphManager.archesClient = archesClient;
   staticStore.archesClient = archesClient;
@@ -161,9 +172,8 @@ async function getAssetMetadata(asset: AlizarinModel<any>): Promise<AssetMetadat
         location = extractCentrePoint(geometry);
       }
     }
-  } else {
-    console.debug('[getAssetMetadata] No location_data: __has=', hasLocation);
   }
+  ({ geometry, location } = withMetadataFallback(hasLocation && !!await asset.location_data, { geometry, location }, recordMetadata.get(`${await asset.id}`)));
 
   return {
     resourceinstanceid: `${await asset.id}`,
