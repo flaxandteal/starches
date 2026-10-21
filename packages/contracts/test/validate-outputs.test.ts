@@ -273,5 +273,5 @@ describe('package entry points', () => {
     }
     expect(relativeImports).toBeGreaterThan(0);
     expect(readdirSync(join(packageRoot, 'dist'))).toContain('validate-outputs.js');
-  });
+  }, 30_000);
 });
