@@ -89,14 +89,14 @@ export function createSearch(deps: SearchDeps): Search {
       results.results = results.results?.filter((result: SearchResult) =>
         Object.entries(filters!).every(([name, values]) => {
           const have = result.filters?.[name];
-          return have && new Set(have).intersection(new Set(values)).size;
+          return have && values.some((value) => have.includes(value));
         }));
     }
     return results;
   }
 
   async function textSearch(term: string, settings: SearchSettings | undefined, changed: boolean): Promise<any> {
-    let results;
+    let results: any;
     if (!cached || lastTerm !== term || changed) {
       const trimmed = term.trim().replace(/^"+|"+$/g, '');
       const searchTerm = trimmed.length <= 2 ? `"${trimmed}"` : term;

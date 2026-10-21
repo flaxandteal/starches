@@ -12,7 +12,7 @@ const blocked = (response: Response) =>
 /** Retries a blocked or missing Pagefind file as its base64 `.txt` sidecar; returns `fetch` itself if already wrapped. */
 export function wrapFetchWithTextFallback(original: Fetch): Fetch {
   if ((original as any)[WRAPPED]) return original;
-  const wrapped = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+  const wrapped = async (input: Parameters<Fetch>[0], init?: RequestInit): Promise<Response> => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     const response = await original(input, init);
     if (!PAGEFIND_BINARY_RE.test(url) || !blocked(response)) return response;
