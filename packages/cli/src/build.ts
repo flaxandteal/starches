@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { brand } from '@starches/contracts';
 import { buildUi } from '@starches/ui-build';
 import { runBuilder } from './init.js';
@@ -11,7 +11,7 @@ const TEMPLATES = ['result-card-template.html', 'filter-list-template.html', 'as
 /** The root package's own `static/templates`, or undefined if the site has not installed it. */
 function packageTemplates(siteDir: string): string | undefined {
   try {
-    const manifest = createRequire(join(siteDir, 'package.json')).resolve(`${brand.slug}/package.json`);
+    const manifest = createRequire(join(resolve(siteDir), 'package.json')).resolve(`${brand.slug}/package.json`);
     return join(dirname(manifest), 'static', 'templates');
   } catch {
     return undefined;
