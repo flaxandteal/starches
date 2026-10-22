@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { brand } from '@starches/contracts';
+import { accessibilityStatement } from './accessibility-statement.js';
 import { scaffold, type ScaffoldGraph } from '@starches/templates';
 
 /** The builder's bin; the environment variable replaces it so tests can stub it (the real one loads a native module). */
@@ -134,6 +135,7 @@ function scaffoldHugo(siteDir: string, result: WriteResult): void {
   writeIfMissing(result, join(siteDir, 'layouts', '_default', 'home.html'), HOME);
   writeIfMissing(result, join(siteDir, 'content', '_index.md'), HOME_CONTENT);
   writeIfMissing(result, join(siteDir, 'content', 'asset.md'), ASSET_CONTENT);
+  writeIfMissing(result, join(siteDir, 'content', 'accessibility.md'), accessibilityStatement());
 }
 
 /** Adds an empty `components` list (meaning every default component) to a prebuild.json that has none. */

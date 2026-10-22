@@ -16,6 +16,7 @@ In a Hugo site (one with `hugo.toml`, `hugo.yaml`, `hugo.json` or `config.{toml,
 - `layouts/_default/home.html`: a search home page that renders the map partial.
 - `content/_index.md`: the home page content, with `includeSearch: true` and a neutral `center` and `zoom`.
 - `content/asset.md`: the asset page content, using the `asset` layout.
+- `content/accessibility.md`: an [accessibility statement](howto-publish-an-accessibility-statement.md) with placeholders for the site owner, set to `draft: true` so Hugo does not publish it until it is completed.
 
 Without a Hugo config it skips these and says so. It never writes or edits the Hugo config.
 

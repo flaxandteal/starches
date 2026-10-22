@@ -1,10 +1,12 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { brand } from '@starches/contracts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { STATEMENT_HEADINGS } from '../src/accessibility-statement.js';
 import { init, mountsSnippet } from '../src/init.js';
+import { spawnSync } from 'node:child_process';
 
 const STUB = `import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -45,7 +47,7 @@ afterEach(() => {
 
 const root = (site: string) => join(site, brand.projectFolder);
 
-const hugoFiles = ['layouts/_default/baseof.html', 'layouts/_default/home.html', 'content/_index.md', 'content/asset.md'];
+const hugoFiles = ['layouts/_default/baseof.html', 'layouts/_default/home.html', 'content/_index.md', 'content/asset.md', 'content/accessibility.md'];
 
 describe('init', () => {
   it('creates the project folder from the fixture graphs', () => {
@@ -64,12 +66,49 @@ describe('init', () => {
     const site = fixtureSite();
     writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
     const { created } = init(site);
-    expect(created).toHaveLength(11);
+    expect(created).toHaveLength(12);
     expect(readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8')).toContain(`partial "${brand.slug}/head.html"`);
     expect(readFileSync(join(site, 'layouts/_default/home.html'), 'utf8')).toContain(`partial "${brand.slug}/map.html"`);
     expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('includeSearch: true');
     expect(readFileSync(join(site, 'content/asset.md'), 'utf8')).toContain('layout: asset');
     expect(readFileSync(join(site, 'hugo.toml'), 'utf8')).toBe('title = "x"\n');
+  });
+
+  it('writes a draft accessibility statement with every required section, and never overwrites it', () => {
+    const site = fixtureSite();
+    writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
+    init(site);
+    const file = join(site, 'content/accessibility.md');
+    const text = readFileSync(file, 'utf8');
+    expect(text).toMatch(/^---\ntitle: Accessibility statement\ndraft: true\n---\n/);
+    expect(STATEMENT_HEADINGS).toHaveLength(9);
+    for (const heading of STATEMENT_HEADINGS) expect(text).toContain(`## ${heading}`);
+    expect(text).toContain('Equality and Human Rights Commission');
+    expect(text).toContain('Equality Commission for Northern Ireland');
+    expect(text).toContain('NOT YET ASSESSED');
+    expect(text).toContain(`built with ${brand.name}`);
+    writeFileSync(file, 'edited\n');
+    const { kept } = init(site);
+    expect(readFileSync(file, 'utf8')).toBe('edited\n');
+    expect(kept).toContain(file);
+  });
+
+  const hasHugo = spawnSync('hugo', ['version']).status === 0;
+  it.skipIf(!hasHugo)('hugo does not publish the statement while it is a draft', () => {
+    const site = fixtureSite();
+    writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
+    init(site);
+    // The written layouts need the theme's partials; keep only the statement and give it a plain layout.
+    for (const file of hugoFiles.filter((name) => name !== 'content/accessibility.md')) rmSync(join(site, file));
+    writeFileSync(join(site, 'layouts/_default/single.html'), '{{ .Title }}');
+    const build = (...extra: string[]) => {
+      const dest = join(tempDir(), 'public');
+      const out = spawnSync('hugo', ['--source', site, '--destination', dest, ...extra], { encoding: 'utf8' });
+      expect(out.status, out.stderr).toBe(0);
+      return dest;
+    };
+    expect(existsSync(join(build('--buildDrafts'), 'accessibility/index.html'))).toBe(true);
+    expect(existsSync(join(build(), 'accessibility/index.html'))).toBe(false);
   });
 
   it('skips the Hugo files without a Hugo config', () => {
