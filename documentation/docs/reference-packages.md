@@ -58,7 +58,7 @@ Web components for the search UI, and the plain-HTML binding they share. Their t
 - `bind(root, data)` fills plain HTML from data through `data-field`, `data-attr`, `data-each`, `data-if` and `data-markdown`. See [binding attributes](reference-binding-attributes.md).
 - A site customises a component with one `<template data-<slug>="<name>">` in the page: its markup (bound with `data-field`) and an optional `<style>`. The card renders that instead of its default. The style is read once into a constructable stylesheet and adopted inside the card, so it is scoped to the card and passes a strict `style-src`.
 - A template whose name has no component defines `<elementPrefix>-<name>` on load (`definePageComponents()`), rendering only that layout.
-- `ResultCard` is plain Lit (`static styles`, `static properties`, `render()`). Its default markup exposes `part="card"`, `title`, `image` and `excerpt` for `::part()`, and reads the `--<cssPrefix>-card-gap` token. `defaultComponents` lists the names that ship a default.
+- `ResultCard` is plain Lit (`static styles`, `static properties`, `render()`). Its default markup exposes `part="card"`, `title`, `image` and `excerpt` for `::part()`, and reads the `--<cssPrefix>-card-gap` token.
 
 The structure styles (focus-visible, screen-reader-only text, reduced motion) always apply, with or without a page template. The root `package.json` lists `packages/components/src/**` in `sideEffects`, so the bundle that imports the components only for their registration is not tree-shaken to nothing.
 
@@ -66,7 +66,8 @@ The structure styles (focus-visible, screen-reader-only text, reduced motion) al
 
 Build step that bundles the shipped components and turns a site's component files into page templates.
 
-- `buildUi({siteDir, outDir})` writes `<outDir>/<slug>-components.js` (the same for every site) and `<outDir>/<slug>-templates.html`, one `<template data-<slug>="<name>">` per `<siteDir>/<projectFolder>/components/*.html|.css`, with the `.css` in a leading `<style>`. It returns `{file, templates, overrides}`.
+- `buildUi({siteDir, outDir})` writes `<outDir>/<slug>-components.js` (the components the site lists, see below) and `<outDir>/<slug>-templates.html`, one `<template data-<slug>="<name>">` per `<siteDir>/<projectFolder>/components/*.html|.css`, with the `.css` in a leading `<style>`. It returns `{file, templates, overrides}`.
+- `buildUi({components})` bundles one entry per listed name (`result-card`, ...); an empty or missing list bundles every default component, and an unknown name fails the build and names the valid ones. The page-template support (`page-components.ts`, which defines an element for each site-written template) is bundled only when the site has a component of its own. The CLI reads the list from `components` in `prebuild/prebuild.json`.
 - A file containing `</template>` is refused. A `.css` with no `.html` and no default component of that name is an error.
 - `buildUi` gives esbuild an explicit alias to the components and contracts sources, found from the file's own location. It cannot use the root `tsconfig.json` `paths`: esbuild ignores them for files under a site's `node_modules`. The same code runs from source in tests and inside the bundled CLI.
 - The CSP spike (`test/csp.spike.test.ts`) loads the page under the strictest policy we ship in chromium, firefox and webkit. A missing browser skips its case unless `CI` is set.

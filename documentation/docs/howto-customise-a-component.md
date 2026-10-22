@@ -55,7 +55,7 @@ Each component file becomes one `<template data-<slug>="<name>">` holding the `.
 - **Hugo sites** include the `<projectFolder>/component-templates.html` partial, which reads `<projectFolder>/components/` and emits the templates. No ui-build step is needed for this.
 - **Other sites** run `buildUi({siteDir, outDir})` from the ui-build package, which writes `<outDir>/<slug>-templates.html` to paste or include in the page.
 
-The components script, `<outDir>/<slug>-components.js`, is the same for every site; load it with `<script type="module" src>`. A site's cost is its own files. The bundle is about 28 KB gzipped.
+The components script, `<outDir>/<slug>-components.js`, holds only the components you list; load it with `<script type="module" src>`. To ship only some of the default components, list them in `prebuild/prebuild.json`: `"components": ["result-card"]`. An empty list (what `init` writes) ships every default component, and an unknown name fails the build and lists the valid ones. A site's cost is its own files. The bundle is about 28 KB gzipped.
 
 ## Content Security Policy
 

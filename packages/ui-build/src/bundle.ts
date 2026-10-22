@@ -3,17 +3,19 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brand } from '@starches/contracts';
 import { build } from 'esbuild';
-import { checkCardFields, findOverrides, templatesHtml, type FoundOverride } from './resolve-overrides.js';
+import { checkCardFields, defaultComponents, findOverrides, templatesHtml, type FoundOverride } from './resolve-overrides.js';
 
 export interface BuildUiOptions {
   siteDir: string;
   outDir: string;
   /** The build manifest; when given, `result-card.html` is checked against its card schemas. */
   manifest?: string;
+  /** Default components to ship; empty or missing means all of them. */
+  components?: string[];
 }
 
 export interface BuildUiResult {
-  /** The components bundle, the same for every site. */
+  /** The components bundle: the listed components, plus page-template support when the site has components of its own. */
   file: string;
   /** The site's component files as page templates, to include in the page. */
   templates: string;
@@ -24,18 +26,25 @@ export interface BuildUiResult {
 const packagesDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** Bundles the components to `<outDir>/<slug>-components.js` and writes the site's component files as `<outDir>/<slug>-templates.html`. */
-export async function buildUi({ siteDir, outDir, manifest }: BuildUiOptions): Promise<BuildUiResult> {
+export async function buildUi({ siteDir, outDir, manifest, components = [] }: BuildUiOptions): Promise<BuildUiResult> {
   const overrides = findOverrides(siteDir);
   if (manifest) checkCardFields(siteDir, overrides, manifest);
+  const names = components.length > 0 ? components : defaultComponents;
+  for (const name of names) {
+    if (!defaultComponents.includes(name)) {
+      throw new Error(`Unknown component "${name}"; available: ${defaultComponents.join(', ')}`);
+    }
+  }
+  const imports = names.map((name) => join(packagesDir, 'components', 'src', `${name}.ts`));
+  if (overrides.some((o) => o.isNew)) imports.push(join(packagesDir, 'components', 'src', 'page-components.ts'));
   const file = join(outDir, `${brand.slug}-components.js`);
   await build({
     stdin: {
-      contents: `import '${brand.npmScope}/components';`,
+      contents: imports.map((path) => `import ${JSON.stringify(path)};`).join('\n'),
       resolveDir: packagesDir,
     },
     // An explicit alias, because esbuild ignores tsconfig `paths` for files under a site's `node_modules`.
     alias: {
-      [`${brand.npmScope}/components`]: join(packagesDir, 'components', 'src', 'index.ts'),
       [`${brand.npmScope}/contracts`]: join(packagesDir, 'contracts', 'src', 'index.ts'),
     },
     bundle: true,

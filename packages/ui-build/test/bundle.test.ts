@@ -13,6 +13,8 @@ const hasHugo = spawnSync('hugo', ['version']).status === 0;
 if (!hasHugo && process.env.CI) throw new Error('hugo is required in CI to compare the templates with the Hugo partial');
 
 const slug = brand.slug;
+// The selector `definePageComponents` uses to find every page template; `pageTemplate` looks one up by name, so its selector has a quoted value.
+const pageComponents = /template\[data-[^"\]]*\]/;
 
 describe('buildUi', () => {
   it('bundles with no overrides and writes an empty templates file', async () => {
@@ -24,13 +26,30 @@ describe('buildUi', () => {
     expect(readFileSync(templates, 'utf8').trim()).toBe('');
   });
 
-  it('the components bundle is identical for different sites', async () => {
+  it('a listed component and an empty list both define result-card, and page-components is left out', async () => {
+    const listed = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['result-card'] });
+    const all = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: [] });
+    const code = readFileSync(listed.file, 'utf8');
+    expect(code).toContain('"result-card"');
+    expect(readFileSync(all.file, 'utf8')).toBe(code);
+    expect(code).not.toMatch(pageComponents);
+    console.log(`components bundle: ${code.length} bytes, ${gzipSync(code).length} gzip`);
+  });
+
+  it('an unknown component name fails and names the available ones', async () => {
+    await expect(buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['no-such'] })).rejects.toThrow(
+      'Unknown component "no-such"; available: result-card',
+    );
+  });
+
+  it('page-template support is bundled only when the site has a component of its own', async () => {
+    const custom = await buildUi({ siteDir: siteFrom('new-component'), outDir: outDir() });
+    const override = await buildUi({ siteDir: siteFrom('overrides'), outDir: outDir() });
     const plain = await buildUi({ siteDir: siteFrom(), outDir: outDir() });
-    const custom = await buildUi({ siteDir: siteFrom('overrides'), outDir: outDir() });
-    const code = readFileSync(custom.file, 'utf8');
-    expect(code).toBe(readFileSync(plain.file, 'utf8'));
-    expect(code).not.toContain('OVERRIDE-CARD-MARKER');
-    console.log(`components bundle gzip: ${gzipSync(code).length} bytes`);
+    expect(readFileSync(custom.file, 'utf8')).toMatch(pageComponents);
+    expect(readFileSync(override.file, 'utf8')).toMatch(pageComponents);
+    expect(readFileSync(plain.file, 'utf8')).not.toMatch(pageComponents);
+    expect(readFileSync(custom.file, 'utf8')).not.toContain('NEW-COMPONENT-MARKER');
   });
 
   it('writes each component file as a page template', async () => {

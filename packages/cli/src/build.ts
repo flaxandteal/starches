@@ -50,7 +50,8 @@ export async function build({ siteDir, out, includePrivate = false }: BuildOptio
   const prebuild = join(siteDir, 'prebuild');
   const config = join(prebuild, 'prebuild.json');
   if (!existsSync(config)) throw new Error(`${config} not found; run "${brand.cliName} init" first`);
-  const sources: { resources: string; slugPrefix?: string }[] = JSON.parse(readFileSync(config, 'utf8')).sources ?? [];
+  const prebuildConfig = JSON.parse(readFileSync(config, 'utf8'));
+  const sources: { resources: string; slugPrefix?: string }[] = prebuildConfig.sources ?? [];
   const privateFlag = includePrivate ? ['--include-private'] : [];
 
   async function step(name: string, run: () => void | Promise<void>) {
@@ -72,7 +73,7 @@ export async function build({ siteDir, out, includePrivate = false }: BuildOptio
     runBuilder(['precompileTemplates', '--config', templatesConfig(siteDir), '--out-file', join(out, 'js', 'precompiled-templates.js')]),
   );
   await step('ui bundle', async () => {
-    const { templates } = await buildUi({ siteDir, outDir: out, manifest: join(out, brand.manifestFile) });
+    const { templates } = await buildUi({ siteDir, outDir: out, manifest: join(out, brand.manifestFile), components: prebuildConfig.components });
     console.log(`component templates: ${templates}`);
   });
 }

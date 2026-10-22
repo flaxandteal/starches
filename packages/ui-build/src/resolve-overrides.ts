@@ -1,7 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { brand } from '@starches/contracts';
-import { defaultComponents } from '@starches/components';
 
 export interface FoundOverride {
   name: string;
@@ -10,6 +9,9 @@ export interface FoundOverride {
   /** True when no default component has this name, so the override defines a new element. */
   isNew: boolean;
 }
+
+/** Components that ship a default, each in `packages/components/src/<name>.ts`. */
+export const defaultComponents = ['result-card'];
 
 const VALID_NAME = /^[a-z][a-z0-9-]*$/;
 

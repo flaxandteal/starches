@@ -56,7 +56,7 @@ export function siteGraphs(siteDir: string): SiteGraph[] {
 
 export type InitResult = WriteResult;
 
-const README = `Put component overrides here. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
+const README = `Put component overrides here. To ship only some of the default components, list them in prebuild/prebuild.json as "components": ["result-card"]; an empty list ships them all. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
 
 /** Copies the files under `from` that `to` does not have, leaving existing ones alone. */
 function copyMissing(from: string, to: string): void {
@@ -136,6 +136,14 @@ function scaffoldHugo(siteDir: string, result: WriteResult): void {
   writeIfMissing(result, join(siteDir, 'content', 'asset.md'), ASSET_CONTENT);
 }
 
+/** Adds an empty `components` list (meaning every default component) to a prebuild.json that has none. */
+function addComponentsList(file: string): void {
+  if (!existsSync(file)) return;
+  const config = JSON.parse(readFileSync(file, 'utf8'));
+  if (config.components !== undefined) return;
+  writeFileSync(file, `${JSON.stringify({ ...config, components: [] }, null, 4)}\n`);
+}
+
 /** Sets up `<projectFolder>/` in a site without overwriting anything, and says what it created and what it kept. */
 export function init(siteDir: string): InitResult {
   const result: InitResult = { created: [], kept: [] };
@@ -144,6 +152,7 @@ export function init(siteDir: string): InitResult {
     try {
       runBuilder(['init', '--dir', tmp]);
       copyMissing(join(tmp, 'prebuild'), join(siteDir, 'prebuild'));
+      addComponentsList(join(siteDir, 'prebuild', 'prebuild.json'));
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }

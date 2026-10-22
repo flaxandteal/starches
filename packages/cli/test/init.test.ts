@@ -131,7 +131,7 @@ describe('init', () => {
     writeFileSync(join(site, 'prebuild/graphs.json'), 'mine');
     init(site);
     expect(readFileSync(join(site, 'prebuild/graphs.json'), 'utf8')).toBe('mine');
-    expect(readFileSync(join(site, 'prebuild/prebuild.json'), 'utf8')).toBe('{"sources":[]}');
+    expect(JSON.parse(readFileSync(join(site, 'prebuild/prebuild.json'), 'utf8'))).toEqual({ sources: [], components: [] });
     expect(existsSync(join(site, 'static/templates'))).toBe(false);
   });
 });
