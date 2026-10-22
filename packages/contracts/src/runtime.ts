@@ -1,5 +1,3 @@
-import type { BasemapDefinition, OverlayDefinition } from './generated/types.js';
-
 export { brand } from './brand.js';
 import { brand } from './brand.js';
 
@@ -82,44 +80,4 @@ export interface CoreApi {
   get<T = unknown>(name: string): Promise<T>;
   on<N extends CoreEventName>(name: N, fn: (detail: CoreEventDetail[N]) => void): () => void;
   emit<N extends CoreEventName>(name: N, detail: CoreEventDetail[N]): void;
-}
-
-export interface SiteInstance extends CoreApi {
-  use(plugin: SitePlugin): void;
-  extend<K extends keyof ExtensionPoints>(point: K, value: ExtensionPoints[K]): void;
-  extensions<K extends keyof ExtensionPoints>(point: K): ExtensionPoints[K][];
-}
-
-export interface SitePlugin {
-  name: string;
-  version: string;
-  requires: { [k: string]: string };
-  configSchema: object;
-  setup(core: SiteInstance): void | Promise<void>;
-}
-
-export interface ExtensionPoints {
-  'basemap-loader': {
-    canLoad(config: BasemapDefinition): boolean;
-    load(
-      map: unknown,
-      basemapId: string,
-      config: BasemapDefinition,
-      insertBefore?: string,
-    ): Promise<{ basemapId: string; layerIds: string[]; sourceIds: string[] }>;
-  };
-  'overlay-type': {
-    type: string;
-    load(map: unknown, overlay: OverlayDefinition): Promise<{ layerId: string; sourceId: string }>;
-  };
-  'map-options': (options: Record<string, unknown>) => Record<string, unknown>;
-  'detail-action': { id: string; run(ctx: unknown): void | Promise<void> };
-  'map-control': {
-    id: string;
-    buttons(container: unknown): void;
-    attach(map: unknown, hooks: unknown): void;
-    clear(skipCallback?: boolean): void;
-  };
-  'image-gallery': { show(container: unknown, images: unknown[]): void };
-  'page-type': { model: string; element: string };
 }

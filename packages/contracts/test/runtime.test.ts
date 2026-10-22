@@ -6,7 +6,6 @@ import {
   CONTRACTS_VERSION,
   EVENT_NAMES,
   eventName,
-  type ExtensionPoints,
   type Features,
   type PagefindHash,
   type Records,
@@ -14,8 +13,6 @@ import {
   type ResourceId,
   type SpatialIndex,
   type CoreApi,
-  type SiteInstance,
-  type SitePlugin,
   type Sync,
   type TextSearch,
 } from '../src/runtime.js';
@@ -57,22 +54,9 @@ describe('runtime', () => {
     const relations: Relations = { related: async () => [id], query: async () => [id] };
     const sync: Sync = { pull: async () => {}, push: async () => {}, observations: async () => [] };
     const core: CoreApi = { provide() {}, get: async () => undefined as never, on: () => () => {}, emit() {} };
-    const instance: SiteInstance = { ...core, use() {}, extend() {}, extensions: () => [] };
-    const plugin: SitePlugin = { name: 'p', version: '1', requires: {}, configSchema: {}, setup() {} };
-    const points: ExtensionPoints = {
-      'basemap-loader': { canLoad: () => true, load: async () => ({ basemapId: 'b', layerIds: [], sourceIds: [] }) },
-      'overlay-type': { type: 't', load: async () => ({ layerId: 'l', sourceId: 's' }) },
-      'map-options': (o) => o,
-      'detail-action': { id: 'a', run() {} },
-      'map-control': { id: 'c', buttons() {}, attach() {}, clear() {} },
-      'image-gallery': { show() {} },
-      'page-type': { model: 'm', element: 'e' },
-    };
     expectTypeOf(textSearch.search).returns.resolves.toEqualTypeOf<PagefindHash[]>();
     expectTypeOf(spatial.pointOf).returns.toEqualTypeOf<[number, number] | undefined>();
     expectTypeOf(relations.related).returns.resolves.toEqualTypeOf<ResourceId[]>();
-    expectTypeOf(plugin.setup).parameter(0).toEqualTypeOf<SiteInstance>();
-    expectTypeOf(points['overlay-type'].type).toBeString();
-    expect([features, records, sync, instance, points]).toHaveLength(5);
+    expect([features, records, sync, core]).toHaveLength(4);
   });
 });

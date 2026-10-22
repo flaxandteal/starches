@@ -11,6 +11,7 @@ vi.mock('maplibre-gl', () => ({ Map: class {}, Marker: class {} }));
 
 import { resolveMapConfig, substituteApiKeys, registerBasemapLoader, getBasemapLoader, loadOverlay, type MapConfig } from '../map-config';
 import { getSiteInstance } from '../managers';
+import { mapRegistry } from '@starches/map';
 import { buildIconConfig } from '../map-icons';
 import { basemapPresets } from '../generated/basemap-presets.js';
 
@@ -150,7 +151,7 @@ describe('basemap loader registry', () => {
     const second = { canLoad: (c: any) => c.type === 'custom-a' || c.type === 'custom-b', load: vi.fn() };
     registerBasemapLoader(first as any);
     registerBasemapLoader(second as any);
-    const registered = getSiteInstance().extensions('basemap-loader');
+    const registered = mapRegistry(getSiteInstance()).extensions('basemap-loader');
     expect(registered).toContain(first);
     expect(registered).toContain(second);
     expect(getBasemapLoader({ type: 'custom-a' } as any)).toBe(first);
@@ -180,7 +181,7 @@ describe('loadOverlay', () => {
 
   it('uses a plugin handler registered for a new type', async () => {
     const load = vi.fn(async () => ({ layerId: 'l', sourceId: 's' }));
-    getSiteInstance().extend('overlay-type', { type: 'historic', load } as any);
+    mapRegistry(getSiteInstance()).extend('overlay-type', { type: 'historic', load } as any);
     const { map } = fakeMap();
     const overlay = { id: 'h', label: 'H', config: { type: 'historic' } } as any;
     expect(await loadOverlay(map, overlay)).toEqual({ layerId: 'l', sourceId: 's' });

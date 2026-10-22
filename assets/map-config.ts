@@ -1,5 +1,6 @@
 import { Map as MLMap } from 'maplibre-gl';
-import type { ExtensionPoints, SiteInstance } from '@starches/contracts/runtime';
+import { mapRegistry } from '@starches/map';
+import type { ExtensionPoints } from '@starches/map';
 import { debugWarn } from './debug';
 import { getSiteInstance } from './managers';
 import { basemapPresets, defaultBasemapPreset } from './generated/basemap-presets.js';
@@ -90,9 +91,8 @@ export interface IBasemapLoader {
 type BasemapLoaderPoint = ExtensionPoints['basemap-loader'];
 type OverlayTypePoint = ExtensionPoints['overlay-type'];
 
-// getSiteInstance is typed as the narrower CoreApi, but always returns a full instance.
-function instance(): SiteInstance {
-  return getSiteInstance() as SiteInstance;
+function instance() {
+  return mapRegistry(getSiteInstance());
 }
 
 export function registerBasemapLoader(loader: IBasemapLoader): void {

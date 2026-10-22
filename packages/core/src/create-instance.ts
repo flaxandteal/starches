@@ -1,5 +1,5 @@
-import { CONTRACTS_VERSION, eventName } from '@starches/contracts/runtime';
-import type { CoreEventName, CoreEventDetail, ExtensionPoints, SiteInstance, SitePlugin } from '@starches/contracts/runtime';
+import { eventName } from '@starches/contracts/runtime';
+import type { CoreApi, CoreEventName, CoreEventDetail } from '@starches/contracts/runtime';
 
 interface Slot {
   promise: Promise<unknown>;
@@ -7,11 +7,9 @@ interface Slot {
   provided: boolean;
 }
 
-/** One instance: a provider registry where the first `provide` per name wins, typed events on `target`, extension points and plugins. */
-export function createSiteInstance({ target = new EventTarget() }: { target?: EventTarget } = {}): SiteInstance {
+/** One instance: a provider registry where the first `provide` per name wins, typed events on `target`. */
+export function createSiteInstance({ target = new EventTarget() }: { target?: EventTarget } = {}): CoreApi {
   const slots = new Map<string, Slot>();
-  const extensionLists = new Map<string, unknown[]>();
-  const plugins = new Map<string, SitePlugin>();
 
   function slot(name: string): Slot {
     let found = slots.get(name);
@@ -24,7 +22,7 @@ export function createSiteInstance({ target = new EventTarget() }: { target?: Ev
     return found;
   }
 
-  const instance: SiteInstance = {
+  return {
     provide(name, value) {
       const entry = slot(name);
       if (entry.provided) return;
@@ -42,35 +40,5 @@ export function createSiteInstance({ target = new EventTarget() }: { target?: Ev
     emit(name, detail) {
       target.dispatchEvent(new CustomEvent(eventName(name), { detail }));
     },
-    extend(point, value) {
-      const list = extensionLists.get(point) ?? [];
-      list.push(value);
-      extensionLists.set(point, list);
-    },
-    extensions<K extends keyof ExtensionPoints>(point: K) {
-      return [...(extensionLists.get(point) ?? [])] as ExtensionPoints[K][];
-    },
-    use(plugin) {
-      const fail = (message: string) => instance.emit('error', new Error(`plugin ${plugin.name}: ${message}`));
-      const major = Number.parseInt(plugin.requires?.contracts ?? '', 10);
-      if (!Number.isNaN(major) && major !== CONTRACTS_VERSION) {
-        fail(`needs contracts ${plugin.requires.contracts}, this is ${CONTRACTS_VERSION}`);
-        return;
-      }
-      const existing = plugins.get(plugin.name);
-      if (existing) {
-        if (existing.version !== plugin.version) {
-          fail(`already registered at version ${existing.version}, not ${plugin.version}`);
-        }
-        return;
-      }
-      plugins.set(plugin.name, plugin);
-      try {
-        Promise.resolve(plugin.setup(instance)).catch((e) => fail(`setup failed: ${e}`));
-      } catch (e) {
-        fail(`setup failed: ${e}`);
-      }
-    },
   };
-  return instance;
 }

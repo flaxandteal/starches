@@ -31,13 +31,11 @@ Event names are prefixed with `{{ event_prefix }}`.
 
 ## Instance
 
-`CoreApi` has `provide`, `get`, `on` and `emit`. `SiteInstance` adds `use`, `extend` and `extensions`. Config is reached with `get('config')`; the instance has no synchronous config field.
-
-## Plugins
-
-A plugin is `{ name, version, requires, configSchema, setup(core) }`. `setup` receives the `SiteInstance`.
+The site instance (`CoreApi`) has `provide`, `get`, `on` and `emit`. Config is reached with `get('config')`; the instance has no synchronous config field.
 
 ## Extension points
+
+The map add-on owns these. `mapRegistry(instance)` from `@<scope>/map` returns the lists, shared through the site instance, with `extend(point, value)` and `extensions(point)`.
 
 | Point | Value |
 |---|---|

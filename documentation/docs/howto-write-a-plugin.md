@@ -1,24 +1,14 @@
-# Write a plugin
+# Add a basemap or overlay type
 
-A {{ product }} plugin adds a feature to a page without changing the core: a basemap type, an overlay type, a map control. It is an object with a `setup` function, passed to `use`. Inside `setup` it registers what it adds on an extension point.
-
-## The shape of a plugin
+A {{ product }} site can add a basemap type or an overlay type without changing the core. A site script registers a handler on the map add-on's registry, from `@<scope>/map`, before or after the map loads.
 
 ```ts
-import type { SitePlugin } from '@starches/contracts/runtime';
+import { mapRegistry } from '@<scope>/map';
 
-export const myPlugin: SitePlugin = {
-  name: 'my-plugin',
-  version: '1.0.0',
-  requires: { contracts: '1' },
-  configSchema: {},
-  setup(core) {
-    // register extensions here
-  },
-};
+mapRegistry(getSiteInstance()).extend('basemap-loader', arcgisLoader);
 ```
 
-`requires.contracts` is the major version of the contracts the plugin was written for. If it differs from the page's, `use` reports an `error` event and does not call `setup`.
+The registry is shared through the site instance, so the site script and the map bundle see the same lists whichever runs first.
 
 ## Add a basemap type
 
@@ -34,32 +24,10 @@ const arcgisLoader = {
     return { basemapId, layerIds: [...], sourceIds: [...] };
   },
 };
-
-export const arcgisPlugin: SitePlugin = {
-  name: 'arcgis',
-  version: '1.0.0',
-  requires: { contracts: '1' },
-  configSchema: {},
-  setup(core) {
-    core.extend('basemap-loader', arcgisLoader);
-  },
-};
 ```
 
-A basemap whose `type` is `arcgis-vector` in the site config now loads through this plugin.
+A basemap whose `type` is `arcgis-vector` in the site config now loads through this loader.
 
 ## Add an overlay type
 
 The `overlay-type` point takes `{ type, load(map, overlay) }`. An overlay whose type has no handler loads as a raster layer, so only register a type that needs something different.
-
-## Register the plugin
-
-Call `use` on the site instance before the map loads:
-
-```ts
-getSiteInstance().use(myPlugin);
-```
-
-Using the same plugin twice (two page bundles can both import it) is safe: a second `use` with the same name and version does nothing. A different version under the same name is reported as an `error` event. A `setup` that throws is reported the same way, and the page carries on.
-
-A plugin reads its own settings from `config.plugins[name]`. The page does not validate them.
