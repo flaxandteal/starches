@@ -32,6 +32,18 @@ It imports only the contracts package's runtime subpath (never its barrel).
 - The caller passes the loader's exports (client, stores, `wasmReady`) and the data paths, so core never imports Alizarin and the WASM loader stays swappable.
 - Alizarin is an optional peer dependency: a site without detail pages never installs it.
 
+## Map (`map`)
+
+The map logic the add-on carries, so core imports no flatbush, flatgeobuf or Turf. A search-only page bundle contains none of them (tested in `scripts/bundle-contents.test.mjs`).
+
+```ts
+import { loadSpatial, createViewport, clipToPolygon, filterByPolygon } from '@<scope>/map';
+```
+
+- `loadSpatial` and `createSpatial` read the Flatbush index and FlatGeobuf features; `nearest` uses Turf.
+- `createViewport` holds the area the search is limited to and emits `bounds`; `clipToPolygon` cuts a bbox to the selection polygon.
+- `filterByPolygon` keeps the results inside the selection polygon. The map bundle provides it on the site instance as `polygonFilter`, and `assets/search.ts` reads it when a search runs; `createSearch` takes it as the optional `filterPolygon`. Without it a polygon is ignored and a warning is logged.
+
 ## Relations provider (`ros-madair`)
 
 Optional relations provider: finds the resources linked to and from a resource, and lists a model's resources page by page, using the Ros Madair index. It runs on the v1 engine (`SparqlStore`); the engine is loaded with `import()` on first use and nothing in core imports this package.

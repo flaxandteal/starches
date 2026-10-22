@@ -35,7 +35,7 @@
   "documentation/docs/templates.md": 4,
   "documentation/mkdocs.yml": 2,
   "go.mod": 1,
-  "hugo.toml": 4,
+  "hugo.toml": 1,
   "hugo.toml.example": 1,
   "i18n/en.yaml": 26,
   "layouts/_default/asset-list.html": 1,

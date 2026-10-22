@@ -1,37 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createSearch, filterByPolygon } from '../src/search.js';
+import { createSearch } from '../src/search.js';
+import type { PolygonFilter } from '../src/search.js';
 
 const square = { type: 'Polygon', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] };
-const located = (id: string, loc: number[]) => ({ id, data: vi.fn(async () => ({ meta: { location: JSON.stringify(loc) } })) });
 const pointsOf = (points: Record<string, [number, number]>) => (h: string) => points[h];
-
-describe('filterByPolygon', () => {
-  it('reads points from the index without calling data(), dropping outside points and keeping order', async () => {
-    const rs = [located('a', [5, 5]), located('b', [50, 50]), located('c', [1, 1])];
-    const out = await filterByPolygon(rs, square, pointsOf({ a: [5, 5], b: [50, 50], c: [1, 1] }));
-    expect(out.map(r => r.id)).toEqual(['a', 'c']);
-    for (const r of rs) expect(r.data).not.toHaveBeenCalled();
-  });
-
-  it('falls back to data() for a hash the index lacks', async () => {
-    const miss = located('m', [2, 2]);
-    const far = located('n', [20, 20]);
-    const out = await filterByPolygon([miss, far], square, pointsOf({}));
-    expect(out).toEqual([miss]);
-    expect(miss.data).toHaveBeenCalledTimes(1);
-  });
-
-  it('drops a result whose data() throws or has no location', async () => {
-    const bad = { id: 'x', data: vi.fn(async () => { throw new Error('404'); }) };
-    const none = { id: 'y', data: vi.fn(async () => ({ meta: {} })) };
-    expect(await filterByPolygon([bad, none], square, pointsOf({}))).toEqual([]);
-    expect(bad.data).toHaveBeenCalled();
-  });
-});
 
 const config = { minSearchLength: 3, minSearchZoom: 10, maxMapPoints: 3 };
 
-function setup(over: { ids?: Set<string> | null | false; records?: any[] | null; points?: Record<string, [number, number]> } = {}) {
+function setup(over: { ids?: Set<string> | null | false; records?: any[] | null; points?: Record<string, [number, number]>; filterPolygon?: PolygonFilter } = {}) {
   const hits = (ids: string[]) => ({ results: ids.map(id => ({ id })), filters: { tags: { a: 1 } } });
   const text = { search: vi.fn(async (_term: string, _settings?: any) => hits(['a', 'b', 'c', 'd'])) };
   const state = { ids: over.ids ?? null, records: over.records ?? null };
@@ -42,6 +18,7 @@ function setup(over: { ids?: Set<string> | null | false; records?: any[] | null;
     viewport: { ids: () => state.ids, records: async (onHeader) => { onHeader?.({ featuresCount: 42 }); return state.records; } },
     toResult,
     pointOf: pointsOf(over.points ?? {}),
+    filterPolygon: over.filterPolygon,
     config,
     emit,
   });
@@ -124,19 +101,24 @@ describe('createSearch text path', () => {
     ]);
   });
 
-  it('filters by the polygon from the index', async () => {
-    const { search } = setup({ points: { a: [5, 5], b: [50, 50], c: [1, 1], d: [2, 2] } });
+  it('hands the results, polygon and index lookup to the polygon filter', async () => {
+    const filterPolygon = vi.fn(async (results: any[]) => results.filter(r => r.id !== 'b'));
+    const { search } = setup({ points: { a: [5, 5] }, filterPolygon });
     const out = await search.run('church', undefined, { ...zoomed, polygon: square });
     expect(out.results.map(r => r.id)).toEqual(['a', 'c', 'd']);
+    const [results, polygon, pointOf] = filterPolygon.mock.calls[0] as any[];
+    expect(results).toHaveLength(4);
+    expect(polygon).toBe(square);
+    expect(pointOf('a')).toEqual([5, 5]);
   });
 
-  it('falls back to data() for a result the index lacks', async () => {
-    const { search, text } = setup({ points: { a: [5, 5] } });
-    const d = located('d', [2, 2]);
-    text.search.mockResolvedValueOnce({ results: [{ id: 'a' }, d, located('e', [50, 50])] } as any);
+  it('warns and returns the results unfiltered when a polygon is set and no filter was given', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { search } = setup();
     const out = await search.run('church', undefined, { ...zoomed, polygon: square });
-    expect(out.results.map(r => r.id)).toEqual(['a', 'd']);
-    expect(d.data).toHaveBeenCalledTimes(1);
+    expect(out.results.map(r => r.id)).toEqual(['a', 'b', 'c']);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 });
 

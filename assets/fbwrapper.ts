@@ -1,7 +1,5 @@
-import { createSpatial, loadSpatial } from '@starches/core/spatial';
-import type { Spatial } from '@starches/core/spatial';
-import { createViewport } from '@starches/core';
-import type { Viewport } from '@starches/core';
+import { createSpatial, loadSpatial, createViewport } from '@starches/map';
+import type { Spatial, Viewport } from '@starches/map';
 import { getSiteInstance, resolveFlatbushManagerWith } from './managers';
 import { loadFragment } from './pagefind-fragment';
 import { loadManifest, outputUrl } from './manifest';

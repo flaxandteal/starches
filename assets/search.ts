@@ -1,5 +1,5 @@
 import { slugify, createSearch } from '@starches/core';
-import type { Search } from '@starches/core';
+import type { PolygonFilter, Search } from '@starches/core';
 import { getConfig } from './managers';
 import { getFilters, getTerm, updateSearchParams, getSelectionPolygon } from './searchContext';
 import { debug, debugWarn, debugError } from './debug';
@@ -221,6 +221,8 @@ class SearchManager {
         },
         toResult: (record) => record,
         pointOf: (hash) => this.fb?.pointOf(hash)?.point,
+        filterPolygon: async (results, polygon, pointOf) =>
+            (await getSiteInstance().get<PolygonFilter>('polygonFilter'))(results, polygon, pointOf),
         config,
         emit: (name, detail) => getSiteInstance().emit(name, detail),
     });

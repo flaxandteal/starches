@@ -40,3 +40,17 @@ describe("the relations engine package", () => {
     expect(inputs.filter(inPackage).length).toBeGreaterThan(0);
   }, 60000);
 });
+
+describe("the map libraries", () => {
+  it("the search bundle includes none of them", async () => {
+    const inputs = await inputsOf("search");
+    expect(inputs).toContain("assets/search.ts");
+    const mapLibraries = ["node_modules/flatbush", "node_modules/flatgeobuf", "node_modules/@turf"];
+    expect(inputs.filter((path) => mapLibraries.some((library) => path.includes(library)))).toEqual([]);
+  }, 60000);
+
+  it("the map bundle includes the polygon filter", async () => {
+    const inputs = await inputsOf("map");
+    expect(inputs.filter((path) => path.includes("node_modules/@turf")).length).toBeGreaterThan(0);
+  }, 60000);
+});

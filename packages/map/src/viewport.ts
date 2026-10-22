@@ -1,6 +1,7 @@
+import type { Viewport as SearchViewport } from '@starches/core';
 import type { Bbox, FeatureRecord, Spatial } from './spatial.js';
 
-export interface Viewport {
+export interface Viewport extends SearchViewport {
   readonly bounds: Bbox | null;
   /** The hashes in view: null for no limit, false for "off" until the next change, an empty set for nothing. */
   ids(): Set<string> | null | false;

@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "types": ["node", "geojson"], "noEmit": true },
-  "include": ["packages/components/src", "packages/ui-build/src", "packages/cli/src"]
+  "include": ["packages/components/src", "packages/map/src", "packages/ui-build/src", "packages/cli/src"]
 }

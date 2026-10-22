@@ -1,10 +1,10 @@
 {
   "asset": 1691305,
   "asset-list": 491964,
-  "map": 1280300,
+  "map": 1285420,
   "graph-detail": 538740,
   "csp-actions": 411,
   "pagefind-wasm-fallback": 708,
   "index": 4149,
-  "search": 89862
+  "search": 85026
 }

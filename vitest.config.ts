@@ -43,7 +43,7 @@ export default defineConfig({
         test: {
           name: 'packages',
           environment: 'node',
-          include: ['packages/{core,ros-madair,templates,ui-build,cli,contracts}/test/**/*.test.ts'],
+          include: ['packages/{core,map,ros-madair,templates,ui-build,cli,contracts}/test/**/*.test.ts'],
           testTimeout: 60000
         }
       },

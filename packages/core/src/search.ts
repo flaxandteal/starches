@@ -1,6 +1,4 @@
-import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import type { AssetRef } from '@starches/contracts/runtime';
-import type { Viewport } from './viewport.js';
 
 export interface SearchResult {
   id: string;
@@ -23,40 +21,31 @@ export interface SearchOutcome {
   [extra: string]: any;
 }
 
+/** What search needs from the map's viewport: the hashes in view and the feature records. */
+export interface Viewport {
+  ids(): Set<string> | null | false;
+  records(onHeader?: (header: { featuresCount: number }) => void): Promise<any[] | null>;
+}
+
+export type PolygonFilter = (
+  results: SearchResult[],
+  polygon: any,
+  pointOf: (hash: string) => [number, number] | undefined,
+) => Promise<SearchResult[]>;
+
 export interface SearchDeps {
   text: { search(term: string, settings?: SearchSettings): Promise<{ results: SearchResult[] }> };
-  viewport: Pick<Viewport, 'ids' | 'records'>;
+  viewport: Viewport;
   toResult(record: any): SearchResult;
   pointOf(hash: string): [number, number] | undefined;
+  /** Provided by the map add-on; without it a polygon is ignored. */
+  filterPolygon?: PolygonFilter;
   config: { minSearchLength: number; minSearchZoom: number; maxMapPoints: number };
   emit(name: 'results', detail: AssetRef[]): void;
 }
 
 export interface Search {
   run(term: string, settings: SearchSettings | undefined, options: { zoom?: number; polygon?: any }): Promise<SearchOutcome>;
-}
-
-/** Keeps the results whose point is inside the polygon; points come from the index, and only a result it cannot place calls data(). */
-export async function filterByPolygon(
-  results: SearchResult[],
-  polygon: any,
-  pointOf: (hash: string) => [number, number] | undefined,
-): Promise<SearchResult[]> {
-  const inside = await Promise.all(results.map(async (r) => {
-    try {
-      let coordinates = pointOf(r.id);
-      if (!coordinates) {
-        const data = await r.data!();
-        if (!data.meta?.location) return false;
-        const loc = JSON.parse(data.meta.location);
-        coordinates = [loc[0], loc[1]];
-      }
-      return booleanPointInPolygon({ type: 'Point', coordinates }, polygon);
-    } catch {
-      return false;
-    }
-  }));
-  return results.filter((_, i) => inside[i]);
 }
 
 function hasAny(filters: SearchFilters | undefined): boolean {
@@ -74,7 +63,7 @@ function filtersChanged(last: SearchFilters | undefined, next: SearchFilters | u
 
 /** Runs one search at a time: text or map-only, limited to the viewport and polygon, capped, then emits `results`. */
 export function createSearch(deps: SearchDeps): Search {
-  const { text, viewport, toResult, pointOf, config, emit } = deps;
+  const { text, viewport, toResult, pointOf, filterPolygon, config, emit } = deps;
   let lastTerm: string | undefined;
   let lastFilters: SearchFilters | undefined;
   let cached: any;
@@ -120,7 +109,10 @@ export function createSearch(deps: SearchDeps): Search {
       const changed = filtersChanged(lastFilters, settings?.filters);
       const results = shortTerm ? await mapOnly(settings?.filters) : await textSearch(term, settings, changed);
 
-      if (polygon && results.results) results.results = await filterByPolygon(results.results, polygon, pointOf);
+      if (polygon && results.results) {
+        if (filterPolygon) results.results = await filterPolygon(results.results, polygon, pointOf);
+        else console.warn('A selection polygon is set but the map add-on is not loaded; results are not filtered by it');
+      }
 
       lastTerm = term;
       lastFilters = settings?.filters && JSON.parse(JSON.stringify(settings.filters));

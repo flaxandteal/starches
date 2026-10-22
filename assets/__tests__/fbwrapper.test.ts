@@ -12,7 +12,7 @@ vi.mock('../managers', () => ({ resolveFlatbushManagerWith: () => {}, getSiteIns
 
 const { FlatbushManager } = await import('../fbwrapper');
 const { default: Flatbush } = await import('flatbush');
-const { createSpatial } = await import('@starches/core/spatial');
+const { createSpatial } = await import('@starches/map');
 
 const geometry = { type: 'Point', coordinates: [0, 0] };
 

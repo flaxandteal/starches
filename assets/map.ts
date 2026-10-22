@@ -4,7 +4,7 @@ import type { FeatureCollection } from 'geojson';
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson';
 import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
 import { isTouch } from './utils';
-import { clipToPolygon } from '@starches/core';
+import { clipToPolygon, filterByPolygon } from '@starches/map';
 import { getConfig } from './managers';
 import {
   MapConfig,
@@ -24,13 +24,16 @@ import { updateOptions } from './map-arcgis';
 import './map-arcgis';
 import { addMarkerImage } from './map-tools';
 import { ensureFlatbushLoaded, FlatbushManager } from './fbwrapper';
-import { getFlatbushManager, getMap, getSearchManager, resolvePrimaryMapWith, resolveMapManagerWith, IMapManager, ILayerManager } from './managers';
+import { getSiteInstance, getFlatbushManager, getMap, getSearchManager, resolvePrimaryMapWith, resolveMapManagerWith, IMapManager, ILayerManager } from './managers';
 import { loadTemplate } from './handlebar-utils';
 import { debug, debugWarn } from './debug';
 import { loadManifest, outputUrl } from './manifest';
 import { buildIconConfig, preloadCategoryIcons, preloadSelectedCategoryIcons, IconConfig, buildCategoryIconExpression, buildSelectedCategoryIconExpression } from './map-icons';
 import { marked } from 'marked';
 import { loadFragment } from './pagefind-fragment';
+
+// Search reads this when it runs, so a page without the map bundle never loads the polygon filter.
+getSiteInstance().provide('polygonFilter', filterByPolygon);
 
 // Read map layer styles from CSS custom properties (defined in map.css)
 const _rootStyle = getComputedStyle(document.documentElement);

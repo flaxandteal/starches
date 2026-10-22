@@ -15,9 +15,9 @@ Task numbers (`030`, `119`, ...) refer to `.claude/tasks/<id>-*.md`. Each has th
 | Area | Old location | New location | Kind | Tasks |
 |---|---|---|---|---|
 | Search URL params, prev/next, search context | `assets/searchContext.ts` | `packages/core/src/url-params.ts`, `navigation.ts`, `search-context.ts`; shim left in `assets/searchContext.ts` | moved + fixed | 030, 032, 037, 038, 089, 090 |
-| Search decision (gates, cache, viewport join, polygon, cap) | `assets/search.ts` | `packages/core/src/search.ts`; shim in `assets/search.ts` | moved + fixed | 036, 043, 088 |
+| Search decision (gates, cache, viewport join, polygon, cap) | `assets/search.ts` | `packages/core/src/search.ts`; shim in `assets/search.ts`. The polygon filter moved to `packages/map/src/polygon-filter.ts` | moved + fixed | 036, 043, 088, 133 |
 | Site-wide promises ("managers") | `assets/managers.ts` | `packages/core/src/create-instance.ts`; shim in `assets/managers.ts` | moved + new | 040, 050 |
-| Spatial index and map viewport | `assets/fbwrapper.ts`, `assets/map.ts` | `packages/core/src/spatial.ts`, `viewport.ts`; facade in `assets/fbwrapper.ts` | moved + fixed | 041, 042 |
+| Spatial index and map viewport | `assets/fbwrapper.ts`, `assets/map.ts` | `packages/map/src/spatial.ts`, `viewport.ts`; facade in `assets/fbwrapper.ts` | moved + fixed | 041, 042, 133 |
 | Pagefind access | `assets/pagefind.ts`, `assets/search.ts` | `packages/core/src/pagefind.ts`; `assets/pagefind-fragment.ts` | moved + fixed | 016, 044 |
 | Loading a record through Alizarin | `assets/asset.ts` | `packages/core/src/alizarin.ts` | moved | 045, 046, 085 |
 | `slugify` | Alizarin, via `assets/alizarin-loader.ts` | `packages/core/src/slugify.ts` | moved | 035, 036 |
@@ -186,6 +186,7 @@ New feature files: `ids.ts` (019), `manifest.ts` (014), `page-plans.ts` (056), `
 |---|---|---|---|---|
 | `packages/contracts` | Nothing directly. Absorbs the config defaults and key map from `assets/config.ts` | One place the builder and the browser agree on: output schemas and a validator, the config schema and normaliser, the brand, basemap presets, and the runtime and builder interfaces | builder, cli, core, components, ui-build, Rós Madair, `assets/` | 002, 003, 012, 013, 033, 060, 118 |
 | `packages/core` | Logic from `assets/searchContext.ts`, `search.ts`, `managers.ts`, `fbwrapper.ts`, `pagefind.ts`, `asset.ts` | Headless (no DOM) and tested in Node; shared by every bundle | `assets/` (10 files), bench | 034-050, 088-090 |
+| `packages/map` | Spatial index, viewport and polygon filter from `packages/core` | Keeps flatbush, flatgeobuf and Turf out of the search bundle (tested) | `assets/fbwrapper.ts`, `map.ts`, `search.ts`, bench | 133 |
 | `packages/ros-madair` | `assets/relations.ts` data half | Keeps the relations engine out of the map and search bundles (tested) | `asset.ts`, `graph-detail.ts` | 047, 048 |
 | `packages/templates` | Nothing yet. Handlebars stays in use; a converter exists | The Markdown page-template format (ADR 0008): parser, planner, scaffold, converter, renderer | builder (page plans, search definitions), cli | 023-026 |
 | `packages/components` | Nothing yet on any page | Lit web components and the plain-HTML binding; only the result card so far | ui-build | 022, 077 |
@@ -246,7 +247,7 @@ These are the removal candidates for the tidy pass. "Q" numbers are core-justifi
 
 | Code | Where | Status | Ref |
 |---|---|---|---|
-| `bounds` and `results` events | `core/src/viewport.ts`, `search.ts`, `create-instance.ts` | Nothing subscribes | Q2, Q3 |
+| `bounds` and `results` events | `map/src/viewport.ts`, `core/src/search.ts`, `create-instance.ts` | Nothing subscribes | Q2, Q3 |
 | `use(plugin)` version check | `core/src/create-instance.ts` | No plugin exists yet; `"^1"` skips the check | Q4 |
 | `extend` / `extensions` | `core/src/create-instance.ts` | One user (`map-config.ts`) | Q5 |
 | `pagefindTextSearch` | `core/src/pagefind.ts` | No caller; shape differs from the contract | Q6 |
@@ -261,7 +262,7 @@ These are the removal candidates for the tidy pass. "Q" numbers are core-justifi
 | `ids.json` and `assets/ids.ts` | builder `ids.ts`, `assets/ids.ts` | In use, but the direction (2026-10-21) is to retire them | 019, 030 |
 | Slim FGB option | builder `locations.ts` | Off by default (P9) | 016 |
 
-Not new code, but with a removal point to set: legacy slug-string reading in `search-context.ts` (Q8, "for one release") and the FGB-only fallback in `spatial.ts` (Q10).
+Not new code, but with a removal point to set: legacy slug-string reading in `search-context.ts` (Q8, "for one release") and the FGB-only fallback in `packages/map/src/spatial.ts` (Q10).
 
 ## 7. Round 2
 

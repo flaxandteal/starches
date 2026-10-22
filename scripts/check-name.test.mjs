@@ -27,6 +27,7 @@ describe("countOccurrences", () => {
       "assets/a.ts": 'const a = "starches"; // Starches\n',
       "assets/b.ts": "import { x } from '@starches/contracts';\n",
       "package.json": '{ "name": "@starches/foo", "dependencies": { "@starches/bar": "1" } }\n',
+      "hugo.toml": 'target = "assets/@starches/map"\n',
       "package-lock.json": '"starches"\n',
       "LICENSE": "starches\n",
       ".claude/note.md": "starches\n",
