@@ -1,8 +1,9 @@
 {
-  "asset": 1690716,
+  "asset": 1687631,
   "asset-list": 491383,
   "map": 1285102,
-  "graph-detail": 538740,
+  "graph-detail": 537351,
+  "relations-entry": 8287,
   "csp-actions": 411,
   "pagefind-wasm-fallback": 708,
   "index": 4149,

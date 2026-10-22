@@ -46,7 +46,7 @@ import { loadSpatial, createViewport, clipToPolygon, filterByPolygon } from '@<s
 
 ## Relations provider (`ros-madair`)
 
-Optional relations provider: finds the resources linked to and from a resource, and lists a model's resources page by page, using the Ros Madair index. It runs on the v1 engine (`SparqlStore`); the engine is loaded with `import()` on first use and nothing in core imports this package.
+Optional relations provider: finds the resources linked to and from a resource, and lists a model's resources page by page, using the Ros Madair index. It runs on the v1 engine (`SparqlStore`); the engine is loaded with `import()` on first use and nothing in core imports this package. Only the `relations-entry` bundle imports it: the page templates include that bundle when `ros_madair` is set in the site params, and it provides the provider as `relations` on the site instance. The asset and graph-detail pages read `relations` from the instance only when their config enables relations, so with `ros_madair` unset nothing of this package is downloaded.
 
 ```ts
 import { createRelations } from '@<scope>/ros-madair';

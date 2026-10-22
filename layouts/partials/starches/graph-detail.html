@@ -11,6 +11,8 @@
 <script>window.STARCHES_IS_PRODUCTION = {{ hugo.IsProduction }};</script>
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 
+{{ with site.Params.ros_madair }}{{ partial (printf "%s/relations.html" site.Data.brand.slug) $ }}{{ end }}
+
 {{ $js := resources.Get "graph-detail.ts" -}}
 {{ $sourceMap := cond hugo.IsProduction "" "inline" }}
 {{ $params := (dict "ros_madair" site.Params.ros_madair) }}

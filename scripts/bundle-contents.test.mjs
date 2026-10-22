@@ -29,14 +29,14 @@ describe("Node-only output validation", () => {
 describe("the relations engine package", () => {
   const inPackage = (path) => path.includes("packages/ros-madair");
 
-  it.each(["search", "map"])("%s bundle does not include it", async (entry) => {
+  it.each(["search", "map", "asset", "graph-detail"])("%s bundle does not include it", async (entry) => {
     const inputs = await inputsOf(entry);
     expect(inputs).toContain(`assets/${entry}.ts`);
     expect(inputs.filter(inPackage)).toEqual([]);
   }, 60000);
 
-  it("asset bundle includes it", async () => {
-    const inputs = await inputsOf("asset");
+  it("the relations bundle includes it", async () => {
+    const inputs = await inputsOf("relations-entry");
     expect(inputs.filter(inPackage).length).toBeGreaterThan(0);
   }, 60000);
 });

@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readBrand } from "./name-patterns.mjs";
 
-const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "csp-actions", "pagefind-wasm-fallback", "index", "search"];
+const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "relations-entry", "csp-actions", "pagefind-wasm-fallback", "index", "search"];
 const SITE_PROVIDED = ["html-to-pdfmake", "@mapbox/mapbox-gl-draw", "swiper", "swiper/*", "@esri/maplibre-arcgis"];
 
 const dir = mkdtempSync(join(tmpdir(), "verify-"));

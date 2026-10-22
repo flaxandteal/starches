@@ -24,8 +24,8 @@ import { debug, debugError } from './debug';
 import { definitionsClient, loadManifest } from './manifest';
 import { buildCardTree } from './card-renderer';
 import { readConfigBlock } from './config-block';
+import { getSiteInstance } from './managers';
 import { normaliseConfig } from './generated/config-runtime.js';
-import { createRelations } from '@starches/ros-madair';
 import type { RosMadairRelations, ModelResource, ModelResourceSearch } from '@starches/ros-madair';
 // Registers the <graph-treegrid> W3C-APG accessible treegrid web component.
 import './graph-treegrid.js';
@@ -513,7 +513,7 @@ function setupResourceSearch(): void {
 
 async function initializeGraphPage(): Promise<void> {
   const relationsConfig = normaliseConfig(readConfigBlock() ?? {}).config.relations;
-  relationsProvider = relationsConfig ? createRelations(relationsConfig) : null;
+  relationsProvider = relationsConfig ? await getSiteInstance().get<RosMadairRelations>('relations') : null;
   const gm: GraphManager = await initializeAlizarin();
   const graphId: string | null = getGraphIdFromUrl();
 

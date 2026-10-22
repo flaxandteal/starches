@@ -17,9 +17,9 @@ import { debug, debugError } from './debug';
 import type { AssetRef } from './ids';
 import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templateForGraph } from './manifest';
 import { loadAndRenderRelations } from './relations';
-import { createRelations } from '@starches/ros-madair';
+import type { RosMadairRelations, DiscoveredMeta } from '@starches/ros-madair';
 import { parseAssetUrlParams, setupSwapLink, isInitiallyCollapsed, usesCardRendering, relationsOptions } from './asset-config';
-import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig } from './managers';
+import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig, getSiteInstance } from './managers';
 import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
 import { initSwiper, ImageInput, ImageSet } from 'swiper';
 import { markdownToPdf, PdfImage } from 'pdf-make';
@@ -1432,22 +1432,20 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
     } : undefined;
 
-    const provider = createRelations({
-      ...relations,
-      onMetaDiscovered: (resources) => {
-        for (const r of resources) {
-          try {
-            const summary = new staticTypes.StaticResourceSummary({
-              resourceinstanceid: r.id,
-              graph_id: r.graphId,
-              name: r.name,
-              descriptors: { name: r.name, slug: r.slug },
-            });
-            staticStore.registry.insert(summary);
-          } catch { /* skip if summary creation fails */ }
-        }
-      },
+    getSiteInstance().provide('relationsMetaSink', (resources: DiscoveredMeta[]) => {
+      for (const r of resources) {
+        try {
+          const summary = new staticTypes.StaticResourceSummary({
+            resourceinstanceid: r.id,
+            graph_id: r.graphId,
+            name: r.name,
+            descriptors: { name: r.name, slug: r.slug },
+          });
+          staticStore.registry.insert(summary);
+        } catch { /* skip if summary creation fails */ }
+      }
     });
+    const provider = await getSiteInstance().get<RosMadairRelations>('relations');
     loadAndRenderRelations(asset.meta.resourceinstanceid, provider, publicView, resolveModelName);
   }
 

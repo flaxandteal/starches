@@ -7,6 +7,8 @@
 {{ partial "starches/csp-actions.html" . }}
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 
+{{ with site.Params.ros_madair }}{{ partial (printf "%s/relations.html" site.Data.brand.slug) $ }}{{ end }}
+
 {{ $baseAssets := (slice "asset.ts") }}
 {{ range $baseAssets }}
 {{- $js := resources.Get . -}}
