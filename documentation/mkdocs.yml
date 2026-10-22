@@ -38,7 +38,7 @@ nav:
       - Customise a component: howto-customise-a-component.md
       - Write a page template: howto-write-a-page-template.md
       - Define how a model is searched: howto-define-search.md
-      - Write a plugin: howto-write-a-plugin.md
+      - Add a basemap or overlay type: howto-add-a-basemap-or-overlay.md
       - Deployment: deployment.md
       - Development: development.md
   - Reference:
