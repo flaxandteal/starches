@@ -2,7 +2,6 @@ import type { BuildContext, PrebuildConfig, SourceRecord, IndexEntry as IndexEnt
 
 interface PrebuildSource {
   resources: string
-  public: boolean
   slugPrefix: string
   searchFor?: string[]
   [key: string]: any

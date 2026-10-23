@@ -24,7 +24,6 @@
   "sources": [
     {
       "resources": "prebuild/business_data/place-public.json",
-      "public": true,
       "slugPrefix": "PL_",
       "searchFor": [
         "1878a189-d21a-5c1a-8eb1-e609b97abe70"
@@ -32,7 +31,6 @@
     },
     {
       "resources": "prebuild/business_data/place-private.json",
-      "public": false,
       "slugPrefix": "PX_",
       "searchFor": [
         "1878a189-d21a-5c1a-8eb1-e609b97abe70"
@@ -40,7 +38,6 @@
     },
     {
       "resources": "prebuild/business_data/person.json",
-      "public": true,
       "slugPrefix": "PE_",
       "searchFor": [
         "91e13029-1637-5fbb-ac8a-2dd0c6502cc7"

@@ -12,9 +12,8 @@
 {{ $baseAssets := (slice "map.ts" "search.ts") }}
 {{ range $baseAssets }}
 {{- $js := resources.Get . -}}
-{{ $params := (dict "search_config" $.Params.search_config "map_config" $.Params.map_config "map_api_keys" ($.Site.Params.map_api_keys | default dict) "map_icons" $.Site.Params.map_icons "is_production" hugo.IsProduction ) }}
 {{ $sourceMap := cond hugo.IsProduction "" "inline" }}
-{{ $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2022" "params" $params }}
+{{ $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2022" }}
 {{ $js = $js | js.Build $opts }}
 {{ if hugo.IsProduction }}
   {{ $js = $js | fingerprint }}

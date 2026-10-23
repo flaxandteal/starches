@@ -74,3 +74,4 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
       "indexes": { "map": { "join": "pagefind", "category": "Category" } }
     }
     ```
+11. **Delete the config keys nothing reads** (task 148). From site config: `plugins`, `timeToShowLoadingMs`, `configVersion`, `map.center`, `map.zoom` and `map.mobileZoom` (a removed key now shows as an unknown key; the map's start position still comes from the page front matter `center`, `zoom` and `mobileZoom`). From `prebuild/prebuild.json`: `sources[].public` (use `--include-private`). Quartz sets `timeToShowLoadingMs: 50` (item 2): delete it. The partials also stop passing `params` to `js.Build`; themes can drop theirs.

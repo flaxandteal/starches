@@ -12,7 +12,6 @@
         "required": ["resources"],
         "properties": {
           "resources": { "type": "string" },
-          "public": { "type": "boolean" },
           "slugPrefix": { "type": "string" },
           "searchFor": { "type": "array", "items": { "type": "string" } }
         }

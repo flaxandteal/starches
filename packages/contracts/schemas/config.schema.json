@@ -19,13 +19,11 @@
     "is_production": "isProduction"
   },
   "properties": {
-    "configVersion": { "const": 1, "default": 1, "description": "Version of the config format." },
     "showGeolocateControl": { "type": "boolean", "default": false, "description": "Show the map's geolocate control." },
     "changeMapLayerOnZoom": { "type": "boolean", "default": false, "description": "Switch the map layer as the zoom changes." },
     "minSearchZoom": { "type": "number", "default": 10, "description": "Smallest map zoom at which a viewport search runs." },
     "minSearchLength": { "type": "number", "default": 4, "description": "Fewest characters a search term needs before a search runs." },
     "maxMapPoints": { "type": "number", "default": 300, "description": "Most points drawn on the map at once." },
-    "timeToShowLoadingMs": { "type": "number", "default": 50, "description": "Milliseconds a search waits before showing its loading state." },
     "allowSearchContext": { "type": "boolean", "default": true, "description": "Keep the search state when moving between search, detail and back." },
     "components": { "type": "array", "items": { "type": "string" }, "description": "Default components to bundle, read at build time; empty ships them all." },
     "isProduction": { "type": "boolean", "description": "Set by the layout. False turns on debug logging." },
@@ -86,16 +84,7 @@
             "defaultIcon": { "type": "string", "description": "Material icon name for a category with no icon." },
             "defaultColor": { "type": "string", "description": "Marker colour for a category with no colour." }
           }
-        },
-        "center": {
-          "type": "array",
-          "items": { "type": "number" },
-          "minItems": 2,
-          "maxItems": 2,
-          "description": "Initial map centre as [longitude, latitude]."
-        },
-        "zoom": { "type": "number", "description": "Initial map zoom." },
-        "mobileZoom": { "type": "number", "description": "Initial map zoom on a small screen." }
+        }
       }
     },
     "asset": {
@@ -142,8 +131,7 @@
           "description": "Images to show."
         }
       }
-    },
-    "plugins": { "type": "object", "description": "Settings for plugins, keyed by plugin name. Not checked here." }
+    }
   },
   "$defs": {
     "basemapEntry": {

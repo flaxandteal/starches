@@ -12,9 +12,8 @@
 {{ $baseAssets := (slice "asset.ts") }}
 {{ range $baseAssets }}
 {{- $js := resources.Get . -}}
-{{ $params := (dict "search_config" site.Params.search_config "node_config" site.Params.node_config "is_production" hugo.IsProduction "default_show_full_asset" site.Params.default_show_full_asset "starches" site.Params.starches "ros_madair" site.Params.ros_madair ) }}
 {{ $sourceMap := cond hugo.IsProduction "" "inline" }}
-{{ $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2022" "params" $params }}
+{{ $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2022" }}
 {{ $js = $js | js.Build $opts }}
 {{ if hugo.IsProduction }}
   {{ $js = $js | fingerprint }}

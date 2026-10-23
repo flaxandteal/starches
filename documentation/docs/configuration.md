@@ -94,7 +94,7 @@ The page bundles (`asset`, `asset-list`, `map`, `graph-detail`, `pagefind`) no l
 | `ros_madair.wasm_module`, `index_base_url`, `rdf_base_uri` | `relations.wasmModule`, `indexBaseUrl`, `rdfBaseUri` |
 | `is_production` | `isProduction` |
 
-The partials still pass `params` to `js.Build` for one more release, so themes that override partials keep working. After that release, themes can drop `params` from their `js.Build` calls. The home page carousel (`index.ts`) still reads `@params` until the QLD theme includes the config block.
+The partials no longer pass `params` to `js.Build`. Themes that override partials can drop `params` from their own `js.Build` calls. The home page carousel (`index.ts`) still reads `@params` until the QLD theme includes the config block.
 
 ## Site Parameters (`config/_default/params.yaml`)
 

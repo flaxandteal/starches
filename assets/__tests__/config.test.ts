@@ -85,7 +85,6 @@ describe('config reader', () => {
       minSearchZoom: 10,
       minSearchLength: 4,
       maxMapPoints: 300,
-      timeToShowLoadingMs: 50,
       allowSearchContext: true,
       hasSearch: false,
     });

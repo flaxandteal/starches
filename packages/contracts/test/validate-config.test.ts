@@ -79,13 +79,11 @@ describe('validateConfig', () => {
     expect(errors).toEqual([]);
     expect(warnings).toEqual([]);
     expect(config).toMatchObject({
-      configVersion: 1,
       showGeolocateControl: false,
       changeMapLayerOnZoom: false,
       minSearchZoom: 10,
       minSearchLength: 4,
       maxMapPoints: 300,
-      timeToShowLoadingMs: 50,
       allowSearchContext: true,
     });
     expect(config.map?.basemaps).toEqual([basemapPresets[defaultBasemapPreset]]);
@@ -101,6 +99,11 @@ describe('validateConfig', () => {
 
   it('names an unknown key', () => {
     expect(validateConfig({ map: { foo: 1 } }).errors).toEqual(['map.foo: unknown key']);
+  });
+
+  it('reports the removed site keys as unknown', () => {
+    expect(validateConfig({ plugins: {} }).errors).toEqual(['plugins: unknown key']);
+    expect(validateConfig({ map: { center: [0, 0] } }).errors).toEqual(['map.center: unknown key']);
   });
 
   it('names an unknown preset', () => {

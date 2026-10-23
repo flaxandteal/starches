@@ -12,7 +12,6 @@ const SAMPLE_PREBUILD_JSON = {
     "sources": [
         {
             "resources": "prebuild/business_data/example.json",
-            "public": true,
             "slugPrefix": "EX_"
         }
     ]

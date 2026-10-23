@@ -63,7 +63,6 @@ export class StarchesConfiguration {
   minSearchZoom?: number;
   minSearchLength?: number;
   maxMapPoints?: number;
-  timeToShowLoadingMs?: number;
   hasSearch?: boolean;
   allowSearchContext?: boolean;
 }

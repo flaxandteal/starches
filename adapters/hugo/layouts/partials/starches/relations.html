@@ -4,7 +4,7 @@
 */}}
 {{- $js := resources.Get "relations-entry.ts" -}}
 {{- $sourceMap := cond hugo.IsProduction "" "inline" -}}
-{{- $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2022" "params" (dict "ros_madair" site.Params.ros_madair) -}}
+{{- $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2022" -}}
 {{- $js = $js | js.Build $opts -}}
 {{- if hugo.IsProduction -}}
   {{- $js = $js | fingerprint -}}

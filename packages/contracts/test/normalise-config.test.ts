@@ -31,13 +31,11 @@ describe('normaliseConfig', () => {
 
   it('applies defaults, nested ones only under a present parent', () => {
     expect(normaliseConfig({}).config).toEqual({
-      configVersion: 1,
       showGeolocateControl: false,
       changeMapLayerOnZoom: false,
       minSearchZoom: 10,
       minSearchLength: 4,
       maxMapPoints: 300,
-      timeToShowLoadingMs: 50,
       allowSearchContext: true,
     });
     expect(normaliseConfig({ carousel: {} }).config.carousel).toEqual({ path: 'img' });
@@ -50,7 +48,7 @@ describe('normaliseConfig', () => {
   });
 
   it('leaves free-form maps alone', () => {
-    const { config, unknownKeys } = normaliseConfig({ search: { filterlabels: { Some_Key: 'x' } }, plugins: { Any: 1 } });
+    const { config, unknownKeys } = normaliseConfig({ search: { filterlabels: { Some_Key: 'x' } } });
     expect(unknownKeys).toEqual([]);
     expect(config.search.filterLabels).toEqual({ Some_Key: 'x' });
   });

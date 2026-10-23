@@ -152,9 +152,9 @@ async function generate(out) {
     allowMissingIds: true,
     indexes: { map: { join: "pagefind" } },
     sources: [
-      { resources: "prebuild/business_data/place-public.json", public: true, slugPrefix: "PL_", searchFor: [place.graph.graphid] },
-      { resources: "prebuild/business_data/place-private.json", public: false, slugPrefix: "PX_", searchFor: [place.graph.graphid] },
-      { resources: "prebuild/business_data/person.json", public: true, slugPrefix: "PE_", searchFor: [person.graph.graphid] },
+      { resources: "prebuild/business_data/place-public.json", slugPrefix: "PL_", searchFor: [place.graph.graphid] },
+      { resources: "prebuild/business_data/place-private.json", slugPrefix: "PX_", searchFor: [place.graph.graphid] },
+      { resources: "prebuild/business_data/person.json", slugPrefix: "PE_", searchFor: [person.graph.graphid] },
     ],
   });
 

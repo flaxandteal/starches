@@ -66,7 +66,7 @@ describe('fixture files', () => {
     for (const s of sources) {
       const list = readJson(s.resources).business_data.resources;
       expect(list.length).toBeGreaterThan(0);
-      for (const r of list) expect(r.__scopes).toEqual(s.public ? ['public'] : undefined);
+      for (const r of list) expect(r.__scopes).toEqual(s.resources.includes('private') ? undefined : ['public']);
     }
   });
 
@@ -121,7 +121,7 @@ describe('fixture files', () => {
 
   it('every source in prebuild.json points at a business data file', () => {
     const { sources } = readJson('prebuild/prebuild.json');
-    expect(sources.map((s: any) => s.public)).toEqual([true, false, true]);
+    expect(sources.map((s: any) => s.resources)).toEqual(['place-public', 'place-private', 'person'].map((n) => `prebuild/business_data/${n}.json`));
     for (const s of sources) expect(() => readFileSync(join(data, s.resources))).not.toThrow();
   });
 });
