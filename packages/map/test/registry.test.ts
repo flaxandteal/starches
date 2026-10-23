@@ -5,15 +5,15 @@ import { createRegistry, mapRegistry } from '../src/registry.js';
 describe('registry', () => {
   it('keeps registration order', () => {
     const registry = createRegistry();
-    const a = { id: 'a', run: vi.fn() };
-    const b = { id: 'b', run: vi.fn() };
-    registry.extend('detail-action', a);
-    registry.extend('detail-action', b);
-    expect(registry.extensions('detail-action')).toEqual([a, b]);
+    const a = { type: 'a', load: vi.fn() };
+    const b = { type: 'b', load: vi.fn() };
+    registry.extend('overlay-type', a);
+    registry.extend('overlay-type', b);
+    expect(registry.extensions('overlay-type')).toEqual([a, b]);
   });
 
   it('returns an empty list for an unused point', () => {
-    expect(createRegistry().extensions('map-control')).toEqual([]);
+    expect(createRegistry().extensions('map-feature')).toEqual([]);
   });
 });
 

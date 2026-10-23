@@ -50,6 +50,12 @@ The map owns the `map`, `showGeolocateControl`, `changeMapLayerOnZoom`, `minSear
 
 The map logic the add-on carries, so core imports no flatbush, flatgeobuf or Turf. A search-only page bundle contains none of them (tested in `scripts/bundle-contents.test.mjs`).
 
+The map page's configuration code lives here too:
+- `basemaps/` holds the basemap loaders: `raster.ts`, `style.ts`, `arcgis.ts` (the only file that imports `@esri/maplibre-arcgis`; the barrel never exports it), `arcgis-request.ts` (the `f=json` request rewrite) and `index.ts` (`registerBuiltInBasemaps`, `getBasemapLoader`).
+- `config.ts` has the config types, preset expansion and API-key substitution (`resolveMapConfig(raw, warn)`).
+- `overlays.ts` has `loadOverlay` and the built-in overlay types.
+- `feature.ts` has the `MapFeature` interface.
+
 The spatial indexer (Node only) is in `src/indexer/`: `locations.ts`, `flatbush.ts` and `spatial.ts` (the `Indexer`, which requires `pagefind`). `flatbush.ts` writes FlatGeobuf through the builder's `native-reindex`.
 
 ```ts

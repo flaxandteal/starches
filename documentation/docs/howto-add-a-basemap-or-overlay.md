@@ -14,7 +14,7 @@ The registry is shared through the site instance, so the site script and the map
 
 The `basemap-loader` point takes an object with two methods. `canLoad(config)` says whether the loader handles a basemap config, usually by its `type`. `load(map, basemapId, config, insertBefore)` adds the sources and layers and returns their ids. The first registered loader whose `canLoad` is true wins.
 
-The ArcGIS vector loader is a good model. This sketch shows its shape:
+The ArcGIS vector loader (`packages/map/src/basemaps/arcgis.ts`) is a good model. The built-in raster and style loaders and the overlay types live beside it in `packages/map/src/`, and the map bundle registers them through `registerBuiltInBasemaps`, `registerArcgisBasemaps` and `registerBuiltInOverlays`. This sketch shows its shape:
 
 ```ts
 const arcgisLoader = {
@@ -31,3 +31,7 @@ A basemap whose `type` is `arcgis-vector` in the site config now loads through t
 ## Add an overlay type
 
 The `overlay-type` point takes `{ type, load(map, overlay) }`. An overlay whose type has no handler loads as a raster layer, so only register a type that needs something different.
+
+## Add a map feature
+
+A map feature (drawing is the first) is switched on by config and implements `MapFeature` from `packages/map/src/feature.ts`: a `name` and a `setup(ctx)` that receives the map, the spatial index, the site instance, the feature's options and `addButton`. `setup` may return a function that removes the feature. Register it on the `map-feature` point.

@@ -5,3 +5,23 @@ export type { Viewport } from './viewport.js';
 export { filterByPolygon } from './polygon-filter.js';
 export { createRegistry, mapRegistry } from './registry.js';
 export type { Registry, ExtensionPoints } from './registry.js';
+export type { MapFeature, MapFeatureContext, MapButton } from './feature.js';
+export { resolveMapConfig, substituteApiKeys } from './config.js';
+export type {
+  MapConfig,
+  BasemapConfig,
+  BasemapDefinition,
+  BasemapLoadResult,
+  IBasemapLoader,
+  OverlayConfig,
+  OverlayDefinition,
+  RasterBasemapConfig,
+  ArcGISVectorBasemapConfig,
+  MapLibreStyleBasemapConfig,
+  VectorTileSupplementConfig,
+  RasterOverlayConfig,
+  GeoJSONExtrusionOverlayConfig,
+} from './config.js';
+export { getBasemapLoader, registerBasemapLoader, registerBuiltInBasemaps } from './basemaps/index.js';
+export { arcgisTransformRequest } from './basemaps/arcgis-request.js';
+export { loadOverlay, registerBuiltInOverlays } from './overlays.js';

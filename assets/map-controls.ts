@@ -1,5 +1,5 @@
 import { Map as MLMap, IControl } from 'maplibre-gl';
-import { BasemapDefinition, OverlayDefinition, BasemapLoadResult } from './map-config';
+import type { BasemapDefinition, OverlayDefinition, BasemapLoadResult } from '@starches/map';
 
 export interface BasemapControlOption {
   id: string;

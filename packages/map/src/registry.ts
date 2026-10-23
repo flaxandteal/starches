@@ -1,6 +1,7 @@
 import { brand } from '@starches/contracts/runtime';
 import type { CoreApi } from '@starches/contracts/runtime';
 import type { BasemapDefinition, OverlayDefinition } from '@starches/contracts';
+import type { MapFeature } from './feature.js';
 
 export interface ExtensionPoints {
   'basemap-loader': {
@@ -16,16 +17,7 @@ export interface ExtensionPoints {
     type: string;
     load(map: unknown, overlay: OverlayDefinition): Promise<{ layerId: string; sourceId: string }>;
   };
-  'map-options': (options: Record<string, unknown>) => Record<string, unknown>;
-  'detail-action': { id: string; run(ctx: unknown): void | Promise<void> };
-  'map-control': {
-    id: string;
-    buttons(container: unknown): void;
-    attach(map: unknown, hooks: unknown): void;
-    clear(skipCallback?: boolean): void;
-  };
-  'image-gallery': { show(container: unknown, images: unknown[]): void };
-  'page-type': { model: string; element: string };
+  'map-feature': MapFeature;
 }
 
 export interface Registry {

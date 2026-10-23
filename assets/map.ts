@@ -4,24 +4,25 @@ import type { FeatureCollection } from 'geojson';
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson';
 import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
 import { isTouch } from './utils';
-import { clipToPolygon, filterByPolygon } from '@starches/map';
-import { getConfig } from './managers';
 import {
-  MapConfig,
-  BasemapLoadResult,
+  arcgisTransformRequest,
+  clipToPolygon,
+  filterByPolygon,
   getBasemapLoader,
   loadOverlay,
-  resolveMapConfig,
-} from './map-config';
+  registerBuiltInBasemaps,
+  registerBuiltInOverlays,
+  resolveMapConfig as resolveConfig,
+} from '@starches/map';
+import type { MapConfig, BasemapLoadResult } from '@starches/map';
+import { registerArcgisBasemaps } from '@starches/map/basemaps/arcgis.js';
+import { getConfig } from './managers';
 import {
   BasemapSwitchControl,
   OverlayToggleControl,
   basemapOptionsFromConfig,
   OverlayControlOption
 } from './map-controls';
-import { updateOptions } from './map-arcgis';
-// Import map-arcgis to register the ArcGIS basemap loader
-import './map-arcgis';
 import { addMarkerImage } from './map-tools';
 import { ensureFlatbushLoaded, FlatbushManager } from './fbwrapper';
 import { getSiteInstance, getFlatbushManager, getMap, getSearchManager, resolvePrimaryMapWith, resolveMapManagerWith, IMapManager, ILayerManager } from './managers';
@@ -34,6 +35,11 @@ import { loadFragment } from './pagefind-fragment';
 
 // Search reads this when it runs, so a page without the map bundle never loads the polygon filter.
 getSiteInstance().provide('polygonFilter', filterByPolygon);
+registerBuiltInBasemaps(getSiteInstance());
+registerArcgisBasemaps(getSiteInstance());
+registerBuiltInOverlays(getSiteInstance());
+
+const resolveMapConfig = (raw: any) => resolveConfig(raw, debugWarn);
 
 // Read map layer styles from CSS custom properties (defined in map.css)
 const _rootStyle = getComputedStyle(document.documentElement);
@@ -443,7 +449,7 @@ async function loadBasemapsFromConfig(
   const defaultBasemap = config.defaultBasemap ?? config.basemaps[0]?.id;
 
   for (const basemap of config.basemaps) {
-    const loader = getBasemapLoader(basemap.config);
+    const loader = getBasemapLoader(getSiteInstance(), basemap.config);
     if (!loader) {
       console.warn(`No loader found for basemap type: ${basemap.config.type}`);
       continue;
@@ -503,7 +509,7 @@ async function loadOverlaysFromConfig(
 
   for (const overlay of config.overlays) {
     try {
-      const { layerId } = await loadOverlay(map, overlay);
+      const { layerId } = await loadOverlay(getSiteInstance(), map, overlay);
       layerIdMap.set(overlay.id, layerId);
     } catch (e) {
       console.warn(`Failed to load overlay ${overlay.id}:`, e);
@@ -546,7 +552,7 @@ class MapManager implements IMapManager {
     };
 
     const pitch = resolveMapConfig((await getConfig()).map).pitch || 0;
-    const map: TargetingMap = new MLMap(updateOptions({
+    const map: TargetingMap = new MLMap({
       style: fallbackStyle,
       pitch,
       bearing: 0,
@@ -554,7 +560,8 @@ class MapManager implements IMapManager {
       center: center,
       zoom: zoom,
       cooperativeGestures: touch,
-    }) as any);
+      transformRequest: arcgisTransformRequest,
+    } as any);
 
     if (!pitch) {
       map.dragRotate.disable();
