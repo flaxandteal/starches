@@ -34,11 +34,23 @@ export interface SearchParams {
   selectionPolygon?: GeoJSON.Polygon | null;
 }
 
-export interface SearchContext {
-  resultIds: AssetRef[];
-  searchParams: SearchParams;
-  timestamp: number;
+/** Where a person came from when they opened a record: a tool's ordered refs and the one they opened. */
+export interface NavigationContext {
+  source: string;
+  buildId: string;
+  refs: string[];
+  position: number;
+  slug: string;
+  backUrl: string;
 }
+
+export interface NavigationEntry {
+  slug: string;
+  title: string;
+}
+
+/** Provided by a tool as `navigation:<source>`; turns one of its refs into a record's slug and title. */
+export type NavigationResolver = (ref: string) => Promise<NavigationEntry>;
 
 export interface TextSearch {
   search(q: string, filters?: { [k: string]: string[] }): Promise<PagefindHash[]>;
@@ -78,7 +90,7 @@ export interface CoreEventDetail {
   results: AssetRef[];
   select: ResourceId | null;
   bounds: Bbox;
-  context: SearchContext;
+  context: NavigationContext;
   error: Error;
 }
 
@@ -89,6 +101,7 @@ export function eventName(name: CoreEventName): string {
 
 export interface CoreApi {
   provide(name: string, value: unknown): void;
+  has(name: string): boolean;
   get<T = unknown>(name: string): Promise<T>;
   on<N extends CoreEventName>(name: N, fn: (detail: CoreEventDetail[N]) => void): () => void;
   emit<N extends CoreEventName>(name: N, detail: CoreEventDetail[N]): void;

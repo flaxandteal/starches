@@ -14,7 +14,7 @@ Task numbers (`030`, `119`, ...) refer to `.claude/tasks/<id>-*.md`. Each has th
 
 | Area | Old location | New location | Kind | Tasks |
 |---|---|---|---|---|
-| Search URL params, prev/next, search context | `assets/searchContext.ts` | `packages/core/src/url-params.ts`, `navigation.ts`, `search-context.ts`; shim left in `assets/searchContext.ts` | moved + fixed | 030, 032, 037, 038, 089, 090 |
+| Search URL params, prev/next, search context | `assets/searchContext.ts` | `packages/pagefind/src/url-params.ts` and `navigation-source.ts`, `packages/core/src/navigation.ts`; shim left in `assets/searchContext.ts` | moved + fixed | 030, 032, 037, 038, 089, 090, 143 |
 | Search decision (gates, cache, viewport join, polygon, cap) | `assets/search.ts` | `packages/pagefind/src/search.ts`; shim in `assets/search.ts`. The polygon filter moved to `packages/map/src/polygon-filter.ts` | moved + fixed | 036, 043, 088, 133 |
 | Site-wide promises ("managers") | `assets/managers.ts` | `packages/core/src/create-instance.ts`; shim in `assets/managers.ts` | moved + new | 040, 050 |
 | Spatial index and map viewport | `assets/fbwrapper.ts`, `assets/map.ts` | `packages/map/src/spatial.ts`, `viewport.ts`; facade in `assets/fbwrapper.ts` | moved + fixed | 041, 042, 133 |
@@ -63,7 +63,7 @@ The table in core-justification ("What remains in `assets/`") gives line counts 
 
 | File | Lines (master → now) | What stays in `assets/` | What moved, and where | Tasks |
 |---|---|---|---|---|
-| `searchContext.ts` | 445 → 259 | Wiring `window.location`, `sessionStorage` and the brand key into core; push or replace history; breadcrumbs | URL parsing and building, prev/next, the context store → core | 030, 032, 037, 038, 089 |
+| `searchContext.ts` | 445 → 259 | Wiring `window.location`, `sessionStorage` and the brand key into the navigation context; push or replace history; breadcrumbs | URL parsing and building → the Pagefind tool; the navigation context and prev/next → core | 030, 032, 037, 038, 089 |
 | `search.ts` | 381 → 241 | Pagefind UI wiring, filter side effects, result markers, saving the context | The search decision → `createSearch().run()` in core; `slugify` off Alizarin | 036, 043, 065, 088 |
 | `managers.ts` | 256 → 152 | Interfaces and `getSiteInstance()` | Seven window promise pairs → one `createSiteInstance` registry | 040 |
 | `fbwrapper.ts` | 138 → 136 | `FlatbushManager`, same public surface; `#filter-warning` toggle | Index loading and viewport state → `spatial.ts`, `viewport.ts` | 041, 042 |
@@ -251,8 +251,7 @@ These are the removal candidates for the tidy pass. "Q" numbers are core-justifi
 | `use(plugin)` version check | `core/src/create-instance.ts` | No plugin exists yet; `"^1"` skips the check | Q4 |
 | `extend` / `extensions` | `core/src/create-instance.ts` | One user (`map-config.ts`) | Q5 |
 | `pagefindTextSearch` | `core/src/pagefind.ts` | No caller; shape differs from the contract | Q6 |
-| `SEARCH_URL_PARAMS` | `core/src/url-params.ts` | Used only by a test | Q7 |
-| `reset()` | `core/src/search-context.ts` | Exists for tests | Q9 |
+| `SEARCH_URL_PARAMS` | `pagefind/src/url-params.ts` | Used only by a test | Q7 |
 | `CORE_CONTRACTS_VERSION` | `core/src/index.ts` | Used only by a test | none |
 | Runtime contract types `TextSearch`, `SpatialIndex`, `Features`, `Records`, `Sync` | `contracts/src/runtime.ts` | Nothing implements them | none |
 | Builder contract type `Stage` | `contracts/src/builder.ts` | The stages use a local `RecordStage` (they need the live Alizarin instance, 119) | none |
@@ -262,7 +261,7 @@ These are the removal candidates for the tidy pass. "Q" numbers are core-justifi
 | `ids.json` and `assets/ids.ts` | builder `ids.ts`, `assets/ids.ts` | In use, but the direction (2026-10-21) is to retire them | 019, 030 |
 | Slim FGB option | builder `locations.ts` | Off by default (P9) | 016 |
 
-Not new code, but with a removal point to set: legacy slug-string reading in `search-context.ts` (Q8, "for one release") and the FGB-only fallback in `packages/map/src/spatial.ts` (Q10).
+Not new code, but with a removal point to set: the FGB-only fallback in `packages/map/src/spatial.ts` (Q10).
 
 ## 7. Round 2
 

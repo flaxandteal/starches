@@ -1,19 +1,17 @@
 /**
- * Module for managing search context and navigation between search results.
- * Provides persistent storage for search parameters and results IDs to enable
- * previous/next navigation on detail pages.
+ * Search URL parameters, breadcrumbs and the navigation context that
+ * enables previous/next navigation on detail pages.
  */
 import {
   getConfig,
-  getSearchContextManager,
-  resolveSearchContextManagerWith,
-  SearchParams,
-  SearchContext
+  resolveNavigationContextWith,
+  SearchParams
 } from './managers';
 import { debug, debugError, debugWarn } from './debug';
 import type { AssetRef } from './ids';
 import { brand } from './generated/brand';
-import { buildSearchUrl, createSearchContext, neighbours, parseSearchParams } from '@starches/core';
+import { createNavigationContext } from '@starches/core';
+import { buildSearchUrl, parseSearchParams } from '@starches/pagefind';
 
 const LAST_VIEWED_KEY = 'lastViewedAsset';
 
@@ -24,21 +22,15 @@ export interface SearchParamsKV {
   selectionPolygon?: string;
 }
 
-const emptyContext: SearchContext = {
-  resultIds: [],
-  searchParams: {},
-  timestamp: 0
-};
-
 function updateParamsFromURL(searchParams?: SearchParams, compareEmpty: boolean=false): [SearchParams, boolean] {
   return parseSearchParams(window.location.search, searchParams, compareEmpty, debugWarn);
 }
 
-let localContext: ReturnType<typeof createSearchContext> | undefined;
+let cachedParams: { search: string; params: SearchParams } | undefined;
 
-/** Drops the cached context so tests can change the URL and storage between calls. */
+/** Drops the parsed URL params so tests can change the URL between calls. */
 export function resetSearchContextForTests(): void {
-  localContext?.reset();
+  cachedParams = undefined;
 }
 
 function sameApartFromBounds(a: SearchParams, b: SearchParams): boolean {
@@ -77,49 +69,9 @@ export async function updateSearchParams(searchParams: SearchParams): Promise<vo
 }
 
 /**
- * Save search results to context
- * @param ids Array of asset IDs from search results
- * @param params Search parameters used to obtain results
- */
-export async function saveSearchResults(ids: AssetRef[], params: SearchParams): void {
-  (await getSearchContextManager()).saveSearchResults(ids, params);
-}
-
-/**
- * Get the previous and next results for an asset in the search results
- * @param current Current asset; matched by id when both sides have one, else by slug
- * @returns Object containing previous and next refs, position info, or nulls if not available
- */
-export async function getNavigation(current: AssetRef): Promise<{
-  prev: AssetRef | null;
-  next: AssetRef | null;
-  position?: number;
-  total?: number;
-}> {
-  const { resultIds } = await (await getSearchContextManager()).loadContext();
-
-  return neighbours(resultIds, current);
-}
-
-/**
- * Check if search context is available
- */
-export async function hasSearchContext(): Promise<boolean> {
-  const context = await (await getSearchContextManager()).loadContext();
-  return context.resultIds.length > 0;
-}
-
-/**
- * Clear the current search context
- */
-export async function clearSearchContext(): Promise<void> {
-  (await getSearchContextManager()).saveContext(emptyContext);
-}
-
-/**
  * Get URL for navigating to asset with preserved search context
  */
-export async function getAssetUrlWithContext(ref: AssetRef): Promise<string> {
+export async function getAssetUrlWithContext(ref: Pick<AssetRef, 'slug'>): Promise<string> {
   const url = new URL(await makeSearchQuery("/asset"), window.location.origin);
   url.searchParams.set('slug', ref.slug);
   return url.pathname + url.search;
@@ -202,14 +154,13 @@ export function updateBreadcrumbs(searchParams: SearchParams): void {
   }
 }
 
-/**
- * Get breadcrumb information from search context
- * @returns Object containing search term, filters and geographical bounds
- */
+/** The search params in the URL, parsed once per distinct query string. */
 export async function getSearchParams(): Promise<SearchParams> {
-  // TODO: stop reloading so much
-  const { searchParams } = await (await getSearchContextManager()).loadContext();
-  return searchParams;
+  const search = window.location.search;
+  if (cachedParams?.search !== search) {
+    cachedParams = { search, params: parseSearchParams(search, undefined, false, debugWarn)[0] };
+  }
+  return cachedParams.params;
 }
 
 export async function getGeoBounds(): Promise<[number, number, number, number] | undefined> {
@@ -248,12 +199,9 @@ export async function makeSearchQuery(path: string | null, searchParams?: Search
 window.addEventListener('DOMContentLoaded', async (event) => {
   const config = await getConfig();
 
-  localContext = createSearchContext({
-    storage: sessionStorage,
+  resolveNavigationContextWith(createNavigationContext({
+    storage: config.allowSearchContext ? sessionStorage : undefined,
     storageKey: `${brand.slug}_search_context`,
-    currentSearch: () => window.location.search,
-    persist: !!config.allowSearchContext,
     onError: debugError
-  });
-  resolveSearchContextManagerWith(localContext);
+  }));
 });

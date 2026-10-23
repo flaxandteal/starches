@@ -6,9 +6,8 @@ import { getConfig } from './managers';
 import { getFilters, getTerm, updateSearchParams, getSelectionPolygon } from './searchContext';
 import { debug, debugWarn, debugError } from './debug';
 import { buildPagefind } from './pagefind';
-import { collectResultRefs } from './ids';
-import { saveSearchResults, makeSearchQuery } from "./searchContext";
-import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager, getSiteInstance } from './managers';
+import { loadManifest } from './manifest';
+import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager, getNavigationContext, getSiteInstance } from './managers';
 import { buildMarkers } from './markers';
 
 /** Shows the "search to begin" text while there are no results, and hides it once there are. */
@@ -60,6 +59,7 @@ class SearchManager {
   pagefind;
   lastTerm;
   lastFilters;
+  resultHashes: string[] = [];
   core: Search;
   fb;
   _searchSeq = 0;
@@ -103,22 +103,13 @@ class SearchManager {
                   const matchedSlugs = fg.features.map(f => f.properties?.slug).filter(Boolean);
                   m.fire('searchresults' as any, { slugs: matchedSlugs });
 
-                  // Save search results to context for prev/next navigation
+                  // The clicked card's position in these hashes is saved for prev/next on the asset page
                   debug("Raw search results:", results.results);
-                  
+                  this.resultHashes = results.results.map(r => r.id);
+
                   this.fb = await getFlatbushManager();
                   const geoBounds = this.fb && this.fb.bounds;
                   const selectionPolygon = await getSelectionPolygon();
-
-                  collectResultRefs(results.results).then(refs => {
-                    saveSearchResults(refs, {
-                      searchTerm: this.lastTerm,
-                      geoBounds: geoBounds,
-                      searchFilters: this.lastFilters,
-                      selectionPolygon
-                    });
-                    debug("Saved search context with " + refs.length + " results");
-                  });
 
                   await updateSearchParams({
                     searchTerm: this.lastTerm,
@@ -129,6 +120,24 @@ class SearchManager {
               })
           });
       }
+
+      const navigation = await getNavigationContext();
+      const buildId = (await loadManifest())?.buildId ?? '';
+      // Saved in the click itself, so it is stored before a link opens in a new tab and copies session storage.
+      document.getElementById('results')?.addEventListener('click', (event) => {
+          const link = (event.target as Element).closest('a[href]:not([data-location])');
+          const card = link?.closest<HTMLElement>('[data-slug]');
+          const position = card ? Array.from(card.parentElement!.children).indexOf(card) : -1;
+          if (!card || card.parentElement?.id !== 'results' || position >= this.resultHashes.length) return;
+          navigation.save({
+              source: 'pagefind',
+              buildId,
+              refs: this.resultHashes,
+              position,
+              slug: card.dataset.slug!,
+              backUrl: location.href
+          });
+      });
 
       this.fb = await getFlatbushManager();
       const geoBounds = this.fb && this.fb.bounds;

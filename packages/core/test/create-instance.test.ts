@@ -32,6 +32,17 @@ describe('createSiteInstance providers', () => {
   });
 });
 
+describe('createSiteInstance has', () => {
+  it('is true only once a name is provided, even if it was asked for first', () => {
+    const core = createSiteInstance();
+    expect(core.has('map')).toBe(false);
+    void core.get('map');
+    expect(core.has('map')).toBe(false);
+    core.provide('map', undefined);
+    expect(core.has('map')).toBe(true);
+  });
+});
+
 describe('createSiteInstance events', () => {
   const bounds = [0, 1, 2, 3] as never;
 

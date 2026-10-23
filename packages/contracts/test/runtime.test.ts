@@ -53,7 +53,7 @@ describe('runtime', () => {
     const records: Records = { load: async () => ({}) };
     const relations: Relations = { related: async () => [id], query: async () => [id] };
     const sync: Sync = { pull: async () => {}, push: async () => {}, observations: async () => [] };
-    const core: CoreApi = { provide() {}, get: async () => undefined as never, on: () => () => {}, emit() {} };
+    const core: CoreApi = { provide() {}, has: () => false, get: async () => undefined as never, on: () => () => {}, emit() {} };
     expectTypeOf(textSearch.search).returns.resolves.toEqualTypeOf<PagefindHash[]>();
     expectTypeOf(spatial.pointOf).returns.toEqualTypeOf<[number, number] | undefined>();
     expectTypeOf(relations.related).returns.resolves.toEqualTypeOf<ResourceId[]>();

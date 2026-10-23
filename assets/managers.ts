@@ -3,7 +3,7 @@
  */
 
 import { createSiteInstance } from '@starches/core';
-import type { CoreApi } from '@starches/contracts/runtime';
+import type { CoreApi, NavigationContext } from '@starches/contracts/runtime';
 import { brand } from './generated/brand';
 
 export interface ILayerManager {
@@ -31,19 +31,9 @@ export interface SearchParams {
   selectionPolygon?: GeoJSON.Polygon | null;
 }
 
-export interface SearchContext {
-  /** Search results in order; `id` is the resourceinstanceid, null when only a slug was saved */
-  resultIds: { id: string | null; slug: string }[];
-  /** Search parameters that produced these results */
-  searchParams: SearchParams;
-  /** Timestamp when search was performed */
-  timestamp: number;
-}
-
-export interface ISearchContextManager {
-  loadContext(): Promise<SearchContext>;
-  saveContext(context: SearchContext): void;
-  saveSearchResults(ids: { id: string | null; slug: string }[], params: SearchParams): void;
+export interface INavigationContext {
+  save(context: NavigationContext): void;
+  load(): NavigationContext | null;
 }
 
 export interface IFlatbushManager {
@@ -109,8 +99,8 @@ export function resolveFlatbushManagerWith(manager?: IFlatbushManager): void {
   getSiteInstance().provide('flatbushManager', manager);
 }
 
-export function resolveSearchContextManagerWith(manager: ISearchContextManager): void {
-  getSiteInstance().provide('searchContextManager', manager);
+export function resolveNavigationContextWith(navigation: INavigationContext): void {
+  getSiteInstance().provide('navigationContext', navigation);
 }
 
 export function resolveAssetManagerWith(manager: IAssetManager): void {
@@ -137,8 +127,8 @@ export function getFlatbushManager(): Promise<IFlatbushManager> {
   return getSiteInstance().get('flatbushManager');
 }
 
-export function getSearchContextManager(): Promise<ISearchContextManager> {
-  return getSiteInstance().get('searchContextManager');
+export function getNavigationContext(): Promise<INavigationContext> {
+  return getSiteInstance().get('navigationContext');
 }
 
 export function getAssetManager(): Promise<IAssetManager> {

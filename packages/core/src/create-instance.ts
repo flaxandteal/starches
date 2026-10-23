@@ -29,6 +29,9 @@ export function createSiteInstance({ target = new EventTarget() }: { target?: Ev
       entry.provided = true;
       entry.resolve(value);
     },
+    has(name) {
+      return slots.get(name)?.provided ?? false;
+    },
     get<T = unknown>(name: string) {
       return slot(name).promise as Promise<T>;
     },

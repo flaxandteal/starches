@@ -5,8 +5,6 @@ import { AlizarinModel, client, RDM, graphManager, staticStore, staticTypes, vie
 import { createRecords } from '@starches/core/alizarin';
 import { addMarkerImage } from 'map-tools';
 import {
-  getNavigation,
-  hasSearchContext,
   getAssetUrlWithContext,
   writeLastViewed,
   getSearchParams as getSearchContextParams,
@@ -19,7 +17,11 @@ import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templ
 import { loadAndRenderRelations } from './relations';
 import type { RosMadairRelations, DiscoveredMeta } from '@starches/ros-madair';
 import { parseAssetUrlParams, setupSwapLink, isInitiallyCollapsed, usesCardRendering, relationsOptions } from './asset-config';
-import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig, getSiteInstance } from './managers';
+import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig, getNavigationContext, getSiteInstance } from './managers';
+import { resolveNeighbours } from '@starches/core';
+import { createPagefindResolver } from '@starches/pagefind';
+import type { NavigationResolver } from '@starches/contracts/runtime';
+import { loadFragment } from './pagefind-fragment';
 import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
 import { initSwiper, ImageInput, ImageSet } from 'swiper';
 import { markdownToPdf, PdfImage } from 'pdf-make';
@@ -1193,21 +1195,36 @@ class AssetManager implements IAssetManager {
   }
 }
 
+getSiteInstance().provide('navigation:pagefind', createPagefindResolver(loadFragment));
+
+function resolverFor(source: string): Promise<NavigationResolver | undefined> {
+  const name = `navigation:${source}`;
+  const instance = getSiteInstance();
+  return Promise.resolve(instance.has(name) ? instance.get<NavigationResolver>(name) : undefined);
+}
+
 // Navigation setup
 async function setupAssetNavigation(current: AssetRef): Promise<void> {
   debug("Setting up asset navigation for:", current);
 
-  const searchParams = await getSearchContextParams();
-  updateBreadcrumbs(searchParams);
+  updateBreadcrumbs(await getSearchContextParams());
 
-  if (!await hasSearchContext()) {
-    debug("No search context available");
+  const navigation = await getNavigationContext();
+  const context = navigation.load();
+  const buildId = (await loadManifest())?.buildId ?? '';
+  let neighbours = null;
+  try {
+    neighbours = await resolveNeighbours(context, { buildId, slug: current.slug }, resolverFor);
+  } catch (error) {
+    debugError("Could not resolve prev/next:", error);
+  }
+  if (!context || !neighbours) {
+    debug("No navigation context available");
     hideNavigationCounters();
     return;
   }
 
-  debug("Search context found");
-  const { prev, next, position, total } = await getNavigation(current);
+  const { prev, next, position, total } = neighbours;
   debug("Navigation:", { prev, next, position, total });
 
   const sections = [
@@ -1232,6 +1249,7 @@ async function setupAssetNavigation(current: AssetRef): Promise<void> {
     if (prevButton) {
       if (prev) {
         prevButton.href = await getAssetUrlWithContext(prev);
+        prevButton.addEventListener('click', () => navigation.save({ ...context, position: context.position - 1, slug: prev.slug }));
         prevButton.classList.remove('js-hidden');
       } else {
         prevButton.classList.add('js-hidden');
@@ -1241,6 +1259,7 @@ async function setupAssetNavigation(current: AssetRef): Promise<void> {
     if (nextButton) {
       if (next) {
         nextButton.href = await getAssetUrlWithContext(next);
+        nextButton.addEventListener('click', () => navigation.save({ ...context, position: context.position + 1, slug: next.slug }));
         nextButton.classList.remove('js-hidden');
       } else {
         nextButton.classList.add('js-hidden');
@@ -1258,14 +1277,15 @@ function hideNavigationCounters(): void {
 
 // UI setup functions
 async function setupBackLinks(currentSlug: string): Promise<void> {
-  // Add search params from sessionStorage to back link URLs to restore search context
+  // A back link to the page the person came from returns to that exact URL; others carry the URL's search params.
   // The lastViewedAsset in sessionStorage handles the focus/scroll behavior separately
   const searchParams = await getSearchContextParams();
+  const backUrl = (await getNavigationContext()).load()?.backUrl;
   const backLinks = document.querySelectorAll<HTMLAnchorElement>('a.back-link')
   for (const elt of Array.from(backLinks)) {
     const basePath = new URL(elt.href, window.location.origin).pathname;
-    const url = await makeSearchQuery(basePath, searchParams);
-    elt.href = url;
+    const from = backUrl && new URL(backUrl, window.location.origin);
+    elt.href = from && from.pathname === basePath ? from.pathname + from.search : await makeSearchQuery(basePath, searchParams);
   }
 }
 
