@@ -1,9 +1,8 @@
 import { describe, expectTypeOf, it } from 'vitest';
-import type { BuildContext, Emitter, IndexEntry, Source, SourceRecord, Stage } from '../src/builder.js';
-import type { BuildManifest } from '../src/generated/types.js';
+import type { BuildContext, Indexer, IndexEntry, IndexOutput, Source, SourceRecord, Stage } from '../src/builder.js';
 
 describe('builder interfaces', () => {
-  it('accepts a trivial source, stage and emitter', () => {
+  it('accepts a trivial source, stage and indexer', () => {
     const source: Source = {
       name: 's',
       async *graphs() {},
@@ -13,30 +12,34 @@ describe('builder interfaces', () => {
     };
     const drop: Stage = async () => null;
     const keep: Stage = async (record) => record;
-    const emitter: Emitter = {
+    const indexer: Indexer = {
       name: 'ids',
       formatVersion: 1,
-      async emit() {
-        return { ids: { path: 'ids.json' } };
+      configSchema: {},
+      requires: [],
+      async build() {
+        return { outputs: { ids: { path: 'ids.json' } }, files: { ids: 'ids.json' }, client: {} };
       },
     };
     expectTypeOf(source.records).returns.toEqualTypeOf<AsyncIterable<SourceRecord>>();
     expectTypeOf(drop).returns.resolves.toEqualTypeOf<SourceRecord | null>();
     expectTypeOf(keep).parameter(1).toEqualTypeOf<BuildContext>();
-    expectTypeOf(emitter.emit).returns.resolves.toEqualTypeOf<Partial<BuildManifest['outputs']>>();
-    expectTypeOf(emitter.emit).parameter(0).toEqualTypeOf<AsyncIterable<IndexEntry>>();
+    expectTypeOf(indexer.build).returns.resolves.toEqualTypeOf<IndexOutput>();
+    expectTypeOf(indexer.build).parameter(0).toEqualTypeOf<AsyncIterable<IndexEntry>>();
   });
 
-  it('rejects an emitter returning an unknown outputs key', () => {
-    const bad: Emitter = {
+  it('rejects an indexer returning an unknown outputs key', () => {
+    const bad: Indexer = {
       name: 'bad',
       formatVersion: 1,
+      configSchema: {},
+      requires: [],
       // @ts-expect-error bogus is not a manifest outputs key
-      async emit() {
-        return { bogus: { path: 'x' } };
+      async build() {
+        return { outputs: { bogus: { path: 'x' } } };
       },
     };
-    expectTypeOf(bad).toEqualTypeOf<Emitter>();
+    expectTypeOf(bad).toEqualTypeOf<Indexer>();
   });
 
   it('gives the context an explicit outDir and a warn collector', () => {

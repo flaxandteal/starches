@@ -1,6 +1,6 @@
 import fs from "fs";
 import type { ResourceModelWrapper } from "alizarin/inline";
-import type { Emitter } from "@starches/contracts";
+import type { Indexer } from "@starches/contracts";
 
 import { safeJoinPath, safeJsonParseFile } from "../safe-utils";
 import type { Asset } from "../types";
@@ -75,10 +75,12 @@ async function generateResourceIndexes(
 }
 
 /** Writes `_{graphid}.json`, the name and id of each resource per model. */
-export const resourceIndexesEmitter: Emitter = {
+export const resourceIndexesEmitter: Indexer = {
     name: "resource-indexes",
     formatVersion: 1,
-    async emit(_entries, ctx) {
+    configSchema: {},
+    requires: [],
+    async build(_entries, ctx) {
         const { assetMetadata } = preindexResult(ctx, "the resource-indexes emitter");
         const { models } = sharedResult<GraphsResult>(ctx, "graphs", "the resource-indexes emitter");
         await generateResourceIndexes(assetMetadata, models, ctx.outDir, ctx.minify);

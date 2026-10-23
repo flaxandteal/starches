@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.invalid/contracts/indexes.schema.json",
+  "title": "IndexesFile",
+  "description": "indexes.json: for each indexer that ran, the files it wrote and what its browser client needs.",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "required": ["files", "client"],
+    "additionalProperties": false,
+    "properties": {
+      "files": { "type": "object", "additionalProperties": { "type": "string" } },
+      "client": { "type": "object" }
+    }
+  }
+}

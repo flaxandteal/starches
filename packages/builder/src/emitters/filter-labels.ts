@@ -1,6 +1,6 @@
 import fs from "fs";
 import { graphManager, staticStore } from "alizarin/inline";
-import type { Emitter } from "@starches/contracts";
+import type { Indexer } from "@starches/contracts";
 
 import { initAlizarin } from "../alizarin-client";
 import { assetFunctions } from "../assets";
@@ -89,10 +89,12 @@ async function generateFilterLabels(
 }
 
 /** Writes the registry labels to pagefind/filter-labels.json and leaves them in `ctx.shared.labels`. */
-export const filterLabelsEmitter: Emitter = {
+export const filterLabelsEmitter: Indexer = {
     name: "filter-labels",
     formatVersion: 1,
-    async emit(_entries, ctx) {
+    configSchema: {},
+    requires: [],
+    async build(_entries, ctx) {
         const { registriesSet } = preindexResult(ctx, "the filter-labels emitter");
         ctx.shared.labels = await generateFilterLabels(registriesSet, ctx.outDir, ctx.includePrivate);
         return {};

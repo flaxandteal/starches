@@ -1,7 +1,7 @@
 import fs from "fs";
 import { serialize as fgbSerialize } from "flatgeobuf/lib/mjs/geojson.js";
 import type { FeatureCollection } from "geojson";
-import type { Emitter } from "@starches/contracts";
+import type { Indexer } from "@starches/contracts";
 
 import { buildFlatbush } from "../flatbush";
 import { safeJsonParseFileSync } from "../safe-utils";
@@ -9,10 +9,12 @@ import { registriesToRegcode } from "../utils";
 import { pagefindResult } from "./pagefind";
 
 /** Writes the register FlatGeoBuf files, the global features and the flatbush index; needs the pagefind hashes. */
-export const spatialEmitter: Emitter = {
+export const spatialEmitter: Indexer = {
   name: "spatial",
   formatVersion: 1,
-  async emit(_entries, ctx) {
+  configSchema: {},
+  requires: ["pagefind"],
+  async build(_entries, ctx) {
     const { locations } = pagefindResult(ctx, "the spatial emitter");
     const outputDir = ctx.outDir;
 
@@ -58,12 +60,20 @@ export const spatialEmitter: Emitter = {
 
     await buildFlatbush(locations, outputDir);
 
+    const located = locations.length > 0;
     return {
-      ...(locations.length > 0 && {
-        spatial: { path: "flatbush.bin", ids: "flatbush.json" },
-        features: { path: "fgb/global-assets.fgb" },
-      }),
-      registerFeatures: { path: "fgb/{registry}.fgb", index: "fgb/index.json" },
+      outputs: {
+        ...(located && {
+          spatial: { path: "flatbush.bin", ids: "flatbush.json" },
+          features: { path: "fgb/global-assets.fgb" },
+        }),
+        registerFeatures: { path: "fgb/{registry}.fgb", index: "fgb/index.json" },
+      },
+      files: {
+        ...(located && { spatial: "flatbush.bin", spatialIds: "flatbush.json", features: "fgb/global-assets.fgb" }),
+        registerIndex: "fgb/index.json",
+      },
+      client: {},
     };
   },
 };

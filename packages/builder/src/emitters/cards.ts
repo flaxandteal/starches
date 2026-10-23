@@ -1,14 +1,16 @@
-import type { Emitter } from "@starches/contracts";
+import type { Indexer } from "@starches/contracts";
 
 import { CARD_BUDGET_BYTES, cardSchema, meanCardBytes, searchDefinitionFor, type CardField } from "../search-definition";
 import { sharedResult, type GraphsResult } from "./graphs";
 import { preindexResult } from "../preindex-loader";
 
 /** Works out the card schema per model, warns when its cards are heavy, and leaves the schemas in `ctx.shared.cards`. */
-export const cardsEmitter: Emitter = {
+export const cardsEmitter: Indexer = {
     name: "cards",
     formatVersion: 1,
-    async emit(_entries, ctx) {
+    configSchema: {},
+    requires: [],
+    async build(_entries, ctx) {
         const { assetMetadata } = preindexResult(ctx, "the cards emitter");
         const { allMeta, modelGraphs } = sharedResult<GraphsResult>(ctx, "graphs", "the cards emitter");
         const cards: {[graphId: string]: CardField[]} = {};

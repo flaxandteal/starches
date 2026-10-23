@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { Ajv, type ValidateFunction } from 'ajv';
 import { deserialize } from 'flatgeobuf/lib/mjs/geojson.js';
 import { brand } from './brand.js';
-import { manifestSchema, pagefindRecordSchema, spatialSchema } from './generated/schemas.js';
+import { indexesSchema, manifestSchema, pagefindRecordSchema, spatialSchema } from './generated/schemas.js';
 import type { BuildManifest } from './generated/types.js';
 
 export interface Issue {
@@ -16,6 +16,9 @@ export interface Report {
   errors: Issue[];
   warnings: Issue[];
 }
+
+/** Where the builder writes what each indexer produced. */
+export const INDEXES_FILE = 'indexes.json';
 
 const FRAGMENT_HEADER = 'pagefind_dcd';
 const JSON_LIST_META = ['designations', 'scopes', 'registries'];
@@ -39,6 +42,7 @@ const TODAY: BuildManifest = {
 
 const ajv = new Ajv({ allErrors: true, strictTuples: false });
 ajv.addSchema(manifestSchema);
+ajv.addSchema(indexesSchema);
 ajv.addSchema(pagefindRecordSchema);
 ajv.addSchema(spatialSchema);
 
@@ -47,6 +51,7 @@ function validator(schema: { $id: string }, def?: string): ValidateFunction {
 }
 
 const checkManifest = validator(manifestSchema);
+const checkIndexes = validator(indexesSchema);
 const checkFilters = validator(pagefindRecordSchema, 'filters');
 const checkMeta = validator(pagefindRecordSchema, 'meta');
 const checkFlatbushIds = validator(spatialSchema, 'flatbushIds');
@@ -120,6 +125,24 @@ export function validateManifest(obj: unknown): Report {
       report.errors.push({ file, message: `register "${slugs[i]}" is listed twice` });
     } else if (slugs[i] < slugs[i - 1]) {
       report.errors.push({ file, message: `registers are not sorted by slug ("${slugs[i - 1]}" before "${slugs[i]}")` });
+    }
+  }
+  return report;
+}
+
+/** Checks a parsed indexes.json against its schema and that every file it lists exists. */
+export function validateIndexes(dir: string, obj: unknown): Report {
+  const report: Report = { errors: [], warnings: [] };
+  const message = problems(checkIndexes, obj);
+  if (message) {
+    report.errors.push({ file: INDEXES_FILE, message });
+    return report;
+  }
+  for (const [name, { files }] of Object.entries(obj as Record<string, { files: Record<string, string> }>)) {
+    for (const [role, path] of Object.entries(files)) {
+      if (!path.includes('{') && !existsSync(join(dir, path))) {
+        report.errors.push({ file: path, message: `listed by indexer ${name} as ${role} but missing on disk` });
+      }
     }
   }
   return report;
@@ -230,6 +253,11 @@ export async function validateOutputs(dir: string): Promise<Report> {
     report.errors.push({ file: manifestFile, message: 'manifest is missing; checked today\'s default layout instead' });
   }
   const outputs = (manifest ?? TODAY).outputs;
+
+  if (existsSync(join(dir, INDEXES_FILE))) {
+    const result = validateIndexes(dir, readJson(dir, INDEXES_FILE, report));
+    report.errors.push(...result.errors);
+  }
 
   if (manifest) {
     for (const path of manifestPaths(manifest)) {

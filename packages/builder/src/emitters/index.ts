@@ -1,4 +1,4 @@
-import type { BuildContext, Emitter } from "@starches/contracts";
+import type { BuildContext, Indexer } from "@starches/contracts";
 
 import { archesBusinessDataEmitter } from "./arches-business-data";
 import { cardsEmitter } from "./cards";
@@ -20,7 +20,7 @@ export interface EmitterOptions {
 }
 
 /** Graphs come first: the emitters after them read the models. */
-function graphEmitters({ definitionsDir }: EmitterOptions): Emitter[] {
+function graphEmitters({ definitionsDir }: EmitterOptions): Indexer[] {
   return [
     graphsEmitter({ definitionsDir }),
     referenceDataEmitter,
@@ -32,13 +32,13 @@ function graphEmitters({ definitionsDir }: EmitterOptions): Emitter[] {
 }
 
 /** The emitters for a normal build: search index, map layers, definitions. */
-export function defaultEmitters(options: EmitterOptions): Emitter[] {
+export function defaultEmitters(options: EmitterOptions): Indexer[] {
   const { allowMissingIds } = options;
   return [pagefindEmitter({ allowMissingIds, ids: true }), spatialEmitter, ...graphEmitters(options)];
 }
 
 /** The emitters for a build that Arches imports: no map layers or ids, plus the chunked business data. */
-export function archesEmitters(options: EmitterOptions): Emitter[] {
+export function archesEmitters(options: EmitterOptions): Indexer[] {
   const { allowMissingIds } = options;
   return [
     pagefindEmitter({ allowMissingIds, ids: false }),

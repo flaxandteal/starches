@@ -1,4 +1,4 @@
-import type { BuildContext, Emitter, IndexEntry } from "@starches/contracts";
+import type { BuildContext, Indexer, IndexEntry, IndexOutput } from "@starches/contracts";
 import type { Feature } from "geojson";
 
 import { assetFunctions } from "../assets";
@@ -33,11 +33,13 @@ interface PagefindOptions {
 }
 
 /** Builds the search index, finds the located records, and writes ids.json. */
-export function pagefindEmitter({ allowMissingIds, ids }: PagefindOptions): Emitter {
+export function pagefindEmitter({ allowMissingIds, ids }: PagefindOptions): Indexer {
   return {
     name: "pagefind",
     formatVersion: 1,
-    async emit(_entries, ctx) {
+    configSchema: {},
+    requires: [],
+    async build(_entries, ctx) {
       const preindex = preindexResult(ctx, "the pagefind emitter");
       const { assetMetadata, registriesSet } = preindex;
       const { index } = await buildPagefind(preindex, ctx.outDir, ctx.includePrivate);
@@ -54,12 +56,14 @@ export function pagefindEmitter({ allowMissingIds, ids }: PagefindOptions): Emit
       const hashes = assetMetadata.length > 0 ? await catalogueHashes(index) : {};
       ctx.shared.pagefind = { assetMetadata, registriesSet, locations, hashes } satisfies PagefindResult;
 
-      const outputs: Awaited<ReturnType<Emitter["emit"]>> = { text: { path: "pagefind" } };
+      const outputs: IndexOutput["outputs"] = { text: { path: "pagefind" } };
+      const files: Record<string, string> = { text: "pagefind" };
       if (ids) {
         await writeIds(ctx.outDir, idsEntries(locations, assetMetadata, hashes));
         outputs.ids = { type: "ids", path: "ids.json", formatVersion: 1 };
+        files.ids = "ids.json";
       }
-      return outputs;
+      return { outputs, files, client: {} };
     },
   };
 }

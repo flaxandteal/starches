@@ -86,6 +86,27 @@ async function errorFiles(dir: string) {
   return (await validateOutputs(dir)).errors.map((e) => e.file);
 }
 
+describe('indexes.json', () => {
+  const good = { pagefind: { files: { text: 'pagefind' }, client: {} } };
+
+  it('accepts files that exist', async () => {
+    const dir = build((d) => write(d, 'indexes.json', JSON.stringify(good)));
+    expect((await validateOutputs(dir)).errors).toEqual([]);
+  });
+
+  it('rejects an entry without client', async () => {
+    const dir = build((d) => write(d, 'indexes.json', JSON.stringify({ pagefind: { files: {} } })));
+    expect(await errorFiles(dir)).toEqual(['indexes.json']);
+  });
+
+  it('names the indexer whose file is missing', async () => {
+    const dir = build((d) => write(d, 'indexes.json', JSON.stringify({ spatial: { files: { features: 'nope.fgb' }, client: {} } })));
+    expect((await validateOutputs(dir)).errors).toEqual([
+      { file: 'nope.fgb', message: 'listed by indexer spatial as features but missing on disk' },
+    ]);
+  });
+});
+
 describe('validateOutputs', () => {
   it("accepts today's output layout with ids.json", async () => {
     expect((await validateOutputs(build())).errors).toEqual([]);

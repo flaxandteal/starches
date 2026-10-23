@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import type { ResourceModelWrapper } from "alizarin/inline";
-import type { Emitter } from "@starches/contracts";
+import type { Indexer } from "@starches/contracts";
 
 import { FOR_ARCHES } from "../config";
 import { safeJsonParseFile } from "../safe-utils";
@@ -95,10 +95,12 @@ async function copyReferenceData(
 }
 
 /** Copies the collections the models reference into definitions/reference_data. */
-export const referenceDataEmitter: Emitter = {
+export const referenceDataEmitter: Indexer = {
     name: "reference-data",
     formatVersion: 1,
-    async emit(_entries, ctx) {
+    configSchema: {},
+    requires: [],
+    async build(_entries, ctx) {
         const { models } = sharedResult<GraphsResult>(ctx, "graphs", "the reference-data emitter");
         await copyReferenceData(models, ctx.outDir, ctx.includePrivate, ctx.minify);
         return {};

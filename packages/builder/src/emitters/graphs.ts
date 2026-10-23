@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { createWKRM, ResourceModelWrapper, staticTypes } from "alizarin/inline";
-import type { BuildContext, Emitter } from "@starches/contracts";
+import type { BuildContext, Indexer } from "@starches/contracts";
 
 import { assetFunctions } from "../assets";
 import { FOR_ARCHES } from "../config";
@@ -211,11 +211,13 @@ async function processGraphs(
 }
 
 /** Writes the permitted graphs and `_all.json`; the models it loads are what later emitters read. */
-export function graphsEmitter({ definitionsDir }: { definitionsDir: string }): Emitter {
+export function graphsEmitter({ definitionsDir }: { definitionsDir: string }): Indexer {
     return {
         name: "graphs",
         formatVersion: 1,
-        async emit(_entries, ctx) {
+        configSchema: {},
+        requires: [],
+        async build(_entries, ctx) {
             const graphs = await loadGraphsFromDefinitions(definitionsDir, ctx.outDir);
             const processed = await processGraphs(graphs, `${ctx.outDir}/definitions`, ctx.includePrivate, ctx.minify);
             const modelGraphs = await Promise.all(

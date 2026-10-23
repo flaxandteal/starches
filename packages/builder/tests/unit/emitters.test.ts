@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import fs from "fs";
+import os from "os";
 import path from "path";
-import { brand, type BuildContext, type Emitter } from "@starches/contracts";
+import { brand, type BuildContext, type Indexer } from "@starches/contracts";
 
 import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "../golden/helpers";
 
@@ -13,18 +14,29 @@ const { buildManifest } = await import("../../src/manifest");
 const { runEmitters } = await import("../../src/run-emitters");
 const { cli_etl, cli_index } = await import("../../src/cli/index");
 
+const outDirs: string[] = [];
+afterAll(() => outDirs.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+
 const ctx = (): BuildContext => ({
-  outDir: "out", workDir: ".", includePrivate: false, minify: false, warn: () => {}, shared: {},
+  outDir: tempOutDir(), workDir: ".", includePrivate: false, minify: false, warn: () => {}, shared: {},
 });
 
 async function* noEntries() {}
 
-const stub = (name: string, outputs: object, seen: string[] = []): Emitter => ({
+function tempOutDir(): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "run-emitters-"));
+  outDirs.push(dir);
+  return dir;
+}
+
+const stub = (name: string, outputs: object, seen: string[] = [], requires: string[] = []): Indexer => ({
   name,
   formatVersion: 1,
-  async emit() {
+  configSchema: {},
+  requires,
+  async build() {
     seen.push(name);
-    return outputs;
+    return { outputs, files: { [name]: `${name}.json` }, client: { from: name } };
   },
 });
 
@@ -48,9 +60,24 @@ describe("runEmitters", () => {
     expect(outputs.registerFeatures).toBeUndefined();
   });
 
-  it("spatial before pagefind fails with a message about the missing hashes", async () => {
+  it("runs an indexer after the ones it requires, whatever the list order", async () => {
+    const seen: string[] = [];
+    await runEmitters(noEntries(), [stub("b", {}, seen, ["a"]), stub("a", {}, seen)], ctx());
+    expect(seen).toEqual(["a", "b"]);
+  });
+
+  it("fails naming the indexer whose requirement is not in the list", async () => {
     await expect(runEmitters(noEntries(), [spatialEmitter], ctx()))
-      .rejects.toThrow("the spatial emitter needs the pagefind emitter to run first: no catalogue hashes in ctx.shared");
+      .rejects.toThrow("indexer spatial requires pagefind, which is not being run");
+  });
+
+  it("writes indexes.json with the files and client of each indexer", async () => {
+    const run = ctx();
+    await runEmitters(noEntries(), [stub("a", {}), stub("b", {})], run);
+    expect(JSON.parse(fs.readFileSync(path.join(run.outDir, "indexes.json"), "utf8"))).toEqual({
+      a: { files: { a: "a.json" }, client: { from: "a" } },
+      b: { files: { b: "b.json" }, client: { from: "b" } },
+    });
   });
 });
 

@@ -19,12 +19,12 @@ export interface IndexEntry {
   category: string | null;
 }
 
-/** Values one emitter produces and a later one reads, by name. */
+/** Values one indexer produces and a later one reads, by name. */
 export interface SharedValues {
   [name: string]: unknown;
 }
 
-/** What every source, stage and emitter is given for one build. */
+/** What every source, stage and indexer is given for one build. */
 export interface BuildContext {
   outDir: string;
   workDir: string;
@@ -45,9 +45,23 @@ export interface Source {
 /** Transforms one record, or returns null to drop it. */
 export type Stage = (record: SourceRecord, ctx: BuildContext) => Promise<SourceRecord | null>;
 
-/** Writes its own output from the index entries and returns the manifest `outputs` entries it wrote. */
-export interface Emitter {
+/** What an indexer hands back: its manifest `outputs` entries, the files it wrote (role to path under `outDir`), and what its browser client needs. */
+export interface IndexOutput {
+  outputs?: Partial<BuildManifest['outputs']>;
+  files?: Record<string, string>;
+  client?: Record<string, unknown>;
+}
+
+/** Writes its own output from the index entries; the builder runs indexers after the ones in `requires`. */
+export interface Indexer {
   name: string;
   formatVersion: number;
-  emit(entries: AsyncIterable<IndexEntry>, ctx: BuildContext): Promise<Partial<BuildManifest['outputs']>>;
+  /** JSON schema for this indexer's config; `{}` when it takes none. */
+  configSchema: object;
+  /** Names of indexers that must run first. */
+  requires: string[];
+  build(entries: AsyncIterable<IndexEntry>, ctx: IndexContext): Promise<IndexOutput>;
 }
+
+/** What an indexer is given for one build. */
+export type IndexContext = BuildContext;
