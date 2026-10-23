@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { Ajv } from "ajv";
+import { Ajv, type ErrorObject } from "ajv";
 import { Marked } from "marked";
 import markedPlaintify from "marked-plaintify";
 import { brand, prebuildSchema, type GraphIndexConfig, type PrebuildConfig } from "@starches/contracts";
@@ -20,6 +20,7 @@ const REPLACED_KEYS: Record<string, string> = {
   filters: "graphs.<graph>.filters, naming fields",
   thumbnail: "graphs.<graph>.thumbnail.field",
   files: "graphs.<graph>.files",
+  slimFgb: "indexes.map.slimFgb",
 };
 
 const STRING_USES = ["filters", "geometry", "location", "thumbnail", "registries", "designations", "text.index"];
@@ -102,14 +103,17 @@ function shapeErrors(config: PrebuildConfig, siteDir: string): string[] {
     errors.push(`${searchDir}: search definitions are no longer read; move each into graphs.<graph> in prebuild.json. See MIGRATION-NOTES.md.`);
   }
   validator ??= new Ajv({ allErrors: true }).compile(prebuildSchema as object);
-  if (!validator(config)) {
-    for (const error of validator.errors ?? []) {
-      const at = error.instancePath.split("/").slice(1).join(".") || "(root)";
-      const extra = error.params.additionalProperty as string | undefined;
-      errors.push(`prebuild.json: ${at}${extra ? `.${extra}: unknown key` : `: ${error.message}`}`);
-    }
-  }
+  if (!validator(config)) errors.push(...schemaErrorMessages(validator.errors));
   return errors;
+}
+
+/** One `prebuild.json: <key path>: <problem>` line per schema error; `under` is the key path the validated object sits at. */
+export function schemaErrorMessages(errors: ErrorObject[] | null | undefined, under?: string): string[] {
+  return (errors ?? []).map((error) => {
+    const at = [under, ...error.instancePath.split("/").slice(1)].filter(Boolean).join(".") || "(root)";
+    const extra = error.params.additionalProperty as string | undefined;
+    return `prebuild.json: ${at}${extra ? `.${extra}: unknown key` : `: ${error.message}`}`;
+  });
 }
 
 /** Plans one graph's fields and checks every name its uses refer to; errors are pushed with the key they come from. */

@@ -75,3 +75,14 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     }
     ```
 11. **Delete the config keys nothing reads** (task 148). From site config: `plugins`, `timeToShowLoadingMs`, `configVersion`, `map.center`, `map.zoom` and `map.mobileZoom` (a removed key now shows as an unknown key; the map's start position still comes from the page front matter `center`, `zoom` and `mobileZoom`). From `prebuild/prebuild.json`: `sources[].public` (use `--include-private`). Quartz sets `timeToShowLoadingMs: 50` (item 2): delete it. The partials also stop passing `params` to `js.Build`; themes can drop theirs.
+12. **Move `slimFgb` under `indexes.map`** (task 150). A top-level `slimFgb` now stops the build and names `indexes.map.slimFgb`. `allowMissingIds` stays at the top level. Each `indexes.<name>` entry is now checked against its indexer's options before anything runs, so an unknown key (`indexes.map.slim`) stops the build. `pagefind` and `map` run whether or not `indexes` lists them; set one to `false` to leave it out. Quartz's block needs no change unless it sets `slimFgb`:
+
+    ```json
+    { "slimFgb": true, "indexes": { "map": { "join": "pagefind", "category": "Category" } } }
+    ```
+
+    becomes
+
+    ```json
+    { "indexes": { "map": { "join": "pagefind", "category": "Category", "slimFgb": true } } }
+    ```

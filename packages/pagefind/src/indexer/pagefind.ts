@@ -3,14 +3,16 @@ import * as pagefind from "pagefind";
 import { slugify } from 'alizarin/inline';
 import { addRegistries } from "@starches/builder/utils";
 import { DEFAULT_LANGUAGE } from "@starches/builder/config";
-import { safeJsonParse, safeJsonParseFile } from '@starches/builder/safe-utils';
-import type { PrebuildConfiguration } from '@starches/builder/types';
-import { assetFunctions } from "@starches/builder/assets";
-import type { Preindex } from "@starches/builder/preindex-loader";
-import { filterNames } from "@starches/builder/search-definition";
+import { safeJsonParse } from '@starches/builder/safe-utils';
+import type { Asset } from '@starches/builder/types';
 
-export async function buildPagefind({ assetMetadata, registriesSet }: Preindex, publicFolder: string, includePrivate: boolean = false) {
-    const config = await safeJsonParseFile<PrebuildConfiguration>("prebuild/prebuild.json");
+export async function buildPagefind(
+    { assetMetadata, registriesSet }: { assetMetadata: Asset[]; registriesSet: Set<string> },
+    publicFolder: string,
+    includePrivate: boolean,
+    publicModels: string[],
+    names: string[],
+) {
     const { index } = await pagefind.createIndex();
     if (!index) {
       throw Error("Could not create pagefind index");
@@ -21,10 +23,7 @@ export async function buildPagefind({ assetMetadata, registriesSet }: Preindex, 
     const language = DEFAULT_LANGUAGE ?? "en";
     let recordCount = 0;
     const unmappedModels = new Set();
-    await assetFunctions.initialize();
-    const publicModels = assetFunctions.getPermittedModels()
     const urls = new Set();
-    const names = filterNames(config);
     
     for (const asset of assetMetadata) {
         if (!includePrivate && !publicModels.includes(asset.type)) {

@@ -43,6 +43,7 @@ describe("loading graphs", () => {
     ["filters", "graphs.<graph>.filters"],
     ["thumbnail", "graphs.<graph>.thumbnail.field"],
     ["files", "graphs.<graph>.files"],
+    ["slimFgb", "indexes.map.slimFgb"],
   ])("rejects the old key %s, naming its replacement", (key, replacement) => {
     expect(() => load({ [key]: {} })).toThrow(`prebuild.json: "${key}" is no longer read; use ${replacement}`);
     expect(() => load({ [key]: {} })).toThrow("See MIGRATION-NOTES.md.");

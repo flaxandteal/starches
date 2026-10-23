@@ -1,19 +1,15 @@
-import type { BuildContext, Indexer, IndexEntry } from "@starches/contracts";
-import type { Feature } from "geojson";
+import type { BuildContext, Indexer } from "@starches/contracts";
+import * as pagefind from "pagefind";
 
-import { assetFunctions } from "@starches/builder/assets";
-import { checkIdentities } from "@starches/builder/ids";
-import { catalogueHashes, getLocations } from "@starches/map/indexer/locations";
 import { buildPagefind } from "./pagefind";
-import { preindexResult } from "@starches/builder/preindex-loader";
+import { safeJsonParse } from "@starches/builder/safe-utils";
 import type { Asset } from "@starches/builder/types";
 
 /** What the pagefind emitter leaves in `ctx.shared.pagefind` for later emitters and `reindex`. */
 export interface PagefindResult {
   assetMetadata: Asset[];
   registriesSet: Set<string>;
-  /** Located entries with their features; the hashes are valid only within this build. */
-  locations: [IndexEntry, Feature][];
+  /** Valid only within this build. */
   hashes: {[slug: string]: string};
 }
 
@@ -26,33 +22,39 @@ export function pagefindResult(ctx: BuildContext, asker: string): PagefindResult
   return result;
 }
 
-interface PagefindOptions {
-  allowMissingIds: boolean;
+/** Pagefind hash of every indexed record, keyed by slug. */
+export async function catalogueHashes(index: pagefind.PagefindIndex): Promise<{[slug: string]: string}> {
+    const catalogue = await index.getIndexCatalogue();
+    if (!catalogue.entries) {
+        throw Error((catalogue as any).errors || "No entries in catalogue");
+    }
+    return catalogue.entries.reduce((agg: {[key: string]: string}, [hash, entry]: [string, string]) => {
+        const entryData = safeJsonParse<{ meta?: { slug?: string } }>(entry, `pagefind entry with hash ${hash}`);
+        const slug = entryData.meta?.slug;
+        if (slug) {
+            agg[slug] = hash;
+        }
+        return agg
+    }, {});
 }
 
-/** Builds the search index and finds the located records. */
-export function pagefindEmitter({ allowMissingIds }: PagefindOptions): Indexer {
+/** Builds the search index and catalogues each record's hash. */
+export function pagefindEmitter(): Indexer {
   return {
     name: "pagefind",
     formatVersion: 1,
-    configSchema: {},
+    configSchema: { type: "object", additionalProperties: false, properties: {} },
     requires: [],
     async build(_entries, ctx) {
-      const preindex = preindexResult(ctx, "the pagefind emitter");
-      const { assetMetadata, registriesSet } = preindex;
-      const { index } = await buildPagefind(preindex, ctx.outDir, ctx.includePrivate);
+      const assetMetadata = ctx.preindex.assetMetadata as Asset[];
+      const { registriesSet } = ctx.preindex;
+      const { index } = await buildPagefind({ assetMetadata, registriesSet }, ctx.outDir, ctx.includePrivate, ctx.permittedModels, ctx.filterNames);
       const hashes = assetMetadata.length > 0 ? await catalogueHashes(index) : {};
-      const locations = assetMetadata.length > 0
-        ? await getLocations(hashes, assetMetadata, ctx.includePrivate)
-        : [];
       if (assetMetadata.length === 0) {
         ctx.warn("No asset metadata was found");
       }
 
-      await assetFunctions.initialize();
-      checkIdentities(assetMetadata, allowMissingIds || assetFunctions.config?.allowMissingIds === true);
-
-      ctx.shared.pagefind = { assetMetadata, registriesSet, locations, hashes } satisfies PagefindResult;
+      ctx.shared.pagefind = { assetMetadata, registriesSet, hashes } satisfies PagefindResult;
 
       return { outputs: { text: { path: "pagefind" } }, files: { text: "pagefind" }, client: {} };
     },

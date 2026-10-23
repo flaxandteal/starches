@@ -128,10 +128,10 @@ This software is licensed under the GNU Affero General Public License v3.0 (AGPL
 
 ## Emitters
 
-`reindex` loads nothing itself: it picks a list (`defaultEmitters`, or `archesEmitters` when `FOR_ARCHES` is set), runs it through `runEmitters` (`src/run-emitters.ts`), writes the manifest and validates the outputs. Each emitter writes its own output and returns the manifest `outputs` entries it wrote; `buildManifest` lists those plus the fixed ones. The emitters are in `src/emitters/`, in the order they run:
+`reindex` loads the preindex and checks record ids, then `plannedIndexers` (`src/emitters/index.ts`) lists the tool indexers from `indexes` in `prebuild.json` (`pagefind` and `map` unless set to `false`, or a site module named by `use`) followed by the definitions emitters, and `runEmitters` (`src/run-emitters.ts`) checks each indexer's options against its `configSchema` and runs them. It then writes the manifest and validates the outputs. Each emitter writes its own output and returns the manifest `outputs` entries it wrote; `buildManifest` lists those plus the fixed ones. The emitters are in `src/emitters/`, in the order they run:
 
-- `pagefind` builds the search index, finds the located records. It leaves the assets, registries, located entries and Pagefind catalogue hashes in `ctx.shared.pagefind`.
-- `spatial` writes the register `.fgb` files, `global-assets.fgb`, `flatbush.bin` and `flatbush.json`. Rows are keyed on `resourceinstanceid` and it needs no other emitter. With `indexes.map.join: "pagefind"` in `prebuild.json` it keys on Pagefind hashes instead, reads them from `ctx.shared.pagefind` and must come after `pagefind`; run first, it throws. Not in the Arches list.
+- `pagefind` builds the search index. It leaves the assets, registries and Pagefind catalogue hashes in `ctx.shared.pagefind`.
+- `spatial` writes the register `.fgb` files, `global-assets.fgb`, `flatbush.bin` and `flatbush.json`. Rows are keyed on `resourceinstanceid` and it needs no other emitter. It finds the located records itself. With `indexes.map.join: "pagefind"` in `prebuild.json` it keys on Pagefind hashes instead, reads them from `ctx.shared.pagefind` and must come after `pagefind`; run first, it throws. Not in the Arches list.
 - `graphs` writes the permitted graphs and `definitions/graphs/_all.json`, and leaves the models in `ctx.shared.graphs`.
 - `reference-data` copies the collections the models use to `definitions/reference_data`.
 - `resource-indexes` writes `definitions/business_data/_{graphid}.json`.

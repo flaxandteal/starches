@@ -2,13 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { brand, type BuildContext, type Indexer } from "@starches/contracts";
+import { brand, type IndexContext, type Indexer } from "@starches/contracts";
 
 import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "../golden/helpers";
 
 // The flag is read when the config module loads, so it is set before any builder module is imported.
 process.env.FOR_ARCHES = "true";
-const { archesEmitters, defaultEmitters, spatialEmitter } = await import("../../src/emitters");
+const { plannedIndexers, spatialEmitter } = await import("../../src/emitters");
 const { cardsEmitter } = await import("../../src/emitters/cards");
 const { buildManifest } = await import("../../src/manifest");
 const { runEmitters } = await import("../../src/run-emitters");
@@ -17,9 +17,12 @@ const { cli_etl, cli_index } = await import("../../src/cli/index");
 const outDirs: string[] = [];
 afterAll(() => outDirs.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
 
-const ctx = (): BuildContext => ({
+const ctx = (): Omit<IndexContext, "config"> => ({
   outDir: tempOutDir(), workDir: ".", includePrivate: false, minify: false, warn: () => {}, shared: {},
+  preindex: { assetMetadata: [], registriesSet: new Set() }, permittedModels: [], filterNames: [],
 });
+
+const planned = (...indexers: Indexer[]) => indexers.map((indexer) => ({ key: indexer.name, indexer, config: {} }));
 
 async function* noEntries() {}
 
@@ -43,16 +46,16 @@ const stub = (name: string, outputs: object, seen: string[] = [], requires: stri
 describe("runEmitters", () => {
   it("runs the emitters in order and merges what they return", async () => {
     const seen: string[] = [];
-    const outputs = await runEmitters(noEntries(), [
+    const outputs = await runEmitters(noEntries(), planned(
       stub("a", { text: { path: "pagefind" } }, seen),
       stub("b", { features: { path: "fgb/global-assets.fgb" } }, seen),
-    ], ctx());
+    ), ctx());
     expect(seen).toEqual(["a", "b"]);
     expect(Object.keys(outputs)).toEqual(["text", "features"]);
   });
 
   it("an emitter list without spatial gives a manifest with no spatial or features", async () => {
-    const emitted = await runEmitters(noEntries(), [stub("pagefind", { text: { path: "pagefind" } })], ctx());
+    const emitted = await runEmitters(noEntries(), planned(stub("pagefind", { text: { path: "pagefind" } })), ctx());
     const { outputs } = buildManifest({ models: {}, labels: {}, emitted });
     expect(outputs.text).toEqual({ path: "pagefind" });
     expect(outputs.spatial).toBeUndefined();
@@ -62,12 +65,12 @@ describe("runEmitters", () => {
 
   it("runs an indexer after the ones it requires, whatever the list order", async () => {
     const seen: string[] = [];
-    await runEmitters(noEntries(), [stub("b", {}, seen, ["a"]), stub("a", {}, seen)], ctx());
+    await runEmitters(noEntries(), planned(stub("b", {}, seen, ["a"]), stub("a", {}, seen)), ctx());
     expect(seen).toEqual(["a", "b"]);
   });
 
   it("fails naming the indexer whose requirement is not in the list", async () => {
-    await expect(runEmitters(noEntries(), [spatialEmitter({ join: "pagefind" })], ctx()))
+    await expect(runEmitters(noEntries(), planned(spatialEmitter({ join: "pagefind" })), ctx()))
       .rejects.toThrow("indexer spatial requires pagefind, which is not being run");
   });
 
@@ -78,7 +81,7 @@ describe("runEmitters", () => {
 
   it("writes indexes.json with the files and client of each indexer", async () => {
     const run = ctx();
-    await runEmitters(noEntries(), [stub("a", {}), stub("b", {})], run);
+    await runEmitters(noEntries(), planned(stub("a", {}), stub("b", {})), run);
     expect(JSON.parse(fs.readFileSync(path.join(run.outDir, "indexes.json"), "utf8"))).toEqual({
       a: { files: { a: "a.json" }, client: { from: "a" } },
       b: { files: { b: "b.json" }, client: { from: "b" } },
@@ -87,23 +90,24 @@ describe("runEmitters", () => {
 });
 
 describe("emitter lists", () => {
-  const options = { definitionsDir: "prebuild", allowMissingIds: false };
+  const names = async (forArches: boolean) =>
+    (await plannedIndexers({ definitionsDir: "prebuild", siteDir: ".", forArches })).map(({ indexer }) => indexer.name);
 
-  it("a normal build runs search, map layers, then the definitions emitters", () => {
-    expect(defaultEmitters(options).map((e) => e.name)).toEqual([
+  it("a normal build runs search, map layers, then the definitions emitters", async () => {
+    expect(await names(false)).toEqual([
       "pagefind", "spatial", "graphs", "reference-data", "resource-indexes", "filter-labels", "page-plans", "cards",
     ]);
   });
 
-  it("an Arches build has no map layers and ends with the business data", () => {
-    expect(archesEmitters(options).map((e) => e.name)).toEqual([
+  it("an Arches build has no map layers and ends with the business data", async () => {
+    expect(await names(true)).toEqual([
       "pagefind", "graphs", "reference-data", "resource-indexes", "filter-labels", "page-plans", "cards", "arches-business-data",
     ]);
   });
 
   it("an emitter that needs the graphs fails with a message when they have not run", async () => {
     const withPreindex = { ...ctx(), shared: { preindex: { assetMetadata: [], registriesSet: new Set() } } };
-    await expect(runEmitters(noEntries(), [cardsEmitter], withPreindex))
+    await expect(runEmitters(noEntries(), planned(cardsEmitter), withPreindex))
       .rejects.toThrow("needs the graphs emitter to run first");
   });
 });

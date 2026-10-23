@@ -17,12 +17,26 @@ The preindex is the boundary, so a site can rebuild one source without redoing t
 | `Stage` | `(record, ctx) => Promise<record or null>`; null drops the record |
 | `Indexer` | `{ name, formatVersion, configSchema, requires, build(entries, ctx) }`; writes its own output and returns an `IndexOutput` |
 | `IndexOutput` | `{ outputs, files, client }`: the manifest `outputs` entries, the files written (role to path under the build directory) and what the indexer's browser client needs; all optional |
-| `BuildContext` (also `IndexContext`) | `outDir`, `workDir`, `includePrivate`, `minify`, `warn(message)` and `shared` |
+| `BuildContext` | `outDir`, `workDir`, `includePrivate`, `minify`, `warn(message)` and `shared` |
+| `IndexContext` | `BuildContext` plus `config` (this indexer's entry of `indexes`, without `use`), `preindex` (the records and their registries), `permittedModels` and `filterNames` |
 | `IndexEntry` | location, Pagefind hash, register code, id, slug and category of one resource |
 
 An indexer may only return `outputs` keys that the manifest schema defines under `outputs`; anything else fails to compile.
 
 `shared` carries values one indexer produces for a later one, such as the Pagefind catalogue hashes that the ids and spatial outputs need.
+
+## Choosing indexers: `indexes` in `prebuild.json`
+
+Each entry of `indexes` in `prebuild/prebuild.json` runs one indexer. `use` names it: a built-in (`pagefind`, `map`) or a module path relative to the site whose default export is an `Indexer`. Without `use`, the entry's own name is used. The rest of the entry is that indexer's options:
+
+```json
+"indexes": {
+  "map": { "join": "pagefind", "category": "Category" },
+  "relations": { "use": "./indexers/relations.js", "depth": 2 }
+}
+```
+
+`pagefind` and `map` run whether or not they are listed; set one to `false` to leave it out. Before any indexer runs, the builder checks every entry against its indexer's `configSchema` and stops with one line per problem, such as `prebuild.json: indexes.map.slim: unknown key`.
 
 ## Order and `indexes.json`
 

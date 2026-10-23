@@ -1,12 +1,14 @@
-import type { BuildContext, IndexEntry } from "@starches/contracts";
+import type { IndexContext, IndexEntry } from "@starches/contracts";
 import { validateOutputs } from "@starches/contracts/node";
 
-import { archesEmitters, defaultEmitters, manifestParts } from "./emitters";
+import { manifestParts, plannedIndexers } from "./emitters";
 import { buildManifest, writeManifest } from "./manifest";
 import { runEmitters } from "./run-emitters";
 import { FOR_ARCHES } from "./config";
 import { assetFunctions } from "./assets";
 import { loadPreindex } from "./preindex-loader";
+import { checkIdentities } from "./ids";
+import { filterNames } from "./search-definition";
 
 // The emitters build their own entries, so none are passed in.
 async function* noEntries(): AsyncGenerator<IndexEntry> {}
@@ -23,12 +25,17 @@ export async function reindex(
 ): Promise<void> {
     console.log(`Reindex mode: ${FOR_ARCHES ? 'FOR_ARCHES (chunked Arches-importable output)' : 'normal (pagefind + FlatGeoBuf)'}`);
 
-    const ctx: BuildContext = { outDir: outputDir, workDir: process.cwd(), includePrivate, minify, warn: console.warn, shared: {} };
-    ctx.shared.preindex = await loadPreindex(files, includePrivate);
+    const preindex = await loadPreindex(files, includePrivate);
     await assetFunctions.initialize();
-    const options = { definitionsDir, allowMissingIds, map: assetFunctions.config?.indexes?.map };
-    const emitters = FOR_ARCHES ? archesEmitters(options) : defaultEmitters(options);
-    const emitted = await runEmitters(noEntries(), emitters, ctx);
+    const config = assetFunctions.config;
+    checkIdentities(preindex.assetMetadata, allowMissingIds || config?.allowMissingIds === true);
+    const ctx: Omit<IndexContext, "config"> = {
+        outDir: outputDir, workDir: process.cwd(), includePrivate, minify, warn: console.warn, shared: { preindex },
+        preindex, permittedModels: assetFunctions.getPermittedModels(), filterNames: filterNames(config),
+    };
+    const indexers = await plannedIndexers({ definitionsDir, indexes: config?.indexes, siteDir: ctx.workDir, forArches: FOR_ARCHES });
+    console.log(`indexers: ${indexers.map(({ indexer }) => indexer.name).join(", ")}`);
+    const emitted = await runEmitters(noEntries(), indexers, ctx);
 
     await writeManifest(outputDir, buildManifest({
         ...manifestParts(ctx),

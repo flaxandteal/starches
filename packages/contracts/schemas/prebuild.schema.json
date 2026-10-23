@@ -31,23 +31,19 @@
     },
     "indexes": {
       "type": "object",
-      "properties": {
-        "map": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "join": { "const": "pagefind", "description": "Key map features on Pagefind hashes instead of record ids." },
-            "category": { "type": "string", "description": "The filter whose first value is each map point's category." }
-          }
-        }
+      "description": "Indexer entries by name. use names a built-in indexer (pagefind, map) or a module relative to the site whose default export is an Indexer, and defaults to the entry's name; the rest of the entry is that indexer's options, checked against its configSchema. pagefind and map run unless set to false.",
+      "additionalProperties": {
+        "anyOf": [
+          { "const": false },
+          { "type": "object", "properties": { "use": { "type": "string" } } }
+        ]
       }
     },
     "permissionsFile": { "type": "string" },
     "customDatatypes": { "type": "object", "additionalProperties": { "type": "string" } },
     "referenceSources": { "type": "array", "items": { "type": "string" } },
     "maxGeometryStringLength": { "type": "integer" },
-    "allowMissingIds": { "type": "boolean" },
-    "slimFgb": { "type": "boolean" }
+    "allowMissingIds": { "type": "boolean" }
   },
   "$defs": {
     "fieldName": { "type": "string", "minLength": 1, "description": "A key of this graph's fields." },

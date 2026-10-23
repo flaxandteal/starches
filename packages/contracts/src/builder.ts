@@ -56,12 +56,19 @@ export interface IndexOutput {
 export interface Indexer {
   name: string;
   formatVersion: number;
-  /** JSON schema for this indexer's config; `{}` when it takes none. */
+  /** JSON schema for this indexer's entry of `indexes`; the builder checks the entry against it before any indexer runs. */
   configSchema: object;
   /** Names of indexers that must run first. */
   requires: string[];
   build(entries: AsyncIterable<IndexEntry>, ctx: IndexContext): Promise<IndexOutput>;
 }
 
-/** What an indexer is given for one build. */
-export type IndexContext = BuildContext;
+/** What an indexer is given for one build: its own checked options and the build's records. */
+export interface IndexContext extends BuildContext {
+  /** This indexer's entry of `indexes` in prebuild.json, without `use`. */
+  config: Record<string, unknown>;
+  /** The preindexed records (`Asset[]` in the builder) and their registries. */
+  preindex: { assetMetadata: unknown[]; registriesSet: Set<string> };
+  permittedModels: string[];
+  filterNames: string[];
+}

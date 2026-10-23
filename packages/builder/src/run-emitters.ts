@@ -1,7 +1,22 @@
 import { INDEXES_FILE } from "@starches/contracts/node";
-import type { BuildContext, BuildManifest, IndexEntry, IndexOutput, Indexer } from "@starches/contracts";
+import type { BuildManifest, IndexContext, IndexEntry, IndexOutput, Indexer } from "@starches/contracts";
+import { Ajv } from "ajv";
 import fs from "fs";
 import path from "path";
+
+import type { PlannedIndexer } from "./emitters";
+import { schemaErrorMessages } from "./search-definition";
+
+/** Every option in `indexes` that its indexer's configSchema rejects. */
+function configErrors(planned: PlannedIndexer[]): string[] {
+  const ajv = new Ajv({ allErrors: true });
+  const errors: string[] = [];
+  for (const { key, indexer, config } of planned) {
+    const validate = ajv.compile(indexer.configSchema);
+    if (!validate(config)) errors.push(...schemaErrorMessages(validate.errors, `indexes.${key}`));
+  }
+  return errors;
+}
 
 /** The indexers with each one after those it requires; ties keep the given order. */
 function inDependencyOrder(indexers: Indexer[]): Indexer[] {
@@ -23,16 +38,19 @@ function inDependencyOrder(indexers: Indexer[]): Indexer[] {
   return ordered;
 }
 
-/** Runs the indexers after the ones they require, writes indexes.json, and returns the merged manifest `outputs` entries. */
+/** Checks every indexer's options, then runs the indexers after the ones they require, writes indexes.json, and returns the merged manifest `outputs` entries. */
 export async function runEmitters(
   entries: AsyncIterable<IndexEntry>,
-  indexers: Indexer[],
-  ctx: BuildContext,
+  planned: PlannedIndexer[],
+  ctx: Omit<IndexContext, "config">,
 ): Promise<Partial<BuildManifest["outputs"]>> {
+  const errors = configErrors(planned);
+  if (errors.length > 0) throw new Error(errors.join("\n"));
+  const configs = new Map(planned.map(({ indexer, config }) => [indexer, config]));
   const outputs: Partial<BuildManifest["outputs"]> = {};
   const indexes: Record<string, Required<Pick<IndexOutput, "files" | "client">>> = {};
-  for (const indexer of inDependencyOrder(indexers)) {
-    const result = await indexer.build(entries, ctx);
+  for (const indexer of inDependencyOrder(planned.map(({ indexer }) => indexer))) {
+    const result = await indexer.build(entries, { ...ctx, config: configs.get(indexer)! });
     Object.assign(outputs, result.outputs);
     indexes[indexer.name] = { files: result.files ?? {}, client: result.client ?? {} };
   }
