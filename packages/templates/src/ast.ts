@@ -5,6 +5,10 @@ export interface FieldRule {
   where?: { field: string; value: string };
   elseFirst?: true;
   rest?: true;
+  first?: true;
+  all?: true;
+  /** A property path walked on each value found, such as `ancestors.0`. */
+  then?: string;
   as?: 'date' | 'link' | 'markdown';
 }
 

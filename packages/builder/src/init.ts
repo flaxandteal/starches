@@ -2,9 +2,9 @@ import fs from "fs";
 import path from "path";
 
 const SAMPLE_PREBUILD_JSON = {
-    "indexTemplates": {
-        "HeritageAsset": "heritage-asset-index-hb.md",
-        "_unknown": "_unknown-index-hb.md"
+    "graphs": {
+        "*": { "text": { "template": "_unknown-index-hb.md" } },
+        "HeritageAsset": { "text": { "template": "heritage-asset-index-hb.md" } }
     },
     "customDatatypes": {
         "example-custom-datatype": "non-localized-string"

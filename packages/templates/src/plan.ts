@@ -20,6 +20,8 @@ export interface ResolvedField {
   path: string;
   /** True when the field is a list datatype, whose values are shown as one list. */
   flatten: boolean;
+  /** Set when the field is a semantic node with children: its child fields, each read once per tile. */
+  children?: ResolvedField[];
 }
 
 export interface PlannedRule extends FieldRule {
@@ -125,8 +127,12 @@ export function plan(page: Page, graph: GraphJson | { graph: GraphJson[] }): Pla
       errors.push({ line, message: `"${target}" is the model root, not a field (line ${line})` });
       return undefined;
     }
+    return toField(node);
+  }
+
+  function toField(node: GraphNode): ResolvedField {
     const chain = chainTo(node);
-    return {
+    const field: ResolvedField = {
       alias: node.alias!,
       datatype: node.datatype,
       nodegroup: node.nodegroup_id!,
@@ -134,6 +140,14 @@ export function plan(page: Page, graph: GraphJson | { graph: GraphJson[] }): Pla
       path: chain.map((step) => step.alias).join('.'),
       flatten: FLATTENING_DATATYPES.includes(node.datatype),
     };
+    if (node.datatype === 'semantic') {
+      const children: ResolvedField[] = [];
+      for (const child of index.nodes.values()) {
+        if (child.alias && child.datatype !== 'semantic' && index.parents.get(child.nodeid) === node.nodeid) children.push(toField(child));
+      }
+      if (children.length > 0) field.children = children;
+    }
+    return field;
   }
 
   function planRule(rule: FieldRule, line: number): PlannedRule | undefined {

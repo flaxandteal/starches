@@ -32,7 +32,9 @@ export async function reindex(
 
     await writeManifest(outputDir, buildManifest({
         ...manifestParts(ctx),
-        graphSettings: assetFunctions.config?.graphSettings,
+        graphs: Object.fromEntries([...(assetFunctions.graphConfigs?.byGraphId ?? [])].map(
+            ([graphId, { template, slugPrefixes }]) => [graphId, { template, slugPrefixes }]
+        )),
         emitted,
     }));
     const report = await validateOutputs(outputDir);

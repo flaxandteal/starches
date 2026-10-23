@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.invalid/contracts/prebuild.schema.json",
+  "title": "PrebuildConfig",
+  "description": "prebuild/prebuild.json: what the builder reads, and how each graph is indexed. Field rules are written as in page templates: an alias or dotted path, then qualifiers.",
+  "type": "object",
+  "properties": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["resources"],
+        "properties": {
+          "resources": { "type": "string" },
+          "public": { "type": "boolean" },
+          "slugPrefix": { "type": "string" },
+          "searchFor": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "graphs": {
+      "type": "object",
+      "description": "Graph name (as in graphs.json) or graph id to how that graph is indexed. \"*\" is the default for graphs with no entry of their own, and may only set text.",
+      "properties": {
+        "*": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "text": { "$ref": "#/$defs/text" } }
+        }
+      },
+      "additionalProperties": { "$ref": "#/$defs/graph" }
+    },
+    "indexes": {
+      "type": "object",
+      "properties": {
+        "map": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "join": { "const": "pagefind", "description": "Key map features on Pagefind hashes instead of record ids." },
+            "category": { "type": "string", "description": "The filter whose first value is each map point's category." }
+          }
+        }
+      }
+    },
+    "permissionsFile": { "type": "string" },
+    "customDatatypes": { "type": "object", "additionalProperties": { "type": "string" } },
+    "referenceSources": { "type": "array", "items": { "type": "string" } },
+    "maxGeometryStringLength": { "type": "integer" },
+    "allowMissingIds": { "type": "boolean" },
+    "slimFgb": { "type": "boolean" }
+  },
+  "$defs": {
+    "fieldName": { "type": "string", "minLength": 1, "description": "A key of this graph's fields." },
+    "text": {
+      "title": "GraphTextConfig",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The text Pagefind indexes.",
+      "properties": {
+        "template": { "type": "string", "description": "Handlebars file in prebuild/indexTemplates/. Text before $$$ is indexed; text after it is the excerpt." },
+        "index": {
+          "type": "array",
+          "description": "Field names whose values are indexed instead of the template's, in order. A string with {name} placeholders is filled in once per tile the fields share.",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "characters": { "type": "integer", "minimum": 1, "default": 300, "description": "Indexed text is cut to this length." },
+        "warnOnly": { "type": "boolean", "default": false, "description": "Warn about longer text instead of cutting it." }
+      }
+    },
+    "graph": {
+      "title": "GraphIndexConfig",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "type": "object",
+          "description": "Field name to rule, such as \"name_value\" or \"monument_type, all, then ancestors.0\". Rules take the first tile's values unless they say all.",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "text": { "$ref": "#/$defs/text" },
+        "card": { "type": "array", "description": "Fields written to each result's meta. The field excerpt is written to rawContent.", "items": { "$ref": "#/$defs/fieldName" } },
+        "filters": { "type": "array", "description": "Fields used as search and map filters, under their own names.", "items": { "$ref": "#/$defs/fieldName" } },
+        "geometry": { "$ref": "#/$defs/fieldName" },
+        "location": { "$ref": "#/$defs/fieldName", "description": "The map pin; the geometry when absent." },
+        "thumbnail": {
+          "type": "object",
+          "required": ["field"],
+          "additionalProperties": false,
+          "properties": {
+            "field": { "$ref": "#/$defs/fieldName" },
+            "identifier": { "type": "array", "items": { "type": "string" }, "description": "Prefer the image whose visibility label is one of these." }
+          }
+        },
+        "registries": { "$ref": "#/$defs/fieldName" },
+        "designations": { "$ref": "#/$defs/fieldName" },
+        "files": {
+          "type": "array",
+          "description": "File-list URL rewriting.",
+          "items": {
+            "type": "object",
+            "required": ["node", "prefix"],
+            "additionalProperties": false,
+            "properties": {
+              "node": { "type": "string", "description": "Dotted path to the file-list node, such as .images." },
+              "prefix": { "type": "string" },
+              "variants": { "type": "object", "additionalProperties": { "type": "string" } },
+              "matchUrlPrefix": { "type": "string" }
+            }
+          }
+        },
+        "template": { "type": "string" },
+        "slugPrefixes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

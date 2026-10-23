@@ -1,6 +1,7 @@
 import { assetFunctions } from '../assets';
 import { mapsToObjects } from '../metadata-extractor';
-import type { FileConfig, RecordStage } from '../types';
+import type { FileConfig } from '../search-definition';
+import type { RecordStage } from '../types';
 
 /**
  * Set tile data for a node via the instance wrapper.
@@ -16,8 +17,8 @@ export function setTileDataForNode(_resource: any, wasmWrapper: any, tileId: str
   return wasmWrapper.setTileDataForNode(tileId, nodeId, value);
 }
 
-function getFilesConfig(state: { graphId: string, asset: any }): FileConfig[] {
-  return assetFunctions.getFilesConfig(state.graphId, state.asset.__.wkrm.modelClassName);
+function getFilesConfig(state: { graphId: string }): FileConfig[] {
+  return assetFunctions.graphConfig(state.graphId).files;
 }
 
 /** Rewrites file-list URLs and variants from `filesConfig`, before forJson/getMeta so they propagate to thumbnails etc. */

@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`builder output with a search definition card keys land in meta, and excerpt in rawContent 1`] = `
+exports[`builder output with graph fields card keys land in meta, and excerpt in rawContent 1`] = `
 [
   {
     "rawContent": "A bridge recorded for the Ashby area.",
@@ -215,7 +215,7 @@ exports[`builder output with a search definition card keys land in meta, and exc
 ]
 `;
 
-exports[`builder output with a search definition the manifest lists the card schema, and records carry the card field 1`] = `
+exports[`builder output with graph fields the manifest lists the card schema, and records carry the card field 1`] = `
 [
   {
     "name": "excerpt",
@@ -236,6 +236,11 @@ exports[`builder output with a search definition the manifest lists the card sch
     "name": "status",
     "nullable": true,
     "type": "text",
+  },
+  {
+    "name": "address",
+    "nullable": true,
+    "type": "object",
   },
 ]
 `;

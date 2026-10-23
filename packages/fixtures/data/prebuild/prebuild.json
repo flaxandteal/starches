@@ -1,15 +1,19 @@
 {
-  "indexTemplates": {
-    "_unknown": "_unknown-index.md"
-  },
-  "graphSettings": {
-    "1878a189-d21a-5c1a-8eb1-e609b97abe70": {
-      "indexTemplate": "place-index.md"
+  "graphs": {
+    "*": {
+      "text": {
+        "template": "_unknown-index.md"
+      }
+    },
+    "Place": {
+      "fields": {
+        "geometry": "geometry_feature"
+      },
+      "geometry": "geometry",
+      "text": {
+        "template": "place-index.md"
+      }
     }
-  },
-  "paths": {
-    "location": ".geometry.geometry_feature",
-    "geometry": ".geometry.geometry_feature"
   },
   "allowMissingIds": true,
   "indexes": {

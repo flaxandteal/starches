@@ -73,20 +73,19 @@ describe('init', () => {
   it('creates the project folder from the fixture graphs', () => {
     const site = fixtureSite();
     const { created } = init(site, pickAdapter(site));
-    for (const file of ['pages/place.md', 'pages/person.md', 'search/place.yaml', 'search/person.yaml', 'components/README.md']) {
+    for (const file of ['pages/place.md', 'pages/person.md', 'components/README.md']) {
       expect(existsSync(join(root(site), file)), file).toBe(true);
     }
-    expect(created).toHaveLength(8);
+    expect(existsSync(join(root(site), 'search'))).toBe(false);
+    expect(created).toHaveLength(5);
     expect(readFileSync(join(root(site), 'pages/place.md'), 'utf8')).toContain('model: Place');
-    expect(readFileSync(join(root(site), 'search/place.yaml'), 'utf8')).toMatch(/^index:\n {2}- \w+/);
-    expect(readFileSync(join(root(site), 'search/place.yaml'), 'utf8')).not.toMatch(/^card:/m);
   });
 
   it('writes the Hugo layouts and content when there is a hugo.toml', () => {
     const site = fixtureSite();
     writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
     const { created } = init(site, pickAdapter(site));
-    expect(created).toHaveLength(12);
+    expect(created).toHaveLength(9);
     expect(readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8')).toContain(`partial "${brand.slug}/head.html"`);
     expect(readFileSync(join(site, 'layouts/_default/home.html'), 'utf8')).toContain(`partial "${brand.slug}/map.html"`);
     expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('includeSearch: true');

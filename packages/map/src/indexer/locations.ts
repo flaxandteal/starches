@@ -7,6 +7,7 @@ import * as pagefind from "pagefind";
 import { safeJsonParse } from '@starches/builder/safe-utils';
 import { assetFunctions } from "@starches/builder/assets";
 import type { PrebuildConfiguration } from "@starches/builder/types";
+import { filterNames } from "@starches/builder/search-definition";
 
 /** Strip undefined values from an object (flatgeobuf can't serialize undefined) */
 function stripUndefined<T extends Record<string, unknown>>(obj: T): T {
@@ -15,12 +16,10 @@ function stripUndefined<T extends Record<string, unknown>>(obj: T): T {
     ) as T;
 }
 
-/** Tags and designations plus every configured filter, resolved as pagefind.ts does (per-graph settings replace the top-level list). */
+/** Tags and designations plus every configured filter, as pagefind.ts lists them. */
 export function buildFeatureFilters(asset: Asset, registries: string[], designations: string[], config?: PrebuildConfiguration): Record<string, string[]> {
     const filters: Record<string, string[]> = { tags: registries, designations: designations };
-    const graphId = asset.meta.graphid;
-    const graphFilters = graphId ? config?.graphSettings?.[graphId]?.filters : undefined;
-    for (const { name } of graphFilters ?? config?.filters ?? []) {
+    for (const name of filterNames(config)) {
         filters[name] = asset.meta[name]
             ? safeJsonParse<string[]>(asset.meta[name], `asset ${asset.slug} ${name}`)
             : [];
@@ -75,10 +74,10 @@ export async function getLocations(hashes: {[slug: string]: string} | null, asse
             {
                 const loc = safeJsonParse(asset.meta.location, `asset ${asset.slug} location`);
 
-                // TODO: find a less application-tied way to configure these
                 const registries = asset.meta.registries ? safeJsonParse<string[]>(asset.meta.registries, `asset ${asset.slug} registries`) : [];
                 const designations = asset.meta.designations ? safeJsonParse<string[]>(asset.meta.designations, `asset ${asset.slug} designations`) : [];
-                const category: string | undefined = asset.meta.Category ? safeJsonParse<string[]>(asset.meta.Category, `asset ${asset.slug} categories`)[0] : undefined;
+                const categoryFilter = assetFunctions.config?.indexes?.map?.category;
+                const category: string | undefined = categoryFilter && asset.meta[categoryFilter] ? safeJsonParse<string[]>(asset.meta[categoryFilter]!, `asset ${asset.slug} categories`)[0] : undefined;
                 const regcode = registriesToRegcode(registries);
 
                 const hash = hashes ? hashes[asset.meta.slug] : asset.meta.resourceinstanceid;

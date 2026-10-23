@@ -1,6 +1,7 @@
 import type { Indexer } from "@starches/contracts";
 
-import { CARD_BUDGET_BYTES, cardSchema, meanCardBytes, searchDefinitionFor, type CardField } from "../search-definition";
+import { assetFunctions } from "../assets";
+import { CARD_BUDGET_BYTES, cardSchema, meanCardBytes, type CardField } from "../search-definition";
 import { sharedResult, type GraphsResult } from "./graphs";
 import { preindexResult } from "../preindex-loader";
 
@@ -15,10 +16,10 @@ export const cardsEmitter: Indexer = {
         const { allMeta, modelGraphs } = sharedResult<GraphsResult>(ctx, "graphs", "the cards emitter");
         const cards: {[graphId: string]: CardField[]} = {};
         for (const [graphId, modelMeta] of Object.entries(allMeta.models)) {
-            const def = await searchDefinitionFor(graphId);
+            const { card } = assetFunctions.graphConfig(graphId);
             const graph = modelGraphs.map((g) => g.graph[0]).find((candidate) => candidate.graphid === graphId);
-            if (!def?.card || !graph) continue;
-            cards[graphId] = cardSchema(def, graph);
+            if (!card || !graph) continue;
+            cards[graphId] = cardSchema(card, graph);
             const records = assetMetadata.filter((asset) => asset.meta.graphid === graphId).map((asset) => asset.meta);
             const mean = meanCardBytes(cards[graphId], records);
             if (mean > CARD_BUDGET_BYTES) {

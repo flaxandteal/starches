@@ -11,3 +11,66 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 7. **Data:** run `next`'s builder ETL + index (the manifest, `ids.json` and output validation come with it). Quartz's local `prebuild/graphs.json` names "Heritage Place" while the local blob graph files are "Heritage Item"/"Heritage Asset" — the local prebuild is stale against blob storage.
 8. **Theme gaps on QLD:** no prev/next, related-resources or search-breadcrumb markup in its asset partial, so those features don't show on Quartz yet.
 9. **Move `components` out of `prebuild/prebuild.json`** (task 147). Hugo sites list it as `params.<slug>.components` in the Hugo config; sites without a generator use `<projectFolder>/site.json`. `prebuild.json` now only describes the data build, and `init` no longer adds `components` to it.
+10. **Describe each graph under `graphs` in `prebuild/prebuild.json`** (task 146). `graphSettings`, `indexTemplates`, `indexCharacters`, `indexCharactersWarnOnly`, `paths`, top-level `filters`, `thumbnail` and `files`, and `<projectFolder>/search/<model>.yaml`, are no longer read: the build stops and names the key that replaced each. Fields are page-template rules, defined once under `fields` and named by `filters`, `geometry`, `location`, `thumbnail`, `card`, `registries` and `designations`. A field takes the first tile's values unless it says `all`; `then` walks view-model properties, as `dynamic` filters did. See `documentation/docs/howto-define-search.md`.
+
+    | Old | New |
+    |---|---|
+    | `paths.geometry`, `paths.location` (`a.b.0.c`) | a field (`c`, which reads the first `b` tile) named by `geometry` / `location` |
+    | `filters[]` with `graph`, `path`, `type`, `dynamic` | a field per filter, listed in that graph's `filters`; `a.*.b.*.ancestors.0` becomes `b, all, then ancestors.0` |
+    | `thumbnail[]` with `graph`, `path`, `identifier` | `thumbnail: { field, identifier }` |
+    | `files[]` with `graph` | `graphs.<graph>.files`, without `graph` |
+    | `indexTemplates.<graph>`, `indexTemplates._unknown` | `graphs.<graph>.text.template`, `graphs["*"].text.template` |
+    | `indexCharacters`, `indexCharactersWarnOnly` | `text.characters`, `text.warnOnly`, set on every graph they applied to, `"*"` included |
+    | `graphSettings.<id>.template`, `.slugPrefixes` | `graphs.<graph>.template`, `.slugPrefixes` |
+    | `search/<model>.yaml` `index`, `card`, `filters`, `thumbnail`, `geometry`, `location` | `text.index`, `card`, `filters`, `thumbnail`, `geometry`, `location`, each naming fields; `weights` is gone (it was never applied) |
+    | `record_and_registry_membership.record_or_registry` read for every graph | `registries`, naming a field |
+    | `Category` as the map category | `indexes.map.category: "Category"` |
+    | `paths` defaulting to `.location_data.geometry.geospatial_coordinates` | no default: a graph without `geometry` has no map point |
+
+    Quartz before:
+
+    ```json
+    {
+      "paths": {
+        "geometry": "location_data.geometry.0.geospatial_coordinates",
+        "location": "location_data.geometry.0.geospatial_coordinates"
+      },
+      "filters": [
+        { "name": "Category", "graph": "HeritagePlace", "type": "array", "dynamic": true,
+          "path": "construction_phases.*.phase_classification.monument_type.*.ancestors.0" }
+      ],
+      "indexTemplates": { "HeritagePlace": "heritage-asset-index-hb.md", "_unknown": "_unknown-index-hb.md" },
+      "thumbnail": [{ "graph": "HeritagePlace", "path": "images" }],
+      "files": [{ "graph": "HeritagePlace", "node": ".images", "prefix": "https://…/media",
+                  "matchUrlPrefix": "https://lhis-assets.canto.com/",
+                  "variants": { "thumbnail": "resize", "preview": "resize/m800" } }],
+      "indexCharacters": 2000,
+      "indexCharactersWarnOnly": true,
+      "indexes": { "map": { "join": "pagefind" } }
+    }
+    ```
+
+    Quartz after:
+
+    ```json
+    {
+      "graphs": {
+        "*": { "text": { "template": "_unknown-index-hb.md", "characters": 2000, "warnOnly": true } },
+        "HeritagePlace": {
+          "fields": {
+            "geometry": "geospatial_coordinates",
+            "Category": "monument_type, all, then ancestors.0",
+            "images": "images"
+          },
+          "geometry": "geometry",
+          "filters": ["Category"],
+          "thumbnail": { "field": "images" },
+          "text": { "template": "heritage-asset-index-hb.md", "characters": 2000, "warnOnly": true },
+          "files": [{ "node": ".images", "prefix": "https://…/media",
+                      "matchUrlPrefix": "https://lhis-assets.canto.com/",
+                      "variants": { "thumbnail": "resize", "preview": "resize/m800" } }]
+        }
+      },
+      "indexes": { "map": { "join": "pagefind", "category": "Category" } }
+    }
+    ```

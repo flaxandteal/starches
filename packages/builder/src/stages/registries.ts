@@ -1,25 +1,25 @@
+import { slugify } from 'alizarin/inline';
+import { assetFunctions } from '../assets';
 import type { RecordStage } from '../types';
 
-/** Collects the slugs of the registries the record belongs to into `meta.registries`. */
+/** Collects the graph's `registries` field into `meta.registries` as slugs: a linked record's own slug, or the slugified value. */
 export const registries: RecordStage = async (state) => {
-  const { asset } = state;
+  const rule = assetFunctions.graphConfig(state.graphId).registries;
+  if (!rule) return state;
   const registrySlugs: string[] = [];
-  if (await asset.__has('record_and_registry_membership')) {
-    try {
-      const membership = await asset.record_and_registry_membership;
-      const count = await membership.length;
-      for (let i = 0; i < count; i++) {
-        const entry = await membership[i];
-        const registry = await entry.record_or_registry;
-        if (registry) {
-          const slug = await registry.getSlug();
-          if (slug && !registrySlugs.includes(slug)) {
-            registrySlugs.push(slug);
-          }
+  try {
+    for (const found of state.asset.$.getValuesAtPath(rule.field.path)) {
+      const value = await found;
+      for (const entry of Array.isArray(value) ? value : [value]) {
+        const registry = await entry;
+        if (registry === null || registry === undefined) continue;
+        const slug = typeof registry.getSlug === 'function' ? await registry.getSlug() : slugify(String(registry));
+        if (slug && !registrySlugs.includes(slug)) {
+          registrySlugs.push(slug);
         }
       }
-    } catch { /* failed to resolve registry references */ }
-  }
+    }
+  } catch { /* failed to resolve registry references */ }
   if (registrySlugs.length > 0) {
     state.meta!.meta["registries"] = JSON.stringify(registrySlugs);
   }

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { renderers } from 'alizarin';
 import { parse, plan, type Plan, type PlannedGroup, type PlannedRule } from '../src/index.js';
-import { renderPlan, type RenderedGroup, type RenderedPage } from '../src/runtime/index.js';
+import { renderPlan, resolveField, resolveGroup, type RenderedGroup, type RenderedPage } from '../src/runtime/index.js';
 import { caseIds, loadFixtures, placeGraphJson, publicIds } from './load-fixtures.js';
 
 const compile = (body: string, front = ''): Plan => {
@@ -127,6 +127,29 @@ describe('renderPlan', () => {
     expect(texts(first)).toEqual([['Quill Mill']]);
     const rows = await render('multi-name-with-primary', body);
     expect(texts(rows)).toEqual([['Quill Mill'], ['Quill Old Mill'], ['The Quill Mill']]);
+  });
+
+  it('the first keeps the first tile and all keeps every tile, whatever the group repeats', async () => {
+    const first = await render('multi-name-with-primary', '### Names\n- Name: name_value, the first', 'repeats: list\n');
+    expect(flat(first)).toEqual(['Quill Mill']);
+    const all = await render('multi-name-with-primary', '### Names\n- Name: name_value, all', 'repeats: list\n');
+    expect(flat(all)).toEqual(['Quill Mill', 'Quill Old Mill', 'The Quill Mill']);
+  });
+
+  it('then walks a property of each value found', async () => {
+    const resource = await load('multi-name-with-primary');
+    const rule = (compile('### Names\n- Name: name_value, all, then length').sections[0].blocks[0] as PlannedGroup).items[0] as { rule: PlannedRule };
+    const lengths = await resolveField(resource, rule.rule);
+    expect(lengths.map((value) => value.text)).toEqual(['10', '14', '14']);
+  });
+
+  it('a rule that names a nodegroup gives one object per tile, keyed by child alias', async () => {
+    const resource = await load('multi-address');
+    const rule = (compile('### Addresses\n- Address: addresses, all').sections[0].blocks[0] as PlannedGroup).items[0] as { rule: PlannedRule };
+    const rows = await resolveGroup(resource, rule.rule);
+    expect(rows.length).toBeGreaterThan(1);
+    expect(Object.keys(rows[0]).sort()).toEqual(['county', 'postcode', 'street', 'suburb']);
+    expect(rows.map((row) => row.street)).toContain('45 Mere Road');
   });
 
   it('hide-empty drops empty fields and groups', async () => {

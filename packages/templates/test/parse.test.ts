@@ -7,7 +7,8 @@ const example = readFileSync(new URL('./fixtures/c11-example.md', import.meta.ur
 const FORMS =
   'a "## Section" heading, a "### Group" heading with optional {icon=name repeats=rows|list|first}, ' +
   'a "- Label: field" list item, a field rule on its own line, or HTML';
-const QUALIFIERS = 'where <field> is <value>, else the first, the rest, as date, as link, as markdown';
+const QUALIFIERS =
+  'where <field> is <value>, else the first, the rest, the first, all, then <property path>, as date, as link, as markdown';
 
 const withModel = (body: string, frontmatter = '') => `---\nmodel: Asset\n${frontmatter}---\n${body}`;
 const inGroup = (line: string) => withModel(`## S\n### G\n${line}\n`);
@@ -113,6 +114,9 @@ describe('parse', () => {
     ['where b is Some Value', { target: 'a', where: { field: 'b', value: 'Some Value' } }],
     ['where b is X, else the first', { target: 'a', where: { field: 'b', value: 'X' }, elseFirst: true }],
     ['where b is X, as date', { target: 'a', where: { field: 'b', value: 'X' }, as: 'date' }],
+    ['the first', { target: 'a', first: true }],
+    ['all', { target: 'a', all: true }],
+    ['all, then ancestors.0', { target: 'a', all: true, then: 'ancestors.0' }],
   ])('parses every qualifier: %s', (qualifier, rule) => {
     expect(parseFieldRule(`a, ${qualifier}`, 3)).toEqual({ rule });
   });
@@ -168,6 +172,8 @@ describe('parse', () => {
       `Unknown qualifier "as colour". Allowed: ${QUALIFIERS}`,
     ],
     ['duplicate qualifier', inGroup('- A: a, the rest, the rest'), 6, 'Duplicate qualifier "the rest"'],
+    ['the first with all', inGroup('- A: a, the first, all'), 6, 'Use one of "the first" and "all", not both'],
+    ['bad then path', inGroup('- A: a, then ancestors..0'), 6, 'Invalid property path "ancestors..0" after "then". Use dotted names or numbers, such as ancestors.0'],
     ['field outside a group', withModel('## S\n- A: a\n'), 5, 'A field must sit under a ### group'],
     ['text block outside a group', withModel('## S\na\n'), 5, 'A text block must sit under a ### group'],
     ['#### heading', withModel('## S\n### G\n#### Deep\n'), 6, `A level 4 heading is not allowed. Allowed forms: ${FORMS}`],

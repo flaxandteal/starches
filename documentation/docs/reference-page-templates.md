@@ -47,11 +47,14 @@ Qualifiers follow the target, each after a comma.
 | `where <field> is <value>` | Only values whose sibling field has this value |
 | `else the first` | If nothing matches the `where`, use the first value. It must come straight after a `where` |
 | `the rest` | Every value except the first |
+| `the first` | The first tile's values only, whatever the group repeats |
+| `all` | Every tile's values, whatever the group repeats |
+| `then <property path>` | Walks properties of each value, such as `then ancestors.0` |
 | `as date` | Show as a date |
 | `as link` | Show as a link |
 | `as markdown` | Render as Markdown |
 
-Each qualifier can appear once.
+Each qualifier can appear once, and a field takes `the first` or `all`, not both. The same rules, with `the first` as the default, set what the builder indexes: see [Define how a model is searched](howto-define-search.md).
 
 ## HTML
 

@@ -81,14 +81,14 @@
           "pagePlan": { "type": "boolean", "description": "True when the model has a compiled page plan at the pagePlans path." },
           "card": {
             "type": "array",
-            "description": "The fields this model's search definition adds to each result card's meta.",
+            "description": "The card fields prebuild.json gives this model, as written to each result card's meta.",
             "items": {
               "type": "object",
               "required": ["name", "type", "nullable"],
               "additionalProperties": false,
               "properties": {
                 "name": { "type": "string" },
-                "type": { "enum": ["text", "date", "link", "markdown"] },
+                "type": { "enum": ["text", "date", "link", "markdown", "object"], "description": "object: a nodegroup field, written as a JSON list with one object per tile." },
                 "nullable": { "type": "boolean" }
               }
             }

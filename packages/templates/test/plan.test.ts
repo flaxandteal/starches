@@ -50,6 +50,17 @@ describe('plan', () => {
     expect(field.flatten).toBe(true);
   });
 
+  it('a nodegroup lists its child fields; a plain field has none', () => {
+    const { field } = firstRule(run('addresses'));
+    expect(field.children?.map((child) => child.path)).toEqual([
+      'addresses.street',
+      'addresses.suburb',
+      'addresses.postcode',
+      'addresses.county',
+    ]);
+    expect(firstRule(run('street')).field.children).toBeUndefined();
+  });
+
   it('resource list flattens', () => {
     const { field } = firstRule(run('related_person'));
     expect(field.flatten).toBe(true);

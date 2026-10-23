@@ -1,88 +1,120 @@
 # Define how a model is searched
 
-By default {{ product }} builds each model's search text and result card from its index template (the `$$$` split) and the keys in `prebuild.json`. A search definition replaces that for one model with a short YAML file. Fields are written the way they are in a [page template](howto-write-a-page-template.md): an alias, with optional qualifiers.
+Each graph's search text, result card, filters, map geometry and thumbnail are set in one place: its entry under `graphs` in `prebuild/prebuild.json`. Fields are written the way they are in a [page template](howto-write-a-page-template.md): an alias, with optional qualifiers. The builder expands each alias to its full node path once, when it reads the config, so the rules cost nothing extra per record.
 
-## Where the file goes
+## An example
 
+```json
+{
+  "graphs": {
+    "*": {
+      "text": { "template": "_unknown-index-hb.md" }
+    },
+    "Heritage Place": {
+      "fields": {
+        "geometry": "geospatial_coordinates",
+        "Category": "monument_type, all, then ancestors.0",
+        "images": "images",
+        "excerpt": "description, where description_type is Summary",
+        "address": "addresses, all"
+      },
+      "geometry": "geometry",
+      "filters": ["Category"],
+      "thumbnail": { "field": "images", "identifier": ["front"] },
+      "card": ["excerpt", "address"],
+      "text": { "template": "heritage-asset-index-hb.md", "characters": 2000, "warnOnly": true },
+      "files": [{ "node": ".images", "prefix": "https://cdn.example.org/media" }]
+    }
+  },
+  "indexes": { "map": { "join": "pagefind", "category": "Category" } }
+}
 ```
-<site>/
-  <projectFolder>/
-    search/
-      place.yaml
-```
 
-`<projectFolder>` is the brand's project folder (see [How the name is set](explanation-naming.md)). The file name is the model's graph `slug`, the same name the `pages/` folder uses. A model with no file is built as before.
+A key under `graphs` is a model's name as `graphs.json` gives it (spaces and case do not matter, so `HeritagePlace` works too) or its graph id. A key that matches no model is reported as a warning. `"*"` is the entry for every graph that has none of its own; it may only set `text`.
 
-## The keys
-
-```yaml
-index:
-  - name_value
-  - "{street}, {suburb}"
-weights:
-  name_value: 5
-card:
-  excerpt: description, where description_type is Summary
-  status: register
-filters:
-  register: register
-thumbnail:
-  field: images
-  identifier: [front]
-geometry: geometry_feature
-location: geometry_feature
-```
+## The keys of a graph
 
 | Key | What it does |
 |---|---|
-| `index` | Rules whose text Pagefind indexes, in order. The joined text is cut to `indexCharacters`, as before. |
-| `weights` | Alias to number. Checked and recorded, but not applied: weights wait for Pagefind 1.5. The build prints one line saying so. |
-| `card` | Name to rule. Each becomes a value in the result's metadata, joined with `, `. The name `excerpt` is written to `rawContent`, which is where the result card reads its excerpt. |
-| `filters` | Filter name to rule. The values become the filter's list. |
-| `thumbnail` | `field` is the file-list alias. `identifier` picks the image whose visibility label matches. |
-| `geometry`, `location` | The alias to read the map geometry and the pin location from. The geometry kept for the detail-page map still carries polygons. |
+| `fields` | Field name to rule. The other keys name these fields. |
+| `text` | What Pagefind indexes: see [Text](#text). |
+| `card` | Fields written to each result's metadata under their own names. The field `excerpt` is written to `rawContent`, where the result card reads its excerpt. |
+| `filters` | Fields used as search filters and map filters, under their own names. |
+| `geometry` | The field holding the map geometry. The geometry kept for the detail-page map still carries polygons. |
+| `location` | The field holding the map pin. Without it, the pin is the centre of the geometry. |
+| `thumbnail` | `field` is the file-list field. `identifier` picks the image whose visibility label matches one of its values. |
+| `registries` | A field whose values are the record's registers. A linked record gives its own slug; any other value is slugified. Registers become the `tags` filter and each map point's `regcode`. |
+| `designations` | A field whose values become the `designations` filter. |
+| `files` | URL rewriting for file lists, as before: `node`, `prefix`, `variants` and `matchUrlPrefix`. |
+| `template`, `slugPrefixes` | Copied to the model's entry in the [build manifest](reference-manifest.md). |
 
-Any other top-level key is an error.
+`indexes.map.category` names the filter whose first value is each map point's category.
 
-### Rules and qualifiers
+Every record lists every filter of every graph, so a record whose graph has no `Category` field has an empty `Category` filter. This is how the filters behaved when they were set at the top level.
 
-A rule is an alias or a dotted path (`names.name_value`), followed by qualifiers: `where <field> is <value>`, `else the first`, `the rest`, `as date`, `as link`, `as markdown`. They behave as in page templates.
+## Rules and qualifiers
 
-### Variants
+A rule is an alias or a dotted path (`names.name_value`), followed by qualifiers. Those of page templates work here: `where <field> is <value>`, `else the first`, `the rest`, `as date`, `as link`, `as markdown`. Three more choose how many values a field takes:
 
-An `index` string with `{alias}` placeholders is a variant. The placeholders are filled in once for each tile of the repeating node they share, and the lines are joined with spaces. Every alias in a variant must share a repeating ancestor. `"{name_value}, {street}"` is an error, because names and addresses repeat separately. A placeholder that has no value in a tile is left empty, and a tile with no values at all is skipped.
+| Qualifier | Meaning |
+|---|---|
+| `the first` | The values of the first tile, by sort order. This is the default in `prebuild.json`. |
+| `all` | The values of every tile, flattened into one list. |
+| `then <property path>` | Walks properties of each value found, such as `then ancestors.0` for a concept's top ancestor. |
 
-### Reserved card keys
+`the first` and `all` work in page templates too, where without either a field follows its group's `repeats`.
 
-A card key may not be one of `resourceinstanceid`, `graphid`, `title`, `slug`, `designations`, `scopes`, `registries`, `geometry`, `location`, `thumbnailUrl` or `thumbnailAltText`.
+So `geospatial_coordinates` reads the geometry of the first `geometry` tile, as the old path `location_data.geometry.0.geospatial_coordinates` did, and `monument_type, all, then ancestors.0` gives the top ancestor of every monument type in every construction phase.
 
-## Card fields
+### A field that names a nodegroup
 
-Each key under `card` becomes a field of the result card. The builder records them per model in the build manifest, under `models.<graphid>.card`, as a list of `{name, type, nullable}`:
+A rule can name a semantic node with children, such as `addresses`. Its value is one object per tile, keyed by child alias, with each child's display value:
 
-- `type` is the rule's `as` qualifier: `text` (the default), `date`, `link` or `markdown`. The `excerpt` key is always `markdown`.
-- `nullable` is `true` unless the field's node is required in the graph. A card with an empty value simply hides that field when the template uses `data-if` or `hide-empty`.
+```json
+[{ "street": "45 Mere Road", "suburb": "Underby", "postcode": "ZZ5 9QB", "county": "Ravensfold" }]
+```
 
-Card values are stored in every search record, so keep them short. The builder warns when a model's card values average more than 2048 bytes (UTF-8) per record. It is a warning, not an error, and the limit is not configurable yet.
+On the card it is written as that JSON list, and the manifest gives its type as `object`. Filters, geometry, location, the thumbnail, registries, designations and `text.index` each need one string per value, so naming a nodegroup there is an error that lists the fields to choose from:
 
-## Falling back to `prebuild.json`
+```
+prebuild.json: graphs.Place.filters: "address" names the nodegroup addresses, which has no single value. Name one of its fields: street, suburb, postcode, county
+```
 
-Each key falls back on its own. A key the definition sets replaces the `prebuild.json` value for that model, and every key it leaves out is read from `prebuild.json` as before:
+## Text
 
-- no `filters` key: the `filters` from `graphSettings` or the top level are used;
-- no `thumbnail`: the `thumbnail` settings are used;
-- no `geometry` or `location`: `paths.geometry` and `paths.location` are used;
-- no `index`, no `excerpt` in `card`, or an empty excerpt for a record: the index template is still rendered, and supplies the indexed text, or the excerpt, that the definition does not.
+| Key | What it does |
+|---|---|
+| `template` | A Handlebars file in `prebuild/indexTemplates/`. Text before `$$$` is indexed; text after it is the excerpt. |
+| `index` | Field names whose values are indexed instead of the template's, in order. |
+| `characters` | The indexed text is cut to this many characters. Default 300. |
+| `warnOnly` | Warn about longer text instead of cutting it. |
+
+An `index` string with `{name}` placeholders is a variant. The placeholders are filled in once for each tile of the repeating node their fields share, and the lines are joined with spaces. `"{name}, {street}"` is an error when names and addresses repeat separately. A placeholder with no value in a tile is left empty, and a tile with no values at all is skipped.
+
+With an `index` and an `excerpt` card field, the template is not rendered. Without an `index`, or for a record whose excerpt is empty, the template is still rendered and supplies the text or excerpt that is missing.
+
+### Reserved card names
+
+A card field may not be named `resourceinstanceid`, `graphid`, `title`, `slug`, `designations`, `scopes`, `registries`, `geometry`, `location`, `thumbnailUrl` or `thumbnailAltText`.
+
+## Card fields in the manifest
+
+The builder records each graph's card fields in the build manifest, under `models.<graphid>.card`, as a list of `{name, type, nullable}`:
+
+- `type` is the rule's `as` qualifier: `text` (the default), `date`, `link` or `markdown`. `excerpt` is always `markdown`, and a nodegroup is `object`.
+- `nullable` is `true` unless the field's node is required in the graph.
+
+Card values are stored in every search record, so keep them short. The builder warns when a model's card values average more than 2048 bytes (UTF-8) per record.
 
 ## Errors
 
-A mistake in a definition fails the build. The message names the file and, where YAML gives one, the line:
+A mistake fails the build, and every problem is listed with the key it is under:
 
 ```
-search/place.yaml:3: Unknown field "name_valu" (line 3). Did you mean name_value?
-search/place.yaml:1: Unknown key "indx". Allowed: index, weights, card, filters, thumbnail, geometry, location. Did you mean index?
-search/place.yaml:2: Card key "title" is reserved. Reserved keys: ...
-search/place.yaml:2: "{name_value}, {street}" mixes fields from unrelated repeating branches: ...
+prebuild.json: graphs.Place.fields.name: Unknown field "name_valu". Did you mean name_value?
+prebuild.json: graphs.Place.filters: "nme" is not a field. Fields: name
+prebuild.json: graphs.Place.indx: unknown key
+prebuild.json: "paths" is no longer read; use graphs.<graph>.geometry and graphs.<graph>.location, each naming a field. See MIGRATION-NOTES.md.
 ```
 
-A bad qualifier is reported the same way, with the allowed qualifiers listed.
+The keys `graphSettings`, `indexTemplates`, `indexCharacters`, `indexCharactersWarnOnly`, `paths`, `filters`, `thumbnail` and `files`, and `search/<model>.yaml` files, are no longer read. `MIGRATION-NOTES.md` shows a config before and after.

@@ -76,12 +76,12 @@ Every `index` run writes `{{ product_slug }}-manifest.json` at the root of the o
 
 Registers are sorted by slug, and each slug's position in `registers` is its `regcode` bit (`2 ** index`). Adding a register can therefore change the `regcode` of the registers after it; the frontend reads them all from the same build.
 
-A model's `template` and `slugPrefixes` come from `graphSettings` in `prebuild/prebuild.json`, keyed by graph id. They appear in the manifest only when set:
+A model's `template` and `slugPrefixes` come from its entry under `graphs` in `prebuild/prebuild.json`. They appear in the manifest only when set:
 
 ```json
 {
-  "graphSettings": {
-    "076f9381-7b00-11e9-8d6b-80000b44d1d9": {
+  "graphs": {
+    "Heritage Place": {
       "template": "heritage-place",
       "slugPrefixes": ["place"]
     }

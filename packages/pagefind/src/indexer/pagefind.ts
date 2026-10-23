@@ -7,7 +7,7 @@ import { safeJsonParse, safeJsonParseFile } from '@starches/builder/safe-utils';
 import type { PrebuildConfiguration } from '@starches/builder/types';
 import { assetFunctions } from "@starches/builder/assets";
 import type { Preindex } from "@starches/builder/preindex-loader";
-import { searchDefinitionFor } from "@starches/builder/search-definition";
+import { filterNames } from "@starches/builder/search-definition";
 
 export async function buildPagefind({ assetMetadata, registriesSet }: Preindex, publicFolder: string, includePrivate: boolean = false) {
     const config = await safeJsonParseFile<PrebuildConfiguration>("prebuild/prebuild.json");
@@ -24,6 +24,7 @@ export async function buildPagefind({ assetMetadata, registriesSet }: Preindex, 
     await assetFunctions.initialize();
     const publicModels = assetFunctions.getPermittedModels()
     const urls = new Set();
+    const names = filterNames(config);
     
     for (const asset of assetMetadata) {
         if (!includePrivate && !publicModels.includes(asset.type)) {
@@ -39,30 +40,10 @@ export async function buildPagefind({ assetMetadata, registriesSet }: Preindex, 
             designations: designations
         };
 
-        // Add any configured custom filters (from top-level and graphSettings)
-        const graphId = asset.meta.graphid;
-        const gs = graphId ? config?.graphSettings?.[graphId] : undefined;
-
-        // Resolve filters: graphSettings replaces top-level for this graph
-        let resolvedFilters: {name: string}[];
-        const searchDef = graphId ? await searchDefinitionFor(graphId) : null;
-        if (searchDef?.filters) {
-            resolvedFilters = Object.keys(searchDef.filters).map((name) => ({ name }));
-        } else if (gs?.filters) {
-            resolvedFilters = gs.filters;
-        } else if (config?.filters && Array.isArray(config.filters)) {
-            resolvedFilters = config.filters;
-        } else {
-            resolvedFilters = [];
-        }
-
-        for (const filterConfig of resolvedFilters) {
-            const filterName = filterConfig.name;
-            const filterValue = asset.meta[filterName]
+        for (const filterName of names) {
+            filters[filterName] = asset.meta[filterName]
                 ? safeJsonParse<string[]>(asset.meta[filterName], `asset ${asset.slug} ${filterName}`)
                 : [];
-
-            filters[filterName] = filterValue;
         }
 
         // const regcode = registriesToRegcode(registries);

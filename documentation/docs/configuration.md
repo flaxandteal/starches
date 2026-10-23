@@ -120,23 +120,23 @@ Controls the ETL data pipeline. Located in `prebuild/prebuild.json`.
 
 ```json
 {
-    "paths": {
-        "geometry": "location_data.geometry.0.geospatial_coordinates",
-        "location": "location_data.geometry.0.geospatial_coordinates"
-    },
-    "filters": [
-        {
-            "name": "Category",
-            "graph": "HeritageItem",
-            "type": "array",
-            "dynamic": true,
-            "path": "construction_phases.*.phase_classification.monument_type.*.ancestors.0"
+    "graphs": {
+        "*": {
+            "text": { "template": "_unknown-index-hb.md", "characters": 2000, "warnOnly": true }
+        },
+        "HeritageItem": {
+            "fields": {
+                "geometry": "geospatial_coordinates",
+                "Category": "monument_type, all, then ancestors.0",
+                "images": "images"
+            },
+            "geometry": "geometry",
+            "filters": ["Category"],
+            "thumbnail": { "field": "images" },
+            "text": { "template": "heritage-asset-index-hb.md", "characters": 2000, "warnOnly": true }
         }
-    ],
-    "indexTemplates": {
-        "HeritageItem": "heritage-asset-index-hb.md",
-        "_unknown": "_unknown-index-hb.md"
     },
+    "indexes": { "map": { "join": "pagefind", "category": "Category" } },
     "customDatatypes": {
         "tm65centrepoint": "non-localized-string"
     },
@@ -147,15 +147,7 @@ Controls the ETL data pipeline. Located in `prebuild/prebuild.json`.
             "searchFor": ["3a6ce8b9-0357-4a72-b9a9-d8fdced04360"],
             "slugPrefix": "REG_"
         }
-    ],
-    "thumbnail": [
-        {
-            "graph": "HeritageItem",
-            "path": "images"
-        }
-    ],
-    "indexCharacters": 2000,
-    "indexCharactersWarnOnly": true
+    ]
 }
 ```
 
@@ -163,15 +155,12 @@ Controls the ETL data pipeline. Located in `prebuild/prebuild.json`.
 
 | Field | Description |
 |-------|-------------|
-| `paths.geometry` | Alizarin path to geometry data for map rendering |
-| `paths.location` | Alizarin path to location coordinates |
-| `filters` | Filter definitions for search faceting (see [Data Pipeline](data-pipeline.md)) |
-| `indexTemplates` | Map of graph name to Handlebars template for search index generation |
+| `graphs` | Per graph: its fields, search text, card, filters, geometry, thumbnail and file URLs (see [Define how a model is searched](howto-define-search.md)) |
+| `indexes` | Settings for each index: `indexes.map.join` and `indexes.map.category` (see [Data Pipeline](data-pipeline.md)) |
 | `customDatatypes` | Override Arches datatype handling for specific types |
 | `sources` | Data source definitions (see below) |
-| `thumbnail` | Thumbnail image path configuration per graph type |
-| `indexCharacters` | Maximum characters per search index entry |
-| `indexCharactersWarnOnly` | If `true`, log a warning instead of erroring when index character limit is exceeded |
+
+The file is checked against `packages/contracts/schemas/prebuild.schema.json` when the builder starts.
 
 ### Sources
 

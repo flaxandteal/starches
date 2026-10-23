@@ -43,7 +43,7 @@ export interface SiteGraph {
 const graphName = (graph: ScaffoldGraph) =>
   typeof graph.name === 'string' ? graph.name : (graph.name.en ?? Object.values(graph.name)[0]);
 
-/** The graphs in `prebuild/graphs/resource_models/`, each with the slug its page and search files are named by. */
+/** The graphs in `prebuild/graphs/resource_models/`, each with the slug its page file is named by. */
 export function siteGraphs(siteDir: string): SiteGraph[] {
   const dir = join(siteDir, 'prebuild', 'graphs', 'resource_models');
   const found: SiteGraph[] = [];
@@ -87,8 +87,6 @@ export function init(siteDir: string, adapter: Adapter): InitResult {
   const root = join(siteDir, brand.projectFolder);
   for (const { slug, graph } of siteGraphs(siteDir)) {
     writeIfMissing(result, join(root, 'pages', `${slug}.md`), scaffold(graph));
-    const aliases = graph.nodes.filter((node) => node.alias && node.datatype === 'string').map((node) => node.alias);
-    writeIfMissing(result, join(root, 'search', `${slug}.yaml`), `index:\n${aliases.map((alias) => `  - ${alias}`).join('\n')}\n# card:\n#   excerpt: description\n`);
   }
   writeIfMissing(result, join(root, 'components', 'README.md'), README);
   adapter.init?.(siteDir, result);

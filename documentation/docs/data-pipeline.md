@@ -51,7 +51,7 @@ npx starches-builder etl --file ./prebuild/business_data/data.json --prefix qld-
 This step:
 1. Loads the resource model graphs via Alizarin
 2. Reads the business data JSON files specified in `prebuild.json` sources
-3. Processes each resource through the Handlebars index template (defined in `prebuild.json` → `indexTemplates`)
+3. Processes each resource through the Handlebars index template (defined in `prebuild.json` → `graphs.<graph>.text.template`)
 4. Generates pre-processed data in `prebuild/preindex/`
 5. Generates FlatGeobuf spatial tiles in `prebuild/fgb/` using the geometry paths from `prebuild.json`
 
@@ -99,6 +99,8 @@ The `spatial` emitter keys its rows (and the record's feature in `global-assets.
 
 The manifest's `outputs.spatial.key` says which (`record` or `pagefind`). Joined, `pagefind` runs first and `flatbush.json` is keyed on hashes. With record keys the map list resolves each record from its feature, with no fragment, and search results do not match the map's rows: use `join: pagefind` when both are on the page. `slimFgb` applies only when joined.
 
+`indexes.map.category` names the filter whose first value becomes each map point's `category`, as `"Category"` did when it was built in. Without it, points have no category.
+
 With `FOR_ARCHES=true` the build is for importing back into Arches: `spatial` is left out, and `arches-business-data` is added to write the resources in chunks per model.
 
 ## Source Configuration
@@ -125,79 +127,32 @@ Each entry in `prebuild.json` → `sources` defines a data file to process:
 | `searchFor` | Optional: only process resources matching these resource model UUIDs |
 | `dependencies` | Additional JSON files needed for related/linked resources |
 
-## Geometry Configuration
+## Graph Configuration
 
-The `paths` section in `prebuild.json` tells the pipeline where to find spatial data:
+`graphs` in `prebuild.json` says, for each graph, which fields hold the map geometry, the thumbnail and the search filters, and which index template gives its search text. Fields are page-template rules, so an alias such as `geospatial_coordinates` stands for its whole path:
 
 ```json
 {
-    "paths": {
-        "geometry": "location_data.geometry.0.geospatial_coordinates",
-        "location": "location_data.geometry.0.geospatial_coordinates"
+    "graphs": {
+        "*": { "text": { "template": "_unknown-index-hb.md" } },
+        "HeritageItem": {
+            "fields": {
+                "geometry": "geospatial_coordinates",
+                "Category": "monument_type, all, then ancestors.0",
+                "images": "images"
+            },
+            "geometry": "geometry",
+            "filters": ["Category"],
+            "thumbnail": { "field": "images" },
+            "text": { "template": "heritage-asset-index-hb.md" }
+        }
     }
 }
 ```
 
-These are Alizarin paths that chain through the resource graph to reach the geometry node. The extracted coordinates are used to generate FlatGeobuf map tiles.
+A field takes the first tile's values unless its rule says `all`. `then` walks properties of each value, as the old dynamic filters did. Every key is described in [Define how a model is searched](howto-define-search.md).
 
-## Index Templates
-
-Index templates are Handlebars markdown files that define what data goes into each search index entry. They are mapped per graph type in `prebuild.json`:
-
-```json
-{
-    "indexTemplates": {
-        "HeritageItem": "heritage-asset-index-hb.md",
-        "_unknown": "_unknown-index-hb.md"
-    }
-}
-```
-
-- The key is the graph/resource model name
-- The value is the template filename (located in `prebuild/indexTemplates/`)
-- `_unknown` is a fallback for resources that don't match any defined graph
-
-These templates use the same Alizarin syntax as asset page markdown templates (see [Templates](templates.md#markdown-templates)).
-
-## Thumbnail Configuration
-
-```json
-{
-    "thumbnail": [
-        {
-            "graph": "HeritageItem",
-            "path": "images"
-        }
-    ]
-}
-```
-
-Defines how to extract thumbnail images for each graph type, used in search result cards and map dialogs.
-
-## Filter Configuration
-
-Filters allow users to facet search results by categories. Each filter is defined in `prebuild.json`:
-
-```json
-{
-    "filters": [
-        {
-            "name": "Category",
-            "graph": "HeritageItem",
-            "type": "array",
-            "dynamic": true,
-            "path": "construction_phases.*.phase_classification.monument_type.*.ancestors.0"
-        }
-    ]
-}
-```
-
-| Field | Description |
-|-------|-------------|
-| `name` | Display name of the filter category |
-| `graph` | Which resource model's resources this filter applies to |
-| `type` | `"single"` for single-value nodes, `"array"` for multi-value nodes |
-| `dynamic` | `true` to use dynamic Alizarin output (needed for concept UUIDs), `false` for static output (faster) |
+Index templates are Handlebars markdown files in `prebuild/indexTemplates/`. They use the same Alizarin syntax as asset page markdown templates (see [Templates](templates.md#markdown-templates)). `"*"` gives the template for graphs with no entry of their own.
 | `path` | Alizarin path to the filter value. Use `*` for cardinality-n traversal |
 
 **Path details:**

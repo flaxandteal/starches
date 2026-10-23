@@ -25,11 +25,11 @@ describe("buildManifest", () => {
     expect(validateManifest(manifest)).toEqual({ errors: [], warnings: [] });
   });
 
-  it("models carry template and slugPrefixes only when graphSettings sets them", () => {
+  it("models carry template and slugPrefixes only when graphs sets them", () => {
     const manifest = buildManifest({
       models,
       labels: {},
-      graphSettings: { "g-1": { template: "place", slugPrefixes: ["pl"] } },
+      graphs: { "g-1": { template: "place", slugPrefixes: ["pl"] } },
       emitted: everything,
     });
     expect(manifest.models).toEqual({

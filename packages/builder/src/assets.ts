@@ -1,5 +1,6 @@
+import fs from "fs";
 import { Asset, ModelEntry } from "./types";
-import type { IAssetFunctions, GraphConfiguration, PrebuildConfiguration, FileConfig } from "./types";
+import type { IAssetFunctions, GraphConfiguration, PrebuildConfiguration } from "./types";
 import { GraphManager } from 'alizarin/inline';
 import { safeJsonParseFile } from './safe-utils';
 import { PermissionManager } from './permissions';
@@ -7,26 +8,20 @@ import { TemplateManager, normalizeGraphName } from './templates';
 import { SlugGenerator } from './slug-generator';
 import { MetadataExtractor } from './metadata-extractor';
 import { ResourceLoader } from './resource-loader';
+import { loadGraphConfigs, type GraphConfig, type GraphConfigs } from './search-definition';
 import type { WarningCollector } from './warning-collector';
 
-/** Graph names in prebuild.json that match no model, comparing the way build-time matching does. */
+/** Keys of `graphs` in prebuild.json that match no model by id or name, comparing the way build-time matching does. */
 export function unrecognisedGraphNames(config: PrebuildConfiguration, graphs?: GraphConfiguration): string[] {
-  const known = new Set(Object.values(graphs?.models ?? {}).map(m => normalizeGraphName(m.name)));
-
-  const referenced = new Set<string>();
-  for (const f of config.filters ?? []) referenced.add(f.graph);
-  for (const t of config.thumbnail ?? []) if (t.graph !== '*') referenced.add(t.graph);
-  for (const f of config.files ?? []) referenced.add(f.graph);
-  for (const key of Object.keys(config.indexTemplates ?? {})) {
-    if (key !== '_unknown') referenced.add(key);
-  }
-
-  return [...referenced].filter(g => !known.has(normalizeGraphName(g)));
+  const models = graphs?.models ?? {};
+  const known = new Set(Object.values(models).map(m => normalizeGraphName(m.name)));
+  return Object.keys(config.graphs ?? {}).filter(key => key !== '*' && !models[key] && !known.has(normalizeGraphName(key)));
 }
 
 class AssetFunctions implements IAssetFunctions {
   config?: PrebuildConfiguration;
   graphs?: GraphConfiguration;
+  graphConfigs?: GraphConfigs;
 
   // Composed managers
   private permissionManager: PermissionManager;
@@ -39,7 +34,7 @@ class AssetFunctions implements IAssetFunctions {
     this.permissionManager = new PermissionManager();
     this.templateManager = new TemplateManager();
     this.slugGenerator = new SlugGenerator();
-    this.metadataExtractor = new MetadataExtractor(this.slugGenerator, this.templateManager);
+    this.metadataExtractor = new MetadataExtractor(this.slugGenerator, this.templateManager, (graphId) => this.graphConfig(graphId));
     this.resourceLoader = new ResourceLoader(this.permissionManager);
   }
 
@@ -64,7 +59,13 @@ class AssetFunctions implements IAssetFunctions {
     );
     this.permissionManager.setPermissions(permissions);
 
-    await this.templateManager.initialize(this.config);
+    this.graphConfigs = loadGraphConfigs(this.config, this.getModelFiles(), (name) => JSON.parse(
+      fs.readFileSync(`prebuild/graphs/resource_models/${name}.json`, "utf8")
+    ));
+    this.templateManager.initialize();
+    for (const graphConfig of [...this.graphConfigs.byGraphId.values(), this.graphConfigs.fallback]) {
+      if (graphConfig.text.template) this.templateManager.getTemplate(graphConfig.text.template);
+    }
     this.metadataExtractor.setConfig(this.config);
 
     // Validate that graph references in prebuild.json match known model names
@@ -101,8 +102,10 @@ class AssetFunctions implements IAssetFunctions {
     return this.resourceLoader.getAllFrom(graphManager, filenames, includePrivate, this.getModelFiles(), lazy, this.config?.referenceSources);
   }
 
-  getFilesConfig(graphId: string, modelType: string): FileConfig[] {
-    return this.metadataExtractor.getFilesConfig(graphId, modelType);
+  /** The graph's entry in `graphs`, or the `"*"` default. */
+  graphConfig(graphId: string): GraphConfig {
+    if (!this.graphConfigs) throw new Error("graph config read before initialize()");
+    return this.graphConfigs.byGraphId.get(graphId) ?? this.graphConfigs.fallback;
   }
 
   getModelFiles(): {[key: string]: ModelEntry} {

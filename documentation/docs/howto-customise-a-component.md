@@ -32,9 +32,9 @@ A `.html` whose name has no default component becomes the element `<elementPrefi
 
 ## Adding a field to the card
 
-A field defined in the search definition reaches the card with no code. To show a `status` on each place card:
+A card field set in `prebuild.json` reaches the card with no code. To show a `status` on each place card:
 
-1. In `<projectFolder>/search/place.yaml`, add `status: classification_label` under `card`. The build writes it to each record's meta and lists it in the manifest under `models.<graphid>.card`.
+1. In `prebuild/prebuild.json`, under `graphs.Place`, add `"status": "classification_label"` to `fields` and `"status"` to `card` (see [Define how a model is searched](howto-define-search.md)). The build writes it to each record's meta and lists it in the manifest under `models.<graphid>.card`.
 2. In `<projectFolder>/components/result-card.html`, bind it: `<p data-if="status" data-field="status"></p>`.
 3. Build with `buildUi({siteDir, outDir, manifest})`, passing the path to the build manifest. The build fails if `result-card.html` binds a name that is neither a standard card field (`title`, `url`, `excerpt`, `thumbnailUrl`, `thumbnailAltText`, `slug`, `location`) nor in any model's card schema. A misspelling such as `stauts` is reported with the file and the closest valid name, `status`.
 

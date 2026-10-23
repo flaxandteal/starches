@@ -7,23 +7,16 @@ const asset: any = {
 };
 
 describe("buildFeatureFilters", () => {
-  it("includes configured top-level filters alongside tags and designations", () => {
-    const filters = buildFeatureFilters(asset, ["reg"], ["des"], { filters: [{ name: "Category" }] } as any);
-    expect(filters).toEqual({ tags: ["reg"], designations: ["des"], Category: ["Church"] });
+  const config: any = { graphs: { "*": {}, Place: { filters: ["Category"] }, Ship: { filters: ["Era", "Category"] } } };
+
+  it("lists every graph's filters, in order of first mention, alongside tags and designations", () => {
+    const filters = buildFeatureFilters(asset, ["reg"], ["des"], config);
+    expect(filters).toEqual({ tags: ["reg"], designations: ["des"], Category: ["Church"], Era: ["Medieval"] });
+    expect(Object.keys(filters)).toEqual(["tags", "designations", "Category", "Era"]);
   });
 
-  it("lets graph settings replace the top-level list", () => {
-    const config: any = {
-      filters: [{ name: "Category" }],
-      graphSettings: { g1: { filters: [{ name: "Era" }] } },
-    };
-    expect(buildFeatureFilters(asset, [], [], config)).toEqual({
-      tags: [], designations: [], Era: ["Medieval"],
-    });
-  });
-
-  it("gives an empty list for a configured filter the asset lacks", () => {
-    const filters = buildFeatureFilters(asset, [], [], { filters: [{ name: "Missing" }] } as any);
+  it("gives an empty list for a filter the asset lacks", () => {
+    const filters = buildFeatureFilters(asset, [], [], { graphs: { Place: { filters: ["Missing"] } } } as any);
     expect(filters.Missing).toEqual([]);
   });
 });

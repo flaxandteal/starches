@@ -10,9 +10,10 @@ import { pagefindResult } from "@starches/pagefind/indexer/emitter";
 import { preindexResult } from "@starches/builder/preindex-loader";
 import { getLocations } from "./locations";
 
-/** The `indexes.map` block of prebuild.json: `join: "pagefind"` keys features on Pagefind hashes instead of record ids. */
+/** The `indexes.map` block of prebuild.json: `join: "pagefind"` keys features on Pagefind hashes instead of record ids; `category` names the filter whose first value is a point's category (read in locations.ts). */
 export interface MapIndexConfig {
   join?: "pagefind";
+  category?: string;
 }
 
 /** Writes the register FlatGeoBuf files, the global features and the flatbush index, keyed on record ids or, when joined, on the pagefind hashes. */

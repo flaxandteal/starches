@@ -1,52 +1,67 @@
 import fs from "fs";
 import path from "path";
 import { Ajv } from "ajv";
-import { LineCounter, parseDocument } from "yaml";
 import { Marked } from "marked";
 import markedPlaintify from "marked-plaintify";
-import { brand, searchDefinitionSchema, type SearchDefinition } from "@starches/contracts";
-import { closest, parseFieldRule, plan, indexGraph } from "@starches/templates";
+import { brand, prebuildSchema, type GraphIndexConfig, type PrebuildConfig } from "@starches/contracts";
+import { indexGraph, parseFieldRule, plan } from "@starches/templates";
 import type { GraphJson, Page, PlannedRule, ResolvedField } from "@starches/templates";
-import { resolveField } from "@starches/templates/runtime";
+import { resolveField, resolveGroup } from "@starches/templates/runtime";
 import type { PlanResource } from "@starches/templates/runtime";
-import { safeJsonParseFile } from "./safe-utils";
+import { normalizeGraphName } from "./templates";
+
+/** Keys prebuild.json no longer reads, each with what replaced it. */
+const REPLACED_KEYS: Record<string, string> = {
+  graphSettings: "graphs.<graph>",
+  indexTemplates: "graphs.<graph>.text.template (graphs[\"*\"].text.template for _unknown)",
+  indexCharacters: "graphs.<graph>.text.characters",
+  indexCharactersWarnOnly: "graphs.<graph>.text.warnOnly",
+  paths: "graphs.<graph>.geometry and graphs.<graph>.location, each naming a field",
+  filters: "graphs.<graph>.filters, naming fields",
+  thumbnail: "graphs.<graph>.thumbnail.field",
+  files: "graphs.<graph>.files",
+};
+
+const STRING_USES = ["filters", "geometry", "location", "thumbnail", "registries", "designations", "text.index"];
 
 const RESERVED_CARD_KEYS = [
   "resourceinstanceid", "graphid", "title", "slug", "designations", "scopes", "registries",
   "geometry", "location", "thumbnailUrl", "thumbnailAltText",
 ];
 
-/** One index string: literal text and rules. A plain rule is a single part; `{alias}` placeholders make a variant. */
+export interface FileConfig {
+  node: string;
+  prefix: string;
+  variants?: {[alias: string]: string};
+  matchUrlPrefix?: string;
+}
+
+/** One index string: literal text and rules. A plain field name is a single part; `{name}` placeholders make a variant. */
 interface IndexEntry {
   parts: (string | PlannedRule)[];
   /** The deepest repeating node every placeholder shares, so a variant is filled in once per tile of it. */
   sharedLoop?: string;
 }
 
-export interface ResolvedSearchDefinition {
-  file: string;
-  weights?: Record<string, number | undefined>;
-  index?: IndexEntry[];
+/** One graph's entry of `graphs` in prebuild.json, with every rule planned against the graph. */
+export interface GraphConfig {
+  text: { template?: string; index?: IndexEntry[]; characters: number; warnOnly: boolean };
   card?: Record<string, PlannedRule>;
-  filters?: Record<string, PlannedRule>;
+  filters: Record<string, PlannedRule>;
+  geometry?: PlannedRule;
+  location?: PlannedRule;
   thumbnail?: { path: string; identifier?: string[] };
-  geometryPath?: string;
-  locationPath?: string;
+  registries?: PlannedRule;
+  designations?: PlannedRule;
+  files: FileConfig[];
+  template?: string;
+  slugPrefixes?: string[];
 }
 
-export interface AppliedSearchDefinition {
-  /** The joined index text, or undefined when the definition has no `index`. */
-  content?: string;
-  /** Card keys as meta values, with `excerpt` under `rawContent`. */
-  meta: Record<string, string>;
-  /** Filter name to a JSON array of values, as `meta` holds them. */
-  filters: Record<string, string>;
-}
-
-class DefinitionError extends Error {
-  constructor(file: string, line: number | undefined, message: string) {
-    super(`${file}${line ? `:${line}` : ""}: ${message}`);
-  }
+export interface GraphConfigs {
+  byGraphId: Map<string, GraphConfig>;
+  /** From `graphs["*"]`, for graphs with no entry of their own. */
+  fallback: GraphConfig;
 }
 
 const plaintify = new Marked({ gfm: true }).use(markedPlaintify());
@@ -57,141 +72,182 @@ function loopAliases(field: ResolvedField): string[] {
   return field.chain.filter((step) => step.loop).map((step) => step.alias);
 }
 
-type LineOf = (at: (string | number)[], keyOf?: string) => number | undefined;
-
-function validateShape(file: string, value: unknown, lineOf: LineOf) {
-  validator ??= new Ajv({ allErrors: true }).compile(searchDefinitionSchema as object);
-  if (validator(value)) return;
-  const allowed = Object.keys(searchDefinitionSchema.properties);
-  const messages = (validator.errors ?? []).map((error) => {
-    const at = error.instancePath.split("/").slice(1);
-    const key = error.params.additionalProperty as string | undefined;
-    if (key && at.length === 0) {
-      const near = closest(key, allowed);
-      return new DefinitionError(file, lineOf(at, key), `Unknown key "${key}". Allowed: ${allowed.join(", ")}.${near ? ` Did you mean ${near}?` : ""}`).message;
-    }
-    return new DefinitionError(file, lineOf(at, key), `${error.instancePath || "/"} ${error.message}`).message;
-  });
-  throw new Error(messages.join("\n"));
+function textConfig(text: GraphIndexConfig["text"]): GraphConfig["text"] {
+  return { template: text?.template, characters: text?.characters ?? 300, warnOnly: text?.warnOnly ?? false };
 }
 
-/** Reads `<projectFolder>/search/<graph slug>.yaml`, checks it against the schema and the graph, and returns null when there is no file. */
-export function loadSearchDefinition(graphJson: GraphJson | { graph: GraphJson[] }, siteDir = "."): ResolvedSearchDefinition | null {
-  const graph = "graph" in graphJson ? graphJson.graph[0] : graphJson;
-  const info = indexGraph(graph);
-  const slug = (graph as { slug?: string }).slug ?? info.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const file = path.join(siteDir, brand.projectFolder, "search", `${slug}.yaml`);
-  if (!fs.existsSync(file)) return null;
+function graphIdFor(key: string, models: {[graphId: string]: {name: string}}): string | undefined {
+  if (models[key]) return key;
+  return Object.keys(models).find((graphId) => normalizeGraphName(models[graphId].name) === normalizeGraphName(key));
+}
 
-  const lines = new LineCounter();
-  const doc = parseDocument(fs.readFileSync(file, "utf8"), { lineCounter: lines });
-  if (doc.errors.length > 0) {
-    throw new Error(doc.errors.map((e) => new DefinitionError(file, e.linePos?.[0].line, e.message).message).join("\n"));
+/** Every filter name in `graphs`, in order of first mention: each record lists them all, empty where its graph has none. */
+export function filterNames(config: PrebuildConfig | undefined): string[] {
+  const names = new Set<string>();
+  for (const [key, entry] of Object.entries(config?.graphs ?? {})) {
+    if (key === "*") continue;
+    for (const name of (entry as GraphIndexConfig).filters ?? []) names.add(name);
   }
-  const lineOf: LineOf = (at, keyOf) => {
-    let node = doc.getIn(at, true) as { range?: number[]; items?: { key: { value: unknown; range: number[] } }[] } | undefined;
-    if (keyOf !== undefined) node = node?.items?.find((pair) => pair.key.value === keyOf)?.key;
-    return node?.range ? lines.linePos(node.range[0]).line : undefined;
-  };
-  const def = (doc.toJS() ?? {}) as SearchDefinition;
-  validateShape(file, def, lineOf);
+  return [...names];
+}
 
-  // Every rule goes into one planner call, so a bad alias is reported with the line it was written on.
-  const texts: { text: string; line: number }[] = [];
-  const add = (text: string, at: (string | number)[]) => texts.push({ text, line: lineOf(at) ?? 1 }) - 1;
-
-  const indexRefs = (def.index ?? []).map((entry, i) => {
-    const pieces = entry.split(/\{([^}]*)\}/);
-    // split keeps the captured placeholders at the odd positions
-    const parts = pieces.map((piece, p) => (p % 2 === 1 ? add(piece, ["index", i]) : piece));
-    return entry.includes("{") ? parts : [add(entry, ["index", i])];
-  });
-  const refsOf = (map: Record<string, string | undefined> | undefined, key: string) =>
-    Object.fromEntries(Object.entries(map ?? {}).map(([name, rule]) => [name, add(rule!, [key, name])]));
-  const cardRefs = refsOf(def.card, "card");
-  const filterRefs = refsOf(def.filters, "filters");
-  Object.keys(def.weights ?? {}).forEach((alias) => add(alias, ["weights", alias]));
-  const thumbnailRef = def.thumbnail ? add(def.thumbnail.field, ["thumbnail", "field"]) : undefined;
-  const geometryRef = def.geometry ? add(def.geometry, ["geometry"]) : undefined;
-  const locationRef = def.location ? add(def.location, ["location"]) : undefined;
-
-  const items = texts.map(({ text, line }) => {
-    const parsed = parseFieldRule(text, line);
-    if ("error" in parsed) throw new DefinitionError(file, parsed.error.line, parsed.error.message);
-    return { type: "text" as const, line, rule: parsed.rule };
-  });
-  const page: Page = {
-    frontmatter: { model: info.name, hideEmpty: false, repeats: "list", icons: false, view: "public" },
-    intro: [],
-    sections: [{ type: "section", line: 1, title: "", blocks: [{ type: "group", line: 1, title: "", attrs: {}, items }] }],
-  };
-  const result = plan(page, graph);
-  if (result.errors.length > 0) {
-    throw new Error(result.errors.map((e) => new DefinitionError(file, e.line, e.message).message).join("\n"));
+/** Errors for keys prebuild.json no longer reads, a `search/` folder, and anything the schema rejects. */
+function shapeErrors(config: PrebuildConfig, siteDir: string): string[] {
+  const errors: string[] = [];
+  for (const [key, replacement] of Object.entries(REPLACED_KEYS)) {
+    if (key in config) errors.push(`prebuild.json: "${key}" is no longer read; use ${replacement}. See MIGRATION-NOTES.md.`);
   }
-  const group = result.plan.sections[0].blocks[0];
-  const planned = (group.type === "group" ? group.items : []).flatMap((item) => (item.type === "text" ? [item.rule] : []));
-
-  const resolved: ResolvedSearchDefinition = { file };
-  if (def.weights) {
-    resolved.weights = def.weights;
-    console.log(`${file}: weights are recorded but not applied until Pagefind 1.5 is in use`);
+  const searchDir = path.join(siteDir, brand.projectFolder, "search");
+  if (fs.existsSync(searchDir)) {
+    errors.push(`${searchDir}: search definitions are no longer read; move each into graphs.<graph> in prebuild.json. See MIGRATION-NOTES.md.`);
   }
-  if (def.index) {
-    resolved.index = indexRefs.map((refs, i) => {
-      const parts = refs.map((ref) => (typeof ref === "number" ? planned[ref] : ref));
-      const rules = parts.filter((part): part is PlannedRule => typeof part !== "string");
-      const looping = rules.filter((rule) => loopAliases(rule.field).length > 0);
-      const shared = looping.length === 0 ? [] : loopAliases(looping[0].field).filter((alias) => looping.every((rule) => loopAliases(rule.field).includes(alias)));
-      if (looping.length > 0 && shared.length === 0) {
-        const names = looping.map((rule) => `${rule.field.alias} (in ${loopAliases(rule.field).at(-1)})`).join(" and ");
-        throw new DefinitionError(file, lineOf(["index", i]), `"${def.index![i]}" mixes fields from unrelated repeating branches: ${names}`);
-      }
-      return { parts, sharedLoop: shared.at(-1) };
-    });
-  }
-  const pick = (refs: Record<string, number | undefined>) => Object.fromEntries(Object.entries(refs).map(([name, ref]) => [name, planned[ref!]]));
-  if (def.card) {
-    const reserved = Object.keys(def.card).find((key) => RESERVED_CARD_KEYS.includes(key));
-    if (reserved) {
-      throw new DefinitionError(file, lineOf(["card", reserved]), `Card key "${reserved}" is reserved. Reserved keys: ${RESERVED_CARD_KEYS.join(", ")}`);
+  validator ??= new Ajv({ allErrors: true }).compile(prebuildSchema as object);
+  if (!validator(config)) {
+    for (const error of validator.errors ?? []) {
+      const at = error.instancePath.split("/").slice(1).join(".") || "(root)";
+      const extra = error.params.additionalProperty as string | undefined;
+      errors.push(`prebuild.json: ${at}${extra ? `.${extra}: unknown key` : `: ${error.message}`}`);
     }
-    resolved.card = pick(cardRefs);
   }
-  if (def.filters) resolved.filters = pick(filterRefs);
-  if (thumbnailRef !== undefined) {
-    resolved.thumbnail = { path: planned[thumbnailRef].field.path };
-    if (def.thumbnail?.identifier) resolved.thumbnail.identifier = def.thumbnail.identifier;
+  return errors;
+}
+
+/** Plans one graph's fields and checks every name its uses refer to; errors are pushed with the key they come from. */
+function planGraph(key: string, entry: GraphIndexConfig, graph: GraphJson | undefined, errors: string[]): GraphConfig {
+  const where = `prebuild.json: graphs.${key}`;
+  const fields = (entry.fields ?? {}) as Record<string, string>;
+  const names = Object.keys(fields);
+  const rules: Record<string, PlannedRule> = {};
+  if (names.length > 0 && graph) {
+    const items = [];
+    for (const [i, name] of names.entries()) {
+      const parsed = parseFieldRule(fields[name], i + 1);
+      if ("error" in parsed) {
+        errors.push(`${where}.fields.${name}: ${parsed.error.message}`);
+        continue;
+      }
+      // A field takes the first tile's values unless it says all.
+      if (!parsed.rule.all) parsed.rule.first = true;
+      items.push({ type: "text" as const, line: i + 1, rule: parsed.rule });
+    }
+    const page: Page = {
+      frontmatter: { model: indexGraph(graph).name, hideEmpty: false, repeats: "list", icons: false, view: "public" },
+      intro: [],
+      sections: [{ type: "section", line: 1, title: "", blocks: [{ type: "group", line: 1, title: "", attrs: {}, items }] }],
+    };
+    const result = plan(page, graph);
+    for (const error of result.errors) {
+      errors.push(`${where}.fields.${names[error.line - 1]}: ${error.message.replace(/ \(line \d+\)/, "")}`);
+    }
+    const group = result.plan.sections[0].blocks[0];
+    for (const item of group.type === "group" ? group.items : []) {
+      if (item.type === "text") rules[names[item.line - 1]] = item.rule;
+    }
   }
-  if (geometryRef !== undefined) resolved.geometryPath = planned[geometryRef].field.path;
-  if (locationRef !== undefined) resolved.locationPath = planned[locationRef].field.path;
+
+  const field = (use: string, name: string | undefined): PlannedRule | undefined => {
+    if (name === undefined) return undefined;
+    const rule = rules[name];
+    if (!rule) {
+      if (!(name in fields)) errors.push(`${where}.${use}: "${name}" is not a field. Fields: ${names.join(", ") || "(none)"}`);
+      return undefined;
+    }
+    const children = rule.field.children;
+    if (children && STRING_USES.includes(use)) {
+      errors.push(`${where}.${use}: "${name}" names the nodegroup ${rule.field.alias}, which has no single value. Name one of its fields: ${children.map((child) => child.alias).join(", ")}`);
+      return undefined;
+    }
+    return rule;
+  };
+  const named = (use: string, list: string[] | undefined) => {
+    const out: Record<string, PlannedRule> = {};
+    for (const name of list ?? []) {
+      const rule = field(use, name);
+      if (rule) out[name] = rule;
+    }
+    return out;
+  };
+
+  const resolved: GraphConfig = { text: textConfig(entry.text), filters: named("filters", entry.filters), files: (entry.files ?? []) as FileConfig[] };
+  if (entry.text?.index) resolved.text.index = indexEntries(entry.text.index, (name) => field("text.index", name), `${where}.text.index`, errors);
+  if (entry.card) {
+    const reserved = entry.card.find((name) => RESERVED_CARD_KEYS.includes(name));
+    if (reserved) errors.push(`${where}.card: "${reserved}" is reserved. Reserved names: ${RESERVED_CARD_KEYS.join(", ")}`);
+    resolved.card = named("card", entry.card);
+  }
+  resolved.geometry = field("geometry", entry.geometry);
+  resolved.location = field("location", entry.location);
+  resolved.registries = field("registries", entry.registries);
+  resolved.designations = field("designations", entry.designations);
+  if (entry.thumbnail) {
+    const rule = field("thumbnail", entry.thumbnail.field);
+    if (rule) resolved.thumbnail = { path: rule.field.path, identifier: entry.thumbnail.identifier };
+  }
+  if (entry.template) resolved.template = entry.template;
+  if (entry.slugPrefixes) resolved.slugPrefixes = entry.slugPrefixes;
   return resolved;
 }
 
-const byGraphId = new Map<string, ResolvedSearchDefinition | null>();
+function indexEntries(index: string[], rule: (name: string) => PlannedRule | undefined, where: string, errors: string[]): IndexEntry[] {
+  return index.map((entry) => {
+    // split keeps the captured placeholders at the odd positions
+    const pieces = entry.includes("{") ? entry.split(/\{([^}]*)\}/) : ["", entry];
+    const parts = pieces.flatMap((piece, p) => (p % 2 === 0 ? (piece ? [piece] : []) : [rule(piece) ?? ""]));
+    const rules = parts.filter((part): part is PlannedRule => typeof part !== "string");
+    const looping = rules.filter((r) => loopAliases(r.field).length > 0);
+    const shared = looping.length === 0 ? [] : loopAliases(looping[0].field).filter((alias) => looping.every((r) => loopAliases(r.field).includes(alias)));
+    if (looping.length > 0 && shared.length === 0) {
+      const names = looping.map((r) => `${r.field.alias} (in ${loopAliases(r.field).at(-1)})`).join(" and ");
+      errors.push(`${where}: "${entry}" mixes fields from unrelated repeating branches: ${names}`);
+    }
+    return { parts, sharedLoop: shared.at(-1) };
+  });
+}
 
-/** The search definition for a graph id, or null; the graph is read from `prebuild/` once and the result cached. */
-export async function searchDefinitionFor(graphId: string): Promise<ResolvedSearchDefinition | null> {
-  const cached = byGraphId.get(graphId);
-  if (cached !== undefined) return cached;
-  const graphs = await safeJsonParseFile<{ models: Record<string, { name: string }> }>("prebuild/graphs.json");
-  const model = graphs.models?.[graphId];
-  const found = model
-    ? loadSearchDefinition(await safeJsonParseFile<{ graph: GraphJson[] }>(`prebuild/graphs/resource_models/${model.name}.json`))
-    : null;
-  byGraphId.set(graphId, found);
-  return found;
+/**
+ * Checks prebuild.json and plans every graph's fields once, so no alias is expanded per record.
+ * Throws with every problem found; a graph key that matches no model is skipped (assets.ts warns about it).
+ */
+export function loadGraphConfigs(
+  config: PrebuildConfig,
+  models: {[graphId: string]: {name: string}},
+  readGraph: (name: string) => GraphJson | { graph: GraphJson[] },
+  siteDir = ".",
+): GraphConfigs {
+  const errors = shapeErrors(config, siteDir);
+  if (errors.length > 0) throw new Error(errors.join("\n"));
+
+  const byGraphId = new Map<string, GraphConfig>();
+  for (const [key, value] of Object.entries(config.graphs ?? {})) {
+    if (key === "*") continue;
+    const entry = value as GraphIndexConfig;
+    const graphId = graphIdFor(key, models);
+    if (!graphId) continue;
+    const loaded = Object.keys(entry.fields ?? {}).length > 0 ? readGraph(models[graphId].name) : undefined;
+    const graph = loaded && "graph" in loaded ? loaded.graph[0] : loaded;
+    byGraphId.set(graphId, planGraph(key, entry, graph, errors));
+  }
+  if (errors.length > 0) throw new Error(errors.join("\n"));
+  return { byGraphId, fallback: { text: textConfig(config.graphs?.["*"]?.text), filters: {}, files: [] } };
 }
 
 function texts(values: { text: string }[]): string {
   return values.map((value) => value.text).join(", ");
 }
 
-async function tileIds(resource: PlanResource, field: ResolvedField, alias: string): Promise<string[]> {
+/** Tile ids at `alias` on the field's chain, in sortorder. */
+export function tileIds(resource: PlanResource, field: ResolvedField, alias: string): string[] {
   const upTo = field.chain.slice(0, field.chain.findIndex((step) => step.alias === alias) + 1);
   const values = resource.$.wasmWrapper.getValuesAtPath(upTo.map((step) => step.alias).join(".")).getAllValues();
   const sorted = [...values].sort((a, b) => (a.sortorder ?? Number.MAX_SAFE_INTEGER) - (b.sortorder ?? Number.MAX_SAFE_INTEGER));
   return sorted.flatMap((value) => (value.tileId ? [value.tileId] : []));
+}
+
+/** The tile a `the first` rule reads, or undefined when the field does not repeat (or the rule says all). Null when there is no tile at all. */
+export function firstTileId(resource: PlanResource, rule: PlannedRule): string | undefined | null {
+  const loop = loopAliases(rule.field).at(-1);
+  if (!rule.first || loop === undefined) return undefined;
+  return tileIds(resource, rule.field, loop)[0] ?? null;
 }
 
 async function indexLines(resource: PlanResource, entry: IndexEntry): Promise<string[]> {
@@ -202,7 +258,7 @@ async function indexLines(resource: PlanResource, entry: IndexEntry): Promise<st
   }
   const rules = entry.parts.filter((part): part is PlannedRule => typeof part !== "string");
   const looping = rules.find((rule) => loopAliases(rule.field).length > 0);
-  const tiles: (string | undefined)[] = entry.sharedLoop ? await tileIds(resource, looping!.field, entry.sharedLoop) : [undefined];
+  const tiles: (string | undefined)[] = entry.sharedLoop ? tileIds(resource, looping!.field, entry.sharedLoop) : [undefined];
   const lines: string[] = [];
   for (const tileId of tiles) {
     let line = "";
@@ -222,39 +278,40 @@ async function indexLines(resource: PlanResource, entry: IndexEntry): Promise<st
   return lines;
 }
 
-/** Resolves each rule of a definition on one loaded resource, with `resolveField` only, never a full render. */
-export async function applySearchDefinition(resource: PlanResource, def: ResolvedSearchDefinition): Promise<AppliedSearchDefinition> {
-  const applied: AppliedSearchDefinition = { meta: {}, filters: {} };
-  if (def.index) {
-    const lines: string[] = [];
-    for (const entry of def.index) lines.push(...(await indexLines(resource, entry)));
-    applied.content = lines.join(" ");
-  }
-  for (const [key, rule] of Object.entries(def.card ?? {})) {
-    const text = texts(await resolveField(resource, rule));
-    if (text) applied.meta[key === "excerpt" ? "rawContent" : key] = text;
-  }
-  for (const [name, rule] of Object.entries(def.filters ?? {})) {
-    const values = await resolveField(resource, rule);
-    applied.filters[name] = JSON.stringify(values.map((value) => value.text));
-  }
-  return applied;
+/** The indexed text from `text.index`, joined with spaces. */
+export async function indexText(resource: PlanResource, index: IndexEntry[]): Promise<string> {
+  const lines: string[] = [];
+  for (const entry of index) lines.push(...(await indexLines(resource, entry)));
+  return lines.join(" ");
 }
 
-export type CardField = { name: string; type: "text" | "date" | "link" | "markdown"; nullable: boolean };
+/** A field's values as one string: joined with ", ", or for a nodegroup a JSON list with one object per tile. */
+export async function fieldText(resource: PlanResource, rule: PlannedRule): Promise<string> {
+  if (rule.field.children) return JSON.stringify(await resolveGroup(resource, rule));
+  return texts(await resolveField(resource, rule));
+}
+
+/** Card names to meta values, with `excerpt` under `rawContent`; empty values are left out. */
+export async function cardValues(resource: PlanResource, card: Record<string, PlannedRule>): Promise<Record<string, string>> {
+  const meta: Record<string, string> = {};
+  for (const [name, rule] of Object.entries(card)) {
+    const text = await fieldText(resource, rule);
+    if (text && text !== "[]") meta[name === "excerpt" ? "rawContent" : name] = text;
+  }
+  return meta;
+}
+
+export type CardField = { name: string; type: "text" | "date" | "link" | "markdown" | "object"; nullable: boolean };
 
 /** Over this mean size, in bytes of card values per record, the search index grows noticeably. */
 export const CARD_BUDGET_BYTES = 2048;
 
-/** The card keys of a definition with each one's type (`as` qualifier, markdown for excerpt) and whether its node is optional in the graph. */
-export function cardSchema(def: ResolvedSearchDefinition, graph: { nodes: { alias: string | null; isrequired?: boolean }[] }): CardField[] {
-  return Object.entries(def.card ?? {}).map(([name, rule]) => {
+/** The card fields of a graph with each one's type (`as` qualifier, markdown for excerpt, object for a nodegroup) and whether its node is optional in the graph. */
+export function cardSchema(card: Record<string, PlannedRule>, graph: { nodes: { alias: string | null; isrequired?: boolean }[] }): CardField[] {
+  return Object.entries(card).map(([name, rule]) => {
     const node = graph.nodes.find((candidate) => candidate.alias === rule.field.alias);
-    return {
-      name,
-      type: name === "excerpt" ? "markdown" : (rule.as ?? "text"),
-      nullable: !node?.isrequired,
-    };
+    const type = rule.field.children ? "object" : name === "excerpt" ? "markdown" : (rule.as ?? "text");
+    return { name, type, nullable: !node?.isrequired };
   });
 }
 
@@ -268,9 +325,4 @@ export function meanCardBytes(card: CardField[], records: Record<string, string 
     }
   }
   return total / records.length;
-}
-
-/** Forgets the cached definitions, for tests that change the files under one graph id. */
-export function resetSearchDefinitions() {
-  byGraphId.clear();
 }

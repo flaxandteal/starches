@@ -1,11 +1,13 @@
 import { Marked } from 'marked'
 import markedPlaintify from 'marked-plaintify'
-import { Asset, DEFAULT_PREBUILD_PATHS } from "./types";
-import type { PrebuildConfiguration, FilterConfig, FileConfig } from "./types";
+import type { PlannedRule } from '@starches/templates';
+import { resolveField, walkProperties } from '@starches/templates/runtime';
+import { Asset } from "./types";
+import type { PrebuildConfiguration } from "./types";
 import type { SlugGenerator } from "./slug-generator";
-import { TemplateManager, normalizeGraphName } from './templates';
+import type { TemplateManager } from './templates';
 import type { WarningCollector } from './warning-collector';
-import { applySearchDefinition, searchDefinitionFor } from './search-definition';
+import { cardValues, firstTileId, indexText, type GraphConfig } from './search-definition';
 
 /** Recursively convert Maps (from serde_wasm_bindgen) to plain objects. */
 export function mapsToObjects(val: unknown): unknown {
@@ -22,87 +24,35 @@ export function mapsToObjects(val: unknown): unknown {
   return val;
 }
 
-/**
- * Resolve a dot-path that may contain numeric index segments
- * (e.g. "location_data.geometry.0.geospatial_coordinates").
- *
- * At each numeric segment N, resolves the path so far, sorts tiles
- * by sortorder, picks the Nth, and uses its tileId as filter_tile_id
- * for subsequent resolution.
- *
- * Returns the same PseudoList as getValuesAtPath.
- */
-function resolveIndexedPath(wasmWrapper: any, path: string): any {
-  const segments = path.replace(/^\./, '').split('.');
-
-  // Quick check: if no numeric segments, pass straight through
-  if (!segments.some(s => /^\d+$/.test(s))) {
-    return wasmWrapper.getValuesAtPath(path);
-  }
-
-  const aliasSegments: string[] = [];   // accumulated alias path
-  let filterTileId: string | undefined;
-
-  for (const seg of segments) {
-    if (/^\d+$/.test(seg)) {
-      // Numeric index — resolve the path so far, pick the Nth tile
-      const currentPath = aliasSegments.join('.');
-      const list = wasmWrapper.getValuesAtPath(currentPath, filterTileId);
-      const allValues = list.getAllValues?.() ?? [];
-
-      const sorted = [...allValues].sort((a: any, b: any) => {
-        const sa = a.sortorder ?? Number.MAX_SAFE_INTEGER;
-        const sb = b.sortorder ?? Number.MAX_SAFE_INTEGER;
-        return sa - sb;
-      });
-
-      const index = parseInt(seg, 10);
-      if (index >= sorted.length) {
-        throw new Error(
-          `Index ${index} out of bounds for path "${currentPath}" (${sorted.length} tiles)`
-        );
-      }
-
-      filterTileId = sorted[index].tileId;
-      if (!filterTileId) {
-        throw new Error(`Tile at index ${index} of "${currentPath}" has no tileId`);
-      }
-    } else {
-      aliasSegments.push(seg);
-    }
-  }
-
-  // Final resolution with the accumulated alias path and last filter
-  return wasmWrapper.getValuesAtPath(aliasSegments.join('.'), filterTileId);
+/** The tile data of the first value of a field, in its first tile by sortorder when it repeats; null when there is none. */
+function firstTileData(asset: any, rule: PlannedRule): Record<string, any> | null {
+  const tileId = firstTileId(asset, rule);
+  if (tileId === null) return null;
+  const list = asset.$.wasmWrapper.getValuesAtPath(rule.field.path, tileId);
+  return list.totalValues > 0 ? mapsToObjects(list.getValue(0)?.tileData) as Record<string, any> | null : null;
 }
 
-interface ResolvedGraphConfig {
-  paths: {[key: string]: string}
-  indexCharacters: number
-  indexCharactersWarnOnly: boolean
-  filters: FilterConfig[]
-  thumbnail: {graph: string, path: string, identifier?: string[]}[]
-  files: FileConfig[]
-}
-
-/** Reads the values at a graph path, then walks the remaining view-model properties of each; duplicates are dropped. */
-export async function dynamicFilterValues(asset: any, graphPrefix: string, vmSuffix: string[]): Promise<any[]> {
-  const found = asset.$.getValuesAtPath(graphPrefix);
+/** Reads the values at a graph path (in one tile, if given), then walks the remaining view-model properties of each; duplicates are dropped. */
+export async function dynamicFilterValues(asset: any, graphPrefix: string, vmSuffix: string[], tileId?: string): Promise<any[]> {
+  const found = asset.$.getValuesAtPath(graphPrefix, tileId);
   const items = Array.isArray(found) ? found : found == null ? [] : [found];
-  const walk = async (v: any, rest: string[]): Promise<any> => {
-    v = await v;
-    if (v == null || rest.length === 0) return v;
-    const [seg, ...tail] = rest;
-    if (seg === '*') return Array.isArray(v) ? (await Promise.all(v.map(x => walk(x, tail)))).flat() : walk(v, tail);
-    return walk(v[seg], tail);
-  };
   const values: any[] = [];
   for (const item of items) {
-    const val = await walk(item, vmSuffix);
+    const val = await walkProperties(item, vmSuffix);
     if (Array.isArray(val)) values.push(...val.filter(x => x != null));
     else if (val != null) values.push(val);
   }
   return [...new Set(values)];
+}
+
+/** A filter's values as meta holds them: a JSON list of strings. A rule with `then` walks view-model properties, like the old dynamic filters. */
+async function filterValue(asset: any, rule: PlannedRule): Promise<string> {
+  if (rule.then === undefined) {
+    return JSON.stringify((await resolveField(asset, rule)).map((value) => value.text));
+  }
+  const tileId = firstTileId(asset, rule);
+  const values = tileId === null ? [] : await dynamicFilterValues(asset, rule.field.path, ['*', ...rule.then.split('.')], tileId);
+  return JSON.stringify(values.map(value => value && value.toString()));
 }
 
 export class MetadataExtractor {
@@ -111,9 +61,12 @@ export class MetadataExtractor {
   templateManager: TemplateManager;
   private warningCollector?: WarningCollector;
 
-  constructor(slugGenerator: SlugGenerator, templateManager: TemplateManager) {
+  private graphConfig: (graphId: string) => GraphConfig;
+
+  constructor(slugGenerator: SlugGenerator, templateManager: TemplateManager, graphConfig: (graphId: string) => GraphConfig) {
     this.slugGenerator = slugGenerator;
     this.templateManager = templateManager;
+    this.graphConfig = graphConfig;
   }
 
   setConfig(config: PrebuildConfiguration) {
@@ -122,51 +75,6 @@ export class MetadataExtractor {
 
   setWarningCollector(collector: WarningCollector) {
     this.warningCollector = collector;
-  }
-
-  private matchesGraph(configGraph: string, modelType: string): boolean {
-    return configGraph === modelType
-      || normalizeGraphName(configGraph) === normalizeGraphName(modelType);
-  }
-
-  private resolveGraphConfig(graphId: string, modelType: string): ResolvedGraphConfig {
-    const gs = this.config?.graphSettings?.[graphId];
-
-    const paths = gs?.paths ?? this.config?.paths ?? {};
-
-    const indexCharacters = gs?.indexCharacters ?? this.config?.indexCharacters ?? 300;
-    const indexCharactersWarnOnly = gs?.indexCharactersWarnOnly ?? this.config?.indexCharactersWarnOnly ?? false;
-
-    // For filters: if graphSettings has filters, use those (injecting graph field).
-    // Otherwise, use top-level filters that match modelType.
-    let filters: FilterConfig[];
-    if (gs?.filters) {
-      filters = gs.filters.map(f => ({ ...f, graph: modelType }));
-    } else {
-      filters = (this.config?.filters ?? []).filter(f => this.matchesGraph(f.graph, modelType));
-    }
-
-    // Same replacement logic for thumbnail
-    let thumbnail: {graph: string, path: string, identifier?: string[]}[];
-    if (gs?.thumbnail) {
-      thumbnail = gs.thumbnail.map(t => ({ ...t, graph: modelType }));
-    } else {
-      thumbnail = (this.config?.thumbnail ?? []).filter(t => this.matchesGraph(t.graph, modelType) || t.graph === "*");
-    }
-
-    // Same replacement logic for files
-    let files: FileConfig[];
-    if (gs?.files) {
-      files = gs.files.map(f => ({ ...f, graph: modelType }));
-    } else {
-      files = (this.config?.files ?? []).filter(f => this.matchesGraph(f.graph, modelType));
-    }
-
-    return { paths, indexCharacters, indexCharactersWarnOnly, filters, thumbnail, files };
-  }
-
-  getFilesConfig(graphId: string, modelType: string): FileConfig[] {
-    return this.resolveGraphConfig(graphId, modelType).files;
   }
 
   async getMeta(asset: any, staticAsset: any, prefix: string | undefined, includePrivate: boolean, displayAsset?: any): Promise<Asset> {
@@ -179,8 +87,7 @@ export class MetadataExtractor {
      */
     const modelType = asset.__.wkrm.modelClassName;
     const graphId = asset.__.wkrm.graphId;
-    const gc = this.resolveGraphConfig(graphId, modelType);
-    const searchDef = await searchDefinitionFor(graphId);
+    const gc = this.graphConfig(graphId);
 
     let displayName: string = "(unknown)"; // TODO: translate
     if (await asset.$?.getName) {
@@ -189,26 +96,18 @@ export class MetadataExtractor {
 
     const wasmWrapper = asset.$.wasmWrapper;
 
-    const geometryPath = searchDef?.geometryPath ?? gc.paths["geometry"] ?? DEFAULT_PREBUILD_PATHS.geometry;
     let geometry: Record<string, any> | null = null;
     try {
-      const geoList = resolveIndexedPath(wasmWrapper, geometryPath);
-      if (geoList.totalValues > 0) {
-        geometry = mapsToObjects(geoList.getValue(0)?.tileData) as Record<string, any> | null;
-      }
+      if (gc.geometry) geometry = firstTileData(asset, gc.geometry);
     } catch (e) {
-      this.warningCollector?.debug("geometry path not found", `${displayName}: geometry path '${geometryPath}' not found: ${e}`);
+      this.warningCollector?.debug("geometry path not found", `${displayName}: geometry path '${gc.geometry!.field.path}' not found: ${e}`);
     }
 
-    const locationPath = searchDef?.locationPath ?? gc.paths["location"] ?? DEFAULT_PREBUILD_PATHS.location;
     let location: Record<string, any> | null = null;
     try {
-      const locList = resolveIndexedPath(wasmWrapper, locationPath);
-      if (locList.totalValues > 0) {
-        location = mapsToObjects(locList.getValue(0)?.tileData) as Record<string, any> | null;
-      }
+      if (gc.location) location = firstTileData(asset, gc.location);
     } catch (e) {
-      this.warningCollector?.debug("location path not found", `${displayName}: location path '${locationPath}' not found: ${e}`);
+      this.warningCollector?.debug("location path not found", `${displayName}: location path '${gc.location!.field.path}' not found: ${e}`);
     }
     location = location || geometry;
 
@@ -278,13 +177,13 @@ export class MetadataExtractor {
     );
     meta.meta["registries"] = "[]";
 
-    const applied = searchDef ? await applySearchDefinition(asset, searchDef) : undefined;
-    let plaintext = applied?.content;
-    const excerpt = applied?.meta.rawContent;
+    const card = gc.card ? await cardValues(asset, gc.card) : undefined;
+    let plaintext = gc.text.index ? await indexText(asset, gc.text.index) : undefined;
+    const excerpt = card?.rawContent;
     let rawContent: string | undefined = excerpt;
-    if (!searchDef?.index || !excerpt) {
-      const template = this.templateManager.getTemplateForGraph(graphId, modelType);
-      if (!template && !searchDef?.index) {
+    if (!gc.text.index || !excerpt) {
+      const template = gc.text.template ? this.templateManager.getTemplate(gc.text.template) : undefined;
+      if (!template && !gc.text.index) {
         throw Error(`No template found for graph ${graphId} (${modelType})`);
       }
       if (template) {
@@ -306,76 +205,33 @@ export class MetadataExtractor {
         rawContent ||= "";
       }
     }
-    if (applied && searchDef?.card) {
-      const { rawContent: _excerpt, ...card } = applied.meta;
-      Object.assign(meta.meta, card);
+    if (card) {
+      const { rawContent: _excerpt, ...fields } = card;
+      Object.assign(meta.meta, fields);
     }
-    if (gc.indexCharactersWarnOnly) {
-      if (plaintext!.length > gc.indexCharacters) {
-        console.warn(`${slug}: ${displayName} has > ${gc.indexCharacters} characters - length ${plaintext!.length}`);
+    if (gc.text.warnOnly) {
+      if (plaintext!.length > gc.text.characters) {
+        console.warn(`${slug}: ${displayName} has > ${gc.text.characters} characters - length ${plaintext!.length}`);
       }
       meta.content = plaintext!;
     } else {
-      meta.content = plaintext!.substring(0, gc.indexCharacters);
+      meta.content = plaintext!.substring(0, gc.text.characters);
     }
     if (rawContent !== undefined) {
       meta.meta.rawContent = rawContent;
     }
     meta.meta.resourceinstanceid = asset.$.resource.resourceinstance.resourceinstanceid;
 
-    // Extract configured filters from node data
-    for (const filterConfig of searchDef?.filters ? [] : gc.filters) {
-      let rawValue: any;
-      if (filterConfig.dynamic) {
-        // Dynamic filters use Rust path resolution for the graph portion,
-        // then access ViewModel computed properties for the suffix.
-        // Split at first segment that isn't a graph alias (e.g., "ancestors").
-        const segments = filterConfig.path.replace(/^\./, '').split('.');
-        let graphPrefix = '';
-        let vmSuffix: string[] = [];
-        // Try progressively shorter prefixes until getValuesAtPath succeeds
-        for (let i = segments.length; i > 0; i--) {
-          try {
-            graphPrefix = segments.slice(0, i).join('.');
-            wasmWrapper.getValuesAtPath(graphPrefix);
-            vmSuffix = segments.slice(i);
-            break;
-          } catch {
-            graphPrefix = '';
-            continue;
-          }
-        }
-        if (!graphPrefix) {
-          this.warningCollector?.warn("dynamic filter had no valid graph prefix", `${displayName}: dynamic filter '${filterConfig.name}' — no valid graph prefix found in path '${filterConfig.path}'`);
-        }
-        if (graphPrefix) {
-          const values = await dynamicFilterValues(asset, graphPrefix, vmSuffix);
-          rawValue = values.length === 1 ? values[0] : values.length > 0 ? values : null;
-        }
-      } else {
-        // Non-dynamic filters: walk display-formatted JSON (zero FFI crossings)
-        const source = displayAsset ?? staticAsset;
-        rawValue = filterConfig.path.replace(/^\./, '').split('.').reduce(
-          (v: any, k: string) => v?.[k], source
-        );
-      }
-      let filterValue: string[];
-      if (filterConfig.type === "array") {
-        filterValue = Array.isArray(rawValue) ? rawValue : (rawValue ? [rawValue] : []);
-      } else {
-        filterValue = rawValue ? [rawValue] : [];
-      }
-      if (filterConfig.dynamic) {
-        filterValue = filterValue.map(fv => fv && fv.toString());
-      }
-      meta.meta[filterConfig.name] = JSON.stringify(filterValue);
+    if (gc.designations) {
+      meta.meta.designations = JSON.stringify((await resolveField(asset, gc.designations)).map((value) => value.text));
+    }
+    for (const [name, rule] of Object.entries(gc.filters)) {
+      meta.meta[name] = await filterValue(asset, rule);
     }
 
-    Object.assign(meta.meta, applied?.filters);
-
     // Thumbnail extraction via Rust path resolution
-    const thumbnails = searchDef?.thumbnail ? [{ graph: modelType, ...searchDef.thumbnail }] : gc.thumbnail;
-    for (const thumbConfig of thumbnails) {
+    const thumbConfig = gc.thumbnail;
+    if (thumbConfig) {
       try {
         // Try thumbnail variant first, then fall back to the main file-list node
         let thumbList;

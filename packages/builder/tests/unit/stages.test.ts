@@ -9,7 +9,8 @@ import { DESCRIPTOR_FAILED } from "../../src/stages/descriptors.ts";
 import { VERSION_SUFFIX_STRIPPED } from "../../src/stages/version-suffix.ts";
 import type { RecordContext, RecordStage } from "../../src/types.ts";
 
-const fileConfig = { graph: "HeritageAsset", node: ".images.image_file", prefix: "https://cdn.test", variants: { thumbnail: "m240" } };
+const fileConfig = { node: ".images.image_file", prefix: "https://cdn.test", variants: { thumbnail: "m240" } };
+const REGISTRY_PATH = "record_and_registry_membership.record_or_registry";
 
 function fakeAsset(opts: { softDeleted?: boolean, modelClassName?: string, failDescriptors?: boolean } = {}) {
   const exported = [{ tileid: "t1", data: { nref: [{ resourceId: "r2" }] } }];
@@ -30,10 +31,14 @@ function fakeAsset(opts: { softDeleted?: boolean, modelClassName?: string, failD
     __: { wkrm: { modelClassName: opts.modelClassName ?? "HeritageAsset", graphId: "g1" }, },
     __has: async () => true,
     soft_deleted: Promise.resolve(opts.softDeleted ?? false),
-    record_and_registry_membership: Promise.resolve({ length: Promise.resolve(2), 0: { record_or_registry: { getSlug: async () => "reg-a" } }, 1: { record_or_registry: { getSlug: async () => "reg-a" } } }),
     forJson: async () => ({ root: {} }),
     forDisplayJson: async () => ({ root: {} }),
-    $: { wasmWrapper, resource: { tiles: [{ tileid: "t1", data: {} }], resourceinstance: { name: "Old 1.2", descriptors: null } } },
+    $: {
+      wasmWrapper,
+      getValuesAtPath: (valuePath: string) => valuePath === REGISTRY_PATH
+        ? [Promise.resolve({ getSlug: async () => "reg-a" }), Promise.resolve([{ getSlug: async () => "reg-a" }])]
+        : [],
+      resource: { tiles: [{ tileid: "t1", data: {} }], resourceinstance: { name: "Old 1.2", descriptors: null } } },
   };
   return { asset, setTileDataForNode };
 }
@@ -48,7 +53,7 @@ describe("record stages", () => {
     warnings = [];
     ctx = { outDir: siteDir, workDir: siteDir, siteDir, includePrivate: false, minify: false, resourcePrefix: undefined, warn: (m) => warnings.push(m), shared: {} };
     jest.spyOn(console, "warn").mockImplementation(() => {});
-    jest.spyOn(assetFunctions, "getFilesConfig").mockReturnValue([fileConfig] as any);
+    jest.spyOn(assetFunctions, "graphConfig").mockReturnValue({ files: [fileConfig], registries: { field: { path: REGISTRY_PATH } } } as any);
     jest.spyOn(assetFunctions, "getMeta").mockImplementation(async () => ({ slug: "fort", meta: { title: "Fort 3.0", thumbnailUrl: "http://old/pic.jpg", scopes: "[]" } }) as any);
     jest.spyOn(staticStore.registry, "getFull").mockReturnValue({ resourceinstance: { graph_id: "g2", name: "Related", descriptors: { name: "Related" } } } as any);
   });

@@ -1,9 +1,0 @@
-index:
-  - name_value
-weights:
-  name_value: 5
-card:
-  excerpt: description
-  street: street
-  suburb: suburb
-  status: classification_label

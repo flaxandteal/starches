@@ -124,14 +124,31 @@ async function slugHref(item: any): Promise<string | undefined> {
   return slug ? `?slug=${slug}` : undefined;
 }
 
-function valuesIn(ctx: Context, field: ResolvedField, as: Rule['as'], tile: Tile): Promise<Value[]> {
-  const key = `${field.path}|${tile.tileId}|${as}`;
+/** Walks a property path on a value, awaiting each step; `*` maps over an array and flattens the results. */
+export async function walkProperties(value: any, segments: string[]): Promise<any> {
+  value = await value;
+  if (value === null || value === undefined || segments.length === 0) return value;
+  const [segment, ...rest] = segments;
+  if (segment === '*') {
+    return Array.isArray(value) ? (await Promise.all(value.map((item) => walkProperties(item, rest)))).flat() : walkProperties(value, rest);
+  }
+  return walkProperties(value[segment], rest);
+}
+
+function propertyValues(walked: unknown): Value[] {
+  const found = Array.isArray(walked) ? walked : [walked];
+  return found.filter((value) => value !== null && value !== undefined).map((value) => ({ text: String(value), kind: 'text' }));
+}
+
+function valuesIn(ctx: Context, field: ResolvedField, as: Rule['as'], tile: Tile, then?: string): Promise<Value[]> {
+  const key = `${field.path}|${tile.tileId}|${as}|${then}`;
   let values = ctx.cache.get(key);
   if (!values) {
     values = (async () => {
       const found: Value[] = [];
       for (const item of ctx.resource.$.getValuesAtPath(field.path, tile.tileId)) {
-        found.push(...(await toValues(await item, field, as)));
+        if (then === undefined) found.push(...(await toValues(await item, field, as)));
+        else found.push(...propertyValues(await walkProperties(item, ['*', ...then.split('.')])));
       }
       return found;
     })();
@@ -145,31 +162,46 @@ async function matchesWhere(ctx: Context, rule: Rule, tile: Tile): Promise<boole
   return values.some((value) => value.text === rule.where!.value);
 }
 
-/** The tiles a field uses: `the rest` drops those in `taken`, `where` keeps the matching ones, `else the first` falls back to the first. */
+/** The tiles a field uses: `the rest` drops those in `taken`, `where` keeps the matching ones, `else the first` falls back to the first, and `the first` keeps one. */
 async function selectTiles(ctx: Context, rule: Rule, tiles: Tile[], taken: Tile[]): Promise<Tile[]> {
   let chosen = tiles;
   if (rule.rest) chosen = tiles.filter((tile) => !taken.some((used) => used.tileId === tile.tileId));
-  if (!rule.where) return chosen;
-  const kept: Tile[] = [];
-  for (const tile of chosen) {
-    if (await matchesWhere(ctx, rule, tile)) kept.push(tile);
+  if (rule.where) {
+    const kept: Tile[] = [];
+    for (const tile of chosen) {
+      if (await matchesWhere(ctx, rule, tile)) kept.push(tile);
+    }
+    chosen = kept.length === 0 && rule.elseFirst ? chosen.slice(0, 1) : kept;
   }
-  if (kept.length === 0 && rule.elseFirst) return chosen.slice(0, 1);
-  return kept;
+  return rule.first ? chosen.slice(0, 1) : chosen;
 }
 
 async function valuesOver(ctx: Context, rule: Rule, tiles: Tile[], repeats: Repeats): Promise<Value[]> {
   const used = repeats === 'first' ? tiles.slice(0, 1) : tiles;
-  const found = await Promise.all(used.map((tile) => valuesIn(ctx, rule.field, rule.as, tile)));
+  const found = await Promise.all(used.map((tile) => valuesIn(ctx, rule.field, rule.as, tile, rule.then)));
   return found.flat();
 }
 
 /** The values of one planned field: those of `tileId` if given, otherwise those of every tile its `where` and `the rest` select. */
 export async function resolveField(resource: PlanResource, rule: PlannedRule, tileId?: string): Promise<Value[]> {
   const ctx = newContext(resource);
-  if (tileId !== undefined) return valuesIn(ctx, rule.field, rule.as, { tileId });
+  if (tileId !== undefined) return valuesIn(ctx, rule.field, rule.as, { tileId }, rule.then);
   const tiles = await selectTiles(ctx, rule, tilesOf(ctx, rule.field), []);
   return valuesOver(ctx, rule, tiles, 'list');
+}
+
+/** For a rule that names a nodegroup: one object per selected tile, keyed by child alias, with each child's values joined by ", ". */
+export async function resolveGroup(resource: PlanResource, rule: PlannedRule): Promise<Record<string, string>[]> {
+  const ctx = newContext(resource);
+  const rows: Record<string, string>[] = [];
+  for (const tile of await selectTiles(ctx, rule, tilesOf(ctx, rule.field), [])) {
+    const row: Record<string, string> = {};
+    for (const child of rule.field.children ?? []) {
+      row[child.alias] = (await valuesIn(ctx, child, undefined, tile)).map((value) => value.text).join(', ');
+    }
+    rows.push(row);
+  }
+  return rows;
 }
 
 function toItem(item: Rowed, values: Value[]): RenderedItem {
@@ -200,7 +232,7 @@ async function renderGroup(ctx: Context, group: PlannedGroup): Promise<RenderedG
       rows.push(
         await itemsFor(async (item) => {
           const uses = selected.get(item)!.some((used) => used.tileId === tile.tileId);
-          return uses ? valuesIn(ctx, item.rule.field, item.rule.as, tile) : [];
+          return uses ? valuesIn(ctx, item.rule.field, item.rule.as, tile, item.rule.then) : [];
         })
       );
     }
