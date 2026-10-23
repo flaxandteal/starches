@@ -132,7 +132,12 @@ describe('init', () => {
     expect(snippet).toContain('noJSConfigInAssets: true');
     for (const folder of ['layouts', 'static', 'assets', 'i18n', 'data']) {
       expect(snippet).toContain(`- source: ${folder}\n      target: ${folder}`);
+    }
+    for (const folder of ['static', 'assets', 'data']) {
       expect(snippet).toContain(`- source: node_modules/${brand.slug}/${folder}\n      target: ${folder}`);
+    }
+    for (const folder of ['layouts', 'i18n', 'static/css', 'static/js']) {
+      expect(snippet).toContain(`- source: node_modules/${brand.slug}/adapters/hugo/${folder}\n      target: ${folder}`);
     }
     expect(snippet).toContain('target: static/wasm/alizarin_bg.wasm');
     for (const name of ['contracts', 'core', 'map']) {

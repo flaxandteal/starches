@@ -21,7 +21,7 @@ function render(name: string, components: Record<string, string>): string {
   mkdirSync(path.join(site, 'data'), { recursive: true });
   mkdirSync(path.dirname(path.join(site, 'layouts', partial)), { recursive: true });
   cpSync(path.join(root, 'data/brand.json'), path.join(site, 'data/brand.json'));
-  cpSync(path.join(root, 'layouts', partial), path.join(site, 'layouts', partial));
+  cpSync(path.join(root, 'adapters/hugo/layouts', partial), path.join(site, 'layouts', partial));
   writeFileSync(path.join(site, 'layouts/index.html'), `[{{ partial "${brand.projectFolder}/component-templates.html" . }}]`);
   writeFileSync(path.join(site, 'hugo.yaml'), 'baseURL: http://localhost/\ndisableKinds: [taxonomy, term, RSS, sitemap, robotsTXT, 404]\n');
   const dir = path.join(site, brand.projectFolder, 'components');

@@ -35,5 +35,5 @@
       "@starches/ui-build": ["./packages/ui-build/src/index.ts"]
     }
   },
-  "include": ["static/js", "utils"]
+  "include": ["adapters/hugo/static/js", "utils"]
 }

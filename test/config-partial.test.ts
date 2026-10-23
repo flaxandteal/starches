@@ -21,7 +21,7 @@ function renderConfig(name: string, params: string): Record<string, any> {
   const partial = `partials/${brand.projectFolder}/config.html`;
   mkdirSync(path.dirname(path.join(site, 'layouts', partial)), { recursive: true });
   cpSync(path.join(root, 'data/brand.json'), path.join(site, 'data/brand.json'));
-  cpSync(path.join(root, 'layouts', partial), path.join(site, 'layouts', partial));
+  cpSync(path.join(root, 'adapters/hugo/layouts', partial), path.join(site, 'layouts', partial));
   writeFileSync(
     path.join(site, 'layouts/index.html'),
     `{{ partial "${brand.projectFolder}/config.html" . }}`

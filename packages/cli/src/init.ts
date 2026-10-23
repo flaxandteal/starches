@@ -72,6 +72,8 @@ function copyMissing(from: string, to: string): void {
 
 const HUGO_CONFIGS = ['hugo.toml', 'hugo.yaml', 'hugo.json', 'config.toml', 'config.yaml', 'config.json'];
 const MOUNTED_FOLDERS = ['layouts', 'static', 'assets', 'i18n', 'data'];
+// Folders the Hugo adapter holds: where they sit inside the package, and where they mount.
+const ADAPTER_FOLDERS = ['layouts', 'i18n', 'static/css', 'static/js'];
 
 /** The Hugo mounts that take the packages from node_modules, as an alternative to the Hugo module. */
 // Must match the package mounts in the root hugo.toml (035): bundles import these by scope name.
@@ -85,7 +87,8 @@ export function mountsSnippet(): string {
     'module:',
     '  mounts:',
     ...MOUNTED_FOLDERS.flatMap((folder) => mount(folder, folder)),
-    ...MOUNTED_FOLDERS.flatMap((folder) => mount(`node_modules/${brand.slug}/${folder}`, folder)),
+    ...MOUNTED_FOLDERS.filter((folder) => !ADAPTER_FOLDERS.includes(folder)).flatMap((folder) => mount(`node_modules/${brand.slug}/${folder}`, folder)),
+    ...ADAPTER_FOLDERS.flatMap((folder) => mount(`node_modules/${brand.slug}/adapters/hugo/${folder}`, folder)),
     ...BROWSER_PACKAGES.flatMap((name) => mount(`node_modules/${brand.slug}/packages/${name}/src`, `assets/${brand.npmScope}/${name}`)),
     ...mount('node_modules/alizarin/dist/alizarin_bg.wasm', 'static/wasm/alizarin_bg.wasm'),
     ...mount(brand.projectFolder, `assets/${brand.projectFolder}`),

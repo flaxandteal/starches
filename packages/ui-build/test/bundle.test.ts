@@ -68,7 +68,7 @@ describe('buildUi', () => {
     mkdirSync(join(siteDir, 'data'), { recursive: true });
     mkdirSync(join(siteDir, 'layouts/partials', brand.projectFolder), { recursive: true });
     cpSync(join(repoRoot, 'data/brand.json'), join(siteDir, 'data/brand.json'));
-    cpSync(join(repoRoot, 'layouts', partial), join(siteDir, 'layouts', partial));
+    cpSync(join(repoRoot, 'adapters/hugo/layouts', partial), join(siteDir, 'layouts', partial));
     writeFileSync(join(siteDir, 'layouts/index.html'), `[{{ partial "${brand.projectFolder}/component-templates.html" . }}]`);
     writeFileSync(join(siteDir, 'hugo.yaml'), 'baseURL: http://localhost/\ndisableKinds: [taxonomy, term, RSS, sitemap, robotsTXT, 404]\n');
     execFileSync('hugo', ['--source', siteDir, '--destination', join(siteDir, 'public'), '--quiet']);
