@@ -86,6 +86,8 @@ Map settings.
 | `icons.categories` | `object` |  | Icon for each heritage category, keyed by category. Keys are kept as written. |
 | `icons.defaultIcon` | `string` |  | Material icon name for a category with no icon. |
 | `icons.defaultColor` | `string` |  | Marker colour for a category with no colour. |
+| `features` | `object` | `{"draw":{}}` | Map features to switch on, keyed by feature name. Each value holds that feature's options. Built in: draw (polygon selection, no options). Use {} to switch all off. |
+| `features.draw` | `object` |  | Polygon selection buttons. Takes no options. |
 
 ## `search`
 

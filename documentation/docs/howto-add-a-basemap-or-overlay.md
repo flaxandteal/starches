@@ -35,3 +35,5 @@ The `overlay-type` point takes `{ type, load(map, overlay) }`. An overlay whose 
 ## Add a map feature
 
 A map feature (drawing is the first) is switched on by config and implements `MapFeature` from `packages/map/src/feature.ts`: a `name` and a `setup(ctx)` that receives the map, the spatial index, the site instance, the feature's options and `addButton`. `setup` may return a function that removes the feature. Register it on the `map-feature` point.
+
+Drawing is the worked example. `packages/map/src/draw.ts` exports `drawFeature`, and `assets/map.ts` registers it with `mapRegistry(instance).extend('map-feature', drawFeature)`. Its `setup` adds the draw control and two buttons through `addButton`, keeps the page's polygon in step through the `selectionPolygon` service, and returns a function that removes the control. The map then calls `runFeatures` with the names listed in `map.features`, which defaults to `{ "draw": {} }`; a feature that is registered but not listed is not set up. A name that is listed but not registered logs a warning.

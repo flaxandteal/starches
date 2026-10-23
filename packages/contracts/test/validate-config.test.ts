@@ -40,6 +40,17 @@ describe('validateConfig', () => {
     expect(config.map?.defaultBasemap).toBe(defaultBasemapPreset);
   });
 
+  it('accepts map.features with and without draw', () => {
+    expect(validateConfig({ map: { features: {} } }).errors).toEqual([]);
+    expect(validateConfig({ map: { features: { draw: {} } } }).errors).toEqual([]);
+    expect(validateConfig({ map: { features: {} } }).config.map?.features).toEqual({});
+  });
+
+  it('rejects draw options that are not an empty object', () => {
+    expect(validateConfig({ map: { features: { draw: true } } }).errors).toEqual(['map.features.draw: must be object']);
+    expect(validateConfig({ map: { features: { draw: { x: 1 } } } }).errors).toEqual(['map.features.draw.x: unknown key']);
+  });
+
   it('requires attribution on a basemap definition', () => {
     const { errors } = validateConfig({
       map: { basemaps: [{ id: 'a', label: 'A', config: { type: 'raster', tiles: 'https://t' } }] },

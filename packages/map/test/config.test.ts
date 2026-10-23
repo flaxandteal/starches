@@ -3,7 +3,8 @@ import { basemapPresets } from '@starches/contracts/basemap-presets.js';
 import { createSiteInstance } from '@starches/core';
 import { loadOverlay, registerBuiltInOverlays } from '../src/overlays.js';
 import { mapRegistry } from '../src/registry.js';
-import { resolveMapConfig, substituteApiKeys, type MapConfig } from '../src/config.js';
+import { resolveMapConfig, substituteApiKeys, DEFAULT_FEATURES, type MapConfig } from '../src/config.js';
+import part from '../schemas/config.part.json';
 
 const warn = vi.fn();
 const keys = { key: 'SECRET', other: 'OTHER' };
@@ -44,6 +45,12 @@ describe('substituteApiKeys', () => {
 });
 
 describe('resolveMapConfig', () => {
+  it('turns draw on unless features are set, and keeps an empty list empty', () => {
+    expect(resolveMapConfig(undefined, warn).features).toEqual({ draw: {} });
+    expect(resolveMapConfig({ features: {} }, warn).features).toEqual({});
+    expect(DEFAULT_FEATURES).toEqual(part.properties.map.properties.features.default);
+  });
+
   const liberty = basemapPresets['openfreemap-liberty'];
   const ids = (c: MapConfig) => c.basemaps.map(b => b.id);
 

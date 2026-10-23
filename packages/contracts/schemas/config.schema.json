@@ -151,6 +151,23 @@
               "description": "Marker colour for a category with no colour."
             }
           }
+        },
+        "features": {
+          "type": "object",
+          "default": {
+            "draw": {}
+          },
+          "description": "Map features to switch on, keyed by feature name. Each value holds that feature's options. Built in: draw (polygon selection, no options). Use {} to switch all off.",
+          "properties": {
+            "draw": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Polygon selection buttons. Takes no options."
+            }
+          },
+          "additionalProperties": {
+            "type": "object"
+          }
         }
       }
     },

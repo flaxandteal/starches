@@ -62,6 +62,15 @@ params:
       basemaps: [osm]
 ```
 
+Map features are switched on under `map.features`, keyed by name. Polygon drawing (`draw`) is on unless the key is set; use `features: {}` to turn it off. A bookmarked `selectionPolygon` still filters results with drawing off. The code stays in the map bundle either way.
+
+```yaml
+params:
+  {{ product_slug }}:
+    map:
+      features: {}
+```
+
 ```yaml
 ---
 title: Map

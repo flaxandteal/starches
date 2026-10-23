@@ -54,7 +54,7 @@ The map page's configuration code lives here too:
 - `basemaps/` holds the basemap loaders: `raster.ts`, `style.ts`, `arcgis.ts` (the only file that imports `@esri/maplibre-arcgis`; the barrel never exports it), `arcgis-request.ts` (the `f=json` request rewrite) and `index.ts` (`registerBuiltInBasemaps`, `getBasemapLoader`).
 - `config.ts` has the config types, preset expansion and API-key substitution (`resolveMapConfig(raw, warn)`).
 - `overlays.ts` has `loadOverlay` and the built-in overlay types.
-- `feature.ts` has the `MapFeature` interface.
+- `feature.ts` has the `MapFeature` interface. `features.ts` has `runFeatures`, which sets up each feature named in `map.features` that is registered on the `map-feature` point and returns one teardown. `draw.ts` (not in the barrel, as it imports the site-provided library) is the polygon selection feature (`drawFeature`); it provides `mapDraw` on the site instance and reads the page's polygon through `selectionPolygon`, which `assets/map.ts` provides.
 
 The spatial indexer (Node only) is in `src/indexer/`: `locations.ts`, `flatbush.ts` and `spatial.ts` (the `Indexer`, which requires `pagefind`). `flatbush.ts` writes FlatGeobuf through the builder's `native-reindex`.
 

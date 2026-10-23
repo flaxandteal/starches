@@ -69,7 +69,11 @@ export interface MapConfig {
   defaultBasemap: string;
   overlays?: OverlayDefinition[];
   pitch?: number;
+  /** Feature name to that feature's options; the names `runFeatures` sets up. */
+  features: Record<string, Record<string, unknown>>;
 }
+
+export const DEFAULT_FEATURES: MapConfig['features'] = { draw: {} };
 
 // Basemap loader result - tracks what was added to the map
 export interface BasemapLoadResult {
@@ -116,6 +120,6 @@ export function resolveMapConfig(raw: any, warn: (message: string) => void): Map
     }
   }
   if (basemaps.length === 0) basemaps.push(basemapPresets[defaultBasemapPreset] as unknown as BasemapDefinition);
-  const resolved = { defaultBasemap: raw?.defaultBasemap, overlays: raw?.overlays, pitch: raw?.pitch, basemaps };
+  const resolved = { defaultBasemap: raw?.defaultBasemap, overlays: raw?.overlays, pitch: raw?.pitch, features: raw?.features ?? DEFAULT_FEATURES, basemaps };
   return substituteApiKeys(resolved as MapConfig, raw?.apiKeys || {});
 }

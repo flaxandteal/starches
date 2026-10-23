@@ -1,5 +1,7 @@
 # 0013. Plugins are open source; the setup is the paid service
 
+> Superseded by the add-on layering (2026-10-22): optional features are config-gated bundles and map features, not plugins.
+
 **Status:** Accepted
 
 ## Context

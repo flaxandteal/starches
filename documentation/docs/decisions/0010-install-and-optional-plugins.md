@@ -1,5 +1,7 @@
 # 0010. Installing into an existing project; optional libraries are plugins
 
+> Superseded by the add-on layering (2026-10-22): optional features are config-gated bundles and map features, not plugins.
+
 **Status:** Accepted (contract C13)
 
 ## Context

@@ -3,10 +3,12 @@ export type { Spatial, FeatureRecord, Bbox, SpatialRow, PointInfo } from './spat
 export { createViewport, clipToPolygon } from './viewport.js';
 export type { Viewport } from './viewport.js';
 export { filterByPolygon } from './polygon-filter.js';
+export type { MapDrawService, SelectionPolygonService } from './draw.js';
+export { runFeatures } from './features.js';
 export { createRegistry, mapRegistry } from './registry.js';
 export type { Registry, ExtensionPoints } from './registry.js';
 export type { MapFeature, MapFeatureContext, MapButton } from './feature.js';
-export { resolveMapConfig, substituteApiKeys } from './config.js';
+export { resolveMapConfig, substituteApiKeys, DEFAULT_FEATURES } from './config.js';
 export type {
   MapConfig,
   BasemapConfig,

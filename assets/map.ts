@@ -1,5 +1,4 @@
 import { Popup, Map as MLMap, NavigationControlOptions, NavigationControl, GeolocateControl, StyleSpecification, MapMouseEvent } from 'maplibre-gl';
-import MapboxDraw from '@mapbox/mapbox-gl-draw';
 import type { FeatureCollection } from 'geojson';
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson';
 import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
@@ -10,11 +9,15 @@ import {
   filterByPolygon,
   getBasemapLoader,
   loadOverlay,
+  mapRegistry,
+  runFeatures,
   registerBuiltInBasemaps,
   registerBuiltInOverlays,
   resolveMapConfig as resolveConfig,
 } from '@starches/map';
 import type { MapConfig, BasemapLoadResult } from '@starches/map';
+import type { MapDrawService } from '@starches/map';
+import { drawFeature } from '@starches/map/draw.js';
 import { registerArcgisBasemaps } from '@starches/map/basemaps/arcgis.js';
 import { getConfig } from './managers';
 import {
@@ -38,6 +41,7 @@ getSiteInstance().provide('polygonFilter', filterByPolygon);
 registerBuiltInBasemaps(getSiteInstance());
 registerArcgisBasemaps(getSiteInstance());
 registerBuiltInOverlays(getSiteInstance());
+mapRegistry(getSiteInstance()).extend('map-feature', drawFeature);
 
 const resolveMapConfig = (raw: any) => resolveConfig(raw, debugWarn);
 
@@ -203,28 +207,12 @@ class ResetViewControl extends NavigationControl {
   defaultZoom: number;
   fb: FlatbushManager;
   _resetButton!: HTMLButtonElement;
-  _drawButton!: HTMLButtonElement;
-  _clearButton!: HTMLButtonElement;
-  _draw?: MapboxDraw;
-  _onDrawClear?: () => void;
 
   constructor(defaultLatLng: [number, number], defaultZoom: number, fb: FlatbushManager, options?: NavigationControlOptions) {
     super(options);
     this.defaultLatLng = defaultLatLng;
     this.defaultZoom = defaultZoom;
     this.fb = fb;
-  }
-
-  setDraw(draw: MapboxDraw, onClear: () => void) {
-    this._draw = draw;
-    this._onDrawClear = onClear;
-
-    // Listen for mode changes to update button active state and cursor
-    this._map.on('draw.modechange', (e: any) => {
-      const isDrawing = e.mode === 'draw_polygon';
-      this._drawButton.classList.toggle('active', isDrawing);
-      this._map.getCanvas().style.cursor = isDrawing ? 'crosshair' : '';
-    });
   }
 
   onAdd(map: MLMap) {
@@ -237,17 +225,22 @@ class ResetViewControl extends NavigationControl {
     resetIcon.className = 'maplibregl-ctrl-icon';
     this._resetButton.appendChild(resetIcon);
 
-    // Draw polygon button - uses mapbox-gl-draw icon classes
-    this._drawButton = this._createButton('mapbox-gl-draw_polygon', () => this.startDraw());
-    this._drawButton.classList.add('mapbox-gl-draw_ctrl-draw-btn');
-    this._drawButton.title = 'Draw selection polygon';
-
-    // Clear polygon button - uses mapbox-gl-draw icon classes
-    this._clearButton = this._createButton('mapbox-gl-draw_trash', () => this.clearDraw());
-    this._clearButton.classList.add('mapbox-gl-draw_ctrl-draw-btn');
-    this._clearButton.title = 'Clear selection polygon';
-
     return container;
+  }
+
+  /** Adds a button after the existing ones; the button's `icon` is its CSS class list. */
+  addButton({ label, icon, pressed, onClick }: { label: string; icon: string; pressed?: boolean; onClick(): void }) {
+    const button = this._createButton(icon, onClick);
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    if (pressed !== undefined) button.setAttribute('aria-pressed', String(pressed));
+    return {
+      setPressed(isPressed: boolean) {
+        button.classList.toggle('active', isPressed);
+        if (button.hasAttribute('aria-pressed')) button.setAttribute('aria-pressed', String(isPressed));
+      },
+      remove: () => button.remove()
+    };
   }
 
   resetView() {
@@ -279,25 +272,9 @@ class ResetViewControl extends NavigationControl {
     this.clearDraw();
   };
 
-  startDraw() {
-    if (this._draw) {
-      // Delete any existing polygon before drawing new one
-      this._draw.deleteAll();
-      this._draw.changeMode('draw_polygon');
-      this._drawButton.classList.toggle('active');
-      this._map.getCanvas().style.cursor = 'crosshair';
-    }
-  }
-
   clearDraw(skipCallback = false) {
-    if (this._draw) {
-      this._draw.deleteAll();
-      this._drawButton.classList.remove('active');
-      this._map.getCanvas().style.cursor = '';
-      if (!skipCallback) {
-        this._onDrawClear?.();
-      }
-    }
+    const instance = getSiteInstance();
+    if (instance.has('mapDraw')) instance.get<MapDrawService>('mapDraw').then(draw => draw.clear(skipCallback));
   }
 }
 
@@ -659,132 +636,28 @@ class MapManager implements IMapManager {
     window.showFeaturePopup = (feature: GeoJSON.Feature) => showFeaturePopup(map, feature);
     map.resetViewControl = resetViewControl;
 
-    // Add polygon draw control (no default UI - we use custom buttons)
-    // Fix MapboxDraw class constants for MapLibre compatibility
-    MapboxDraw.constants.classes.CANVAS = 'maplibregl-canvas';
-    MapboxDraw.constants.classes.CONTROL_BASE = 'maplibregl-ctrl';
-
-    const drawColor = cssVar('--map-draw-color', '#09549f');
-    const drawFillOpacity = cssNum('--map-draw-fill-opacity', 0.1);
-    const drawLineWidth = cssNum('--map-draw-line-width', 2);
-    const drawMidpointRadius = cssNum('--map-draw-midpoint-radius', 3);
-    const drawVertexRadius = cssNum('--map-draw-vertex-radius', 3);
-    const drawVertexStrokeRadius = cssNum('--map-draw-vertex-stroke-radius', 5);
-    const drawVertexStrokeColor = cssVar('--map-draw-vertex-stroke-color', '#fff');
-
-    const drawStyles = [
-      {
-        id: 'gl-draw-polygon-fill-inactive',
-        type: 'fill',
-        filter: ['all', ['==', 'active', 'false'], ['==', '$type', 'Polygon'], ['!=', 'mode', 'static']],
-        paint: { 'fill-color': drawColor, 'fill-outline-color': drawColor, 'fill-opacity': drawFillOpacity }
-      },
-      {
-        id: 'gl-draw-polygon-fill-active',
-        type: 'fill',
-        filter: ['all', ['==', 'active', 'true'], ['==', '$type', 'Polygon']],
-        paint: { 'fill-color': drawColor, 'fill-outline-color': drawColor, 'fill-opacity': drawFillOpacity }
-      },
-      {
-        id: 'gl-draw-polygon-stroke-inactive',
-        type: 'line',
-        filter: ['all', ['==', 'active', 'false'], ['==', '$type', 'Polygon'], ['!=', 'mode', 'static']],
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': drawColor, 'line-width': drawLineWidth }
-      },
-      {
-        id: 'gl-draw-polygon-stroke-active',
-        type: 'line',
-        filter: ['all', ['==', 'active', 'true'], ['==', '$type', 'Polygon']],
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': drawColor, 'line-dasharray': [0.2, 2], 'line-width': drawLineWidth }
-      },
-      {
-        id: 'gl-draw-polygon-midpoint',
-        type: 'circle',
-        filter: ['all', ['==', '$type', 'Point'], ['==', 'meta', 'midpoint']],
-        paint: { 'circle-radius': drawMidpointRadius, 'circle-color': drawColor }
-      },
-      {
-        id: 'gl-draw-polygon-and-line-vertex-stroke-inactive',
-        type: 'circle',
-        filter: ['all', ['==', 'meta', 'vertex'], ['==', '$type', 'Point'], ['!=', 'mode', 'static']],
-        paint: { 'circle-radius': drawVertexStrokeRadius, 'circle-color': drawVertexStrokeColor }
-      },
-      {
-        id: 'gl-draw-polygon-and-line-vertex-inactive',
-        type: 'circle',
-        filter: ['all', ['==', 'meta', 'vertex'], ['==', '$type', 'Point'], ['!=', 'mode', 'static']],
-        paint: { 'circle-radius': drawVertexRadius, 'circle-color': drawColor }
+    getSiteInstance().provide('selectionPolygon', {
+      current: getSelectionPolygon,
+      async update(selectionPolygon: GeoJSON.Polygon | null) {
+        await updateSearchParams({ ...(await getSearchParams()), selectionPolygon });
+        const sm = await getSearchManager();
+        const pagefind = await sm?.getPagefindInstance();
+        pagefind?.retriggerSearch();
       }
-    ];
-
-    const draw = new MapboxDraw({
-      displayControlsDefault: false,
-      controls: {},
-      styles: drawStyles
     });
-    map.addControl(draw as any);
-
-    // Handle polygon selection - filter by bounding box
-    const updateSelection = async () => {
-      const data = draw.getAll();
-      const fb = await getFlatbushManager();
-      const sm = await getSearchManager();
-      const currentParams = await getSearchParams();
-
-      if (data.features.length > 0) {
-        // Get the first polygon
-        let firstPolygon: GeoJSON.Polygon | null = null;
-
-        for (const feature of data.features) {
-          if (feature.geometry.type === 'Polygon') {
-            if (!firstPolygon) {
-              firstPolygon = feature.geometry as GeoJSON.Polygon;
-              break;
-            }
-          }
-        }
-
-        // Store the polygon in search params (don't update geoBounds)
-        if (firstPolygon) {
-          await updateSearchParams({
-            ...currentParams,
-            selectionPolygon: firstPolygon
-          });
-
-          // Trigger re-search
-          const instance = await sm?.getPagefindInstance();
-          instance?.retriggerSearch();
-        }
-      } else {
-        // No polygons - clear selection polygon
-        await updateSearchParams({
-          ...currentParams,
-          selectionPolygon: null
-        });
-
-        // Trigger re-search
-        const instance = await sm?.getPagefindInstance();
-        instance?.retriggerSearch();
-      }
-    };
-    map.on('draw.create', updateSelection);
-    map.on('draw.update', updateSelection);
-    map.on('draw.delete', updateSelection);
-
-    // Wire draw to the navigation control
-    resetViewControl.setDraw(draw, updateSelection);
-
-    // Restore selection polygon from search params if present
-    const existingPolygon = await getSelectionPolygon();
-    if (existingPolygon) {
-      draw.add({
-        type: 'Feature',
-        properties: {},
-        geometry: existingPolygon
-      });
-    }
+    await runFeatures({
+      map,
+      // fb.spatial is loaded after the map, so features reach it through fb when they call
+      spatial: {
+        idsInBounds: (...args) => fb.spatial!.idsInBounds(...args),
+        pointOf: (...args) => fb.spatial!.pointOf(...args),
+        nearest: (...args) => fb.spatial!.nearest(...args)
+      },
+      instance: getSiteInstance(),
+      enabled: mapConfig.features,
+      addButton: (button) => resetViewControl.addButton(button),
+      warn: debugWarn
+    });
 
     if (bounds) {
       map.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]]);
