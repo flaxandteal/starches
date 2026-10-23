@@ -11,7 +11,7 @@ export interface FoundOverride {
 }
 
 /** Components that ship a default, each in `packages/components/src/<name>.ts`. */
-export const defaultComponents = ['result-card', 'result-list'];
+export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit'];
 
 const VALID_NAME = /^[a-z][a-z0-9-]*$/;
 

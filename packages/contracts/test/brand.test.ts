@@ -4,7 +4,7 @@ import { brand } from '../src/index.js';
 describe('brand', () => {
   it('has a non-empty string for every field', () => {
     const entries = Object.entries(brand);
-    expect(entries.length).toBe(10);
+    expect(entries.length).toBe(12);
     for (const [key, value] of entries) {
       expect(typeof value, key).toBe('string');
       expect(value.length, key).toBeGreaterThan(0);

@@ -80,6 +80,20 @@ async function main() {
     }
   }
 
+  // The default component set, as buildUi bundles it when a site lists none.
+  try {
+    const source = readFileSync("packages/ui-build/src/resolve-overrides.ts", "utf8");
+    const list = source.match(/defaultComponents\s*=\s*\[([^\]]*)\]/)[1];
+    const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
+    const result = await build({ ...pageComponentsOptions("components", modules), outfile: join(dir, "components.js"), minify: true, target: "es2022" });
+    const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
+    rows.push({ name: "components", bytes, budget: budgets.components });
+    console.log("ok   components");
+  } catch {
+    console.log("FAIL components");
+    failed++;
+  }
+
   // Hugo minifies production builds, so budgets are minified bytes.
   console.log("\nentry".padEnd(26) + "bytes".padStart(10) + "budget".padStart(10) + "delta".padStart(10));
   for (const { name, bytes, budget } of rows) {

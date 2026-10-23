@@ -9,4 +9,6 @@ export const brand = /* @__PURE__ */ Object.freeze({
   configElementId: "starches-config",
   cliName: "starches",
   npmScope: "@starches",
+  creditName: "Flax & Teal",
+  creditUrl: "https://flaxandteal.co.uk",
 });

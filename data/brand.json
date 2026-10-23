@@ -8,5 +8,7 @@
   "manifestFile": "starches-manifest.json",
   "configElementId": "starches-config",
   "cliName": "starches",
-  "npmScope": "@starches"
+  "npmScope": "@starches",
+  "creditName": "Flax & Teal",
+  "creditUrl": "https://flaxandteal.co.uk"
 }

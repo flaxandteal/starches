@@ -38,3 +38,43 @@ A module is the folder and file stem under `assets/<npmScope>/` (the map element
 - `focusId`: scrolls that result into view, loads it, and moves keyboard focus to its title link (for returning from a detail page).
 
 Visibility is measured against the nearest ancestor that really scrolls (its content is taller than its box), or the viewport when none does. An ancestor that has `overflow: auto` but grows to fit the list is skipped, so it does not make every card count as visible. Placeholders are `aria-hidden` and the list is `aria-busy` until the first card arrives; the result count is announced by the count component, not by the list.
+
+## The result count
+
+`<slug>-result-count` (module `components/result-count`) announces how many results are showing. It always renders a `role="status"` region (polite live region), empty until `shown` is set, so the first count is announced. Setting the same count again changes nothing in the DOM, so readers do not announce it twice. Numbers are bound as text.
+
+| Property | Attribute | Meaning |
+|---|---|---|
+| `shown` | `shown` | Number of results showing; nothing renders while unset. |
+| `total` | `total` | Total results, used by the "first of" message. |
+| `first` | `first` | Boolean: the list is cut short, so use the "first" messages. |
+| `labelAll` | `label-all` | Default `Showing all {shown} search results`. |
+| `labelFirst` | `label-first` | Default `Showing first {shown} search results`. |
+| `labelFirstOf` | `label-first-of` | Default `Showing first {shown} / {total} search results`. |
+
+Parts: `count`. Tokens: `color.text.default`, `font.size.base`. Events: none. Page template name: `result-count`, bound to `shown`, `total` and `text` (the message as plain text).
+
+## The notice
+
+`<slug>-notice` (module `components/notice`) is a `role="status"` message with an optional action. Put a `<button data-action="...">` or link inside the element; it shows beside the message, and its handler stays in `csp-actions.ts`. Nothing shows until `message` is set.
+
+| Property | Attribute | Meaning |
+|---|---|---|
+| `message` | `message` | The text to show. |
+
+Parts: `notice`, `message`. Slot: the default slot holds the action. Tokens: `color.border.strong`, `color.text.default`, `space.sm`, `font.size.sm`. Events: none. Page template name: `notice`, bound to `message`.
+
+## The credit
+
+`<slug>-credit` (module `components/credit`) is the "built by" link to the company named in `brand.ts`. The boolean `hidden` attribute turns it off.
+
+| Property | Attribute | Meaning |
+|---|---|---|
+| `label` | `label` | Text before the company name; default `Built by`. |
+
+Parts: `credit`, `link`. Tokens: `color.text.muted`, `color.text.link`, `color.text.link-hover`, `color.text.link-visited`, `font.size.sm`. Events: none. Page template name: `credit`, bound to `label`, `name` and `url`.
+
+## Bundle size
+
+`npm run verify` bundles the default component set the way `buildUi` does and checks it against the `components` entry of `bench/budgets.json`. A task that adds a component raises that entry to the measured size and says why.
+

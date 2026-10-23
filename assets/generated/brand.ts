@@ -10,4 +10,6 @@ export const brand = {
   configElementId: "starches-config",
   cliName: "starches",
   npmScope: "@starches",
+  creditName: "Flax & Teal",
+  creditUrl: "https://flaxandteal.co.uk",
 } as const;

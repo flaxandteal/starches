@@ -27,7 +27,7 @@ describe('buildUi', () => {
   });
 
   it('a list naming every default and an empty list both define result-card and result-list, and page-components is left out', async () => {
-    const listed = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['result-card', 'result-list'] });
+    const listed = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['result-card', 'result-list', 'result-count', 'notice', 'credit'] });
     const all = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: [] });
     const code = readFileSync(listed.file, 'utf8');
     expect(code).toContain('"result-card"');
@@ -39,7 +39,7 @@ describe('buildUi', () => {
 
   it('an unknown component name fails and names the available ones', async () => {
     await expect(buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['no-such'] })).rejects.toThrow(
-      'Unknown component "no-such"; available: result-card, result-list',
+      'Unknown component "no-such"; available: result-card, result-list, result-count, notice, credit',
     );
   });
 
