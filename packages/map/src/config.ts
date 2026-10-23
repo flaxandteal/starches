@@ -73,7 +73,7 @@ export interface MapConfig {
   features: Record<string, Record<string, unknown>>;
 }
 
-export const DEFAULT_FEATURES: MapConfig['features'] = { draw: {} };
+export const DEFAULT_FEATURES: MapConfig['features'] = { draw: {}, basemapSwitcher: {}, overlayToggles: {} };
 
 // Basemap loader result - tracks what was added to the map
 export interface BasemapLoadResult {

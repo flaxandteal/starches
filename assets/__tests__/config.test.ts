@@ -80,8 +80,6 @@ describe('config reader', () => {
     addBlock({});
     const config = await loadConfig();
     expect(config).toMatchObject({
-      showGeolocateControl: false,
-      changeMapLayerOnZoom: false,
       minSearchZoom: 10,
       minSearchLength: 4,
       maxMapPoints: 300,

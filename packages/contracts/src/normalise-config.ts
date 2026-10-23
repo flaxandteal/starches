@@ -5,6 +5,8 @@ type Json = Record<string, any>;
 export interface NormalisedConfig {
   config: Json;
   unknownKeys: string[];
+  /** Deprecated keys the adapter migrated; absent when there were none. */
+  warnings?: string[];
 }
 
 export const isObject = (value: unknown): value is Json =>

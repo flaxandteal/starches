@@ -1,5 +1,5 @@
 import { brand } from '@starches/contracts/brand';
-import { configShape } from '@starches/contracts/generated/config-runtime';
+import { configDefaults, configShape } from '@starches/contracts/generated/config-runtime';
 import { dropNulls, isObject, normaliseConfig, type NormalisedConfig } from '@starches/contracts/normalise-config';
 import legacyAliases from './legacy-aliases.json';
 
@@ -70,10 +70,34 @@ function restoreCase(value: unknown, shape: any): unknown {
   return out;
 }
 
+// Top-level keys that became map features; true switches the feature on, false was already the default.
+const retiredKeys: Record<string, string> = {
+  showGeolocateControl: 'geolocate',
+  changeMapLayerOnZoom: 'layerOnZoom',
+};
+
+function migrateRetiredKeys(config: Json): string[] {
+  const warnings: string[] = [];
+  for (const [key, feature] of Object.entries(retiredKeys)) {
+    const written = Object.keys(config).find((candidate) => squash(candidate) === squash(key));
+    if (written === undefined) continue;
+    const on = fromString(config[written]) === true;
+    delete config[written];
+    warnings.push(`${key}: deprecated, use map.features.${feature}: {}`);
+    if (!on) continue;
+    const map: Json = isObject(config.map) ? config.map : (config.map = {});
+    map.features = { ...(map.features ?? configDefaults.map.features), [feature]: {} };
+  }
+  return warnings;
+}
+
 /** Maps Hugo's lowercased keys, the legacy snake_case names and "true"/"false" strings onto canonical config, then applies defaults. */
 export function normaliseHugoConfig(raw: unknown): NormalisedConfig {
   const { canonical, legacy } = splitLegacy(dropNulls(isObject(raw) ? raw : {}) as Json);
-  return normaliseConfig(merge(restoreCase(legacy, configShape) as Json, restoreCase(canonical, configShape) as Json));
+  const merged = merge(restoreCase(legacy, configShape) as Json, restoreCase(canonical, configShape) as Json);
+  const warnings = migrateRetiredKeys(merged);
+  const result = normaliseConfig(merged);
+  return warnings.length > 0 ? { ...result, warnings } : result;
 }
 
 export { normaliseHugoConfig as normaliseConfig };

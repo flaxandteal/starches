@@ -62,13 +62,13 @@ params:
       basemaps: [osm]
 ```
 
-Map features are switched on under `map.features`, keyed by name. Polygon drawing (`draw`) is on unless the key is set; use `features: {}` to turn it off. A bookmarked `selectionPolygon` still filters results with drawing off. The code stays in the map bundle either way.
+Map features are switched on under `map.features`, keyed by name. Without the key, `draw` (polygon selection), `basemapSwitcher` and `overlayToggles` are on. `geolocate` (the locate-me button, with an optional `maxZoom`) and `layerOnZoom` (a flat asset layer when zoomed out) are off unless listed. Setting the key replaces the list, so name every feature you want; `features: {}` turns all off. A bookmarked `selectionPolygon` still filters results with drawing off. The code stays in the map bundle either way.
 
 ```yaml
 params:
   {{ product_slug }}:
     map:
-      features: {}
+      features: { draw: {}, basemapSwitcher: {}, geolocate: {} }
 ```
 
 ```yaml

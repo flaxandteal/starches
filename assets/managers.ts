@@ -59,7 +59,6 @@ export interface IAssetManager {
 
 export class StarchesConfiguration {
   [key: string]: any;
-  showGeolocateControl?: boolean;
   minSearchZoom?: number;
   minSearchLength?: number;
   maxMapPoints?: number;

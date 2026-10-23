@@ -46,7 +46,7 @@ describe('substituteApiKeys', () => {
 
 describe('resolveMapConfig', () => {
   it('turns draw on unless features are set, and keeps an empty list empty', () => {
-    expect(resolveMapConfig(undefined, warn).features).toEqual({ draw: {} });
+    expect(resolveMapConfig(undefined, warn).features).toEqual({ draw: {}, basemapSwitcher: {}, overlayToggles: {} });
     expect(resolveMapConfig({ features: {} }, warn).features).toEqual({});
     expect(DEFAULT_FEATURES).toEqual(part.properties.map.properties.features.default);
   });

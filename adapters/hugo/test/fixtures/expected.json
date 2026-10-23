@@ -2,8 +2,6 @@
   "empty": {
     "config": {
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -25,8 +23,6 @@
         ]
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "maxMapPoints": 300,
       "minSearchLength": 4
     },
@@ -49,8 +45,6 @@
       },
       "isProduction": false,
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "minSearchLength": 4
     },
@@ -67,8 +61,6 @@
         }
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -89,8 +81,6 @@
         "other": 1
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -135,8 +125,6 @@
       },
       "isProduction": false,
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "minSearchLength": 4
     },
@@ -148,8 +136,6 @@
         "defaultShowFull": false
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -162,8 +148,6 @@
         "defaultShowFull": true
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -180,8 +164,6 @@
       },
       "minSearchZoom": 8,
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "maxMapPoints": 300,
       "minSearchLength": 4
     },
@@ -195,8 +177,6 @@
         ]
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -214,8 +194,6 @@
         ]
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -233,8 +211,6 @@
         }
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -253,8 +229,6 @@
         ]
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -267,8 +241,6 @@
         "path": "img"
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -330,8 +302,6 @@
         ]
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4
@@ -394,8 +364,6 @@
         ]
       },
       "allowSearchContext": true,
-      "showGeolocateControl": false,
-      "changeMapLayerOnZoom": false,
       "minSearchZoom": 10,
       "maxMapPoints": 300,
       "minSearchLength": 4

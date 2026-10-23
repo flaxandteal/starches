@@ -155,14 +155,42 @@
         "features": {
           "type": "object",
           "default": {
-            "draw": {}
+            "draw": {},
+            "basemapSwitcher": {},
+            "overlayToggles": {}
           },
-          "description": "Map features to switch on, keyed by feature name. Each value holds that feature's options. Built in: draw (polygon selection, no options). Use {} to switch all off.",
+          "description": "Map features to switch on, keyed by feature name. Each value holds that feature's options. Built in: draw (polygon selection), basemapSwitcher (basemap radio list), overlayToggles (overlay checkbox list), geolocate (locate-me button, off unless listed) and layerOnZoom (flat asset layer when zoomed out, off unless listed). Use {} to switch all off.",
           "properties": {
             "draw": {
               "type": "object",
               "additionalProperties": false,
               "description": "Polygon selection buttons. Takes no options."
+            },
+            "basemapSwitcher": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Radio list of the basemaps, top left. Takes no options."
+            },
+            "overlayToggles": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Checkbox list of the overlays, top left; shown only when overlays are set. Takes no options."
+            },
+            "geolocate": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "MapLibre's locate-me button.",
+              "properties": {
+                "maxZoom": {
+                  "type": "number",
+                  "description": "Highest zoom the map flies to on a fix. One more than minSearchZoom when unset."
+                }
+              }
+            },
+            "layerOnZoom": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Draws assets as flat circles when zoomed out past minSearchZoom and as icons when zoomed in. Takes no options."
             }
           },
           "additionalProperties": {
@@ -170,16 +198,6 @@
           }
         }
       }
-    },
-    "showGeolocateControl": {
-      "type": "boolean",
-      "default": false,
-      "description": "Show the map's geolocate control."
-    },
-    "changeMapLayerOnZoom": {
-      "type": "boolean",
-      "default": false,
-      "description": "Switch the map layer as the zoom changes."
     },
     "minSearchZoom": {
       "type": "number",

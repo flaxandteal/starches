@@ -112,7 +112,7 @@ export class LayerManager {
         'layout': {
           'visibility': 'none',
         }
-      }, this._config?.changeMapLayerOnZoom ? 'assets-flat' : 'assets');
+      }, this.instance.has('layerOnZoom') ? 'assets-flat' : 'assets');
       map.on('click', layerName, async (e: MapMouseEvent & { features?: any[] }) => {
         if (map.targeting) {
           console.warn("Refusing to search again while still moving to previous tapped location");

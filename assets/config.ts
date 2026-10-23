@@ -14,8 +14,9 @@ function readLegacyConfig(): Record<string, any> | null {
 }
 
 function buildConfig() {
-  const { config, unknownKeys } = normaliseConfig(readConfigBlock() ?? readLegacyConfig() ?? {});
+  const { config, unknownKeys, warnings } = normaliseConfig(readConfigBlock() ?? readLegacyConfig() ?? {});
   for (const key of unknownKeys) debugWarn(`config: ${key}: unknown key`);
+  for (const warning of warnings ?? []) debugWarn(`config: ${warning}`);
   const hasSearch = !!document.getElementById(`${brand.slug}-has-search`) || !!window.STARCHES_HAS_SEARCH;
   const loadedConfiguration: StarchesConfiguration = { ...config, hasSearch };
   console.debug("Loaded Starches configuration", loadedConfiguration);

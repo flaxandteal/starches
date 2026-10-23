@@ -29,8 +29,6 @@ describe('validateConfig', () => {
     expect(errors).toEqual([]);
     expect(warnings).toEqual([]);
     expect(config).toMatchObject({
-      showGeolocateControl: false,
-      changeMapLayerOnZoom: false,
       minSearchZoom: 10,
       minSearchLength: 4,
       maxMapPoints: 300,
@@ -44,6 +42,20 @@ describe('validateConfig', () => {
     expect(validateConfig({ map: { features: {} } }).errors).toEqual([]);
     expect(validateConfig({ map: { features: { draw: {} } } }).errors).toEqual([]);
     expect(validateConfig({ map: { features: {} } }).config.map?.features).toEqual({});
+  });
+
+  it('names the new key for each retired top-level key', () => {
+    const { errors } = validateConfig({ showGeolocateControl: true, changeMapLayerOnZoom: true });
+    expect(errors).toEqual([
+      'showGeolocateControl: removed, use map.features.geolocate: {} instead',
+      'changeMapLayerOnZoom: removed, use map.features.layerOnZoom: {} instead',
+    ]);
+  });
+
+  it('accepts the new built-in features and their options', () => {
+    const features = { geolocate: { maxZoom: 8 }, layerOnZoom: {}, basemapSwitcher: {}, overlayToggles: {} };
+    expect(validateConfig({ map: { features } }).errors).toEqual([]);
+    expect(validateConfig({ map: { features: { geolocate: { zoom: 8 } } } }).errors).toEqual(['map.features.geolocate.zoom: unknown key']);
   });
 
   it('rejects draw options that are not an empty object', () => {

@@ -1,4 +1,4 @@
-import { Map as MLMap, GeolocateControl, StyleSpecification } from 'maplibre-gl';
+import { Map as MLMap, StyleSpecification } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
 import {
@@ -14,9 +14,7 @@ import {
   resolveMapConfig as resolveConfig,
   runFeatures,
 } from '@starches/map';
-import type { MapConfig, BasemapLoadResult, MapHost } from '@starches/map';
-import { BasemapSwitchControl, OverlayToggleControl, basemapOptionsFromConfig } from '@starches/map/controls.js';
-import type { OverlayControlOption } from '@starches/map/controls.js';
+import type { MapConfig, BasemapLoadResult, MapHost, MapLoadState } from '@starches/map';
 import { cssNum, cssVar } from '@starches/map/css-vars.js';
 import { buildIconConfig, preloadCategoryIcons, preloadSelectedCategoryIcons, buildCategoryIconExpression, buildSelectedCategoryIconExpression } from '@starches/map/icons.js';
 import { LayerManager } from '@starches/map/layer-manager.js';
@@ -26,6 +24,11 @@ import { ResetViewControl } from '@starches/map/reset-control.js';
 import type { TargetingMap } from '@starches/map/reset-control.js';
 import { isTouch } from '@starches/map/touch.js';
 import { drawFeature } from '@starches/map/draw.js';
+import { basemapSwitcherFeature } from '@starches/map/features/basemap-switcher.js';
+import { geolocateFeature } from '@starches/map/features/geolocate.js';
+import { layerOnZoomFeature } from '@starches/map/features/layer-on-zoom.js';
+import type { LayerOnZoomService } from '@starches/map/features/layer-on-zoom.js';
+import { overlayTogglesFeature } from '@starches/map/features/overlay-toggles.js';
 import { registerArcgisBasemaps } from '@starches/map/basemaps/arcgis.js';
 import { getConfig } from './managers';
 import { getSiteInstance, getFlatbushManager, getMap, getSearchManager, resolvePrimaryMapWith, resolveFlatbushManagerWith, resolveMapManagerWith, IMapManager } from './managers';
@@ -39,7 +42,9 @@ getSiteInstance().provide('polygonFilter', filterByPolygon);
 registerBuiltInBasemaps(getSiteInstance());
 registerArcgisBasemaps(getSiteInstance());
 registerBuiltInOverlays(getSiteInstance());
-mapRegistry(getSiteInstance()).extend('map-feature', drawFeature);
+for (const feature of [drawFeature, basemapSwitcherFeature, overlayTogglesFeature, geolocateFeature, layerOnZoomFeature]) {
+  mapRegistry(getSiteInstance()).extend('map-feature', feature);
+}
 
 const resolveMapConfig = (raw: any) => resolveConfig(raw, debugWarn);
 
@@ -211,27 +216,7 @@ class MapManager implements IMapManager {
     // Load overlays
     overlayLayerMap = await loadOverlaysFromConfig(map, mapConfig);
 
-    // Create basemap switcher control if we have basemaps
-    if (mapConfig.basemaps.length > 0) {
-      const defaultBasemap = mapConfig.defaultBasemap || mapConfig.basemaps[0]?.id || 'vector';
-      const basemapControl = new BasemapSwitchControl(
-        basemapOptionsFromConfig(mapConfig.basemaps),
-        defaultBasemap
-      );
-      basemapControl.registerBasemapResults(basemapResults);
-      map.addControl(basemapControl, 'top-left');
-    }
-
-    // Create overlay toggle control if we have overlays
-    if (mapConfig.overlays && mapConfig.overlays.length > 0) {
-      const overlayOptions: OverlayControlOption[] = mapConfig.overlays.map(o => ({
-        id: o.id,
-        layerId: overlayLayerMap.get(o.id) || `${o.id}-layer`,
-        label: o.label,
-        visible: o.visible
-      }));
-      map.addControl(new OverlayToggleControl(overlayOptions), 'top-left');
-    }
+    getSiteInstance().provide('mapLoad', { config: mapConfig, basemapResults, overlayLayers: overlayLayerMap } satisfies MapLoadState);
 
     const fg: FeatureCollection = {
       'type': 'FeatureCollection',
@@ -252,20 +237,6 @@ class MapManager implements IMapManager {
       }
     )
     map.addControl(resetViewControl);
-
-    if (config.showGeolocateControl) {
-      map.addControl(
-        new GeolocateControl({
-          fitBoundsOptions: {
-            maxZoom: config.minSearchZoom + 1
-          },
-          positionOptions: {
-            enableHighAccuracy: true
-          },
-          trackUserLocation: true
-        })
-      );
-    }
 
     // @ts-expect-error No resetView on window
     window.resetView = resetViewControl.resetView.bind(resetViewControl);
@@ -298,6 +269,8 @@ class MapManager implements IMapManager {
       warn: debugWarn
     });
 
+    const layerOnZoom = getSiteInstance().has('layerOnZoom') ? await getSiteInstance().get<LayerOnZoomService>('layerOnZoom') : undefined;
+
     if (bounds) {
       map.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]]);
     }
@@ -326,10 +299,10 @@ class MapManager implements IMapManager {
       },
       'filter': ['==', '$type', 'Polygon']
     });
-    if (config.changeMapLayerOnZoom) {
+    if (layerOnZoom) {
       map.addLayer({
         'id': 'assets-flat',
-        'maxzoom': config.minSearchZoom,
+        'maxzoom': layerOnZoom.minZoom,
         'type': 'circle',
         'source': 'assets',
         'paint': {
@@ -348,7 +321,7 @@ class MapManager implements IMapManager {
       'id': 'assets',
       'type': 'symbol',
       'source': 'assets',
-      'minzoom': config.changeMapLayerOnZoom ? config.minSearchZoom : 0,
+      'minzoom': layerOnZoom?.minZoom ?? 0,
       'layout': {
         // Use category-based icons if available, fallback to default marker
         'icon-image': buildCategoryIconExpression(iconConfig, 'category'),
@@ -380,7 +353,7 @@ class MapManager implements IMapManager {
     });
 
     map.on('click', 'assets', (e) => resultFunction(host, map, e));
-    if (config.changeMapLayerOnZoom) {
+    if (layerOnZoom) {
       map.on('click', 'assets-flat', (e) => resultFunction(host, map, e));
     }
 
@@ -406,7 +379,7 @@ class MapManager implements IMapManager {
           e.changedTouches[0].clientX - rect.left,
           e.changedTouches[0].clientY - rect.top
         ];
-        const layers = config.changeMapLayerOnZoom ? ['assets', 'assets-flat'] : ['assets'];
+        const layers = layerOnZoom?.layers ?? ['assets'];
         const features = map.queryRenderedFeatures(point, { layers });
         if (features.length > 0) {
           const lngLat = map.unproject(point);

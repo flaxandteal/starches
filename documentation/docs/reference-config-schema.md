@@ -46,8 +46,6 @@ On a Hugo site the adapter maps these older keys onto the canonical ones. When a
 | `allowSearchContext` | `boolean` | `true` | Keep the search state when moving between search, detail and back. |
 | `isProduction` | `boolean` |  | Set by the layout. False turns on debug logging. |
 | `components` | `string`[] |  | Default components to bundle, read at build time; empty ships them all. |
-| `showGeolocateControl` | `boolean` | `false` | Show the map's geolocate control. |
-| `changeMapLayerOnZoom` | `boolean` | `false` | Switch the map layer as the zoom changes. |
 | `minSearchZoom` | `number` | `10` | Smallest map zoom at which a viewport search runs. |
 | `maxMapPoints` | `number` | `300` | Most points drawn on the map at once. |
 | `minSearchLength` | `number` | `4` | Fewest characters a search term needs before a search runs. |
@@ -86,8 +84,13 @@ Map settings.
 | `icons.categories` | `object` |  | Icon for each heritage category, keyed by category. Keys are kept as written. |
 | `icons.defaultIcon` | `string` |  | Material icon name for a category with no icon. |
 | `icons.defaultColor` | `string` |  | Marker colour for a category with no colour. |
-| `features` | `object` | `{"draw":{}}` | Map features to switch on, keyed by feature name. Each value holds that feature's options. Built in: draw (polygon selection, no options). Use {} to switch all off. |
+| `features` | `object` | `{"draw":{},"basemapSwitcher":{},"overlayToggles":{}}` | Map features to switch on, keyed by feature name. Each value holds that feature's options. Built in: draw (polygon selection), basemapSwitcher (basemap radio list), overlayToggles (overlay checkbox list), geolocate (locate-me button, off unless listed) and layerOnZoom (flat asset layer when zoomed out, off unless listed). Use {} to switch all off. |
 | `features.draw` | `object` |  | Polygon selection buttons. Takes no options. |
+| `features.basemapSwitcher` | `object` |  | Radio list of the basemaps, top left. Takes no options. |
+| `features.overlayToggles` | `object` |  | Checkbox list of the overlays, top left; shown only when overlays are set. Takes no options. |
+| `features.geolocate` | `object` |  | MapLibre's locate-me button. |
+| `features.geolocate.maxZoom` | `number` |  | Highest zoom the map flies to on a fix. One more than minSearchZoom when unset. |
+| `features.layerOnZoom` | `object` |  | Draws assets as flat circles when zoomed out past minSearchZoom and as icons when zoomed in. Takes no options. |
 
 ## `search`
 

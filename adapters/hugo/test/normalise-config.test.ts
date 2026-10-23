@@ -12,6 +12,24 @@ const cases: Record<string, unknown> = read('cases.json');
 const expected: Record<string, { config: unknown; unknownKeys: string[] }> = read('expected.json');
 
 describe('normaliseHugoConfig', () => {
+  it('migrates the retired map switches to map features with one warning each', () => {
+    const on = normaliseHugoConfig({ showgeolocatecontrol: 'true', [`${brand.slug}_config`]: { changemaplayeronzoom: true } });
+    expect(on.unknownKeys).toEqual([]);
+    expect(on.config.map.features).toEqual({ draw: {}, basemapSwitcher: {}, overlayToggles: {}, geolocate: {}, layerOnZoom: {} });
+    expect(on.config).not.toHaveProperty('showGeolocateControl');
+    expect(on.warnings).toEqual([
+      'showGeolocateControl: deprecated, use map.features.geolocate: {}',
+      'changeMapLayerOnZoom: deprecated, use map.features.layerOnZoom: {}',
+    ]);
+    expect(validateConfig(on.config).errors).toEqual([]);
+  });
+
+  it('drops a false retired switch, keeping the features as they were', () => {
+    const off = normaliseHugoConfig({ showGeolocateControl: false, map: { features: { draw: {} } } });
+    expect(off.config.map.features).toEqual({ draw: {} });
+    expect(off.warnings).toEqual(['showGeolocateControl: deprecated, use map.features.geolocate: {}']);
+  });
+
   it('restores camelCase keys that Hugo lowercased, at any depth', () => {
     const { config, unknownKeys } = normaliseHugoConfig({ minsearchzoom: 7, map: { defaultbasemap: 'osm', basemaps: [{ id: 'a', config: { tilesize: 256 } }] } });
     expect(unknownKeys).toEqual([]);

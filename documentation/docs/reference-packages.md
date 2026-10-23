@@ -46,7 +46,7 @@ The Pagefind indexer (Node only) is in `src/indexer/`: `pagefind.ts` builds the 
 
 ## Map (`map`)
 
-The map owns the `map`, `showGeolocateControl`, `changeMapLayerOnZoom`, `minSearchZoom` and `maxMapPoints` config keys and the basemap and overlay definitions (`schemas/config.part.json`).
+The map owns the `map`, `minSearchZoom` and `maxMapPoints` config keys and the basemap and overlay definitions (`schemas/config.part.json`).
 
 The map logic the add-on carries, so core imports no flatbush, flatgeobuf or Turf. A search-only page bundle contains none of them (tested in `scripts/bundle-contents.test.mjs`).
 
@@ -54,7 +54,7 @@ The map page's configuration code lives here too:
 - `basemaps/` holds the basemap loaders: `raster.ts`, `style.ts`, `arcgis.ts` (the only file that imports `@esri/maplibre-arcgis`; the barrel never exports it), `arcgis-request.ts` (the `f=json` request rewrite) and `index.ts` (`registerBuiltInBasemaps`, `getBasemapLoader`).
 - `config.ts` has the config types, preset expansion and API-key substitution (`resolveMapConfig(raw, warn)`).
 - `overlays.ts` has `loadOverlay` and the built-in overlay types.
-- `feature.ts` has the `MapFeature` interface. `features.ts` has `runFeatures`, which sets up each feature named in `map.features` that is registered on the `map-feature` point and returns one teardown. `draw.ts` (not in the barrel, as it imports the site-provided library) is the polygon selection feature (`drawFeature`); it provides `mapDraw` on the site instance and reads the page's polygon through `selectionPolygon`, which `assets/map.ts` provides.
+- `feature.ts` has the `MapFeature` interface. `features.ts` has `runFeatures`, which sets up each feature named in `map.features` that is registered on the `map-feature` point and returns one teardown. `draw.ts` (not in the barrel, as it imports the site-provided library) is the polygon selection feature (`drawFeature`); it provides `mapDraw` on the site instance and reads the page's polygon through `selectionPolygon`, which `assets/map.ts` provides. The map's other controls are features in `features/` (also outside the barrel): `basemapSwitcher` and `overlayToggles` add `controls.ts`' controls from the `mapLoad` state the page provides, `geolocate` adds MapLibre's locate-me button, and `layerOnZoom` provides `layerOnZoom` (the layer names and switch zoom) for the page and `LayerManager` to read.
 - `host.ts` has `MapHost`, the one object `assets/map.ts` builds from the page's search links, fragment loader, manifest URLs, popup template and logging. The moved page modules take it (or the site instance) instead of importing from `assets/`.
 - The page's helper modules are imported by path, not from the barrel, apart from `FlatbushManager`: `controls.ts` (basemap switcher, overlay toggles), `icons.ts` and `icons-svg-bundle.ts` (category icons; `npm run generate-icon-bundle` rewrites the bundle), `marker-image.ts`, `touch.ts`, `css-vars.ts`, `popup.ts` (feature selection and popups), `reset-control.ts` (navigation control and `addButton`) and `layer-manager.ts` (register layers).
 - `flatbush-manager.ts` has `FlatbushManager`, built with the site instance and the host; `assets/map.ts` creates and provides it as `flatbushManager`. `markers.ts` has `buildMarkers`, which takes the search-link function and the error logger as arguments.

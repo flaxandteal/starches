@@ -7,7 +7,7 @@ export type { MapDrawService, SelectionPolygonService } from './draw.js';
 export { runFeatures } from './features.js';
 export { createRegistry, mapRegistry } from './registry.js';
 export type { Registry, ExtensionPoints } from './registry.js';
-export type { MapFeature, MapFeatureContext, MapButton } from './feature.js';
+export type { MapFeature, MapFeatureContext, MapButton, MapLoadState } from './feature.js';
 export { resolveMapConfig, substituteApiKeys, DEFAULT_FEATURES } from './config.js';
 export type {
   MapConfig,

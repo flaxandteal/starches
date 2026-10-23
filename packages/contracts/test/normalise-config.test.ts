@@ -4,8 +4,6 @@ import { normaliseConfig } from '../src/normalise-config.js';
 describe('normaliseConfig', () => {
   it('applies defaults, nested ones only under a present parent', () => {
     expect(normaliseConfig({}).config).toEqual({
-      showGeolocateControl: false,
-      changeMapLayerOnZoom: false,
       minSearchZoom: 10,
       minSearchLength: 4,
       maxMapPoints: 300,

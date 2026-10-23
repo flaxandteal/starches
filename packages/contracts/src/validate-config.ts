@@ -27,6 +27,11 @@ function valueAt(data: unknown, instancePath: string): unknown {
   return keys.reduce<any>((at, key) => at?.[key], data);
 }
 
+const retiredKeys: Record<string, string> = {
+  showGeolocateControl: 'map.features.geolocate',
+  changeMapLayerOnZoom: 'map.features.layerOnZoom',
+};
+
 function formatErrors(config: unknown): string[] {
   const out: string[] = [];
   for (const error of validate.errors ?? []) {
@@ -34,7 +39,11 @@ function formatErrors(config: unknown): string[] {
     const at = (key: string) => (path ? `${path}.${key}` : key);
     if (error.keyword === 'if') continue;
     if (error.keyword === 'required') out.push(`${at(error.params.missingProperty)}: required`);
-    else if (error.keyword === 'additionalProperties') out.push(`${at(error.params.additionalProperty)}: unknown key`);
+    else if (error.keyword === 'additionalProperties') {
+      const key = error.params.additionalProperty;
+      const moved = path === '' ? retiredKeys[key] : undefined;
+      out.push(moved ? `${key}: removed, use ${moved}: {} instead` : `${at(key)}: unknown key`);
+    }
     else if (error.keyword === 'enum') out.push(`${path}: ${JSON.stringify(valueAt(config, error.instancePath))} is not one of ${error.params.allowedValues.join(', ')}`);
     else out.push(`${path || '(root)'}: ${error.message}`);
   }

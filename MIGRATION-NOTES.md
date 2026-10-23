@@ -86,3 +86,10 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     ```json
     { "indexes": { "map": { "join": "pagefind", "category": "Category", "slimFgb": true } } }
     ```
+
+13. **Switch the geolocate button and the zoom layer on under `map.features`** (task 154). `geolocate` (optional `maxZoom`, default one more than `minSearchZoom`) and `layerOnZoom` replace `showGeolocateControl` and `changeMapLayerOnZoom`. Hugo sites need no change yet: the adapter maps `true` to the feature, drops `false`, and warns once per old key. A plain `site.json` with an old key fails validation and names the new one. The basemap switcher and overlay toggles are now the `basemapSwitcher` and `overlayToggles` features, on by default; a site that sets `map.features` without them loses those controls, so list them to keep them:
+
+    ```yaml
+    map:
+      features: { draw: {}, basemapSwitcher: {}, overlayToggles: {}, geolocate: {} }
+    ```
