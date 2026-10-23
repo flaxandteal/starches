@@ -75,6 +75,24 @@ describe('build', () => {
     expect(calls[3]).toContain(`--site ${out}`);
     expect(existsSync(join(out, `${brand.slug}-components.js`))).toBe(true);
     expect(existsSync(join(out, `${brand.slug}-templates.html`))).toBe(true);
+    expect(readFileSync(join(out, `${brand.slug}-theme.css`), 'utf8')).toContain(`${brand.cssPrefix}-color-text-default:`);
+  });
+
+  it('builds the theme site.json names, and fails on an unknown one', async () => {
+    const site = fixtureSite();
+    installPackageTemplates(site);
+    mkdirSync(join(site, brand.projectFolder));
+    const siteJson = join(site, brand.projectFolder, 'site.json');
+    const out = join(tempDir(), 'out');
+    writeFileSync(siteJson, '{"theme":{"name":"public-sector"}}');
+    await build({ siteDir: site, out, adapter: pickAdapter(site) });
+    const plain = join(tempDir(), 'out');
+    writeFileSync(siteJson, '{}');
+    await build({ siteDir: site, out: plain, adapter: pickAdapter(site) });
+    const css = (dir: string) => readFileSync(join(dir, `${brand.slug}-theme.css`), 'utf8');
+    expect(css(out)).not.toBe(css(plain));
+    writeFileSync(siteJson, '{"theme":{"name":"public-sectr"}}');
+    await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/ui bundle failed.*did you mean "public-sector"/);
   });
 
   it('precompiles each template from the site if it has one, else from the package', async () => {

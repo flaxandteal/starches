@@ -1,0 +1,1 @@
+{{- printf `<link rel="stylesheet" href="%s">` (printf "%s-theme.css" site.Data.brand.slug | relURL) | safeHTML -}}

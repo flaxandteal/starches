@@ -69,6 +69,14 @@ Asset detail page settings.
 | `collapsedNodes` | `string`[] |  | Ids of the sections that start collapsed. |
 | `useCardRendering` | `boolean` |  | Render the public view from cards. |
 
+## `theme`
+
+Look of the site.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `name` | `string` | `"default"` | Built-in theme to use; a site adjusts it with theme/tokens.json in its project folder. |
+
 ## `map`
 
 Map settings.

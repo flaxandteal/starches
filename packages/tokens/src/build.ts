@@ -1,5 +1,6 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { brand } from '@starches/contracts';
+import { closest } from '@starches/templates';
 import { checkTheme, type Pair, type PairResult } from './contrast.js';
 
 export type Tier = 'primitive' | 'semantic' | 'component';
@@ -46,17 +47,20 @@ interface Raw {
   description?: string;
 }
 
+// The token files sit beside this file as source; inside the bundled CLI (packages/cli/dist) they are two levels up in tokens/src.
+const SRC = existsSync(new URL('./default/', import.meta.url)) ? new URL('./', import.meta.url) : new URL('../../tokens/src/', import.meta.url);
+
 function readTier(tier: Tier): unknown {
   return readJson(`./default/${tier}.json`);
 }
 
 function readJson(path: string): unknown {
-  return JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+  return JSON.parse(readFileSync(new URL(path, SRC), 'utf8'));
 }
 
 function readThemes(): Record<string, unknown> {
   const themes: Record<string, unknown> = {};
-  for (const entry of readdirSync(new URL('./', import.meta.url), { withFileTypes: true })) {
+  for (const entry of readdirSync(SRC, { withFileTypes: true })) {
     if (entry.isDirectory() && entry.name !== 'default') themes[entry.name] = readJson(`./${entry.name}/semantic.json`);
   }
   return themes;
@@ -115,7 +119,15 @@ function applyTheme(name: string, raw: Map<string, Raw>, tree: unknown): Map<str
   const themed = new Map(raw);
   for (const [path, override] of overrides) {
     const base = raw.get(path);
-    if (base?.tier !== 'semantic') throw new Error(`theme ${name}: ${path} is not a semantic token; a theme overrides semantic tokens only`);
+    if (!base) {
+      const near = closest(path, [...raw.keys()].filter((key) => raw.get(key)?.tier === 'semantic'));
+      throw new Error(`theme ${name}: ${path} is not a token${near ? `; did you mean ${near}?` : ''}`);
+    }
+    if (base.tier !== 'semantic') {
+      throw new Error(
+        `theme ${name}: ${path} is not a semantic token; a theme overrides semantic tokens only, because a theme that edits primitives or components breaks the tier rule and the contrast proof`,
+      );
+    }
     if (override.type !== base.type) throw new Error(`theme ${name}: ${path} is a ${override.type} but the default is a ${base.type}`);
     const target = aliasTarget(override.value);
     if (target !== null && raw.get(target)?.tier !== 'primitive') throw new Error(`theme ${name}: ${path} must alias a primitive token or hold a literal`);
@@ -124,14 +136,13 @@ function applyTheme(name: string, raw: Map<string, Raw>, tree: unknown): Map<str
   return themed;
 }
 
-function buildTheme(raw: Map<string, Raw>, pairs: Pair[]): BuiltTheme & { tokens: Token[] } {
+function buildThemeCss(raw: Map<string, Raw>, pairs: Pair[]): BuiltTheme & { tokens: Token[] } {
   const { css, tokens } = emit(raw);
   const values = Object.fromEntries(tokens.map((t) => [t.path, t.value]));
   return { css, tokens, contrast: checkTheme(values, pairs) };
 }
 
-/** Loads the default tiers and themes, checks the tier rule and contrast, and returns each theme's `:root` CSS and the default theme's tokens with resolved values. */
-export function buildTokens(source?: TokenSource): BuiltTokens {
+function loadRaw(source?: TokenSource): Map<string, Raw> {
   const raw = new Map<string, Raw>();
   for (const tier of TIERS) flatten(tier, source?.[tier] ?? readTier(tier), [], raw);
 
@@ -160,11 +171,17 @@ export function buildTokens(source?: TokenSource): BuiltTokens {
     }
   }
 
+  return raw;
+}
+
+/** Loads the default tiers and themes, checks the tier rule and contrast, and returns each theme's `:root` CSS and the default theme's tokens with resolved values. */
+export function buildTokens(source?: TokenSource): BuiltTokens {
+  const raw = loadRaw(source);
   const pairs = source?.pairs ?? (readJson('./contrast-pairs.json') as Pair[]);
-  const base = buildTheme(raw, pairs);
+  const base = buildThemeCss(raw, pairs);
   const themes: Record<string, BuiltTheme> = { default: base };
   for (const [name, tree] of Object.entries(source?.themes ?? readThemes())) {
-    themes[name] = buildTheme(applyTheme(name, raw, tree), pairs);
+    themes[name] = buildThemeCss(applyTheme(name, raw, tree), pairs);
   }
 
   const failures = Object.entries(themes).flatMap(([name, theme]) =>
@@ -172,4 +189,18 @@ export function buildTokens(source?: TokenSource): BuiltTokens {
   );
   if (failures.length) throw new Error(`contrast check failed:\n${failures.join('\n')}`);
   return { css: base.css, tokens: base.tokens, themes };
+}
+
+/** The named built-in theme with a site's semantic overrides on top: its `:root` CSS and the contrast problems, which are not thrown. */
+export function buildTheme(name: string, overrides?: unknown): { css: string; failures: string[] } {
+  const raw = loadRaw();
+  const themes = readThemes();
+  if (name !== 'default' && !(name in themes)) {
+    const near = closest(name, ['default', ...Object.keys(themes)]);
+    throw new Error(`unknown theme "${name}"${near ? `; did you mean "${near}"?` : ''}`);
+  }
+  let tokens = name === 'default' ? raw : applyTheme(name, raw, themes[name]);
+  if (overrides) tokens = applyTheme(name, tokens, overrides);
+  const { css, contrast } = buildThemeCss(tokens, readJson('./contrast-pairs.json') as Pair[]);
+  return { css, failures: contrast.filter((pair) => pair.problem).map((pair) => `theme ${name}: ${pair.problem}`) };
 }

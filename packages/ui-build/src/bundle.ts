@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brand } from '@starches/contracts';
 import { build } from 'esbuild';
+import { writeTheme } from './theme.js';
 import { checkCardFields, defaultComponents, findOverrides, templatesHtml, type FoundOverride } from './resolve-overrides.js';
 
 export interface BuildUiOptions {
@@ -12,6 +13,8 @@ export interface BuildUiOptions {
   manifest?: string;
   /** Default components to ship; empty or missing means all of them. */
   components?: string[];
+  /** Built-in theme name; the default theme if missing. */
+  theme?: string;
 }
 
 export interface BuildUiResult {
@@ -19,14 +22,16 @@ export interface BuildUiResult {
   file: string;
   /** The site's component files as page templates, to include in the page. */
   templates: string;
+  /** The theme stylesheet, to link from the page. */
+  theme: string;
   overrides: FoundOverride[];
 }
 
 // This file sits two levels below the folder holding `components/` and `contracts/`, both as source and inside the bundled CLI.
 const packagesDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** Bundles the components to `<outDir>/<slug>-components.js` and writes the site's component files as `<outDir>/<slug>-templates.html`. */
-export async function buildUi({ siteDir, outDir, manifest, components = [] }: BuildUiOptions): Promise<BuildUiResult> {
+/** Bundles the components to `<outDir>/<slug>-components.js` writes the site's component files as `<outDir>/<slug>-templates.html`, and the theme as `<outDir>/<slug>-theme.css`. */
+export async function buildUi({ siteDir, outDir, manifest, components = [], theme }: BuildUiOptions): Promise<BuildUiResult> {
   const overrides = findOverrides(siteDir);
   if (manifest) checkCardFields(siteDir, overrides, manifest);
   const names = components.length > 0 ? components : defaultComponents;
@@ -55,5 +60,5 @@ export async function buildUi({ siteDir, outDir, manifest, components = [] }: Bu
   });
   const templates = join(outDir, `${brand.slug}-templates.html`);
   writeFileSync(templates, `${templatesHtml(overrides)}\n`);
-  return { file, templates, overrides };
+  return { file, templates, theme: writeTheme(siteDir, outDir, theme), overrides };
 }

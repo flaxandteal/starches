@@ -70,6 +70,11 @@ describe('validateConfig', () => {
     expect(errors).toEqual(['map.basemaps[0].config.attribution: required']);
   });
 
+  it('accepts a theme name and rejects a name that is not a string', () => {
+    expect(validateConfig({ theme: { name: 'public-sector' } }).errors).toEqual([]);
+    expect(validateConfig({ theme: { name: 3 } }).errors).toEqual(['theme.name: must be string']);
+  });
+
   it('reports a lowercased key as unknown', () => {
     expect(validateConfig({ minsearchzoom: 7 }).errors).toEqual(['minsearchzoom: unknown key']);
   });

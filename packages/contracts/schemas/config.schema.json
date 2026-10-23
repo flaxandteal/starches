@@ -79,6 +79,18 @@
         }
       }
     },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Look of the site.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "default": "default",
+          "description": "Built-in theme to use; a site adjusts it with theme/tokens.json in its project folder."
+        }
+      }
+    },
     "map": {
       "type": "object",
       "additionalProperties": false,

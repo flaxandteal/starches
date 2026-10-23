@@ -36,6 +36,7 @@ nav:
   - How-to:
       - Customization: customization.md
       - Customise a component: howto-customise-a-component.md
+      - Theme a site: howto-theme-a-site.md
       - Write a page template: howto-write-a-page-template.md
       - Define how a model is searched: howto-define-search.md
       - Add a basemap or overlay type: howto-add-a-basemap-or-overlay.md

@@ -78,26 +78,37 @@ function scaffoldHugo(siteDir: string, result: WriteResult): void {
   writeIfMissing(result, join(siteDir, 'content', 'accessibility.md'), accessibilityStatement());
 }
 
-/** Asks Hugo for its resolved config and reads `params.<slug>.components`; all components, with the reason printed, if Hugo cannot be run. */
-function hugoComponents(siteDir: string): string[] | undefined {
+/** Asks Hugo for its resolved config and returns `params.<slug>`; undefined, with the reason printed, if Hugo cannot be run. */
+function hugoParams(siteDir: string): Record<string, any> | undefined {
   try {
     const resolved = JSON.parse(execFileSync('hugo', ['config', '--format', 'json'], { cwd: siteDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
-    const components = resolved.params?.[brand.slug.toLowerCase()]?.components;
-    if (components !== undefined && !(Array.isArray(components) && components.every((name) => typeof name === 'string'))) {
-      throw new Error(`params.${brand.slug}.components must be a list of component names`);
-    }
-    return components;
+    return resolved.params?.[brand.slug.toLowerCase()] ?? {};
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT' && !(error as any).stderr) throw error;
-    console.log(`Could not read params.${brand.slug}.components from Hugo (${(error as Error).message.split('\n')[0]}); bundling every component.`);
+    console.log(`Could not read params.${brand.slug} from Hugo (${(error as Error).message.split('\n')[0]}); using the defaults.`);
     return undefined;
   }
+}
+
+function hugoComponents(siteDir: string): string[] | undefined {
+  const components = hugoParams(siteDir)?.components;
+  if (components !== undefined && !(Array.isArray(components) && components.every((name) => typeof name === 'string'))) {
+    throw new Error(`params.${brand.slug}.components must be a list of component names`);
+  }
+  return components;
+}
+
+function hugoTheme(siteDir: string): string | undefined {
+  const name = hugoParams(siteDir)?.theme?.name;
+  if (name !== undefined && typeof name !== 'string') throw new Error(`params.${brand.slug}.theme.name must be a string`);
+  return name;
 }
 
 /** Hugo sites still get the CLI's component bundle until the partials build it (108). */
 export const hugoAdapter: Adapter = {
   name: 'hugo',
   components: hugoComponents,
+  theme: hugoTheme,
   bundle: plainAdapter.bundle,
   init(siteDir, result) {
     scaffoldHugo(siteDir, result);
