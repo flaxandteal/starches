@@ -37,7 +37,6 @@ const manifest = {
   formatVersion: 1,
   outputs: {
     text: { path: 'pagefind' },
-    ids: { path: 'ids.json' },
     spatial: { path: 'flatbush.bin', ids: 'flatbush.json' },
     features: { path: 'fgb/global-assets.fgb' },
     registerFeatures: { path: 'fgb/{registry}.fgb', index: 'fgb/index.json' },
@@ -70,7 +69,6 @@ function build(tweak?: (dir: string) => void): string {
   write(dir, 'pagefind/filter-labels.json', '{}');
   write(dir, 'flatbush.bin', new Uint8Array([1, 2, 3]));
   write(dir, 'flatbush.json', JSON.stringify([['aaa', 1], ['bbb', 2]]));
-  write(dir, 'ids.json', JSON.stringify([['aaa', goodMeta.resourceinstanceid, 'a-title', 1], ['bbb', null, 'b-title', 2], ['ccc', null, 'c-title', 0]]));
   write(dir, 'fgb/index.json', JSON.stringify({ a: 1, b: 2 }));
   write(dir, 'fgb/global-assets.fgb', serialize({ type: 'FeatureCollection', features: [feature('aaa'), feature('bbb')] } as never));
   write(dir, 'definitions/graphs/_all.json', '{}');
@@ -108,34 +106,11 @@ describe('indexes.json', () => {
 });
 
 describe('validateOutputs', () => {
-  it("accepts today's output layout with ids.json", async () => {
+  it("accepts today's output layout", async () => {
     expect((await validateOutputs(build())).errors).toEqual([]);
   });
 
-  it('warns when ids.json is missing from the manifest and disk', async () => {
-    const noIds = { ...manifest, outputs: { ...manifest.outputs, ids: undefined } };
-    const dir = build((d) => {
-      rmSync(join(d, 'ids.json'));
-      write(d, brand.manifestFile, JSON.stringify(noIds));
-    });
-    const { errors, warnings } = await validateOutputs(dir);
-    expect(errors).toEqual([]);
-    expect(warnings.map((w) => w.file)).toContain('ids.json');
-  });
-
-  it('rejects an ids.json entry with a numeric id', async () => {
-    const dir = build((d) => write(d, 'ids.json', JSON.stringify([['aaa', 7, 'a-title', 1], ['bbb', null, 'b-title', 2]])));
-    expect(await errorFiles(dir)).toEqual(['ids.json']);
-  });
-
-  it('reports an ids.json hash missing from flatbush.json', async () => {
-    const dir = build((d) => write(d, 'ids.json', JSON.stringify([['aaa', null, 'a-title', 1], ['zzz', null, 'z-title', 2], ['bbb', null, 'b-title', 2]])));
-    const { errors } = await validateOutputs(dir);
-    expect(errors).toHaveLength(1);
-    expect(errors[0]).toEqual({ file: 'ids.json', message: 'entry 1 has hash zzz, which flatbush.json lacks' });
-  });
-
-  it('does not compare ids.json with a flatbush.json keyed on record ids', async () => {
+  it('accepts a flatbush.json keyed on record ids', async () => {
     const recordManifest = { ...manifest, outputs: { ...manifest.outputs, spatial: { ...manifest.outputs.spatial, key: 'record' } } };
     const dir = build((d) => {
       write(d, brand.manifestFile, JSON.stringify(recordManifest));
@@ -148,13 +123,6 @@ describe('validateOutputs', () => {
     const bad = { ...manifest, outputs: { ...manifest.outputs, spatial: { ...manifest.outputs.spatial, key: 'slug' } } };
     const dir = build((d) => write(d, brand.manifestFile, JSON.stringify(bad)));
     expect(await errorFiles(dir)).toEqual([brand.manifestFile]);
-  });
-
-  it('reports ids.json out of flatbush order', async () => {
-    const dir = build((d) => write(d, 'ids.json', JSON.stringify([['bbb', null, 'b-title', 2], ['aaa', null, 'a-title', 1]])));
-    const { errors } = await validateOutputs(dir);
-    expect(errors).toHaveLength(1);
-    expect(errors[0].message).toContain('not flatbush.json item 0');
   });
 
   it("reports today's known gaps as warnings", async () => {

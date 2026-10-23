@@ -62,14 +62,6 @@ export function flatbushIds(siteDir: string) {
   };
 }
 
-/** ids.json entries without the Pagefind hash, sorted by slug (the located-first order varies between runs). */
-export function idsEntries(siteDir: string) {
-  const entries: [string, string | null, string, number][] = readJson(path.join(siteDir, "ids.json"));
-  return entries
-    .map(([, id, slug, regcode]) => [id, slug, regcode] as [string | null, string, number])
-    .sort((a, b) => a[1].localeCompare(b[1]));
-}
-
 /** File list, the graph summary and the per-model resource indexes under definitions/. */
 export function definitions(siteDir: string) {
   const dir = path.join(siteDir, "definitions");

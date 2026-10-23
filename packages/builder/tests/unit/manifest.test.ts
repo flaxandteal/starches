@@ -6,11 +6,10 @@ import { REGISTRIES, addRegistries } from "../../src/utils";
 
 const translatable = { toString: () => "Person" };
 const text = { path: "pagefind" };
-const ids = { type: "ids", path: "ids.json", formatVersion: 1 };
 const spatial = { path: "flatbush.bin", ids: "flatbush.json" };
 const features = { path: "fgb/global-assets.fgb" };
 const registerFeatures = { path: "fgb/{registry}.fgb", index: "fgb/index.json" };
-const everything = { text, ids, spatial, features, registerFeatures };
+const everything = { text, spatial, features, registerFeatures };
 const models = { "g-1": { name: "Place" }, "g-2": { name: translatable } };
 
 describe("buildManifest", () => {
@@ -42,13 +41,6 @@ describe("buildManifest", () => {
   it("lists exactly the entries the emitters returned, after text and before the fixed ones in layout order", () => {
     const { outputs } = buildManifest({ models, labels: {}, emitted: { text, registerFeatures } });
     expect(Object.keys(outputs)).toEqual(["text", "records", "recordIndex", "graphs", "reference", "registerFeatures"]);
-  });
-
-  it("includes ids.json only when an emitter returned it", () => {
-    const withIds = buildManifest({ models, labels: {}, emitted: { text, ids } });
-    expect(withIds.outputs.ids).toEqual(ids);
-    expect(validateManifest(withIds)).toEqual({ errors: [], warnings: [] });
-    expect(buildManifest({ models, labels: {}, emitted: { text } }).outputs.ids).toBeUndefined();
   });
 
   it("adds filterLabels when there are labels", () => {

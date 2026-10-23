@@ -3,7 +3,7 @@ import path from "path";
 
 import { cli_etl, cli_index } from "../../src/cli/index";
 import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "./helpers";
-import { definitions, fgbFeatures, idsEntries, flatbushIds, pagefindRecords } from "./normalise";
+import { definitions, fgbFeatures, flatbushIds, pagefindRecords } from "./normalise";
 
 const BUSINESS_DATA = ["place-public", "place-private", "person"];
 
@@ -44,12 +44,6 @@ export function defineBuildTests(includePrivate: boolean) {
       const flatbush = flatbushIds(siteDir);
       expect(flatbush.count).toBeGreaterThan(0);
       expect(flatbush).toMatchSnapshot();
-    });
-
-    it("writes the ids", () => {
-      const ids = idsEntries(siteDir);
-      expect(ids.length).toBeGreaterThan(0);
-      expect(ids).toMatchSnapshot();
     });
 
     it("writes the definitions", () => {

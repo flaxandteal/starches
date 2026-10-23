@@ -82,7 +82,7 @@ This clears existing indexes, pre-processes each business data file, then runs t
 
 | Emitter | Writes |
 |---------|--------|
-| `pagefind` | the search index, and `ids.json` |
+| `pagefind` | the search index |
 | `spatial` | FlatGeobuf files per register, `flatbush.bin` and `flatbush.json` |
 | `graphs` | the permitted resource models, and `definitions/graphs/_all.json` |
 | `reference-data` | the collections the models use |
@@ -99,7 +99,7 @@ The `spatial` emitter keys its rows (and the record's feature in `global-assets.
 
 The manifest's `outputs.spatial.key` says which (`record` or `pagefind`). Joined, `pagefind` runs first and `flatbush.json` is keyed on hashes. With record keys the map list resolves each record from its feature, with no fragment, and search results do not match the map's rows: use `join: pagefind` when both are on the page. `slimFgb` applies only when joined.
 
-With `FOR_ARCHES=true` the build is for importing back into Arches: `spatial` and `ids.json` are left out, and `arches-business-data` is added to write the resources in chunks per model.
+With `FOR_ARCHES=true` the build is for importing back into Arches: `spatial` is left out, and `arches-business-data` is added to write the resources in chunks per model.
 
 ## Source Configuration
 

@@ -232,7 +232,7 @@
         "visible": { "type": "boolean", "description": "Whether the overlay starts switched on." },
         "config": {
           "type": "object",
-          "description": "How to draw the overlay. Set type to raster or wms-export (tiles, tileSize), or geojson-extrusion (url, heightProperty, idProperty, baseColor, highlightColor, opacity). Attribution is optional but a warning is given without it.",
+          "description": "How to draw the overlay. Set type to raster or wms-export (tiles, tileSize), or geojson-extrusion (url, heightProperty, idProperty, baseColor, highlightColor, opacity). Attribution is optional but a warning is given without it. idProperty is matched against the slugs of search results that have them; set it to hash to match Pagefind hashes instead. Hashes change on every build, so idProperty hash only suits an overlay generated in the same build. A slug-keyed external overlay does not highlight located results now the hash-to-slug index is gone; a slug column in flatbush.json is the fix if a site needs it.",
           "required": ["type"],
           "properties": { "type": { "enum": ["raster", "wms-export", "geojson-extrusion"] } },
           "allOf": [

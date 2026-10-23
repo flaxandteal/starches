@@ -45,10 +45,10 @@ describe("runEmitters", () => {
     const seen: string[] = [];
     const outputs = await runEmitters(noEntries(), [
       stub("a", { text: { path: "pagefind" } }, seen),
-      stub("b", { ids: { type: "ids", path: "ids.json", formatVersion: 1 } }, seen),
+      stub("b", { features: { path: "fgb/global-assets.fgb" } }, seen),
     ], ctx());
     expect(seen).toEqual(["a", "b"]);
-    expect(Object.keys(outputs)).toEqual(["text", "ids"]);
+    expect(Object.keys(outputs)).toEqual(["text", "features"]);
   });
 
   it("an emitter list without spatial gives a manifest with no spatial or features", async () => {
@@ -132,9 +132,8 @@ describe("a build with FOR_ARCHES", () => {
     expect(files.filter((f) => /^[A-Za-z]+_\d+\.json$/.test(f)).sort()).toEqual(["Person_0.json", "Place_0.json"]);
   });
 
-  it("writes no map layers or ids, and the manifest lists none", () => {
+  it("writes no map layers, and the manifest lists none", () => {
     expect(fs.existsSync(path.join(siteDir, "fgb"))).toBe(false);
-    expect(fs.existsSync(path.join(siteDir, "ids.json"))).toBe(false);
     const manifest = JSON.parse(fs.readFileSync(path.join(siteDir, brand.manifestFile), "utf8"));
     expect(Object.keys(manifest.outputs).sort()).toEqual(["graphs", "recordIndex", "records", "reference", "text"]);
   });

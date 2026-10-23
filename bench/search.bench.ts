@@ -9,7 +9,6 @@ import { serialize, deserialize } from "flatgeobuf/lib/mjs/geojson.js";
 import { decodeFragment } from "../assets/pagefind-fragment";
 import { BBOX, fatFeatures, fragmentBytes, slimFeatures, syntheticPoints } from "./synthetic";
 
-vi.mock("../assets/ids", () => ({ refForHash: async (hash: string) => ({ id: null, slug: hash }) }));
 vi.mock("../assets/searchContext", () => ({ makeSearchQuery: async (url: string) => url }));
 globalThis.fetch = (() => Promise.reject(new Error("no network in bench"))) as typeof fetch;
 document.body.innerHTML = '<div id="filter-warning"></div>';
@@ -106,7 +105,6 @@ bench("viewport markers: slim fragment decodes", async () => {
   await Promise.all(fragments.map(decodeFragment));
 });
 
-// ids.json is fetched once per page, so it is not part of the per-search cost; bench it from a warm cache.
 const markerResults = (spy: ReturnType<typeof vi.fn>) =>
   inside.slice(0, MAX_MAP_POINTS).map((p) => ({ id: p.hash, data: spy }));
 const oldSpy = vi.fn(async () => ({ url: "/asset/", meta: { location: "[0,0]", slug: "s", title: "t", rawContent: "d" } }));

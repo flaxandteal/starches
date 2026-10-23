@@ -133,12 +133,15 @@ describe('generated basemap presets', () => {
 
 function fakeMap() {
   const calls: { kind: string; arg: any }[] = [];
+  const handlers: Record<string, (e: any) => void> = {};
   const map = {
     addSource: (id: string, spec: any) => calls.push({ kind: 'source', arg: { id, spec } }),
     addLayer: (spec: any) => calls.push({ kind: 'layer', arg: spec }),
-    on: () => {},
+    on: (name: string, handler: (e: any) => void) => { handlers[name] = handler; },
+    getLayer: () => true,
+    setPaintProperty: (...args: any[]) => calls.push({ kind: 'paint', arg: args }),
   };
-  return { map: map as any, calls };
+  return { map: map as any, calls, handlers };
 }
 
 describe('basemap loader registry', () => {
@@ -169,6 +172,19 @@ describe('loadOverlay', () => {
     expect(result).toEqual({ layerId: 'ex-layer', sourceId: 'ex-source' });
     expect(calls.find(c => c.kind === 'source')?.arg.spec.type).toBe('geojson');
     expect(calls.find(c => c.kind === 'layer')?.arg.type).toBe('fill-extrusion');
+  });
+
+  it.each([
+    ['slug (default)', undefined, 'slug', ['s1']],
+    ['hash', 'hash', 'hash', ['h1']],
+  ])('highlights extrusions by %s', async (_name, idProperty, key, expected) => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ type: 'FeatureCollection', features: [] }) })));
+    const { map, calls, handlers } = fakeMap();
+    await loadOverlay(map, { id: 'ex', label: 'Ex', config: { type: 'geojson-extrusion', url: 'u', idProperty } } as any);
+    vi.unstubAllGlobals();
+    handlers.searchresults({ slugs: ['s1'], hashes: ['h1'] });
+    const paint = calls.find(c => c.kind === 'paint')!.arg;
+    expect(paint[2]).toEqual(['case', ['in', ['get', key], ['literal', expected]], '#e63946', '#d4d4d4']);
   });
 
   it.each(['raster', 'wms-export', 'unknown-type'])('loads %s as raster', async (type) => {

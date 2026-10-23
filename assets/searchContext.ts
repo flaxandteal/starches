@@ -8,7 +8,7 @@ import {
   SearchParams
 } from './managers';
 import { debug, debugError, debugWarn } from './debug';
-import type { AssetRef } from './ids';
+import type { AssetRef } from '@starches/contracts/runtime';
 import { brand } from './generated/brand';
 import { createNavigationContext } from '@starches/core';
 import { buildSearchUrl, parseSearchParams } from '@starches/pagefind';

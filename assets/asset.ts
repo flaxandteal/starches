@@ -12,7 +12,7 @@ import {
   makeSearchQuery
 } from './searchContext';
 import { debug, debugError } from './debug';
-import type { AssetRef } from './ids';
+import type { AssetRef } from '@starches/contracts/runtime';
 import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templateForGraph } from './manifest';
 import { loadAndRenderRelations } from './relations';
 import type { RosMadairRelations, DiscoveredMeta } from '@starches/ros-madair';

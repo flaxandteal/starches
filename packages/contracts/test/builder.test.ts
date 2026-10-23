@@ -13,12 +13,12 @@ describe('builder interfaces', () => {
     const drop: Stage = async () => null;
     const keep: Stage = async (record) => record;
     const indexer: Indexer = {
-      name: 'ids',
+      name: 'features',
       formatVersion: 1,
       configSchema: {},
       requires: [],
       async build() {
-        return { outputs: { ids: { path: 'ids.json' } }, files: { ids: 'ids.json' }, client: {} };
+        return { outputs: { features: { path: 'global.fgb' } }, files: { features: 'global.fgb' }, client: {} };
       },
     };
     expectTypeOf(source.records).returns.toEqualTypeOf<AsyncIterable<SourceRecord>>();

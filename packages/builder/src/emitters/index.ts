@@ -10,9 +10,7 @@ import { referenceDataEmitter } from "./reference-data";
 import type { CardField } from "../search-definition";
 import { resourceIndexesEmitter } from "./resource-indexes";
 import { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer/spatial";
-import { pagefindEmitter, pagefindResult } from "@starches/pagefind/indexer/emitter";
-
-import { idsEntries, writeIds } from "../ids";
+import { pagefindEmitter } from "@starches/pagefind/indexer/emitter";
 
 export { pagefindEmitter, pagefindResult, type PagefindResult } from "@starches/pagefind/indexer/emitter";
 export { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer/spatial";
@@ -36,31 +34,13 @@ function graphEmitters({ definitionsDir }: EmitterOptions): Indexer[] {
   ];
 }
 
-/** The Pagefind indexer, followed by writing ids.json from what it found. */
-function pagefindWithIds(allowMissingIds: boolean): Indexer {
-  const pagefind = pagefindEmitter({ allowMissingIds });
-  return {
-    ...pagefind,
-    async build(entries, ctx) {
-      const result = await pagefind.build(entries, ctx);
-      const { locations, assetMetadata, hashes } = pagefindResult(ctx, "ids.json");
-      await writeIds(ctx.outDir, idsEntries(locations, assetMetadata, hashes));
-      return {
-        ...result,
-        outputs: { ...result.outputs, ids: { type: "ids", path: "ids.json", formatVersion: 1 } },
-        files: { ...result.files, ids: "ids.json" },
-      };
-    },
-  };
-}
-
 /** The emitters for a normal build: search index, map layers, definitions. */
 export function defaultEmitters(options: EmitterOptions): Indexer[] {
   const { allowMissingIds, map } = options;
-  return [pagefindWithIds(allowMissingIds), spatialEmitter(map), ...graphEmitters(options)];
+  return [pagefindEmitter({ allowMissingIds }), spatialEmitter(map), ...graphEmitters(options)];
 }
 
-/** The emitters for a build that Arches imports: no map layers or ids, plus the chunked business data. */
+/** The emitters for a build that Arches imports: no map layers, plus the chunked business data. */
 export function archesEmitters(options: EmitterOptions): Indexer[] {
   const { allowMissingIds } = options;
   return [

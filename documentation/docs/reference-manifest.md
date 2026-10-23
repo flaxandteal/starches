@@ -11,7 +11,6 @@ Each output has a `path` relative to the build directory, and optionally a `type
 | Key | Today's path | Holds |
 |---|---|---|
 | `text` | `pagefind` | The Pagefind index. Each record is `pagefind/fragment/<hash>.pf_fragment`. |
-| `ids` | `ids.json` | `[hash, resourceinstanceid, slug, regcode]` for every indexed record. See [Stable IDs](reference-stable-ids.md). |
 | `spatial` | `flatbush.bin`, with `ids`: `flatbush.json` | The spatial index, and `[hash, regcode]` for each row. |
 | `features` | `fgb/global-assets.fgb` | One point per record. |
 | `registerFeatures` | `fgb/{registry}.fgb`, with `index`: `fgb/index.json` | One multi-point feature per register, and register slug to register code. |
@@ -69,7 +68,7 @@ Without a manifest (it is missing, or cannot be read), every page uses today's p
 
 Errors include a missing or invalid manifest, an unsupported `formatVersion`, unsorted registers, a listed file missing on disk, and records or spatial files that break their schema. Without a manifest it reports that and checks today's default layout.
 
-Warnings are known gaps against the target layout: features that still carry `content`, `meta` and `filters`, no `ids.json` alongside the spatial files, and records with no `resourceinstanceid`.
+Warnings are known gaps against the target layout: features that still carry `content`, `meta` and `filters`, and records with no `resourceinstanceid`.
 
 ## How the builder writes it
 

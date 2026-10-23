@@ -62,7 +62,7 @@ To build (needs specs):
    - **This stores a hash, which is an exception to ADR 0001** (recorded there).
 3. **Make the slim FGB the default.**
    - The full FGB is only read in bulk when the map is browsed with no search term (`mapOnly`, `packages/core/src/search.ts`). Range requests still bring every feature in view, properties included: 1.65 MB against 0.2 MB per region read in the benchmark.
-4. **Remove `ids.json`** from the builder and `assets/ids.ts`.
+4. **Remove `ids.json`** from the builder and `assets/ids.ts`. **Done (145, 2026-10-23).**
 
 Phil (2026-10-21) argued that duplicated FGB data is cheap because of range requests. That holds for popups, which read a tiny area, but not for map browsing, which reads the whole viewport.
 
@@ -165,6 +165,7 @@ Check first, on the Quartz test copy: delete `ids.json` and count `.pf_fragment`
 - **143** Prev/next is a generic navigation context in core (`{source, buildId, refs, position, slug, backUrl}`); each tool provides a resolver (`navigation:<source>`, checked with the new synchronous `has()` on the instance). `url-params.ts` moved to the Pagefind tool; `search-context.ts` is gone. Search saves the context on result click. Demo (same tab): Result 2 of 10, 2 fragment loads, next 3 of 10, prev 2 of 10. Budgets: asset +631, map -684, search -568, others +38.
 - **142** The Pagefind indexer moved to `packages/pagefind/src/indexer/` and the spatial indexer (`flatbush.ts`, `locations.ts`, `spatial.ts`) to `packages/map/src/indexer/`, as renames; the builder imports them by alias, `native-reindex` and the `ids.json` writer stay in the builder, and root type-checks exclude `indexer/`. Quartz `index` outputs identical old vs new; polygon 189, map-area 126/189, basemap unchanged.
 - **144** The map indexer keys on record ids by default and needs no Pagefind; `indexes.map.join: pagefind` in prebuild.json keeps today's hash rows (`indexes.json` `client.key` says which). Quartz test copy set to join: index outputs identical old vs new, polygon 189, map-area 126/189. Demo without join: record-keyed rows, map draws, search 10, no errors. Limit: record keys don't intersect Pagefind results, so pages with both use join.
+- **145** `ids.json` is gone: the builder no longer writes it, markers keep the Pagefind hash (popup loads its fragment on click), prev/next uses the navigation context. `searchresults` carries `{slugs, hashes}`; an extrusion overlay with `idProperty: hash` matches hashes (same-build overlays only). Core `neighbours` removed. Quartz and demo: no `ids.json` request; search, polygon, map-area, prev/next unchanged; result cards open in the same tab (5ec5a2b).
 - **118** The contracts package defines the builder's interfaces (`Source`, `Stage`, `Emitter`, `BuildContext`, `SourceRecord`, `IndexEntry`), type-checked in its tests. Section 8 builds on them.
 - **119** The builder's 330-line `processAsset` is nine named record stages (`packages/builder/src/stages/`) run in order; output byte-identical (golden snapshots unchanged).
 - **120** The builder reads Arches exports through a `Source` (`ArchesExportSource`) and one record runner (`runRecords`); output byte-identical. Full Quartz etl not slower (66 s / 45 s vs 69 s / 63 s).

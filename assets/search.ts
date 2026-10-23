@@ -99,9 +99,10 @@ class SearchManager {
                   const m = await getMap();
                   m.getSource('assets').setData(fg);
 
-                  // Notify extrusion overlays of matched slugs
+                  // Notify extrusion overlays of matched slugs (fallback markers) and hashes (located results)
                   const matchedSlugs = fg.features.map(f => f.properties?.slug).filter(Boolean);
-                  m.fire('searchresults' as any, { slugs: matchedSlugs });
+                  const matchedHashes = fg.features.map(f => f.properties?.hash).filter(Boolean);
+                  m.fire('searchresults' as any, { slugs: matchedSlugs, hashes: matchedHashes });
 
                   // The clicked card's position in these hashes is saved for prev/next on the asset page
                   debug("Raw search results:", results.results);

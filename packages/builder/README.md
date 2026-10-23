@@ -130,7 +130,7 @@ This software is licensed under the GNU Affero General Public License v3.0 (AGPL
 
 `reindex` loads nothing itself: it picks a list (`defaultEmitters`, or `archesEmitters` when `FOR_ARCHES` is set), runs it through `runEmitters` (`src/run-emitters.ts`), writes the manifest and validates the outputs. Each emitter writes its own output and returns the manifest `outputs` entries it wrote; `buildManifest` lists those plus the fixed ones. The emitters are in `src/emitters/`, in the order they run:
 
-- `pagefind` builds the search index, finds the located records and writes `ids.json`. It leaves the assets, registries, located entries and Pagefind catalogue hashes in `ctx.shared.pagefind`.
+- `pagefind` builds the search index, finds the located records. It leaves the assets, registries, located entries and Pagefind catalogue hashes in `ctx.shared.pagefind`.
 - `spatial` writes the register `.fgb` files, `global-assets.fgb`, `flatbush.bin` and `flatbush.json`. Rows are keyed on `resourceinstanceid` and it needs no other emitter. With `indexes.map.join: "pagefind"` in `prebuild.json` it keys on Pagefind hashes instead, reads them from `ctx.shared.pagefind` and must come after `pagefind`; run first, it throws. Not in the Arches list.
 - `graphs` writes the permitted graphs and `definitions/graphs/_all.json`, and leaves the models in `ctx.shared.graphs`.
 - `reference-data` copies the collections the models use to `definitions/reference_data`.
@@ -140,4 +140,4 @@ This software is licensed under the GNU Affero General Public License v3.0 (AGPL
 - `cards` works out each model's card schema and leaves it in `ctx.shared.cards`; it writes no file, the schema goes in the manifest.
 - `arches-business-data` (Arches list only) writes the chunked `definitions/business_data/{Model}_{n}.json` files.
 
-An emitter that reads `ctx.shared` throws a message naming the emitter it needs if that one has not run. Leave an emitter out of the list and its keys are absent from the manifest. The Arches list runs `pagefind` without `ids.json` and without `spatial`.
+An emitter that reads `ctx.shared` throws a message naming the emitter it needs if that one has not run. Leave an emitter out of the list and its keys are absent from the manifest. The Arches list runs `pagefind` without `spatial`.

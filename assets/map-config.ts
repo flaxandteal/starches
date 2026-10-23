@@ -216,11 +216,11 @@ async function loadGeoJSONExtrusionOverlay(
 
   map.on('searchresults' as any, (e: any) => {
     if (!map.getLayer(layerId)) return;
-    const slugs: string[] = e.slugs || [];
-    if (slugs.length > 0) {
+    const matched: string[] = (idProp === 'hash' ? e.hashes : e.slugs) || [];
+    if (matched.length > 0) {
       map.setPaintProperty(layerId, 'fill-extrusion-color', [
         'case',
-        ['in', ['get', idProp], ['literal', slugs]],
+        ['in', ['get', idProp], ['literal', matched]],
         highlightColor,
         baseColor,
       ]);

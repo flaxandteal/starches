@@ -37,7 +37,6 @@ export function buildManifest({ models, labels, graphSettings, emitted, pagePlan
   if (Object.keys(labels).length > 0) {
     outputs.filterLabels = { path: "pagefind/filter-labels.json" };
   }
-  if (emitted.ids) outputs.ids = emitted.ids;
   if (emitted.spatial) outputs.spatial = emitted.spatial;
   if (emitted.features) outputs.features = emitted.features;
   if (emitted.registerFeatures) outputs.registerFeatures = emitted.registerFeatures;

@@ -1,25 +1,24 @@
 import type { FeatureCollection } from 'geojson';
 import { makeSearchQuery } from './searchContext';
-import { refForHash } from './ids';
 import { debugError } from './debug';
 import type { FlatbushManager } from './fbwrapper';
 
 /** Fills fg with a marker per located result; only results the index cannot place call data(). */
 export async function buildMarkers(fg: FeatureCollection, results: any[], fb: FlatbushManager | undefined, maxMapPoints: number): Promise<FeatureCollection> {
-  const visibleIds = new Set(fg.features.map(marker => marker.properties.slug).filter(marker => marker));
+  const keyOf = (marker: { properties: any }) => marker.properties.hash ?? marker.properties.slug;
+  const visibleIds = new Set(fg.features.map(keyOf).filter(key => key));
   const promises = await Promise.all(results.slice(0, maxMapPoints).map(async r => {
     try {
       const located = fb?.pointOf(r.id);
-      const ref = located && await refForHash(r.id);
-      if (located && ref) {
-        if (!visibleIds.has(ref.slug)) {
+      if (located) {
+        if (!visibleIds.has(r.id)) {
           fg.features.push({
             type: 'Feature',
             geometry: { type: 'Point', coordinates: located.point },
-            properties: { slug: ref.slug, hash: r.id, category: located.category },
+            properties: { hash: r.id, category: located.category },
           });
         }
-        visibleIds.delete(ref.slug);
+        visibleIds.delete(r.id);
         return true;
       }
       const re = await r.data();
@@ -50,6 +49,6 @@ export async function buildMarkers(fg: FeatureCollection, results: any[], fb: Fl
   if (failed > 0) {
     debugError("Some results could not be retrieved:", failed);
   }
-  fg.features = fg.features.filter(marker => !(marker.properties.slug && visibleIds.has(marker.properties.slug)));
+  fg.features = fg.features.filter(marker => !visibleIds.has(keyOf(marker)));
   return fg;
 }

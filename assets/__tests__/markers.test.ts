@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../ids', () => ({ refForHash: async (hash: string) => ({ id: null, slug: `slug-${hash}` }) }));
 vi.mock('../searchContext', () => ({ makeSearchQuery: async (url: string) => `/q${url}` }));
 
 const { buildMarkers } = await import('../markers');
@@ -22,7 +21,7 @@ describe('buildMarkers', () => {
     expect(fg.features[7]).toEqual({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [7, 7.5] },
-      properties: { slug: 'slug-h7', hash: 'h7', category: 'cat7' },
+      properties: { hash: 'h7', category: 'cat7' },
     });
     for (const r of results) expect(r.data).not.toHaveBeenCalled();
   });
@@ -37,7 +36,7 @@ describe('buildMarkers', () => {
     const fg = await buildMarkers(emptyFg(), [first, mapOnly], located(1), 10);
     expect(first.data).not.toHaveBeenCalled();
     expect(mapOnly.data).toHaveBeenCalledTimes(1);
-    expect(fg.features.map(f => f.properties.slug)).toEqual(['slug-h0', 'mapped']);
+    expect(fg.features.map(f => f.properties.hash ?? f.properties.slug)).toEqual(['h0', 'mapped']);
     expect(fg.features[1].properties).toEqual({ slug: 'mapped', title: 'T', description: 'D', url: '/q/asset/x', category: 'Hall' });
   });
 
@@ -45,7 +44,7 @@ describe('buildMarkers', () => {
     const fg = emptyFg();
     await buildMarkers(fg, [result('h0'), result('h1')], located(5), 10);
     await buildMarkers(fg, [result('h1'), result('h2')], located(5), 10);
-    expect(fg.features.map(f => f.properties.slug).sort()).toEqual(['slug-h1', 'slug-h2']);
+    expect(fg.features.map(f => f.properties.hash).sort()).toEqual(['h1', 'h2']);
   });
 
   it('caps markers at maxMapPoints', async () => {
