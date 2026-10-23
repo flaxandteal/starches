@@ -2,6 +2,7 @@ import { configDefaults, defineConfig } from 'vitest/config';
 import path from 'path';
 import { readBrand } from './scripts/name-patterns.mjs';
 import { workspaceAliases } from './scripts/verify.mjs';
+import { loadBuildTokens } from './packages/tokens/scripts/build.mjs';
 
 const alias = {
   ...workspaceAliases(),
@@ -46,7 +47,8 @@ export default defineConfig({
         test: {
           name: 'packages',
           environment: 'node',
-          include: ['packages/{core,pagefind,map,ros-madair,templates,ui-build,cli,contracts,tokens}/test/**/*.test.ts'],
+          include: ['packages/{core,pagefind,map,ros-madair,templates,ui-build,cli,contracts,tokens,components}/test/**/*.test.ts'],
+          exclude: [...configDefaults.exclude, '**/*.browser.test.ts'],
           testTimeout: 60000
         }
       },
@@ -60,7 +62,8 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: 'playwright',
-            instances: [{ browser: 'chromium' }]
+            instances: [{ browser: 'chromium' }],
+            commands: { builtTokens: async () => (await loadBuildTokens())() }
           }
         }
       }

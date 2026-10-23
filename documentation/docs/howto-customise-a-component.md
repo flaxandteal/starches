@@ -19,12 +19,24 @@ Drop plain files into your site. The build (or the Hugo partial) puts them in th
 
 Write the markup with the [binding attributes](reference-binding-attributes.md), and put the look in the `.css`. Either file can be given alone: a `.css` with no `.html` restyles the default markup. The structure styles (focus outline, screen-reader-only text, reduced motion) always apply.
 
-The card's default markup also exposes `part="card"`, `part="title"`, `part="image"` and `part="excerpt"`, and reads the `--<cssPrefix>-card-gap` token, so a site stylesheet can adjust the default without replacing it:
+The card's default markup also exposes `part="card"`, `part="title"`, `part="image"` and `part="excerpt"`, and takes every colour and space from design tokens, so a site stylesheet can adjust the default without replacing it:
 
 ```css
 <elementPrefix>-result-card::part(title) { font-size: 1.25rem; }
-<elementPrefix>-result-card { --<cssPrefix>-card-gap: 1rem; }
+:root { --<cssPrefix>-card-gap: 1rem; }
 ```
+
+Tokens pass into the card's shadow DOM, so a theme's `:root` block reaches it. To restyle the card, override these:
+
+| Token | What it sets |
+|---|---|
+| `--<cssPrefix>-card-gap` | space between the image, title and excerpt |
+| `--<cssPrefix>-card-padding` | space inside the card |
+| `--<cssPrefix>-card-border` | border colour (follows `--<cssPrefix>-color-border-default` unless set) |
+| `--<cssPrefix>-color-text-default` | text colour |
+| `--<cssPrefix>-color-text-link`, `-link-hover`, `-link-visited` | link colours |
+
+The card gives these no fallback, so the theme file must be loaded with the components. The one exception is the focus ring, which falls back to `currentColor` so focus stays visible with no theme.
 
 ## Add a new presentational component
 

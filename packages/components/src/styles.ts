@@ -1,7 +1,10 @@
 import { brand } from '@starches/contracts';
 import { css, unsafeCSS } from 'lit';
 
-const gap = unsafeCSS(`${brand.cssPrefix}-card-gap`);
+/** A reference to a design token by its dotted path, e.g. `token('card.gap')`. Design styles give no fallback, so a missing theme looks plain. */
+export function token(name: string) {
+  return unsafeCSS(`var(${brand.cssPrefix}-${name.replaceAll('.', '-')})`);
+}
 
 /** Applied to every component, with or without a page template: focus ring, screen-reader-only text, reduced motion. */
 export const structure = css`
@@ -20,7 +23,13 @@ export const structure = css`
 `;
 
 export const card = css`
-  article { display: flex; flex-direction: column; gap: var(${gap}, 0.5rem); padding: 1rem; border: 1px solid #767676; }
+  article {
+    display: flex; flex-direction: column; gap: ${token('card.gap')}; padding: ${token('card.padding')};
+    border: 1px solid ${token('card.border')}; color: ${token('color.text.default')};
+  }
+  a { color: ${token('color.text.link')}; }
+  a:hover { color: ${token('color.text.link-hover')}; }
+  a:visited { color: ${token('color.text.link-visited')}; }
   img { max-width: 100%; height: auto; }
   h3 { margin: 0; }
 `;
