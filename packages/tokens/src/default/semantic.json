@@ -1,0 +1,272 @@
+{
+  "color": {
+    "text": {
+      "default": {
+        "$type": "color",
+        "$value": "{palette.grey.900}"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "{palette.grey.700}"
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{palette.white}"
+      },
+      "link": {
+        "$type": "color",
+        "$value": "{palette.blue.700}"
+      },
+      "link-hover": {
+        "$type": "color",
+        "$value": "{palette.blue.900}"
+      },
+      "link-visited": {
+        "$type": "color",
+        "$value": "{palette.purple.700}"
+      }
+    },
+    "surface": {
+      "default": {
+        "$type": "color",
+        "$value": "{palette.white}"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{palette.sand.100}"
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{palette.grey.900}"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{palette.grey.400}"
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{palette.grey.600}"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{palette.yellow.400}"
+      }
+    },
+    "status": {
+      "info": {
+        "$type": "color",
+        "$value": "{palette.blue.600}"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{palette.orange.500}"
+      },
+      "error": {
+        "$type": "color",
+        "$value": "{palette.red.600}"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{palette.green.700}"
+      }
+    }
+  },
+  "space": {
+    "xs": {
+      "$type": "dimension",
+      "$value": "{scale.space.1}"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "{scale.space.2}"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "{scale.space.3}"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "{scale.space.4}"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "{scale.space.5}"
+    }
+  },
+  "font": {
+    "family": {
+      "body": {
+        "$type": "fontFamily",
+        "$value": "{typeface.sans}"
+      },
+      "heading": {
+        "$type": "fontFamily",
+        "$value": "{typeface.heading}"
+      }
+    },
+    "size": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{scale.font-size.2}"
+      },
+      "base": {
+        "$type": "dimension",
+        "$value": "{scale.font-size.3}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{scale.font-size.4}"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "{scale.font-size.5}"
+      },
+      "xxl": {
+        "$type": "dimension",
+        "$value": "{scale.font-size.6}"
+      }
+    }
+  },
+  "line-height": {
+    "body": {
+      "$type": "number",
+      "$value": "{scale.line-height.base}"
+    },
+    "heading": {
+      "$type": "number",
+      "$value": "{scale.line-height.tight}"
+    }
+  },
+  "radius": {
+    "default": {
+      "$type": "dimension",
+      "$value": "{scale.radius.base}"
+    }
+  },
+  "focus": {
+    "ring-width": {
+      "$type": "dimension",
+      "$value": "{scale.stroke.focus}"
+    }
+  },
+  "layout": {
+    "content-max": {
+      "$type": "dimension",
+      "$value": "{scale.width.page}"
+    },
+    "aside": {
+      "$type": "dimension",
+      "$value": "{scale.width.aside}"
+    }
+  },
+  "map-default": {
+    "register": {
+      "circle-color": {
+        "$type": "color",
+        "$value": "{map-raw.register.circle-color}"
+      },
+      "circle-radius": {
+        "$type": "number",
+        "$value": "{map-raw.register.circle-radius}"
+      },
+      "stroke-width": {
+        "$type": "number",
+        "$value": "{map-raw.register.stroke-width}"
+      },
+      "stroke-color": {
+        "$type": "color",
+        "$value": "{map-raw.register.stroke-color}"
+      }
+    },
+    "boundary": {
+      "fill-color": {
+        "$type": "color",
+        "$value": "{map-raw.boundary.fill-color}"
+      },
+      "fill-opacity": {
+        "$type": "number",
+        "$value": "{map-raw.boundary.fill-opacity}"
+      }
+    },
+    "asset-flat": {
+      "circle-color": {
+        "$type": "color",
+        "$value": "{map-raw.asset-flat.circle-color}"
+      },
+      "circle-radius": {
+        "$type": "number",
+        "$value": "{map-raw.asset-flat.circle-radius}"
+      },
+      "stroke-width": {
+        "$type": "number",
+        "$value": "{map-raw.asset-flat.stroke-width}"
+      },
+      "stroke-color": {
+        "$type": "color",
+        "$value": "{map-raw.asset-flat.stroke-color}"
+      }
+    },
+    "asset": {
+      "text-offset-x": {
+        "$type": "number",
+        "$value": "{map-raw.asset.text-offset-x}"
+      },
+      "text-offset-y": {
+        "$type": "number",
+        "$value": "{map-raw.asset.text-offset-y}"
+      }
+    },
+    "draw": {
+      "color": {
+        "$type": "color",
+        "$value": "{map-raw.draw.color}"
+      },
+      "fill-opacity": {
+        "$type": "number",
+        "$value": "{map-raw.draw.fill-opacity}"
+      },
+      "line-width": {
+        "$type": "number",
+        "$value": "{map-raw.draw.line-width}"
+      },
+      "midpoint-radius": {
+        "$type": "number",
+        "$value": "{map-raw.draw.midpoint-radius}"
+      },
+      "vertex-radius": {
+        "$type": "number",
+        "$value": "{map-raw.draw.vertex-radius}"
+      },
+      "vertex-stroke-radius": {
+        "$type": "number",
+        "$value": "{map-raw.draw.vertex-stroke-radius}"
+      },
+      "vertex-stroke-color": {
+        "$type": "color",
+        "$value": "{map-raw.draw.vertex-stroke-color}"
+      }
+    },
+    "marker": {
+      "color": {
+        "$type": "color",
+        "$value": "{map-raw.marker.color}"
+      },
+      "icon-color": {
+        "$type": "color",
+        "$value": "{map-raw.marker.icon-color}"
+      },
+      "selected-color": {
+        "$type": "color",
+        "$value": "{map-raw.marker.selected-color}"
+      },
+      "selected-icon-color": {
+        "$type": "color",
+        "$value": "{map-raw.marker.selected-icon-color}"
+      }
+    }
+  }
+}

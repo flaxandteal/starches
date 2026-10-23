@@ -37,6 +37,8 @@
       "@starches/ros-madair": ["./packages/ros-madair/src/index.ts"],
       "@starches/templates": ["./packages/templates/src/index.ts"],
       "@starches/templates/*": ["./packages/templates/src/*"],
+      "@starches/tokens": ["./packages/tokens/src/index.ts"],
+      "@starches/tokens/*": ["./packages/tokens/src/*"],
       "@starches/ui-build": ["./packages/ui-build/src/index.ts"]
     }
   },

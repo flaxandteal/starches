@@ -1,0 +1,122 @@
+{
+  "card": {
+    "gap": {
+      "$type": "dimension",
+      "$value": "{space.sm}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.default}"
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "{space.md}"
+    }
+  },
+  "map": {
+    "register": {
+      "circle-color": {
+        "$type": "color",
+        "$value": "{map-default.register.circle-color}"
+      },
+      "circle-radius": {
+        "$type": "number",
+        "$value": "{map-default.register.circle-radius}"
+      },
+      "stroke-width": {
+        "$type": "number",
+        "$value": "{map-default.register.stroke-width}"
+      },
+      "stroke-color": {
+        "$type": "color",
+        "$value": "{map-default.register.stroke-color}"
+      }
+    },
+    "boundary": {
+      "fill-color": {
+        "$type": "color",
+        "$value": "{map-default.boundary.fill-color}"
+      },
+      "fill-opacity": {
+        "$type": "number",
+        "$value": "{map-default.boundary.fill-opacity}"
+      }
+    },
+    "asset-flat": {
+      "circle-color": {
+        "$type": "color",
+        "$value": "{map-default.asset-flat.circle-color}"
+      },
+      "circle-radius": {
+        "$type": "number",
+        "$value": "{map-default.asset-flat.circle-radius}"
+      },
+      "stroke-width": {
+        "$type": "number",
+        "$value": "{map-default.asset-flat.stroke-width}"
+      },
+      "stroke-color": {
+        "$type": "color",
+        "$value": "{map-default.asset-flat.stroke-color}"
+      }
+    },
+    "asset": {
+      "text-offset-x": {
+        "$type": "number",
+        "$value": "{map-default.asset.text-offset-x}"
+      },
+      "text-offset-y": {
+        "$type": "number",
+        "$value": "{map-default.asset.text-offset-y}"
+      }
+    },
+    "draw": {
+      "color": {
+        "$type": "color",
+        "$value": "{map-default.draw.color}"
+      },
+      "fill-opacity": {
+        "$type": "number",
+        "$value": "{map-default.draw.fill-opacity}"
+      },
+      "line-width": {
+        "$type": "number",
+        "$value": "{map-default.draw.line-width}"
+      },
+      "midpoint-radius": {
+        "$type": "number",
+        "$value": "{map-default.draw.midpoint-radius}"
+      },
+      "vertex-radius": {
+        "$type": "number",
+        "$value": "{map-default.draw.vertex-radius}"
+      },
+      "vertex-stroke-radius": {
+        "$type": "number",
+        "$value": "{map-default.draw.vertex-stroke-radius}"
+      },
+      "vertex-stroke-color": {
+        "$type": "color",
+        "$value": "{map-default.draw.vertex-stroke-color}"
+      }
+    },
+    "marker": {
+      "color": {
+        "$type": "color",
+        "$value": "{map-default.marker.color}"
+      },
+      "icon-color": {
+        "$type": "color",
+        "$value": "{map-default.marker.icon-color}"
+      },
+      "selected-color": {
+        "$type": "color",
+        "$value": "{map-default.marker.selected-color}"
+      },
+      "selected-icon-color": {
+        "$type": "color",
+        "$value": "{map-default.marker.selected-icon-color}"
+      }
+    }
+  }
+}

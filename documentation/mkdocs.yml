@@ -51,6 +51,7 @@ nav:
       - Build manifest: reference-manifest.md
       - Stable IDs: reference-stable-ids.md
       - Config schema: reference-config-schema.md
+      - Design tokens: reference-tokens.md
       - Binding attributes: reference-binding-attributes.md
       - Runtime interfaces: reference-runtime-interfaces.md
       - Builder interfaces: reference-builder-interfaces.md
@@ -60,6 +61,7 @@ nav:
       - How the name is set: explanation-naming.md
       - How it is tested: explanation-testing.md
       - How speed is kept: explanation-performance.md
+      - How design tokens work: explanation-tokens.md
       - Where the old code went: refactor-map.md
   - Decisions:
       - Overview: decisions/index.md

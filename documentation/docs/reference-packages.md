@@ -124,3 +124,11 @@ npm run build:cli
 - `template init <model>` and `template convert <file>` wrap the template scaffolder and converter.
 
 The builder is the one workspace the CLI finds at runtime, by resolving its package. It is run through its bin. Set `<SLUG>_BUILDER_BIN` (the brand slug in capitals) to use a different one, as the tests do.
+
+## Tokens
+
+The default theme as design tokens: DTCG JSON in three tiers (primitive, semantic, component) under `packages/tokens/src/default/`. It is a build-time package: it runs in Node and ships no browser code. See [how design tokens work](explanation-tokens.md) and the [token reference](reference-tokens.md).
+
+- `buildTokens()` loads the three tier files, checks the tier rule, resolves aliases and returns `{css, tokens}`: one `:root` block of custom properties and every token with its resolved value, both in sorted order. A broken alias, an alias cycle or a token that aliases the wrong tier throws an error naming the token path.
+- `npm run build:tokens` writes `packages/tokens/dist/default.css` and `tokens.json` (`dist/` is not committed).
+- `npm run docs:tokens` writes the reference page from the built tokens; `node scripts/tokens-docs.mjs --check` fails when the committed page is stale.
