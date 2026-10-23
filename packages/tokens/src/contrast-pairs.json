@@ -1,0 +1,15 @@
+[
+  ["color.text.default", "color.surface.default", 4.5],
+  ["color.text.default", "color.surface.raised", 4.5],
+  ["color.text.muted", "color.surface.default", 4.5],
+  ["color.text.link", "color.surface.default", 4.5],
+  ["color.text.link-hover", "color.surface.default", 4.5],
+  ["color.text.link-visited", "color.surface.default", 4.5],
+  ["color.text.inverse", "color.surface.inverse", 4.5],
+  ["color.focus.ring", "color.focus.outline", 3],
+  ["color.border.strong", "color.surface.default", 3],
+  ["color.status.info", "color.surface.default", 3],
+  ["color.status.warning", "color.surface.default", 3],
+  ["color.status.error", "color.surface.default", 3],
+  ["color.status.success", "color.surface.default", 3]
+]

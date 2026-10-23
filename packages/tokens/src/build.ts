@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { brand } from '@starches/contracts';
+import { checkTheme, type Pair, type PairResult } from './contrast.js';
 
 export type Tier = 'primitive' | 'semantic' | 'component';
 
@@ -15,9 +16,23 @@ export interface Token {
   description?: string;
 }
 
+export interface BuiltTheme {
+  /** A complete `:root` block: the default theme with this theme's semantic overrides resolved. */
+  css: string;
+  contrast: PairResult[];
+}
+
 export interface BuiltTokens {
   css: string;
   tokens: Token[];
+  /** Every theme, `default` first, then the others by name. */
+  themes: Record<string, BuiltTheme>;
+}
+
+export interface TokenSource extends Partial<Record<Tier, unknown>> {
+  /** Semantic overrides by theme name. */
+  themes?: Record<string, unknown>;
+  pairs?: Pair[];
 }
 
 // Each tier may alias only the tier named here (primitives alias nothing).
@@ -32,7 +47,19 @@ interface Raw {
 }
 
 function readTier(tier: Tier): unknown {
-  return JSON.parse(readFileSync(new URL(`./default/${tier}.json`, import.meta.url), 'utf8'));
+  return readJson(`./default/${tier}.json`);
+}
+
+function readJson(path: string): unknown {
+  return JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+}
+
+function readThemes(): Record<string, unknown> {
+  const themes: Record<string, unknown> = {};
+  for (const entry of readdirSync(new URL('./', import.meta.url), { withFileTypes: true })) {
+    if (entry.isDirectory() && entry.name !== 'default') themes[entry.name] = readJson(`./${entry.name}/semantic.json`);
+  }
+  return themes;
 }
 
 function aliasTarget(value: string | number): string | null {
@@ -67,8 +94,44 @@ function cssName(path: string): string {
   return `${brand.cssPrefix}-${path.replaceAll('.', '-')}`;
 }
 
-/** Loads the default tiers, checks the tier rule and returns the `:root` CSS block and every token with its resolved value. */
-export function buildTokens(source?: Partial<Record<Tier, unknown>>): BuiltTokens {
+function emit(raw: Map<string, Raw>): { css: string; tokens: Token[] } {
+  const tokens: Token[] = [...raw.entries()]
+    .map(([path, token]) => {
+      const alias = aliasTarget(token.value) ?? undefined;
+      const built: Token = { path, name: cssName(path), tier: token.tier, type: token.type, value: resolve(path, raw) };
+      if (alias) built.alias = alias;
+      if (token.description) built.description = token.description;
+      return built;
+    })
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+
+  const lines = tokens.map((t) => `  ${t.name}: ${t.alias ? `var(${cssName(t.alias)})` : t.value};`);
+  return { css: `:root {\n${lines.join('\n')}\n}\n`, tokens };
+}
+
+function applyTheme(name: string, raw: Map<string, Raw>, tree: unknown): Map<string, Raw> {
+  const overrides = new Map<string, Raw>();
+  flatten('semantic', tree, [], overrides);
+  const themed = new Map(raw);
+  for (const [path, override] of overrides) {
+    const base = raw.get(path);
+    if (base?.tier !== 'semantic') throw new Error(`theme ${name}: ${path} is not a semantic token; a theme overrides semantic tokens only`);
+    if (override.type !== base.type) throw new Error(`theme ${name}: ${path} is a ${override.type} but the default is a ${base.type}`);
+    const target = aliasTarget(override.value);
+    if (target !== null && raw.get(target)?.tier !== 'primitive') throw new Error(`theme ${name}: ${path} must alias a primitive token or hold a literal`);
+    themed.set(path, override);
+  }
+  return themed;
+}
+
+function buildTheme(raw: Map<string, Raw>, pairs: Pair[]): BuiltTheme & { tokens: Token[] } {
+  const { css, tokens } = emit(raw);
+  const values = Object.fromEntries(tokens.map((t) => [t.path, t.value]));
+  return { css, tokens, contrast: checkTheme(values, pairs) };
+}
+
+/** Loads the default tiers and themes, checks the tier rule and contrast, and returns each theme's `:root` CSS and the default theme's tokens with resolved values. */
+export function buildTokens(source?: TokenSource): BuiltTokens {
   const raw = new Map<string, Raw>();
   for (const tier of TIERS) flatten(tier, source?.[tier] ?? readTier(tier), [], raw);
 
@@ -97,16 +160,16 @@ export function buildTokens(source?: Partial<Record<Tier, unknown>>): BuiltToken
     }
   }
 
-  const tokens: Token[] = [...raw.entries()]
-    .map(([path, token]) => {
-      const alias = aliasTarget(token.value) ?? undefined;
-      const built: Token = { path, name: cssName(path), tier: token.tier, type: token.type, value: resolve(path, raw) };
-      if (alias) built.alias = alias;
-      if (token.description) built.description = token.description;
-      return built;
-    })
-    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const pairs = source?.pairs ?? (readJson('./contrast-pairs.json') as Pair[]);
+  const base = buildTheme(raw, pairs);
+  const themes: Record<string, BuiltTheme> = { default: base };
+  for (const [name, tree] of Object.entries(source?.themes ?? readThemes())) {
+    themes[name] = buildTheme(applyTheme(name, raw, tree), pairs);
+  }
 
-  const lines = tokens.map((t) => `  ${t.name}: ${t.alias ? `var(${cssName(t.alias)})` : t.value};`);
-  return { css: `:root {\n${lines.join('\n')}\n}\n`, tokens };
+  const failures = Object.entries(themes).flatMap(([name, theme]) =>
+    theme.contrast.filter((pair) => pair.problem).map((pair) => `theme ${name}: ${pair.problem}`),
+  );
+  if (failures.length) throw new Error(`contrast check failed:\n${failures.join('\n')}`);
+  return { css: base.css, tokens: base.tokens, themes };
 }

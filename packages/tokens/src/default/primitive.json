@@ -1,76 +1,52 @@
 {
-  "palette": {
-    "grey": {
-      "400": {
-        "$type": "color",
-        "$value": "#b1b4b6"
-      },
-      "600": {
-        "$type": "color",
-        "$value": "#595959"
-      },
-      "700": {
-        "$type": "color",
-        "$value": "#505a5f"
-      },
-      "900": {
-        "$type": "color",
-        "$value": "#1d1d1d"
-      }
+  "brand": {
+    "ink": {
+      "$type": "color",
+      "$value": "#292929"
+    },
+    "teal": {
+      "$type": "color",
+      "$value": "#334b4e"
+    },
+    "teal-dark": {
+      "$type": "color",
+      "$value": "#1f3133"
+    },
+    "teal-muted": {
+      "$type": "color",
+      "$value": "#5a6d70"
+    },
+    "mist": {
+      "$type": "color",
+      "$value": "#f1f7f5"
+    },
+    "mint": {
+      "$type": "color",
+      "$value": "#cfe6e1"
+    },
+    "flax": {
+      "$type": "color",
+      "$value": "#d9c78e"
     },
     "white": {
       "$type": "color",
       "$value": "#ffffff"
     },
-    "blue": {
-      "600": {
-        "$type": "color",
-        "$value": "#1d70b8"
-      },
-      "700": {
-        "$type": "color",
-        "$value": "#0066A4"
-      },
-      "900": {
-        "$type": "color",
-        "$value": "#004B7A"
-      }
-    },
     "purple": {
-      "700": {
-        "$type": "color",
-        "$value": "#4c2c92"
-      }
-    },
-    "sand": {
-      "100": {
-        "$type": "color",
-        "$value": "#F5F4F2"
-      }
-    },
-    "yellow": {
-      "400": {
-        "$type": "color",
-        "$value": "#ffdd00"
-      }
-    },
-    "orange": {
-      "500": {
-        "$type": "color",
-        "$value": "#f47738"
-      }
+      "$type": "color",
+      "$value": "#4c2c92"
     },
     "red": {
-      "600": {
-        "$type": "color",
-        "$value": "#d4351c"
-      }
+      "$type": "color",
+      "$value": "#b3261e"
     },
     "green": {
-      "700": {
-        "$type": "color",
-        "$value": "#00703c"
-      }
+      "$type": "color",
+      "$value": "#2e6b4f"
+    },
+    "amber": {
+      "$type": "color",
+      "$value": "#8a5a00"
     }
   },
   "scale": {
@@ -158,11 +134,11 @@
   "typeface": {
     "sans": {
       "$type": "fontFamily",
-      "$value": "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"
+      "$value": "\"Kumbh Sans\", sans-serif"
     },
     "heading": {
       "$type": "fontFamily",
-      "$value": "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"
+      "$value": "\"Kumbh Sans\", sans-serif"
     }
   },
   "map-raw": {

@@ -3,75 +3,79 @@
     "text": {
       "default": {
         "$type": "color",
-        "$value": "{palette.grey.900}"
+        "$value": "{brand.ink}"
       },
       "muted": {
         "$type": "color",
-        "$value": "{palette.grey.700}"
+        "$value": "{brand.teal-muted}"
       },
       "inverse": {
         "$type": "color",
-        "$value": "{palette.white}"
+        "$value": "{brand.white}"
       },
       "link": {
         "$type": "color",
-        "$value": "{palette.blue.700}"
+        "$value": "{brand.teal}"
       },
       "link-hover": {
         "$type": "color",
-        "$value": "{palette.blue.900}"
+        "$value": "{brand.teal-dark}"
       },
       "link-visited": {
         "$type": "color",
-        "$value": "{palette.purple.700}"
+        "$value": "{brand.purple}"
       }
     },
     "surface": {
       "default": {
         "$type": "color",
-        "$value": "{palette.white}"
+        "$value": "{brand.mist}"
       },
       "raised": {
         "$type": "color",
-        "$value": "{palette.sand.100}"
+        "$value": "{brand.mint}"
       },
       "inverse": {
         "$type": "color",
-        "$value": "{palette.grey.900}"
+        "$value": "{brand.teal}"
       }
     },
     "border": {
       "default": {
         "$type": "color",
-        "$value": "{palette.grey.400}"
+        "$value": "{brand.mint}"
       },
       "strong": {
         "$type": "color",
-        "$value": "{palette.grey.600}"
+        "$value": "{brand.teal}"
       }
     },
     "focus": {
       "ring": {
         "$type": "color",
-        "$value": "{palette.yellow.400}"
+        "$value": "{brand.flax}"
+      },
+      "outline": {
+        "$type": "color",
+        "$value": "{brand.ink}"
       }
     },
     "status": {
       "info": {
         "$type": "color",
-        "$value": "{palette.blue.600}"
+        "$value": "{brand.teal}"
       },
       "warning": {
         "$type": "color",
-        "$value": "{palette.orange.500}"
+        "$value": "{brand.amber}"
       },
       "error": {
         "$type": "color",
-        "$value": "{palette.red.600}"
+        "$value": "{brand.red}"
       },
       "success": {
         "$type": "color",
-        "$value": "{palette.green.700}"
+        "$value": "{brand.green}"
       }
     }
   },

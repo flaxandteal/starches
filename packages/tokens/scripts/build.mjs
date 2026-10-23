@@ -1,5 +1,5 @@
-// Writes packages/tokens/dist/default.css and tokens.json from the default token files.
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+// Writes packages/tokens/dist/<theme>.css for every theme, and tokens.json, from the token files.
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +7,7 @@ import { build } from "esbuild";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
-// Bundles src/build.ts into a temp file so Node can run it, and returns buildTokens() with the default tier files.
+// Bundles src/build.ts into a temp file so Node can run it, and returns buildTokens() with the token files read from disk.
 export async function loadBuildTokens() {
   const outfile = join(mkdtempSync(join(tmpdir(), "tokens-")), "build.mjs");
   await build({
@@ -21,14 +21,27 @@ export async function loadBuildTokens() {
     logLevel: "error",
   });
   const { buildTokens } = await import(outfile);
-  const read = (tier) => JSON.parse(readFileSync(join(root, "packages/tokens/src/default", `${tier}.json`), "utf8"));
-  return () => buildTokens({ primitive: read("primitive"), semantic: read("semantic"), component: read("component") });
+  const src = join(root, "packages/tokens/src");
+  const read = (path) => JSON.parse(readFileSync(join(src, path), "utf8"));
+  const themes = {};
+  for (const entry of readdirSync(src, { withFileTypes: true })) {
+    if (entry.isDirectory() && entry.name !== "default") themes[entry.name] = read(`${entry.name}/semantic.json`);
+  }
+  return () =>
+    buildTokens({
+      primitive: read("default/primitive.json"),
+      semantic: read("default/semantic.json"),
+      component: read("default/component.json"),
+      themes,
+      pairs: read("contrast-pairs.json"),
+    });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { css, tokens } = (await loadBuildTokens())();
+  const { tokens, themes } = (await loadBuildTokens())();
   const dist = join(root, "packages/tokens/dist");
   mkdirSync(dist, { recursive: true });
-  writeFileSync(join(dist, "default.css"), css);
-  writeFileSync(join(dist, "tokens.json"), JSON.stringify(tokens, null, 2) + "\n");
+  for (const [name, theme] of Object.entries(themes)) writeFileSync(join(dist, `${name}.css`), theme.css);
+  const contrast = Object.fromEntries(Object.entries(themes).map(([name, theme]) => [name, theme.contrast]));
+  writeFileSync(join(dist, "tokens.json"), JSON.stringify({ tokens, themes: contrast }, null, 2) + "\n");
 }

@@ -24,32 +24,47 @@ Override a **semantic** token. Every component token that points at it changes w
 
 The map reads 23 variables. Each has three tokens: a primitive (`map-raw.*`) holding the value, a semantic token (`map-default.*`) aliasing it, and the component token (`map.*`) the map reads, for example `--{{ product_slug }}-map-register-circle-color`. Numbers that are not lengths (opacity, radius in MapLibre pixels, text offset in ems) are `number` tokens.
 
+## Themes
+
+A theme is a set of semantic overrides on the default, in `packages/tokens/src/<theme>/semantic.json`. A theme value is a literal or an alias to a primitive token. A theme file that holds a primitive or a component token, or a semantic token the default does not have, fails the build.
+
+The build resolves each theme in full and writes one complete CSS file for it, so a page loads exactly one theme file. Two ship: `default` (Flax & Teal) and `public-sector`, which uses the colour palette published by GOV.UK Frontend (MIT licence). It does not use the GOV.UK name, crown or Transport font, which are restricted to central government services.
+
+## Contrast
+
+`packages/tokens/src/contrast-pairs.json` declares the pairs to check, as `[foreground, background, minimum]` token paths. The build measures each pair for every theme and fails with one line per pair under its minimum, naming both tokens, both values and the ratio:
+
+```
+theme grey: color.text.muted #999999 on color.surface.default #ffffff is 2.84:1, needs 4.5:1
+```
+
+Text pairs need 4.5:1, and focus, border and status colours need 3:1 (WCAG 2.2 AA, success criteria 1.4.3 and 1.4.11). The focus pair is the focus fill (`color.focus.ring`) against its outline (`color.focus.outline`), not the fill against the page. A colour in a pair must be opaque, because a ratio over an unknown backdrop means nothing. The ratios are in the [token reference](reference-tokens.md#themes-and-contrast).
+
 ## Building
 
-`npm run build:tokens` writes `packages/tokens/dist/default.css` and `tokens.json`. `buildTokens()` returns the same two things without writing, and is what tests and the reference generator call.
+`npm run build:tokens` writes `packages/tokens/dist/<theme>.css` for every theme, and `tokens.json`: the default tokens, and each theme's contrast results. `buildTokens()` returns the same without writing, and is what tests and the reference generator call.
 
 ## Where the default values come from
 
-The defaults are today's unthemed look. Where the repo has no value (status colours, the focus ring colour, the font stack), a GOV.UK Design System value is used.
+The default theme uses the Flax & Teal palette from flaxandteal.co.uk. The font stack names Kumbh Sans, which the site loads; the tokens do not bundle it. Where nothing says otherwise, a value is a starting value.
 
 | Token | Value | Source |
 |---|---|---|
-| `palette.grey.900` (text) | `#1d1d1d` | `adapters/hugo/static/css/custom.css:54` |
-| `palette.grey.700` (muted text) | `#505a5f` | `custom.css:63` |
-| `palette.grey.400` (border) | `#b1b4b6` | `custom.css:25` |
-| `palette.grey.600` (strong border) | `#595959` | `custom.css:138` |
-| `palette.blue.700` (link) | `#0066A4` | `custom.css:128` |
-| `palette.blue.900` (link hover) | `#004B7A` | `custom.css:133` |
-| `palette.purple.700` (link visited) | `#4c2c92` | `adapters/hugo/static/css/w3c-treegrid.css:73` |
-| `palette.sand.100` (raised surface) | `#F5F4F2` | `custom.css:39` |
-| `palette.white` (surface) | `#ffffff` | `adapters/hugo/static/css/map.css` header and footer backgrounds |
-| `palette.yellow.400` (focus ring) | `#ffdd00` | GOV.UK focus colour; no value in the repo |
-| status colours | `#1d70b8`, `#f47738`, `#d4351c`, `#00703c` | GOV.UK palette; no value in the repo |
+| `brand.ink` (text, focus outline) | `#292929` | Flax & Teal palette |
+| `brand.teal-muted` (muted text) | `#5a6d70` | Flax & Teal palette |
+| `brand.teal` (link, strong border, inverse surface, info) | `#334b4e` | Flax & Teal palette |
+| `brand.teal-dark` (link hover) | `#1f3133` | Flax & Teal palette |
+| `brand.mist` (surface) | `#f1f7f5` | Flax & Teal palette |
+| `brand.mint` (raised surface, border) | `#cfe6e1` | Flax & Teal palette |
+| `brand.flax` (focus fill) | `#d9c78e` | Flax & Teal palette |
+| `brand.purple` (link visited) | `#4c2c92` | `adapters/hugo/static/css/w3c-treegrid.css:73` |
+| `brand.red`, `brand.green`, `brand.amber` (error, success, warning) | `#b3261e`, `#2e6b4f`, `#8a5a00` | chosen to reach 3:1 on the surface |
+| `typeface.sans`, `typeface.heading` | `"Kumbh Sans", sans-serif` | Flax & Teal site font |
 | `scale.radius.base` | `4px` | `custom.css:8` |
 | `scale.stroke.focus` | `2px` | `w3c-treegrid.css:83` |
 | `scale.width.page` | `1140px` | `adapters/hugo/static/css/cleangov.css:3` |
 | `scale.width.aside` | `20rem` | none today; a starting value for the aside area |
-| space, font size, line height, font stack | rem scale, system font stack | none today; a starting scale |
+| space, font size, line height | rem scale | none today; a starting scale |
 | `card.gap` | `space.sm` (`0.5rem`) | `packages/components/src/styles.ts:23` |
 
 The map values, each the fallback the map uses when the variable is not set:
