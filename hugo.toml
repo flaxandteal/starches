@@ -49,6 +49,10 @@ source = "packages/core/src"
 target = "assets/@starches/core"
 
 [[module.mounts]]
+source = "packages/pagefind/src"
+target = "assets/@starches/pagefind"
+
+[[module.mounts]]
 source = "packages/map/src"
 target = "assets/@starches/map"
 

@@ -1,5 +1,5 @@
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
-import type { PolygonFilter } from '@starches/core';
+import type { PolygonFilter } from '@starches/contracts/runtime';
 
 /** Keeps the results whose point is inside the polygon; points come from the index, and only a result it cannot place calls data(). */
 export const filterByPolygon: PolygonFilter = async (results, polygon, pointOf) => {

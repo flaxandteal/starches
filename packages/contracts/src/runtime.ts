@@ -10,6 +10,18 @@ export type ResourceId = string & { readonly __kind?: 'ResourceId' };
 
 export type Bbox = [number, number, number, number];
 
+/** What search needs from the map's viewport: the hashes in view and the feature records. */
+export interface Viewport {
+  ids(): Set<string> | null | false;
+  records(onHeader?: (header: { featuresCount: number }) => void): Promise<any[] | null>;
+}
+
+export type PolygonFilter = <R extends { id: string; data?: () => Promise<any> }>(
+  results: R[],
+  polygon: any,
+  pointOf: (hash: string) => [number, number] | undefined,
+) => Promise<R[]>;
+
 export interface AssetRef {
   id: ResourceId | null;
   slug: string;

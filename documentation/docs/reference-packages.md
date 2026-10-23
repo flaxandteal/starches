@@ -22,7 +22,7 @@ It imports only the contracts package's runtime subpath (never its barrel).
 
 - Exports: `CORE_CONTRACTS_VERSION`, `slugify`.
 - `createSiteInstance({ target })` returns the instance: `provide`/`get` for providers (first `provide` per name wins) and `on`/`emit` for typed events on `target`.
-- Subpaths (`/spatial`, `/pagefind`, `/alizarin`) are added by the providers that need them.
+- Subpaths (`/spatial`, `/alizarin`) are added by the providers that need them.
 
 ### The `alizarin` subpath
 
@@ -31,6 +31,10 @@ It imports only the contracts package's runtime subpath (never its barrel).
 - `load(slug, model?)` gives `{ asset, meta }`, where `meta` has the resource id, geometry, centre point and title.
 - The caller passes the loader's exports (client, stores, `wasmReady`) and the data paths, so core never imports Alizarin and the WASM loader stays swappable.
 - Alizarin is an optional peer dependency: a site without detail pages never installs it.
+
+## Pagefind (`pagefind`)
+
+The Pagefind tool's client: `createSearch` (the search decision) and `pagefind.ts` (the text search, the fragment loader and the `.txt` fetch fallback). Moved unchanged out of core. Core does not import it. The map-facing types `Viewport` and `PolygonFilter` live in `@<scope>/contracts/runtime`, so the map does not depend on this package.
 
 ## Map (`map`)
 

@@ -1,4 +1,4 @@
-import type { AssetRef } from '@starches/contracts/runtime';
+import type { AssetRef, PolygonFilter, Viewport } from '@starches/contracts/runtime';
 
 export interface SearchResult {
   id: string;
@@ -20,18 +20,6 @@ export interface SearchOutcome {
   unfilteredResultCount?: number;
   [extra: string]: any;
 }
-
-/** What search needs from the map's viewport: the hashes in view and the feature records. */
-export interface Viewport {
-  ids(): Set<string> | null | false;
-  records(onHeader?: (header: { featuresCount: number }) => void): Promise<any[] | null>;
-}
-
-export type PolygonFilter = (
-  results: SearchResult[],
-  polygon: any,
-  pointOf: (hash: string) => [number, number] | undefined,
-) => Promise<SearchResult[]>;
 
 export interface SearchDeps {
   text: { search(term: string, settings?: SearchSettings): Promise<{ results: SearchResult[] }> };

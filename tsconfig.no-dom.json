@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "lib": ["ES2022"], "types": ["node", "geojson"], "noEmit": true },
-  "include": ["packages/core/src", "packages/templates/src", "packages/contracts/src"]
+  "include": ["packages/core/src", "packages/pagefind/src", "packages/templates/src", "packages/contracts/src"]
 }

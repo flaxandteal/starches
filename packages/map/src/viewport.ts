@@ -1,4 +1,4 @@
-import type { Viewport as SearchViewport } from '@starches/core';
+import type { Viewport as SearchViewport } from '@starches/contracts/runtime';
 import type { Bbox, FeatureRecord, Spatial } from './spatial.js';
 
 export interface Viewport extends SearchViewport {

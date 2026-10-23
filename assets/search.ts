@@ -1,5 +1,7 @@
-import { slugify, createSearch } from '@starches/core';
-import type { PolygonFilter, Search } from '@starches/core';
+import { slugify } from '@starches/core';
+import { createSearch } from '@starches/pagefind';
+import type { Search } from '@starches/pagefind';
+import type { PolygonFilter } from '@starches/contracts/runtime';
 import { getConfig } from './managers';
 import { getFilters, getTerm, updateSearchParams, getSelectionPolygon } from './searchContext';
 import { debug, debugWarn, debugError } from './debug';

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createSearch } from '../src/search.js';
-import type { PolygonFilter } from '../src/search.js';
+import type { PolygonFilter } from '@starches/contracts/runtime';
 
 const square = { type: 'Polygon', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] };
 const pointsOf = (points: Record<string, [number, number]>) => (h: string) => points[h];

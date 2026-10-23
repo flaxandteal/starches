@@ -3,7 +3,7 @@ import Flatbush from "flatbush";
 import { createSpatial, filterByPolygon } from "@starches/map";
 import { FlatbushManager } from "../assets/fbwrapper";
 import { buildMarkers } from "../assets/markers";
-import { createSearch } from "@starches/core";
+import { createSearch } from "@starches/pagefind";
 import { gzipSync } from "node:zlib";
 import { serialize, deserialize } from "flatgeobuf/lib/mjs/geojson.js";
 import { decodeFragment } from "../assets/pagefind-fragment";

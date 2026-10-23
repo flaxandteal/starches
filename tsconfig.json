@@ -29,6 +29,8 @@
       "@starches/contracts/*": ["./packages/contracts/src/*"],
       "@starches/core": ["./packages/core/src/index.ts"],
       "@starches/core/*": ["./packages/core/src/*"],
+      "@starches/pagefind": ["./packages/pagefind/src/index.ts"],
+      "@starches/pagefind/*": ["./packages/pagefind/src/*"],
       "@starches/map": ["./packages/map/src/index.ts"],
       "@starches/map/*": ["./packages/map/src/*"],
       "@starches/components": ["./packages/components/src/index.ts"],

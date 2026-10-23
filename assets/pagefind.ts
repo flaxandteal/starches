@@ -6,7 +6,7 @@ import { customFilterPills } from "filterPills";
 import { makeSearchQuery, readLastViewed, updateSearchParams } from "./searchContext";
 import { getConfig } from './managers';
 import { loadFilterLabels, loadManifest } from "./manifest";
-import { wrapFetchWithTextFallback } from "@starches/core/pagefind";
+import { wrapFetchWithTextFallback } from "@starches/pagefind/pagefind";
 import { renderFilters, addActiveFilter } from "./map-ui";
 
 window.fetch = wrapFetchWithTextFallback(window.fetch);
