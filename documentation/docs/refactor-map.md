@@ -145,15 +145,15 @@ Of the 25 source files at 005: 12 are untouched, 2 were split up (`etl.ts`, `rei
 
 | Old step (`reindex()` before 121) | New home | What changed |
 |---|---|---|
-| 1. `buildPagefind`, `getLocations` | `emitters/pagefind.ts` (`pagefindEmitter`), calling `pagefind.ts` and `locations.ts` | Wrapped as an emitter. It hands the catalogue hashes to the next emitter through `ctx.shared`. |
+| 1. `buildPagefind`, `getLocations` | `packages/pagefind/src/indexer/emitter.ts` (`pagefindEmitter`), calling `indexer/pagefind.ts` and `packages/map/src/indexer/locations.ts` | Wrapped as an emitter. It hands the catalogue hashes to the next emitter through `ctx.shared`. |
 | 2. `loadGraphsFromDefinitions`, `buildGraphMetadata`; 3. `processGraphs`; 4. `_all.json` | `emitters/graphs.ts` | Moved unchanged. |
 | 2b. `generateFilterLabels` | `emitters/filter-labels.ts` | Moved. Now runs after the graphs instead of before; the output is the same. |
 | 3b. `compilePagePlans` | `emitters/page-plans.ts` | Wrapped. |
 | 5. `copyReferenceData` | `emitters/reference-data.ts` | Moved unchanged. |
 | 6. `generateResourceIndexes` | `emitters/resource-indexes.ts` | Moved unchanged. |
 | 7. `FOR_ARCHES` branch: `generateArchesBusinessData`, `checkMissingBranches` | `emitters/arches-business-data.ts`, chosen by `archesEmitters()` | The mode picks a list of emitters instead of branching inside `reindex`. |
-| 7. normal branch: `generateFlatGeoBuf`, `buildFlatbush` | `emitters/spatial.ts` (`spatialEmitter`) | Moved. Written at step 1 now, because it needs the hashes from Pagefind. Same files, same bytes. |
-| 7. `catalogueHashes`, `writeIds`; `checkIdentities` | `emitters/pagefind.ts`, calling `locations.ts` and `ids.ts` | Moved. `checkIdentities` still runs before `ids.json` is written. |
+| 7. normal branch: `generateFlatGeoBuf`, `buildFlatbush` | `packages/map/src/indexer/spatial.ts` (`spatialEmitter`), with `flatbush.ts` beside it | Moved. Written at step 1 now, because it needs the hashes from Pagefind. Same files, same bytes. |
+| 7. `catalogueHashes`, `writeIds`; `checkIdentities` | `packages/pagefind/src/indexer/emitter.ts` calls `checkIdentities`; `emitters/index.ts` in the builder writes `ids.json` after the Pagefind indexer | Moved. `checkIdentities` still runs before `ids.json` is written. |
 | 7b. Card schemas | `emitters/cards.ts` | Moved. |
 | 8. Manifest and output check | `reindex.ts` | `buildManifest` takes what the emitters return instead of `hasLocations`/`hasIds` flags. |
 | Two extra `assetFunctions.initialize()` calls | Removed | The Pagefind emitter already initialises. |

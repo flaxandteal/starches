@@ -1,14 +1,13 @@
-import "../scripts/setup-pagefind-env.js";
 import fs from "fs";
 import * as pagefind from "pagefind";
 import { slugify } from 'alizarin/inline';
-import { addRegistries } from "./utils";
-import { DEFAULT_LANGUAGE } from "./config";
-import { safeJsonParse, safeJsonParseFile } from './safe-utils';
-import type { PrebuildConfiguration } from './types';
-import { assetFunctions } from "./assets";
-import type { Preindex } from "./preindex-loader";
-import { searchDefinitionFor } from "./search-definition";
+import { addRegistries } from "@starches/builder/utils";
+import { DEFAULT_LANGUAGE } from "@starches/builder/config";
+import { safeJsonParse, safeJsonParseFile } from '@starches/builder/safe-utils';
+import type { PrebuildConfiguration } from '@starches/builder/types';
+import { assetFunctions } from "@starches/builder/assets";
+import type { Preindex } from "@starches/builder/preindex-loader";
+import { searchDefinitionFor } from "@starches/builder/search-definition";
 
 export async function buildPagefind({ assetMetadata, registriesSet }: Preindex, publicFolder: string, includePrivate: boolean = false) {
     const config = await safeJsonParseFile<PrebuildConfiguration>("prebuild/prebuild.json");

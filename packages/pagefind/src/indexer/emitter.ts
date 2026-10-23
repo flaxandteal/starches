@@ -1,12 +1,12 @@
-import type { BuildContext, Indexer, IndexEntry, IndexOutput } from "@starches/contracts";
+import type { BuildContext, Indexer, IndexEntry } from "@starches/contracts";
 import type { Feature } from "geojson";
 
-import { assetFunctions } from "../assets";
-import { checkIdentities, idsEntries, writeIds } from "../ids";
-import { catalogueHashes, getLocations } from "../locations";
-import { buildPagefind } from "../pagefind";
-import { preindexResult } from "../preindex-loader";
-import type { Asset } from "../types";
+import { assetFunctions } from "@starches/builder/assets";
+import { checkIdentities } from "@starches/builder/ids";
+import { catalogueHashes, getLocations } from "@starches/map/indexer/locations";
+import { buildPagefind } from "./pagefind";
+import { preindexResult } from "@starches/builder/preindex-loader";
+import type { Asset } from "@starches/builder/types";
 
 /** What the pagefind emitter leaves in `ctx.shared.pagefind` for later emitters and `reindex`. */
 export interface PagefindResult {
@@ -28,12 +28,10 @@ export function pagefindResult(ctx: BuildContext, asker: string): PagefindResult
 
 interface PagefindOptions {
   allowMissingIds: boolean;
-  /** Write ids.json. */
-  ids: boolean;
 }
 
-/** Builds the search index, finds the located records, and writes ids.json. */
-export function pagefindEmitter({ allowMissingIds, ids }: PagefindOptions): Indexer {
+/** Builds the search index and finds the located records. */
+export function pagefindEmitter({ allowMissingIds }: PagefindOptions): Indexer {
   return {
     name: "pagefind",
     formatVersion: 1,
@@ -56,14 +54,7 @@ export function pagefindEmitter({ allowMissingIds, ids }: PagefindOptions): Inde
       const hashes = assetMetadata.length > 0 ? await catalogueHashes(index) : {};
       ctx.shared.pagefind = { assetMetadata, registriesSet, locations, hashes } satisfies PagefindResult;
 
-      const outputs: IndexOutput["outputs"] = { text: { path: "pagefind" } };
-      const files: Record<string, string> = { text: "pagefind" };
-      if (ids) {
-        await writeIds(ctx.outDir, idsEntries(locations, assetMetadata, hashes));
-        outputs.ids = { type: "ids", path: "ids.json", formatVersion: 1 };
-        files.ids = "ids.json";
-      }
-      return { outputs, files, client: {} };
+      return { outputs: { text: { path: "pagefind" } }, files: { text: "pagefind" }, client: {} };
     },
   };
 }

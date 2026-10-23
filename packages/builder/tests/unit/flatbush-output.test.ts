@@ -9,7 +9,7 @@ const reindexFgb = jest.fn(async (input: string, output: string) => {
 });
 jest.unstable_mockModule("../../src/native-reindex.ts", () => ({ reindexFgb }));
 
-const { buildFlatbush } = await import("../../src/flatbush.ts");
+const { buildFlatbush } = await import("@starches/map/indexer/flatbush");
 const { IndexEntry } = await import("../../src/types.ts");
 
 describe("buildFlatbush", () => {

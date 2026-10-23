@@ -54,3 +54,13 @@ describe("the map libraries", () => {
     expect(inputs.filter((path) => path.includes("node_modules/@turf")).length).toBeGreaterThan(0);
   }, 60000);
 });
+
+describe("the Node-only indexers", () => {
+  it("no page bundle includes them", async () => {
+    for (const entry of ["asset", "asset-list", "map", "search"]) {
+      const inputs = await inputsOf(entry);
+      expect(inputs).toContain(`assets/${entry}.ts`);
+      expect(inputs.filter((path) => path.includes("/indexer/"))).toEqual([]);
+    }
+  }, 120000);
+});

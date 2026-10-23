@@ -36,9 +36,13 @@ It imports only the contracts package's runtime subpath (never its barrel).
 
 The Pagefind tool's client: `createSearch` (the search decision) and `pagefind.ts` (the text search, the fragment loader and the `.txt` fetch fallback). Moved unchanged out of core. Core does not import it. The map-facing types `Viewport` and `PolygonFilter` live in `@<scope>/contracts/runtime`, so the map does not depend on this package.
 
+The Pagefind indexer (Node only) is in `src/indexer/`: `pagefind.ts` builds the index, `emitter.ts` is the `Indexer` the builder runs. It reaches builder modules through `@<scope>/builder/*`. The client entry never imports it; a bundle test checks that no page bundle contains an `/indexer/` path.
+
 ## Map (`map`)
 
 The map logic the add-on carries, so core imports no flatbush, flatgeobuf or Turf. A search-only page bundle contains none of them (tested in `scripts/bundle-contents.test.mjs`).
+
+The spatial indexer (Node only) is in `src/indexer/`: `locations.ts`, `flatbush.ts` and `spatial.ts` (the `Indexer`, which requires `pagefind`). `flatbush.ts` writes FlatGeobuf through the builder's `native-reindex`.
 
 ```ts
 import { loadSpatial, createViewport, clipToPolygon, filterByPolygon } from '@<scope>/map';

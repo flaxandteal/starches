@@ -1,12 +1,12 @@
-import { Asset } from './types.ts';
+import { Asset } from '@starches/builder/types';
 import { type Feature } from "geojson";
-import { registriesToRegcode } from "./utils";
-import { DEFAULT_LANGUAGE } from "./config";
-import { IndexEntry } from "./types";
+import { registriesToRegcode } from "@starches/builder/utils";
+import { DEFAULT_LANGUAGE } from "@starches/builder/config";
+import { IndexEntry } from "@starches/builder/types";
 import * as pagefind from "pagefind";
-import { safeJsonParse } from './safe-utils';
-import { assetFunctions } from "./assets";
-import type { PrebuildConfiguration } from "./types";
+import { safeJsonParse } from '@starches/builder/safe-utils';
+import { assetFunctions } from "@starches/builder/assets";
+import type { PrebuildConfiguration } from "@starches/builder/types";
 
 /** Strip undefined values from an object (flatgeobuf can't serialize undefined) */
 function stripUndefined<T extends Record<string, unknown>>(obj: T): T {

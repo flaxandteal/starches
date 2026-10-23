@@ -1,3 +1,4 @@
+import "../../scripts/setup-pagefind-env.js";
 import type { BuildContext, Indexer } from "@starches/contracts";
 
 import { archesBusinessDataEmitter } from "./arches-business-data";
@@ -5,14 +6,16 @@ import { cardsEmitter } from "./cards";
 import { filterLabelsEmitter } from "./filter-labels";
 import { graphsEmitter, sharedResult, type GraphsResult } from "./graphs";
 import { pagePlansEmitter } from "./page-plans";
-import { pagefindEmitter } from "./pagefind";
 import { referenceDataEmitter } from "./reference-data";
 import type { CardField } from "../search-definition";
 import { resourceIndexesEmitter } from "./resource-indexes";
-import { spatialEmitter } from "./spatial";
+import { spatialEmitter } from "@starches/map/indexer/spatial";
+import { pagefindEmitter, pagefindResult } from "@starches/pagefind/indexer/emitter";
 
-export { pagefindEmitter, pagefindResult, type PagefindResult } from "./pagefind";
-export { spatialEmitter } from "./spatial";
+import { idsEntries, writeIds } from "../ids";
+
+export { pagefindEmitter, pagefindResult, type PagefindResult } from "@starches/pagefind/indexer/emitter";
+export { spatialEmitter } from "@starches/map/indexer/spatial";
 
 export interface EmitterOptions {
   definitionsDir: string;
@@ -31,17 +34,35 @@ function graphEmitters({ definitionsDir }: EmitterOptions): Indexer[] {
   ];
 }
 
+/** The Pagefind indexer, followed by writing ids.json from what it found. */
+function pagefindWithIds(allowMissingIds: boolean): Indexer {
+  const pagefind = pagefindEmitter({ allowMissingIds });
+  return {
+    ...pagefind,
+    async build(entries, ctx) {
+      const result = await pagefind.build(entries, ctx);
+      const { locations, assetMetadata, hashes } = pagefindResult(ctx, "ids.json");
+      await writeIds(ctx.outDir, idsEntries(locations, assetMetadata, hashes));
+      return {
+        ...result,
+        outputs: { ...result.outputs, ids: { type: "ids", path: "ids.json", formatVersion: 1 } },
+        files: { ...result.files, ids: "ids.json" },
+      };
+    },
+  };
+}
+
 /** The emitters for a normal build: search index, map layers, definitions. */
 export function defaultEmitters(options: EmitterOptions): Indexer[] {
   const { allowMissingIds } = options;
-  return [pagefindEmitter({ allowMissingIds, ids: true }), spatialEmitter, ...graphEmitters(options)];
+  return [pagefindWithIds(allowMissingIds), spatialEmitter, ...graphEmitters(options)];
 }
 
 /** The emitters for a build that Arches imports: no map layers or ids, plus the chunked business data. */
 export function archesEmitters(options: EmitterOptions): Indexer[] {
   const { allowMissingIds } = options;
   return [
-    pagefindEmitter({ allowMissingIds, ids: false }),
+    pagefindEmitter({ allowMissingIds }),
     ...graphEmitters(options),
     archesBusinessDataEmitter,
   ];

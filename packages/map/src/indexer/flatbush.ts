@@ -3,9 +3,9 @@ import os from "os";
 import path from "path";
 import Flatbush from "flatbush";
 import { serialize as fgbSerialize } from 'flatgeobuf/lib/mjs/geojson.js';
-import { IndexEntry } from "./types";
+import { IndexEntry } from "@starches/builder/types";
 import { type FeatureCollection, type Feature } from "geojson";
-import { reindexFgb } from "./native-reindex";
+import { reindexFgb } from "@starches/builder/native-reindex";
 
 export async function buildFlatbush(locpairs: [IndexEntry, Feature][], outputDir: string, copyrightTerms?: string) {
     if (locpairs.length === 0) {

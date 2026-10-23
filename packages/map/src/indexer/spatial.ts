@@ -3,10 +3,10 @@ import { serialize as fgbSerialize } from "flatgeobuf/lib/mjs/geojson.js";
 import type { FeatureCollection } from "geojson";
 import type { Indexer } from "@starches/contracts";
 
-import { buildFlatbush } from "../flatbush";
-import { safeJsonParseFileSync } from "../safe-utils";
-import { registriesToRegcode } from "../utils";
-import { pagefindResult } from "./pagefind";
+import { buildFlatbush } from "./flatbush";
+import { safeJsonParseFileSync } from "@starches/builder/safe-utils";
+import { registriesToRegcode } from "@starches/builder/utils";
+import { pagefindResult } from "@starches/pagefind/indexer/emitter";
 
 /** Writes the register FlatGeoBuf files, the global features and the flatbush index; needs the pagefind hashes. */
 export const spatialEmitter: Indexer = {
