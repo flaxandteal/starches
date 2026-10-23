@@ -78,3 +78,19 @@ Parts: `credit`, `link`. Tokens: `color.text.muted`, `color.text.link`, `color.t
 
 `npm run verify` bundles the default component set the way `buildUi` does and checks it against the `components` entry of `bench/budgets.json`. A task that adds a component raises that entry to the measured size and says why.
 
+## The map
+
+`<slug>-map` (module `map/map-element`, from `packages/map/src/map-element.ts`) is the page's map. The Hugo partial `<slug>/map-element.html` places it from the page front matter and registers its module; the page then calls the components bundle partial after the map bundle, which provides what the element reads.
+
+Attributes:
+
+- `center`: JSON `[lng, lat]`.
+- `zoom`, and `mobile-zoom` for touch devices.
+- `primary`: on a page with several maps, the one provided as `map`; with none marked, the first to load.
+- `toolbar-label`: the toolbar's accessible name (i18n key `<slug>_map_toolbar`).
+
+The element renders a `.map` container in its light DOM, so MapLibre's stylesheet and the theme's control styles apply. `MapController` (`map-controller.ts`) owns the MapLibre map: on connect it reads `config`, `mapHost` and `selectionPolygon` from the site instance, loads the spatial index, basemaps and overlays, adds the record layers and runs the features `map.features` lists; on disconnect it tears the features down and removes the map. Layer colours and sizes are the `map.*` design tokens, read once from the element (`readPaint` in `paint.ts`).
+
+It provides `map` (the primary map), `mapManager` (`setMapCover`, `getLayerManager`), `flatbushManager` and `mapLoad` on the site instance, and sets `window.map`, `window.resetView`, `window.selectFeatureAtCoordinates` and `window.showFeaturePopup` for the page scripts that still read them.
+
+The zoom, compass and reset buttons form one toolbar (`role="toolbar"`); the arrow keys and Home/End move between its buttons, and only one of them is in the tab order. A feature adds its own buttons there with `addButton({ label, icon, pressed, onClick })`: `label` names the button, `icon` is its CSS class list, `pressed` makes it a toggle (`aria-pressed`), and the returned object has `setPressed` and `remove`. A marker popup takes focus when it opens; Escape closes it and returns focus to where it was.

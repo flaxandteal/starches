@@ -62,7 +62,8 @@
                 </div>
             </div>
 {{ end }}
-            <div class="map" data-center="{{ .Params.center }}" data-zoom="{{ .Params.zoom }}" {{ if .Params.mobileZoom }}data-mobile-zoom="{{ .Params.mobileZoom }}"{{ end }}></div>
+            {{ partial (printf "%s/map-element.html" site.Data.brand.slug) . }}
         </div>
     </div>
 </div>
+{{ partial (printf "%s/components-bundle.html" site.Data.brand.slug) . }}

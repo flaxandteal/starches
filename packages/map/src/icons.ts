@@ -1,5 +1,6 @@
 import { Map as MLMap, Marker } from 'maplibre-gl';
 import { iconSvgBundle } from './icons-svg-bundle.js';
+import { defaultPaint, type MapPaint } from './paint.js';
 
 /**
  * Heritage category to Material Icon mapping
@@ -14,14 +15,9 @@ export interface IconConfig {
   categories: Record<string, CategoryIconConfig>;
   defaultIcon: string;
   defaultColor: string;
+  /** Pin and icon colours from the design tokens; not read from config. */
+  paint: Pick<MapPaint, 'markerIconColor' | 'markerSelectedColor' | 'markerSelectedIconColor'>;
 }
-
-/** Read marker colors from CSS custom properties (defined in map.css), with hardcoded fallbacks */
-const _rootStyle = getComputedStyle(document.documentElement);
-const DEFAULT_MARKER_COLOR = _rootStyle.getPropertyValue('--map-marker-color').trim() || '#09549f';
-const DEFAULT_MARKER_ICON_COLOR = _rootStyle.getPropertyValue('--map-marker-icon-color').trim() || '#ffffff';
-const SELECTED_MARKER_COLOR = _rootStyle.getPropertyValue('--map-marker-selected-color').trim() || '#ffffff';
-const SELECTED_MARKER_ICON_COLOR = _rootStyle.getPropertyValue('--map-marker-selected-icon-color').trim() || '#09549f';
 
 /**
  * Cache for the base marker SVG from MapLibre
@@ -229,7 +225,7 @@ export async function addCategoryIcon(
 
   const categoryConfig = config.categories[category] || { icon: config.defaultIcon };
   const markerColor = pinColor || categoryConfig.color || config.defaultColor;
-  const iconColor = DEFAULT_MARKER_ICON_COLOR;
+  const iconColor = config.paint.markerIconColor;
 
   // Get the base marker SVG and the category icon
   const markerSvg = getMarkerSvg();
@@ -321,11 +317,12 @@ export async function preloadSelectedCategoryIcons(
   const categoriesToLoad = categories || Object.keys(config.categories);
 
   // Selected fallback marker
-  await addFallbackMarker(map, config, SELECTED_MARKER_COLOR);
+  const { markerSelectedColor, markerSelectedIconColor } = config.paint;
+  await addFallbackMarker(map, config, markerSelectedColor);
   // Re-register under selected name (addFallbackMarker won't re-add if name exists, so use manual approach)
   if (!map.hasImage(SELECTED_FALLBACK_MARKER_NAME)) {
     const markerSvg = getMarkerSvg();
-    const plainSvg = createPlainMarkerSvg(markerSvg, SELECTED_MARKER_COLOR);
+    const plainSvg = createPlainMarkerSvg(markerSvg, markerSelectedColor);
     const img = await svgToImage(plainSvg, MARKER_WIDTH, MARKER_HEIGHT);
     map.addImage(SELECTED_FALLBACK_MARKER_NAME, img);
   }
@@ -338,7 +335,7 @@ export async function preloadSelectedCategoryIcons(
       const categoryConfig = config.categories[category] || { icon: config.defaultIcon };
       const markerSvg = getMarkerSvg();
       const iconSvg = await fetchMaterialIconSvg(categoryConfig.icon);
-      const compositeSvg = createCompositeMarkerSvg(markerSvg, iconSvg, SELECTED_MARKER_COLOR, SELECTED_MARKER_ICON_COLOR);
+      const compositeSvg = createCompositeMarkerSvg(markerSvg, iconSvg, markerSelectedColor, markerSelectedIconColor);
       const img = await svgToImage(compositeSvg, MARKER_WIDTH, MARKER_HEIGHT);
       map.addImage(selectedName, img);
     })
@@ -356,14 +353,15 @@ export function getIconNameForCategory(category: string): string {
 /**
  * Build an IconConfig from params, merging with defaults
  */
-export function buildIconConfig(paramsConfig?: Partial<IconConfig>): IconConfig {
+export function buildIconConfig(paramsConfig?: Partial<Omit<IconConfig, 'paint'>>, paint: MapPaint = defaultPaint): IconConfig {
   return {
     categories: {
       ...defaultCategoryIcons,
       ...(paramsConfig?.categories || {}),
     },
     defaultIcon: paramsConfig?.defaultIcon || 'place',
-    defaultColor: paramsConfig?.defaultColor || DEFAULT_MARKER_COLOR,
+    defaultColor: paramsConfig?.defaultColor || paint.markerColor,
+    paint,
   };
 }
 

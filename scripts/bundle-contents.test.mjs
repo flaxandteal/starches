@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { build } from "esbuild";
 import { describe, expect, it } from "vitest";
-import { bundleOptions, pageComponentsOptions } from "./verify.mjs";
+import { PAGE_COMPONENTS, bundleOptions, pageComponentsOptions } from "./verify.mjs";
 
 async function inputsOf(entry) {
   const result = await build({ ...bundleOptions(entry), write: false });
@@ -76,5 +76,21 @@ describe("a page's components bundle", () => {
     const inputs = Object.keys(result.metafile.inputs);
     expect(inputs.filter((path) => path.includes("packages/components/src/result-card.ts"))).toHaveLength(1);
     expect(litCopies([inputs])).toBe(1);
+  }, 60000);
+});
+
+describe("the map page", () => {
+  it.each(["map", "search"])("the %s bundle holds no Lit", async (entry) => {
+    const inputs = await inputsOf(entry);
+    expect(inputs).toContain(`assets/${entry}.ts`);
+    expect(inputs.filter((path) => /node_modules\/(lit|lit-html|lit-element|@lit\/reactive-element)\//.test(path))).toEqual([]);
+  }, 60000);
+
+  it("its bundles hold one copy of Lit, in the components bundle with the map element", async () => {
+    const result = await build({ ...pageComponentsOptions("map", PAGE_COMPONENTS.map), write: false });
+    const components = Object.keys(result.metafile.inputs);
+    expect(components).toContain("packages/map/src/map-element.ts");
+    const pages = await Promise.all(["map", "search"].map(inputsOf));
+    expect(litCopies([components, ...pages])).toBe(1);
   }, 60000);
 });

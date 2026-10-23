@@ -2,6 +2,7 @@ import type { Polygon } from 'geojson';
 // @ts-expect-error site-provided and not installed here, so it has no types
 import MapboxDraw from '@mapbox/mapbox-gl-draw';
 import type { MapFeature } from './feature.js';
+import { readPaint } from './paint.js';
 
 /** The page's selection polygon, supplied by the map page because search state lives outside this package. */
 export interface SelectionPolygonService {
@@ -14,13 +15,6 @@ export interface MapDrawService {
   clear(skipCallback?: boolean): void;
 }
 
-const rootStyle = () => getComputedStyle(document.documentElement);
-const cssVar = (name: string, fallback: string): string => rootStyle().getPropertyValue(name).trim() || fallback;
-const cssNum = (name: string, fallback: number): number => {
-  const v = rootStyle().getPropertyValue(name).trim();
-  return v ? parseFloat(v) : fallback;
-};
-
 export const drawFeature: MapFeature = {
   name: 'draw',
   async setup({ map, instance, addButton }) {
@@ -30,13 +24,7 @@ export const drawFeature: MapFeature = {
     MapboxDraw.constants.classes.CANVAS = 'maplibregl-canvas';
     MapboxDraw.constants.classes.CONTROL_BASE = 'maplibregl-ctrl';
 
-    const drawColor = cssVar('--map-draw-color', '#09549f');
-    const drawFillOpacity = cssNum('--map-draw-fill-opacity', 0.1);
-    const drawLineWidth = cssNum('--map-draw-line-width', 2);
-    const drawMidpointRadius = cssNum('--map-draw-midpoint-radius', 3);
-    const drawVertexRadius = cssNum('--map-draw-vertex-radius', 3);
-    const drawVertexStrokeRadius = cssNum('--map-draw-vertex-stroke-radius', 5);
-    const drawVertexStrokeColor = cssVar('--map-draw-vertex-stroke-color', '#fff');
+    const { drawColor, drawFillOpacity, drawLineWidth, drawMidpointRadius, drawVertexRadius, drawVertexStrokeRadius, drawVertexStrokeColor } = readPaint(map.getContainer());
 
     const drawStyles = [
       {

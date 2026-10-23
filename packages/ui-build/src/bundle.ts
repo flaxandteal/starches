@@ -1,10 +1,10 @@
-import { writeFileSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brand } from '@starches/contracts';
 import { build } from 'esbuild';
 import { writeTheme } from './theme.js';
-import { checkCardFields, defaultComponents, findOverrides, templatesHtml, type FoundOverride } from './resolve-overrides.js';
+import { checkCardFields, componentModules, defaultComponents, findOverrides, templatesHtml, type FoundOverride } from './resolve-overrides.js';
 
 export interface BuildUiOptions {
   siteDir: string;
@@ -36,11 +36,14 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
   if (manifest) checkCardFields(siteDir, overrides, manifest);
   const names = components.length > 0 ? components : defaultComponents;
   for (const name of names) {
-    if (!defaultComponents.includes(name)) {
-      throw new Error(`Unknown component "${name}"; available: ${defaultComponents.join(', ')}`);
+    if (!(name in componentModules)) {
+      throw new Error(`Unknown component "${name}"; available: ${Object.keys(componentModules).join(', ')}`);
     }
   }
-  const imports = names.map((name) => join(packagesDir, 'components', 'src', `${name}.ts`));
+  const imports = names.map((name) => {
+    const [folder, stem] = componentModules[name].split('/');
+    return join(packagesDir, folder, 'src', `${stem}.ts`);
+  });
   if (overrides.some((o) => o.isNew)) imports.push(join(packagesDir, 'components', 'src', 'page-components.ts'));
   const file = join(outDir, `${brand.slug}-components.js`);
   await build({
@@ -49,9 +52,11 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
       resolveDir: packagesDir,
     },
     // An explicit alias, because esbuild ignores tsconfig `paths` for files under a site's `node_modules`.
-    alias: {
-      [`${brand.npmScope}/contracts`]: join(packagesDir, 'contracts', 'src', 'index.ts'),
-    },
+    alias: Object.fromEntries(
+      readdirSync(packagesDir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => [`${brand.npmScope}/${entry.name}`, join(packagesDir, entry.name, 'src')]),
+    ),
     bundle: true,
     format: 'esm',
     minify: true,

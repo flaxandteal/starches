@@ -37,7 +37,8 @@ async function start(existing: unknown = null) {
     off: (name: string) => handlers.delete(name),
     addControl: vi.fn(),
     removeControl: vi.fn(),
-    getCanvas: () => canvas
+    getCanvas: () => canvas,
+    getContainer: () => ({})
   };
   const buttons: { label: string; icon: string; click(): void; setPressed: ReturnType<typeof vi.fn> }[] = [];
   const addButton = (b: { label: string; icon: string; onClick(): void }) => {

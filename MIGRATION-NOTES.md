@@ -93,3 +93,26 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     map:
       features: { draw: {}, basemapSwitcher: {}, overlayToggles: {}, geolocate: {} }
     ```
+
+14. **Place the map element instead of the `.map` div** (task 112). The map is now `<elementPrefix>-map`, defined in the page's components bundle, which must load after the map bundle. A theme that overrides `map.html` replaces its `.map` div with the element partial and calls the components bundle partial at the end of the file. QLD before:
+
+    ```go-html-template
+                <div class="map" data-center="{{ .Params.center }}" data-zoom="{{ .Params.zoom }}" {{ if .Params.mobileZoom }}data-mobile-zoom="{{ .Params.mobileZoom }}"{{ end }}></div>
+            </div>
+        </div>
+    </div>
+    ```
+
+    after:
+
+    ```go-html-template
+                {{ partial (printf "%s/map-element.html" site.Data.brand.slug) . }}
+            </div>
+        </div>
+    </div>
+    {{ partial (printf "%s/components-bundle.html" site.Data.brand.slug) . }}
+    ```
+
+    The toolbar's label is the new i18n key `<slug>_map_toolbar` ("Map controls"). Map paint values are now the `map.*` design tokens (`--<slug>-map-…`); the old unprefixed `--map-…` properties are no longer read (no theme set them).
+
+    The site must also install `lit` and `@lit/context` (the versions in this repo's `package.json`), because Hugo's `js.Build` resolves them from the site's own `node_modules`: `npm install lit@^3.3.3 @lit/context@^1.1.6`. Without them the map page fails to build with `Could not resolve "@lit/context"`.

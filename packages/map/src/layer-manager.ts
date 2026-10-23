@@ -2,9 +2,9 @@ import type { MapMouseEvent } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson';
 import type { CoreApi } from '@starches/contracts/runtime';
-import { cssNum, cssVar } from './css-vars.js';
 import type { FlatbushManager } from './flatbush-manager.js';
 import type { MapHost } from './host.js';
+import type { MapPaint } from './paint.js';
 import type { TargetingMap } from './reset-control.js';
 
 export class LayerManager {
@@ -14,7 +14,7 @@ export class LayerManager {
   registers?: Promise<Map<string, string | boolean> | false>;
   _config?: Record<string, any>;
 
-  constructor(private instance: CoreApi, private host: MapHost) {
+  constructor(private instance: CoreApi, private host: MapHost, private paint: MapPaint) {
     this.map = new Promise(resolve => { this._mapResolve = resolve; });
   }
 
@@ -104,10 +104,10 @@ export class LayerManager {
         'type': 'circle',
         'source': layerName,
         'paint': {
-          'circle-color': cssVar('--map-register-circle-color', '#888888'),
-          'circle-radius': cssNum('--map-register-circle-radius', 6),
-          "circle-stroke-width": cssNum('--map-register-stroke-width', 10),
-          "circle-stroke-color": cssVar('--map-register-stroke-color', 'rgba(0, 0, 0, 0)')
+          'circle-color': this.paint.registerCircleColor,
+          'circle-radius': this.paint.registerCircleRadius,
+          "circle-stroke-width": this.paint.registerStrokeWidth,
+          "circle-stroke-color": this.paint.registerStrokeColor
         },
         'layout': {
           'visibility': 'none',

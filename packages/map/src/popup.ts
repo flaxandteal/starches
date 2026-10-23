@@ -52,6 +52,17 @@ export function selectFeatureAtCoordinates(map: MLMap, lng: number, lat: number)
   return null;
 }
 
+/** Adds a popup; MapLibre moves focus into it, and Escape closes it and puts focus back where it was. */
+function openPopup(map: MLMap, coordinates: [number, number], html: string) {
+  const opener = document.activeElement;
+  const popup = new Popup({ maxWidth: '320px' }).setLngLat(coordinates).setHTML(html).addTo(map);
+  popup.getElement().addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    popup.remove();
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+  });
+}
+
 /** Popup text for a marker; markers drawn from the index carry no title, so it loads from the fragment on open. */
 async function popupFields(host: MapHost, props: Record<string, any>): Promise<{ title: string; description: string; url: string }> {
   if (props.title || !props.hash) return { title: props.title, description: props.description || '', url: props.url || '#' };
@@ -91,10 +102,7 @@ export async function showFeaturePopup(host: MapHost, feature: GeoJSON.Feature |
       offcanvas.show();
     }
   } else {
-    new Popup({ maxWidth: '320px' })
-      .setLngLat(coordinates)
-      .setHTML(renderedHtml)
-      .addTo(window.map);
+    openPopup(window.map, coordinates, renderedHtml);
   }
 }
 
@@ -142,9 +150,6 @@ export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMou
       coordinates[0] += lngLat.lng > coordinates[0] ? 360 : -360;
     }
 
-    new Popup({ maxWidth: '320px' })
-      .setLngLat(coordinates as [number, number])
-      .setHTML(renderedHtml)
-      .addTo(window.map);
+    openPopup(window.map, coordinates as [number, number], renderedHtml);
   }
 }

@@ -13,7 +13,7 @@ export class ResetViewControl extends NavigationControl {
   fb: FlatbushManager;
   _resetButton!: HTMLButtonElement;
 
-  constructor(defaultLatLng: [number, number], defaultZoom: number, fb: FlatbushManager, private instance: CoreApi, options?: NavigationControlOptions) {
+  constructor(defaultLatLng: [number, number], defaultZoom: number, fb: FlatbushManager, private instance: CoreApi, private toolbarLabel: string, options?: NavigationControlOptions) {
     super(options);
     this.defaultLatLng = defaultLatLng;
     this.defaultZoom = defaultZoom;
@@ -26,16 +26,47 @@ export class ResetViewControl extends NavigationControl {
     // Reset view button
     this._resetButton = this._createButton('maplibregl-ctrl-fullscreen', () => this.resetView());
     this._resetButton.title = 'Reset view';
+    this._resetButton.setAttribute('aria-label', 'Reset view');
     const resetIcon = document.createElement('span');
     resetIcon.className = 'maplibregl-ctrl-icon';
     this._resetButton.appendChild(resetIcon);
 
+    container.setAttribute('role', 'toolbar');
+    container.setAttribute('aria-label', this.toolbarLabel);
+    container.setAttribute('aria-orientation', 'vertical');
+    container.addEventListener('keydown', this.moveFocus);
+    container.addEventListener('focusin', (e) => this.rove(e.target as HTMLButtonElement));
+    this.rove(this.buttons()[0]);
+
     return container;
   }
+
+  private buttons(): HTMLButtonElement[] {
+    return [...this._container.querySelectorAll<HTMLButtonElement>('button')].filter((button) => !button.disabled);
+  }
+
+  // One button in the tab order; the arrow keys move between the rest.
+  private rove(active: HTMLButtonElement | undefined) {
+    for (const button of this._container.querySelectorAll('button')) button.tabIndex = button === active ? 0 : -1;
+  }
+
+  private moveFocus = (e: KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    const buttons = this.buttons();
+    if (buttons.length === 0) return;
+    let next: HTMLButtonElement;
+    if (e.key === 'Home') next = buttons[0];
+    else if (e.key === 'End') next = buttons[buttons.length - 1];
+    else if (step) next = buttons[(buttons.indexOf(e.target as HTMLButtonElement) + step + buttons.length) % buttons.length];
+    else return;
+    e.preventDefault();
+    next.focus();
+  };
 
   /** Adds a button after the existing ones; the button's `icon` is its CSS class list. */
   addButton({ label, icon, pressed, onClick }: { label: string; icon: string; pressed?: boolean; onClick(): void }) {
     const button = this._createButton(icon, onClick);
+    button.tabIndex = -1;
     button.title = label;
     button.setAttribute('aria-label', label);
     if (pressed !== undefined) button.setAttribute('aria-pressed', String(pressed));
@@ -44,7 +75,11 @@ export class ResetViewControl extends NavigationControl {
         button.classList.toggle('active', isPressed);
         if (button.hasAttribute('aria-pressed')) button.setAttribute('aria-pressed', String(isPressed));
       },
-      remove: () => button.remove()
+      remove: () => {
+        const hadFocusStop = button.tabIndex === 0;
+        button.remove();
+        if (hadFocusStop) this.rove(this.buttons()[0]);
+      }
     };
   }
 

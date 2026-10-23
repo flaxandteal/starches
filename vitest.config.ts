@@ -62,7 +62,8 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: 'playwright',
-            instances: [{ browser: 'chromium' }],
+            // MapLibre needs WebGL, which headless chromium has only through SwiftShader.
+            instances: [{ browser: 'chromium', launch: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } }],
             commands: { builtTokens: async () => (await loadBuildTokens())() }
           }
         }

@@ -1,4 +1,4 @@
-# Starches module default English strings
+# Default English strings for this module
 # Projects can override any key in their own i18n/en.yaml
 
 # Map search page
@@ -12,6 +12,8 @@ starches_filter_active_label:
   other: "Filtering:"
 starches_filter_reset:
   other: "Filtering geographically, <a href=\"#\" data-action=\"reset-view\">reset</a> view to see all results"
+starches_map_toolbar:
+  other: "Map controls"
 starches_map_instructions:
   other: "Search by typing 4+ characters into the <strong>searchbox</strong>, or by choosing a record type and <strong>zooming</strong> in to a small area - pinch the map or tap a grey dot to zoom."
 

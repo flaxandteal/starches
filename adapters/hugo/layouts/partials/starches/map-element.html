@@ -1,0 +1,4 @@
+{{- .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "map/map-element") -}}
+{{- $tag := printf "%s-map" site.Data.brand.elementPrefix -}}
+{{- $label := i18n (printf "%s_map_toolbar" site.Data.brand.slug) -}}
+{{ printf "<%s" $tag | safeHTML }} center="{{ .Params.center }}" zoom="{{ .Params.zoom }}"{{ with .Params.mobileZoom }} mobile-zoom="{{ . }}"{{ end }} toolbar-label="{{ $label }}">{{ printf "</%s>" $tag | safeHTML }}

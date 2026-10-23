@@ -39,8 +39,17 @@ describe('buildUi', () => {
 
   it('an unknown component name fails and names the available ones', async () => {
     await expect(buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['no-such'] })).rejects.toThrow(
-      'Unknown component "no-such"; available: result-card, result-list, result-count, notice, credit',
+      'Unknown component "no-such"; available: result-card, result-list, result-count, notice, credit, map',
     );
+  });
+
+  it('a list naming the map bundles its element and not the result components', async () => {
+    const { file } = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['map'] });
+    const code = readFileSync(file, 'utf8');
+    expect(code).toMatch(/\w\("map",\w+\)/);
+    expect(code).toContain('"mobile-zoom"');
+    expect(code).toContain('maplibregl-ctrl');
+    expect(code).not.toContain('"result-card"');
   });
 
   it('page-template support is bundled only when the site has a component of its own', async () => {

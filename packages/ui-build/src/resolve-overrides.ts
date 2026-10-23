@@ -10,7 +10,17 @@ export interface FoundOverride {
   isNew: boolean;
 }
 
-/** Components that ship a default, each in `packages/components/src/<name>.ts`. */
+/** Each component a site can list, to its module as `<package folder>/<file stem under src>`. */
+export const componentModules: Record<string, string> = {
+  'result-card': 'components/result-card',
+  'result-list': 'components/result-list',
+  'result-count': 'components/result-count',
+  notice: 'components/notice',
+  credit: 'components/credit',
+  map: 'map/map-element',
+};
+
+/** Components shipped when a site lists none; the map is left out because it brings MapLibre. */
 export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit'];
 
 const VALID_NAME = /^[a-z][a-z0-9-]*$/;
