@@ -55,7 +55,7 @@ describe("runEmitters", () => {
 });
 
 describe("emitter lists", () => {
-  const options = { files: null, definitionsDir: "prebuild", allowMissingIds: false };
+  const options = { definitionsDir: "prebuild", allowMissingIds: false };
 
   it("a normal build runs search, map layers, then the definitions emitters", () => {
     expect(defaultEmitters(options).map((e) => e.name)).toEqual([
@@ -70,8 +70,9 @@ describe("emitter lists", () => {
   });
 
   it("an emitter that needs the graphs fails with a message when they have not run", async () => {
-    await expect(runEmitters(noEntries(), [cardsEmitter], ctx()))
-      .rejects.toThrow("needs the pagefind emitter to run first");
+    const withPreindex = { ...ctx(), shared: { preindex: { assetMetadata: [], registriesSet: new Set() } } };
+    await expect(runEmitters(noEntries(), [cardsEmitter], withPreindex))
+      .rejects.toThrow("needs the graphs emitter to run first");
   });
 });
 

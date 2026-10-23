@@ -5,7 +5,7 @@ import type { Emitter } from "@starches/contracts";
 import { safeJoinPath, safeJsonParseFile } from "../safe-utils";
 import type { Asset } from "../types";
 import { sharedResult, type GraphsResult } from "./graphs";
-import { pagefindResult } from "./pagefind";
+import { preindexResult } from "../preindex-loader";
 
 /**
  * Generate resource index files (_{GRAPHID}.json) for each graph
@@ -79,7 +79,7 @@ export const resourceIndexesEmitter: Emitter = {
     name: "resource-indexes",
     formatVersion: 1,
     async emit(_entries, ctx) {
-        const { assetMetadata } = pagefindResult(ctx, "the resource-indexes emitter");
+        const { assetMetadata } = preindexResult(ctx, "the resource-indexes emitter");
         const { models } = sharedResult<GraphsResult>(ctx, "graphs", "the resource-indexes emitter");
         await generateResourceIndexes(assetMetadata, models, ctx.outDir, ctx.minify);
         return {};

@@ -15,8 +15,6 @@ export { pagefindEmitter, pagefindResult, type PagefindResult } from "./pagefind
 export { spatialEmitter } from "./spatial";
 
 export interface EmitterOptions {
-  /** Preindex files to index; null reads all of prebuild/preindex. */
-  files: string[] | null;
   definitionsDir: string;
   allowMissingIds: boolean;
 }
@@ -35,15 +33,15 @@ function graphEmitters({ definitionsDir }: EmitterOptions): Emitter[] {
 
 /** The emitters for a normal build: search index, map layers, definitions. */
 export function defaultEmitters(options: EmitterOptions): Emitter[] {
-  const { files, allowMissingIds } = options;
-  return [pagefindEmitter({ files, allowMissingIds, ids: true }), spatialEmitter, ...graphEmitters(options)];
+  const { allowMissingIds } = options;
+  return [pagefindEmitter({ allowMissingIds, ids: true }), spatialEmitter, ...graphEmitters(options)];
 }
 
 /** The emitters for a build that Arches imports: no map layers or ids, plus the chunked business data. */
 export function archesEmitters(options: EmitterOptions): Emitter[] {
-  const { files, allowMissingIds } = options;
+  const { allowMissingIds } = options;
   return [
-    pagefindEmitter({ files, allowMissingIds, ids: false }),
+    pagefindEmitter({ allowMissingIds, ids: false }),
     ...graphEmitters(options),
     archesBusinessDataEmitter,
   ];

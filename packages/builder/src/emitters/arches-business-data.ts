@@ -6,7 +6,7 @@ import { CHUNK_SIZE_CHARS } from "../config";
 import { safeJoinPath, safeJsonParseFile } from "../safe-utils";
 import type { Asset } from "../types";
 import { sharedResult, type GraphsResult } from "./graphs";
-import { pagefindResult } from "./pagefind";
+import { preindexResult } from "../preindex-loader";
 
 /**
  * Generate Arches business data files (chunked by model)
@@ -89,7 +89,7 @@ export const archesBusinessDataEmitter: Emitter = {
     name: "arches-business-data",
     formatVersion: 1,
     async emit(_entries, ctx) {
-        const { assetMetadata } = pagefindResult(ctx, "the arches-business-data emitter");
+        const { assetMetadata } = preindexResult(ctx, "the arches-business-data emitter");
         const { models, branches, branchesFound } = sharedResult<GraphsResult>(ctx, "graphs", "the arches-business-data emitter");
         await generateArchesBusinessData(assetMetadata, models, ctx.outDir);
         checkMissingBranches(branches, branchesFound);

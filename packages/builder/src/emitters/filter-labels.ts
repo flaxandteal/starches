@@ -5,7 +5,7 @@ import type { Emitter } from "@starches/contracts";
 import { initAlizarin } from "../alizarin-client";
 import { assetFunctions } from "../assets";
 import { safeJsonParseFile } from "../safe-utils";
-import { pagefindResult } from "./pagefind";
+import { preindexResult } from "../preindex-loader";
 
 /**
  * Resolve registry slugs to human-readable names via alizarin and write
@@ -93,7 +93,7 @@ export const filterLabelsEmitter: Emitter = {
     name: "filter-labels",
     formatVersion: 1,
     async emit(_entries, ctx) {
-        const { registriesSet } = pagefindResult(ctx, "the filter-labels emitter");
+        const { registriesSet } = preindexResult(ctx, "the filter-labels emitter");
         ctx.shared.labels = await generateFilterLabels(registriesSet, ctx.outDir, ctx.includePrivate);
         return {};
     },

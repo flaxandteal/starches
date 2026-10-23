@@ -7,9 +7,10 @@ import { DEFAULT_LANGUAGE } from "./config";
 import { safeJsonParse, safeJsonParseFile } from './safe-utils';
 import type { PrebuildConfiguration } from './types';
 import { assetFunctions } from "./assets";
+import type { Preindex } from "./preindex-loader";
 import { searchDefinitionFor } from "./search-definition";
 
-export async function buildPagefind(files: string[] | null, publicFolder: string, includePrivate: boolean = false) {
+export async function buildPagefind({ assetMetadata, registriesSet }: Preindex, publicFolder: string, includePrivate: boolean = false) {
     const config = await safeJsonParseFile<PrebuildConfiguration>("prebuild/prebuild.json");
     const { index } = await pagefind.createIndex();
     if (!index) {
@@ -18,17 +19,7 @@ export async function buildPagefind(files: string[] | null, publicFolder: string
     // await index.addDirectory({
     //     path: publicFolder
     // });
-    console.log("loading", files ? `${files.length} files` : 'all');
-    const loadedFiles = files ? files : await fs.promises.readdir('prebuild/preindex').then(
-      (files) => files.filter(f => f.endsWith('.pi')).map(f => `prebuild/preindex/${f}`)
-    );
-    const assetMetadata = (await Promise.all(
-      loadedFiles.map(f => safeJsonParseFile(f))
-    )).flat();
-    console.log("loaded", assetMetadata.length);
-
     const language = DEFAULT_LANGUAGE ?? "en";
-    const registriesSet: Set<string> = new Set();
     let recordCount = 0;
     const unmappedModels = new Set();
     await assetFunctions.initialize();
@@ -41,9 +32,6 @@ export async function buildPagefind(files: string[] | null, publicFolder: string
             continue;
         }
         const registries = asset.meta.registries ? safeJsonParse<string[]>(asset.meta.registries, `asset ${asset.slug} registries`) : [];
-        for (const registry of registries) {
-            registriesSet.add(registry);
-        }
         const designations = asset.meta.designations ? safeJsonParse<string[]>(asset.meta.designations, `asset ${asset.slug} designations`) : [];
 
         // Build filters object - start with built-in filters
@@ -116,5 +104,5 @@ export async function buildPagefind(files: string[] | null, publicFolder: string
     const catalogue = await index.getIndexCatalogue();
     console.log("Added", catalogue?.entries?.length ?? 0, "entries in catalogue");
 
-    return { index, assetMetadata, registriesSet };
+    return { index };
 }

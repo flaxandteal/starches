@@ -5,6 +5,7 @@ import { assetFunctions } from "../assets";
 import { checkIdentities, idsEntries, writeIds } from "../ids";
 import { catalogueHashes, getLocations } from "../locations";
 import { buildPagefind } from "../pagefind";
+import { preindexResult } from "../preindex-loader";
 import type { Asset } from "../types";
 
 /** What the pagefind emitter leaves in `ctx.shared.pagefind` for later emitters and `reindex`. */
@@ -26,20 +27,20 @@ export function pagefindResult(ctx: BuildContext, asker: string): PagefindResult
 }
 
 interface PagefindOptions {
-  /** Preindex files to index; null reads all of prebuild/preindex. */
-  files: string[] | null;
   allowMissingIds: boolean;
   /** Write ids.json. */
   ids: boolean;
 }
 
 /** Builds the search index, finds the located records, and writes ids.json. */
-export function pagefindEmitter({ files, allowMissingIds, ids }: PagefindOptions): Emitter {
+export function pagefindEmitter({ allowMissingIds, ids }: PagefindOptions): Emitter {
   return {
     name: "pagefind",
     formatVersion: 1,
     async emit(_entries, ctx) {
-      const { index, assetMetadata, registriesSet } = await buildPagefind(files, ctx.outDir, ctx.includePrivate);
+      const preindex = preindexResult(ctx, "the pagefind emitter");
+      const { assetMetadata, registriesSet } = preindex;
+      const { index } = await buildPagefind(preindex, ctx.outDir, ctx.includePrivate);
       const locations = assetMetadata.length > 0
         ? await getLocations(index, assetMetadata, ctx.includePrivate)
         : [];

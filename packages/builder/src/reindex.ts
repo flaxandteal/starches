@@ -6,6 +6,7 @@ import { buildManifest, writeManifest } from "./manifest";
 import { runEmitters } from "./run-emitters";
 import { FOR_ARCHES } from "./config";
 import { assetFunctions } from "./assets";
+import { loadPreindex } from "./preindex-loader";
 
 // The emitters build their own entries, so none are passed in.
 async function* noEntries(): AsyncGenerator<IndexEntry> {}
@@ -23,7 +24,8 @@ export async function reindex(
     console.log(`Reindex mode: ${FOR_ARCHES ? 'FOR_ARCHES (chunked Arches-importable output)' : 'normal (pagefind + FlatGeoBuf)'}`);
 
     const ctx: BuildContext = { outDir: outputDir, workDir: process.cwd(), includePrivate, minify, warn: console.warn, shared: {} };
-    const options = { files, definitionsDir, allowMissingIds };
+    ctx.shared.preindex = await loadPreindex(files, includePrivate);
+    const options = { definitionsDir, allowMissingIds };
     const emitters = FOR_ARCHES ? archesEmitters(options) : defaultEmitters(options);
     const emitted = await runEmitters(noEntries(), emitters, ctx);
 
