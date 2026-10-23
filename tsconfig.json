@@ -22,6 +22,9 @@
 
     /* Browser packages are plain folders, imported by scope */
     "paths": {
+      "@starches/hugo-adapter": ["./adapters/hugo/cli.ts"],
+      "@starches/plain-adapter": ["./adapters/plain/cli.ts"],
+      "@starches/cli/*": ["./packages/cli/src/*"],
       "@starches/contracts": ["./packages/contracts/src/index.ts"],
       "@starches/contracts/*": ["./packages/contracts/src/*"],
       "@starches/core": ["./packages/core/src/index.ts"],

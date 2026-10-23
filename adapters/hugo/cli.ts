@@ -1,0 +1,88 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { brand } from '@starches/contracts';
+import type { Adapter } from '@starches/cli/adapter.js';
+import { accessibilityStatement } from '@starches/cli/accessibility-statement.js';
+import { writeIfMissing, type WriteResult } from '@starches/cli/init.js';
+
+export const HUGO_CONFIGS = ['hugo.toml', 'hugo.yaml', 'hugo.json', 'config.toml', 'config.yaml', 'config.json'];
+const MOUNTED_FOLDERS = ['layouts', 'static', 'assets', 'i18n', 'data'];
+// Folders the Hugo adapter holds: where they sit inside the package, and where they mount.
+const ADAPTER_FOLDERS = ['layouts', 'i18n', 'static/css', 'static/js'];
+
+/** The Hugo mounts that take the packages from node_modules, as an alternative to the Hugo module. */
+// Must match the package mounts in the root hugo.toml (035): bundles import these by scope name.
+const BROWSER_PACKAGES = ['contracts', 'core', 'map', 'ros-madair'];
+
+export function mountsSnippet(): string {
+  const mount = (source: string, target: string) => [`    - source: ${source}`, `      target: ${target}`];
+  return [
+    'build:',
+    '  noJSConfigInAssets: true',
+    'module:',
+    '  mounts:',
+    ...MOUNTED_FOLDERS.flatMap((folder) => mount(folder, folder)),
+    ...MOUNTED_FOLDERS.filter((folder) => !ADAPTER_FOLDERS.includes(folder)).flatMap((folder) => mount(`node_modules/${brand.slug}/${folder}`, folder)),
+    ...ADAPTER_FOLDERS.flatMap((folder) => mount(`node_modules/${brand.slug}/adapters/hugo/${folder}`, folder)),
+    ...BROWSER_PACKAGES.flatMap((name) => mount(`node_modules/${brand.slug}/packages/${name}/src`, `assets/${brand.npmScope}/${name}`)),
+    ...mount('node_modules/alizarin/dist/alizarin_bg.wasm', 'static/wasm/alizarin_bg.wasm'),
+    ...mount(brand.projectFolder, `assets/${brand.projectFolder}`),
+  ].join('\n');
+}
+
+const BASEOF = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ .Title }}</title>
+{{ partial "${brand.slug}/head.html" . }}
+</head>
+<body>
+{{ block "main" . }}{{ end }}
+</body>
+</html>
+`;
+
+const HOME = `{{ define "main" }}
+{{ partial "${brand.slug}/map.html" . }}
+{{ end }}
+`;
+
+const HOME_CONTENT = `---
+title: Search
+includeSearch: true
+center: "[0,20]"
+zoom: 2
+---
+`;
+
+const ASSET_CONTENT = `---
+title: Asset
+type: _default
+layout: asset
+---
+`;
+
+/** Writes the layouts and content pages a `hugo new site` lacks, where there is a Hugo config; says so if there is none. */
+function scaffoldHugo(siteDir: string, result: WriteResult): void {
+  if (!HUGO_CONFIGS.some((name) => existsSync(join(siteDir, name)))) {
+    console.log('No Hugo config found, so no layouts or content were written; run `hugo new site` first.');
+    return;
+  }
+  writeIfMissing(result, join(siteDir, 'layouts', '_default', 'baseof.html'), BASEOF);
+  writeIfMissing(result, join(siteDir, 'layouts', '_default', 'home.html'), HOME);
+  writeIfMissing(result, join(siteDir, 'content', '_index.md'), HOME_CONTENT);
+  writeIfMissing(result, join(siteDir, 'content', 'asset.md'), ASSET_CONTENT);
+  writeIfMissing(result, join(siteDir, 'content', 'accessibility.md'), accessibilityStatement());
+}
+
+/** Hugo sites are bundled by `js.Build` in the partials, so there is no `bundle` step. */
+export const hugoAdapter: Adapter = {
+  name: 'hugo',
+  init(siteDir, result) {
+    scaffoldHugo(siteDir, result);
+    result.notes.push(
+      `\nTo use the packages from node_modules instead of the Hugo module, add to your Hugo config:\n\n${mountsSnippet()}`,
+    );
+  },
+};

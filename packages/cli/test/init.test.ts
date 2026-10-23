@@ -5,7 +5,9 @@ import { dirname, join } from 'node:path';
 import { brand } from '@starches/contracts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { STATEMENT_HEADINGS } from '../src/accessibility-statement.js';
-import { init, mountsSnippet } from '../src/init.js';
+import { pickAdapter } from '../src/adapter.js';
+import { init } from '../src/init.js';
+import { mountsSnippet } from '@starches/hugo-adapter';
 import { spawnSync } from 'node:child_process';
 
 const STUB = `import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -49,10 +51,28 @@ const root = (site: string) => join(site, brand.projectFolder);
 
 const hugoFiles = ['layouts/_default/baseof.html', 'layouts/_default/home.html', 'content/_index.md', 'content/asset.md', 'content/accessibility.md'];
 
+describe('pickAdapter', () => {
+  it('follows the flag over the site config', () => {
+    const site = fixtureSite();
+    writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
+    expect(pickAdapter(site).name).toBe('hugo');
+    expect(pickAdapter(site, 'plain').name).toBe('plain');
+    init(site, pickAdapter(site, 'plain'));
+    expect(existsSync(join(site, 'content/_index.md'))).toBe(false);
+  });
+
+  it('forces hugo on a site without a Hugo config, and rejects unknown names', () => {
+    const site = fixtureSite();
+    expect(pickAdapter(site).name).toBe('plain');
+    expect(pickAdapter(site, 'hugo').name).toBe('hugo');
+    expect(() => pickAdapter(site, 'astro')).toThrow('Unknown adapter: astro (expected hugo or plain)');
+  });
+});
+
 describe('init', () => {
   it('creates the project folder from the fixture graphs', () => {
     const site = fixtureSite();
-    const { created } = init(site);
+    const { created } = init(site, pickAdapter(site));
     for (const file of ['pages/place.md', 'pages/person.md', 'search/place.yaml', 'search/person.yaml', 'components/README.md']) {
       expect(existsSync(join(root(site), file)), file).toBe(true);
     }
@@ -65,7 +85,7 @@ describe('init', () => {
   it('writes the Hugo layouts and content when there is a hugo.toml', () => {
     const site = fixtureSite();
     writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
-    const { created } = init(site);
+    const { created } = init(site, pickAdapter(site));
     expect(created).toHaveLength(12);
     expect(readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8')).toContain(`partial "${brand.slug}/head.html"`);
     expect(readFileSync(join(site, 'layouts/_default/home.html'), 'utf8')).toContain(`partial "${brand.slug}/map.html"`);
@@ -77,7 +97,7 @@ describe('init', () => {
   it('writes a draft accessibility statement with every required section, and never overwrites it', () => {
     const site = fixtureSite();
     writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
-    init(site);
+    init(site, pickAdapter(site));
     const file = join(site, 'content/accessibility.md');
     const text = readFileSync(file, 'utf8');
     expect(text).toMatch(/^---\ntitle: Accessibility statement\ndraft: true\n---\n/);
@@ -88,7 +108,7 @@ describe('init', () => {
     expect(text).toContain('NOT YET ASSESSED');
     expect(text).toContain(`built with ${brand.name}`);
     writeFileSync(file, 'edited\n');
-    const { kept } = init(site);
+    const { kept } = init(site, pickAdapter(site));
     expect(readFileSync(file, 'utf8')).toBe('edited\n');
     expect(kept).toContain(file);
   });
@@ -97,7 +117,7 @@ describe('init', () => {
   it.skipIf(!hasHugo)('hugo does not publish the statement while it is a draft', () => {
     const site = fixtureSite();
     writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
-    init(site);
+    init(site, pickAdapter(site));
     // The written layouts need the theme's partials; keep only the statement and give it a plain layout.
     for (const file of hugoFiles.filter((name) => name !== 'content/accessibility.md')) rmSync(join(site, file));
     writeFileSync(join(site, 'layouts/_default/single.html'), '{{ .Title }}');
@@ -113,7 +133,7 @@ describe('init', () => {
 
   it('skips the Hugo files without a Hugo config', () => {
     const site = fixtureSite();
-    init(site);
+    init(site, pickAdapter(site));
     for (const file of hugoFiles) expect(existsSync(join(site, file)), file).toBe(false);
   });
 
@@ -122,7 +142,7 @@ describe('init', () => {
     writeFileSync(join(site, 'hugo.yaml'), 'title: x\n');
     mkdirSync(join(site, 'content'));
     writeFileSync(join(site, 'content/_index.md'), 'mine\n');
-    const { kept } = init(site);
+    const { kept } = init(site, pickAdapter(site));
     expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toBe('mine\n');
     expect(kept).toContain(join(site, 'content/_index.md'));
   });
@@ -148,9 +168,9 @@ describe('init', () => {
 
   it('running init twice changes nothing', () => {
     const site = fixtureSite();
-    const first = init(site);
+    const first = init(site, pickAdapter(site));
     const before = first.created.map((file) => [file, readFileSync(file, 'utf8'), statSync(file).mtimeMs]);
-    const second = init(site);
+    const second = init(site, pickAdapter(site));
     expect(second.created).toEqual([]);
     expect(second.kept.sort()).toEqual([...first.created].sort());
     for (const [file, bytes, mtime] of before) {
@@ -164,7 +184,7 @@ describe('init', () => {
     mkdirSync(join(root(site), 'pages'), { recursive: true });
     const page = join(root(site), 'pages/place.md');
     writeFileSync(page, 'my edits\n');
-    const { kept } = init(site);
+    const { kept } = init(site, pickAdapter(site));
     expect(readFileSync(page, 'utf8')).toBe('my edits\n');
     expect(kept).toContain(page);
   });
@@ -173,7 +193,7 @@ describe('init', () => {
     const site = tempDir();
     mkdirSync(join(site, 'prebuild'));
     writeFileSync(join(site, 'prebuild/graphs.json'), 'mine');
-    init(site);
+    init(site, pickAdapter(site));
     expect(readFileSync(join(site, 'prebuild/graphs.json'), 'utf8')).toBe('mine');
     expect(JSON.parse(readFileSync(join(site, 'prebuild/prebuild.json'), 'utf8'))).toEqual({ sources: [], components: [] });
     expect(existsSync(join(site, 'static/templates'))).toBe(false);

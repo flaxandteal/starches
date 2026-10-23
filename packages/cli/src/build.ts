@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { brand } from '@starches/contracts';
-import { buildUi } from '@starches/ui-build';
+import type { Adapter } from './adapter.js';
 import { runBuilder } from './init.js';
 
 const TEMPLATES = ['result-card-template.html', 'filter-list-template.html', 'asset-nodegroup-template.html', 'map-dialog-template.html'];
@@ -43,10 +43,11 @@ export interface BuildOptions {
   siteDir: string;
   out: string;
   includePrivate?: boolean;
+  adapter: Adapter;
 }
 
 /** Runs etl for each source, then index, then the templates, then the UI bundle; a failure stops the build and names the step. */
-export async function build({ siteDir, out, includePrivate = false }: BuildOptions): Promise<void> {
+export async function build({ siteDir, out, includePrivate = false, adapter }: BuildOptions): Promise<void> {
   const prebuild = join(siteDir, 'prebuild');
   const config = join(prebuild, 'prebuild.json');
   if (!existsSync(config)) throw new Error(`${config} not found; run "${brand.cliName} init" first`);
@@ -72,8 +73,5 @@ export async function build({ siteDir, out, includePrivate = false }: BuildOptio
   await step('templates', () =>
     runBuilder(['precompileTemplates', '--config', templatesConfig(siteDir), '--out-file', join(out, 'js', 'precompiled-templates.js')]),
   );
-  await step('ui bundle', async () => {
-    const { templates } = await buildUi({ siteDir, outDir: out, manifest: join(out, brand.manifestFile), components: prebuildConfig.components });
-    console.log(`component templates: ${templates}`);
-  });
+  await step('ui bundle', () => adapter.bundle?.({ siteDir, out, components: prebuildConfig.components }));
 }

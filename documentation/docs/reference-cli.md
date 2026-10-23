@@ -2,6 +2,13 @@
 
 The `{{ cli }}` command is installed by the CLI package. Every command takes `--dir <dir>` (the site directory, default `.`) and `-h`/`--help`.
 
+## Adapters
+
+The CLI does the data side of `init` and `build`; an adapter adds what a site generator needs. `--adapter hugo|plain` picks one. Without the flag it is `hugo` when the site has a Hugo config, otherwise `plain`.
+
+- `hugo`: `init` writes the layouts and content pages and prints the Hugo config snippet. `build` has no bundling step, because `js.Build` in the partials bundles the components.
+- `plain`: `build` bundles the components with your overrides.
+
 ## `{{ cli }} init`
 
 Creates `<projectFolder>/` in the site, and never overwrites a file. Each file is reported as `created` or `kept`, so running it twice changes nothing.
@@ -41,7 +48,7 @@ module:
 
 ## `{{ cli }} build`
 
-Runs the builder's `etl` for each source in `prebuild/prebuild.json`, then `index`, then precompiles the Handlebars templates to `<out>/js/precompiled-templates.js`, then bundles the components with your overrides.
+Runs the builder's `etl` for each source in `prebuild/prebuild.json`, then `index`, then precompiles the Handlebars templates to `<out>/js/precompiled-templates.js`, then, with the `plain` adapter, bundles the components with your overrides.
 
 | Option | Default | Meaning |
 |---|---|---|

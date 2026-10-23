@@ -1,9 +1,12 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 import path from 'path';
+import { readBrand } from './scripts/name-patterns.mjs';
 import { workspaceAliases } from './scripts/verify.mjs';
 
 const alias = {
   ...workspaceAliases(),
+  [`${readBrand('.').npmScope}/hugo-adapter`]: path.resolve(__dirname, './adapters/hugo/cli.ts'),
+  [`${readBrand('.').npmScope}/plain-adapter`]: path.resolve(__dirname, './adapters/plain/cli.ts'),
   '@': path.resolve(__dirname, './assets'),
   '@utils': path.resolve(__dirname, './utils')
 };

@@ -1,0 +1,33 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { HUGO_CONFIGS, hugoAdapter } from '@starches/hugo-adapter';
+import { plainAdapter } from '@starches/plain-adapter';
+import type { WriteResult } from './init.js';
+
+export type Command = (args: string[], siteDir: string) => void | Promise<void>;
+
+export interface BundleOptions {
+  siteDir: string;
+  out: string;
+  components?: string[];
+}
+
+/** What a site generator adds to the CLI: its own commands, its `init` scaffolding and its `build` bundling. */
+export interface Adapter {
+  name: string;
+  commands?: Record<string, Command>;
+  init?(siteDir: string, result: WriteResult): void;
+  bundle?(site: BundleOptions): Promise<void>;
+}
+
+const ADAPTERS = [hugoAdapter, plainAdapter];
+
+/** The adapter named by `flag`, else Hugo if the site has a Hugo config, else plain. */
+export function pickAdapter(siteDir: string, flag?: string): Adapter {
+  if (flag) {
+    const named = ADAPTERS.find((adapter) => adapter.name === flag);
+    if (!named) throw new Error(`Unknown adapter: ${flag} (expected ${ADAPTERS.map((adapter) => adapter.name).join(' or ')})`);
+    return named;
+  }
+  return HUGO_CONFIGS.some((name) => existsSync(join(siteDir, name))) ? hugoAdapter : plainAdapter;
+}
