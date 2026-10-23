@@ -75,7 +75,7 @@ The map values, each the fallback the map uses when the variable is not set:
 | `map.draw.vertex-radius` | `3` | `assets/map.ts:664` |
 | `map.draw.vertex-stroke-radius` | `5` | `assets/map.ts:665` |
 | `map.draw.vertex-stroke-color` | `#fff` | `assets/map.ts:666` |
-| `map.marker.color` | `#09549f` | `assets/map-icons.ts:21` |
-| `map.marker.icon-color` | `#ffffff` | `assets/map-icons.ts:22` |
-| `map.marker.selected-color` | `#ffffff` | `assets/map-icons.ts:23` |
+| `map.marker.color` | `#09549f` | `packages/map/src/icons.ts:21` |
+| `map.marker.icon-color` | `#ffffff` | `packages/map/src/icons.ts:22` |
+| `map.marker.selected-color` | `#ffffff` | `packages/map/src/icons.ts:23` |
 | `map.marker.selected-icon-color` | `#09549f` | `assets/map-icons.ts:24` |

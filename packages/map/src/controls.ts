@@ -1,5 +1,5 @@
 import { Map as MLMap, IControl } from 'maplibre-gl';
-import type { BasemapDefinition, OverlayDefinition, BasemapLoadResult } from '@starches/map';
+import type { BasemapDefinition, OverlayDefinition, BasemapLoadResult } from './config.js';
 
 export interface BasemapControlOption {
   id: string;
@@ -75,14 +75,6 @@ export class BasemapSwitchControl implements IControl {
           map.setLayoutProperty(layerId, 'visibility', visibility);
         }
       }
-    }
-
-    // Also handle the background layer if it exists
-    if (map.getLayer('background')) {
-      // Show background for vector-type basemaps, hide for raster
-      const selectedBasemap = this._basemaps.find(b => b.id === basemapId);
-      // For now, assume non-raster basemaps want the background visible
-      // This could be made configurable per basemap if needed
     }
   }
 

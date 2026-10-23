@@ -1,15 +1,15 @@
 import { bench, vi } from "vitest";
 import Flatbush from "flatbush";
-import { createSpatial, filterByPolygon } from "@starches/map";
-import { FlatbushManager } from "../assets/fbwrapper";
-import { buildMarkers } from "../assets/markers";
+import { buildMarkers } from "@starches/map/markers.js";
+import { FlatbushManager, createSpatial, filterByPolygon } from "@starches/map";
 import { createSearch } from "@starches/pagefind";
 import { gzipSync } from "node:zlib";
 import { serialize, deserialize } from "flatgeobuf/lib/mjs/geojson.js";
 import { decodeFragment } from "../assets/pagefind-fragment";
 import { BBOX, fatFeatures, fragmentBytes, slimFeatures, syntheticPoints } from "./synthetic";
 
-vi.mock("../assets/searchContext", () => ({ makeSearchQuery: async (url: string) => url }));
+const makeSearchQuery = async (url: string) => url;
+const host = { searchQuery: makeSearchQuery, loadFragment: async () => ({ url: "", meta: {} }), outputUrl: async (_key: string, fallback: string) => fallback, popupTemplate: Promise.resolve(null), debugWarn: () => {}, debugError: () => {} };
 globalThis.fetch = (() => Promise.reject(new Error("no network in bench"))) as typeof fetch;
 document.body.innerHTML = '<div id="filter-warning"></div>';
 
@@ -18,7 +18,7 @@ const index = new Flatbush(points.length);
 for (const p of points) index.add(p.x, p.y, p.x, p.y);
 index.finish();
 
-const fb = new FlatbushManager();
+const fb = new FlatbushManager({ emit: () => {} } as any, host);
 fb.spatial = createSpatial(index, points.map((p) => [p.hash, p.regcode, "Church"]), "/fgb/global-assets.fgb");
 
 type Bounds = [number, number, number, number];
@@ -109,14 +109,14 @@ const markerResults = (spy: ReturnType<typeof vi.fn>) =>
   inside.slice(0, MAX_MAP_POINTS).map((p) => ({ id: p.hash, data: spy }));
 const oldSpy = vi.fn(async () => ({ url: "/asset/", meta: { location: "[0,0]", slug: "s", title: "t", rawContent: "d" } }));
 const newSpy = vi.fn();
-await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(oldSpy), undefined, MAX_MAP_POINTS);
-await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(newSpy), fb, MAX_MAP_POINTS);
+await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(oldSpy), undefined, MAX_MAP_POINTS, makeSearchQuery, () => {});
+await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(newSpy), fb, MAX_MAP_POINTS, makeSearchQuery, () => {});
 console.table({
   "fragment requests per search (300 results)": { old: oldSpy.mock.calls.length, new: newSpy.mock.calls.length },
 });
 
 bench("markers: 300 results from the index", async () => {
-  await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(newSpy), fb, MAX_MAP_POINTS);
+  await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(newSpy), fb, MAX_MAP_POINTS, makeSearchQuery, () => {});
 });
 
 const polygon = { type: "Polygon", coordinates: [[[region[0], region[1]], [region[2], region[1]], [region[2], region[3]], [region[0], region[3]], [region[0], region[1]]]] };

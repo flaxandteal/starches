@@ -11,11 +11,11 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
-const ICONS_SOURCE = resolve(ROOT, 'assets/map-icons.ts');
-const OUTPUT_FILE = resolve(ROOT, 'assets/map-icons-svg-bundle.ts');
+const ICONS_SOURCE = resolve(ROOT, 'packages/map/src/icons.ts');
+const OUTPUT_FILE = resolve(ROOT, 'packages/map/src/icons-svg-bundle.ts');
 const BASE_URL = 'https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined';
 
-/** Extract unique icon names from the defaultCategoryIcons object in map-icons.ts */
+/** Extract unique icon names from the defaultCategoryIcons object in icons.ts */
 function extractIconNames() {
   const source = readFileSync(ICONS_SOURCE, 'utf-8');
   const matches = source.matchAll(/icon:\s*'([^']+)'/g);

@@ -1,13 +1,9 @@
-import { createSpatial, loadSpatial, createViewport } from '@starches/map';
-import type { Spatial, Viewport } from '@starches/map';
-import { getSiteInstance, resolveFlatbushManagerWith } from './managers';
-import { loadFragment } from './pagefind-fragment';
-import { loadManifest, outputUrl } from './manifest';
-
-export function ensureFlatbushLoaded() {
-    // This is necessary because flatbush lazy-loads and hugo's build does not respect package.json side-effects.
-    console.debug("Ensuring Flatbush");
-}
+import type { CoreApi } from '@starches/contracts/runtime';
+import { createSpatial, loadSpatial } from './spatial.js';
+import type { Spatial } from './spatial.js';
+import { createViewport } from './viewport.js';
+import type { Viewport } from './viewport.js';
+import type { MapHost } from './host.js';
 
 export class FlatbushManager {
     private _spatial: Spatial | null = null;
@@ -15,13 +11,15 @@ export class FlatbushManager {
     private mapped: { source: unknown; records: any[] } | null = null;
     totalFeatures?: number;
 
+    constructor(private instance: CoreApi, private host: MapHost) {}
+
     get spatial(): Spatial | null {
         return this._spatial;
     }
 
     set spatial(spatial: Spatial | null) {
         this._spatial = spatial;
-        this.viewport = spatial && createViewport(spatial, (name, bbox) => getSiteInstance().emit(name, bbox));
+        this.viewport = spatial && createViewport(spatial, (name, bbox) => this.instance.emit(name, bbox));
     }
 
     get bounds(): [number, number, number, number] | null {
@@ -33,11 +31,10 @@ export class FlatbushManager {
     }
 
     async initialize(arrayBufferLocation: string, bounds: null | [number, number, number, number] = null): Promise<boolean> {
-        const manifest = await loadManifest();
-        const featuresUrl = outputUrl(manifest, 'features', '/fgb/global-assets.fgb');
+        const featuresUrl = await this.host.outputUrl('features', '/fgb/global-assets.fgb');
         const loaded = await loadSpatial({
             indexUrl: arrayBufferLocation,
-            rowsUrl: outputUrl(manifest, 'spatial.ids', '/flatbush.json'),
+            rowsUrl: await this.host.outputUrl('spatial.ids', '/flatbush.json'),
             featuresUrl,
             fetch: (...args) => fetch(...args),
         });
@@ -61,7 +58,7 @@ export class FlatbushManager {
         return this.spatial?.pointOf(key);
     }
 
-    handleHeader(headerMeta) {
+    handleHeader(headerMeta: { featuresCount: number }) {
         this.totalFeatures = headerMeta.featuresCount;
     }
 
@@ -84,10 +81,10 @@ export class FlatbushManager {
                     filters: re.properties?.filters,
                     data: async () => {
                         if (slim) {
-                            const fragment = await loadFragment(hash);
+                            const fragment = await this.host.loadFragment(hash);
                             return { ...fragment, excerpt: fragment.content || '' };
                         }
-                        const data = {};
+                        const data: Record<string, any> = {};
                         Object.assign(data, re.properties);
                         data.excerpt = re.properties.content || '';
                         return data;
@@ -104,7 +101,7 @@ export class FlatbushManager {
     }
 
     async nearest(loc: [number, number], regcode: number | undefined) {
-        return this.spatial.nearest(loc, regcode);
+        return this.spatial!.nearest(loc, regcode);
     }
 
     /** Applies a limit: null for none, false for off, a Set for nothing in view (a bbox limit goes through filter). */
@@ -116,19 +113,8 @@ export class FlatbushManager {
     }
 
     private showWarning(visible: boolean) {
-        const filterWarning = document.getElementById("filter-warning");
+        const filterWarning = document.getElementById("filter-warning")!;
         filterWarning.classList.toggle("filter-warning-visible", visible);
         filterWarning.classList.toggle("filter-warning-hidden", !visible);
     }
 };
-
-window.addEventListener('DOMContentLoaded', async (event) => {
-  // TODO: check if there is a realistic race condition
-  const flatbushManager = new FlatbushManager();
-  const spatialUrl = outputUrl(await loadManifest(), 'spatial', '/flatbush.bin');
-  if (await flatbushManager.initialize(spatialUrl)) {
-      resolveFlatbushManagerWith(flatbushManager);
-  } else {
-      resolveFlatbushManagerWith(undefined);
-  }
-});

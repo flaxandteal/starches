@@ -3,12 +3,12 @@ import { createSearch } from '@starches/pagefind';
 import type { Search } from '@starches/pagefind';
 import type { PolygonFilter } from '@starches/contracts/runtime';
 import { getConfig } from './managers';
-import { getFilters, getTerm, updateSearchParams, getSelectionPolygon } from './searchContext';
+import { getFilters, getTerm, makeSearchQuery, updateSearchParams, getSelectionPolygon } from './searchContext';
 import { debug, debugWarn, debugError } from './debug';
 import { buildPagefind } from './pagefind';
 import { loadManifest } from './manifest';
 import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager, getNavigationContext, getSiteInstance } from './managers';
-import { buildMarkers } from './markers';
+import { buildMarkers } from '@starches/map/markers.js';
 
 /** Shows the "search to begin" text while there are no results, and hides it once there are. */
 export function toggleInstructions(hasResults: boolean) {
@@ -52,7 +52,7 @@ async function handleResults(fg: FeatureCollection, results): Promise<FeatureCol
   } else {
       resultCount.innerHTML = "";
   }
-  return buildMarkers(fg, results.results || [], await getFlatbushManager(), config.maxMapPoints);
+  return buildMarkers(fg, results.results || [], await getFlatbushManager(), config.maxMapPoints, makeSearchQuery, debugError);
 }
 
 class SearchManager {

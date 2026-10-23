@@ -1,0 +1,150 @@
+import { Popup } from 'maplibre-gl';
+import type { Map as MLMap, MapMouseEvent } from 'maplibre-gl';
+import type { FeatureCollection } from 'geojson';
+import { marked } from 'marked';
+import type { MapHost } from './host.js';
+import type { TargetingMap } from './reset-control.js';
+import { isTouch } from './touch.js';
+
+declare global {
+  interface Window {
+    map: TargetingMap;
+  }
+  const bootstrap: {
+    Offcanvas: {
+      getOrCreateInstance: (el: HTMLElement) => { show: () => void; hide: () => void };
+    };
+  };
+}
+
+export const SELECTED_SOURCE = 'assets-selected';
+export const SELECTED_LAYER = 'assets-selected';
+
+/** Update the selected-feature layer with a single feature (or clear it) */
+export function selectFeature(map: MLMap, feature?: GeoJSON.Feature | null) {
+  const source = map.getSource(SELECTED_SOURCE);
+  if (!source || !('setData' in source)) return;
+  (source as any).setData({
+    type: 'FeatureCollection',
+    features: feature ? [feature] : []
+  });
+}
+
+/** Select the nearest asset feature at the given coordinates and return it. */
+export function selectFeatureAtCoordinates(map: MLMap, lng: number, lat: number): GeoJSON.Feature | null {
+  const source = map.getSource('assets');
+  if (!source || !('_data' in source)) return null;
+  const data = (source as any)._data as FeatureCollection;
+  if (!data?.features) return null;
+
+  let best: GeoJSON.Feature | null = null;
+  let bestDist = Infinity;
+  for (const f of data.features) {
+    if (f.geometry.type !== 'Point') continue;
+    const [fLng, fLat] = (f.geometry as GeoJSON.Point).coordinates;
+    const d = (fLng - lng) ** 2 + (fLat - lat) ** 2;
+    if (d < bestDist) { bestDist = d; best = f; }
+  }
+  if (best && bestDist < 0.0001) {
+    selectFeature(map, best);
+    return best;
+  }
+  return null;
+}
+
+/** Popup text for a marker; markers drawn from the index carry no title, so it loads from the fragment on open. */
+async function popupFields(host: MapHost, props: Record<string, any>): Promise<{ title: string; description: string; url: string }> {
+  if (props.title || !props.hash) return { title: props.title, description: props.description || '', url: props.url || '#' };
+  const fragment = await host.loadFragment(props.hash);
+  return {
+    title: fragment.meta.title,
+    description: fragment.meta.rawContent ?? '',
+    url: (await host.searchQuery(fragment.url)) || '#',
+  };
+}
+
+/**
+ * Render the dialog/offcanvas/popup for a feature without any click event context.
+ * Used by resultFunction (click on map) and by the pagefind "view on map" flow,
+ * which fires this after a programmatic flyTo settles.
+ */
+export async function showFeaturePopup(host: MapHost, feature: GeoJSON.Feature | null) {
+  if (!feature || feature.geometry.type !== 'Point') return;
+  const coordinates = (feature.geometry as GeoJSON.Point).coordinates.slice() as [number, number];
+  const props = (feature.properties || {}) as Record<string, unknown>;
+  const { title, description, url } = await popupFields(host, props);
+  const excerpt = await marked.parse(description.trim());
+
+  const mapDialogTemplate = await host.popupTemplate;
+  if (typeof mapDialogTemplate !== 'function') {
+    console.error('Map dialog template failed to load');
+    return;
+  }
+  const renderedHtml = mapDialogTemplate({ title, excerpt, location: coordinates, url });
+
+  if (isTouch()) {
+    const offcanvasContent = document.getElementById("map-offcanvas__content");
+    if (offcanvasContent) offcanvasContent.innerHTML = renderedHtml;
+    const offcanvasEl = document.getElementById("map-offcanvas");
+    if (offcanvasEl) {
+      const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
+      offcanvas.show();
+    }
+  } else {
+    new Popup({ maxWidth: '320px' })
+      .setLngLat(coordinates)
+      .setHTML(renderedHtml)
+      .addTo(window.map);
+  }
+}
+
+export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMouseEvent & { features?: any[] }) {
+  if (!e.features || e.features.length === 0) {
+    console.warn('No features found at click location');
+    return;
+  }
+
+  const feature = e.features[0];
+  selectFeature(map, feature);
+  const { title, description, url } = await popupFields(host, feature.properties);
+  const excerpt = await marked.parse(description.trim());
+  const coordinates: number[] = feature.geometry.coordinates.slice();
+  const lngLat = e.lngLat;
+
+  map.stop();
+  map.targeting = coordinates;
+  const touch = isTouch();
+
+  const mapDialogTemplate = await host.popupTemplate;
+  if (typeof mapDialogTemplate !== 'function') {
+    console.error('Map dialog template failed to load');
+    return;
+  }
+  const renderedHtml = mapDialogTemplate({ title, excerpt, location: coordinates, url });
+
+  if (touch) {
+    const offcanvasContent = document.getElementById("map-offcanvas__content");
+    if (offcanvasContent) {
+      offcanvasContent.innerHTML = renderedHtml;
+    }
+
+    const offcanvasEl = document.getElementById("map-offcanvas");
+    if (offcanvasEl) {
+      const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
+      offcanvas.show();
+    }
+  } else {
+    // (maplibre)
+    // Ensure that if the map is zoomed out such that multiple
+    // copies of the feature are visible, the popup appears
+    // over the copy being pointed to.
+    while (Math.abs(lngLat.lng - coordinates[0]) > 180) {
+      coordinates[0] += lngLat.lng > coordinates[0] ? 360 : -360;
+    }
+
+    new Popup({ maxWidth: '320px' })
+      .setLngLat(coordinates as [number, number])
+      .setHTML(renderedHtml)
+      .addTo(window.map);
+  }
+}

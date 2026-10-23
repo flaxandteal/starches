@@ -94,7 +94,6 @@
     "vitest": "^3.2.3"
   },
   "sideEffects": [
-    "./assets/fbwrapper.ts",
     "./assets/searchContext.ts",
     "./assets/search.ts",
     "./assets/pagefind.ts",

@@ -27,3 +27,5 @@ export type {
 export { getBasemapLoader, registerBasemapLoader, registerBuiltInBasemaps } from './basemaps/index.js';
 export { arcgisTransformRequest } from './basemaps/arcgis-request.js';
 export { loadOverlay, registerBuiltInOverlays } from './overlays.js';
+export { FlatbushManager } from './flatbush-manager.js';
+export type { MapHost, Fragment } from './host.js';

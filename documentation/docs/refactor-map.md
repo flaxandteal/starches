@@ -17,7 +17,7 @@ Task numbers (`030`, `119`, ...) refer to `.claude/tasks/<id>-*.md`. Each has th
 | Search URL params, prev/next, search context | `assets/searchContext.ts` | `packages/pagefind/src/url-params.ts` and `navigation-source.ts`, `packages/core/src/navigation.ts`; shim left in `assets/searchContext.ts` | moved + fixed | 030, 032, 037, 038, 089, 090, 143 |
 | Search decision (gates, cache, viewport join, polygon, cap) | `assets/search.ts` | `packages/pagefind/src/search.ts`; shim in `assets/search.ts`. The polygon filter moved to `packages/map/src/polygon-filter.ts` | moved + fixed | 036, 043, 088, 133 |
 | Site-wide promises ("managers") | `assets/managers.ts` | `packages/core/src/create-instance.ts`; shim in `assets/managers.ts` | moved + new | 040, 050 |
-| Spatial index and map viewport | `assets/fbwrapper.ts`, `assets/map.ts` | `packages/map/src/spatial.ts`, `viewport.ts`; facade in `assets/fbwrapper.ts` | moved + fixed | 041, 042, 133 |
+| Spatial index and map viewport | `assets/fbwrapper.ts`, `assets/map.ts` | `packages/map/src/spatial.ts`, `viewport.ts`, `flatbush-manager.ts` (was `assets/fbwrapper.ts`); markers, icons, controls, popup, reset control and layer manager in `packages/map/src/` | moved + fixed | 041, 042, 133, 153 |
 | Pagefind access | `assets/pagefind.ts`, `assets/search.ts` | `packages/pagefind/src/pagefind.ts`; `assets/pagefind-fragment.ts` | moved + fixed | 016, 044 |
 | Loading a record through Alizarin | `assets/asset.ts` | `packages/core/src/alizarin.ts` | moved | 045, 046, 085 |
 | `slugify` | Alizarin, via `assets/alizarin-loader.ts` | `packages/core/src/slugify.ts` | moved | 035, 036 |

@@ -45,7 +45,6 @@ describe("root package imports", () => {
   it("finds the runtime imports of assets/", () => {
     expect(imports.has("maplibre-gl")).toBe(true);
     expect(imports.has("marked")).toBe(true);
-    expect(imports.has("map-tools")).toBe(false);
   });
 
   it("declares every package assets/ imports at runtime", () => {

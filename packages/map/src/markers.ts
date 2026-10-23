@@ -1,10 +1,8 @@
 import type { FeatureCollection } from 'geojson';
-import { makeSearchQuery } from './searchContext';
-import { debugError } from './debug';
-import type { FlatbushManager } from './fbwrapper';
+import type { FlatbushManager } from './flatbush-manager.js';
 
 /** Fills fg with a marker per located result; only results the index cannot place call data(). */
-export async function buildMarkers(fg: FeatureCollection, results: any[], fb: FlatbushManager | undefined, maxMapPoints: number): Promise<FeatureCollection> {
+export async function buildMarkers(fg: FeatureCollection, results: any[], fb: FlatbushManager | undefined, maxMapPoints: number, makeSearchQuery: (path: string) => Promise<string>, debugError: (...args: unknown[]) => void): Promise<FeatureCollection> {
   const keyOf = (marker: { properties: any }) => marker.properties.hash ?? marker.properties.slug;
   const visibleIds = new Set(fg.features.map(keyOf).filter(key => key));
   const promises = await Promise.all(results.slice(0, maxMapPoints).map(async r => {

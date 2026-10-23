@@ -1,5 +1,5 @@
 import { Map as MLMap, Marker } from 'maplibre-gl';
-import { iconSvgBundle } from './map-icons-svg-bundle';
+import { iconSvgBundle } from './icons-svg-bundle.js';
 
 /**
  * Heritage category to Material Icon mapping
@@ -165,16 +165,6 @@ async function fetchMaterialIconSvg(iconName: string): Promise<string> {
     // Return a simple circle as ultimate fallback
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>';
   }
-}
-
-/**
- * Apply color to an SVG string
- * Material Icons use 'fill' for the icon color
- */
-function colorSvg(svg: string, color: string): string {
-  // Add fill color to the SVG
-  // Material Symbols SVGs typically have a path or paths we need to color
-  return svg.replace(/<svg([^>]*)>/, `<svg$1 fill="${color}">`);
 }
 
 // Marker dimensions (MapLibre default marker)

@@ -55,6 +55,9 @@ The map page's configuration code lives here too:
 - `config.ts` has the config types, preset expansion and API-key substitution (`resolveMapConfig(raw, warn)`).
 - `overlays.ts` has `loadOverlay` and the built-in overlay types.
 - `feature.ts` has the `MapFeature` interface. `features.ts` has `runFeatures`, which sets up each feature named in `map.features` that is registered on the `map-feature` point and returns one teardown. `draw.ts` (not in the barrel, as it imports the site-provided library) is the polygon selection feature (`drawFeature`); it provides `mapDraw` on the site instance and reads the page's polygon through `selectionPolygon`, which `assets/map.ts` provides.
+- `host.ts` has `MapHost`, the one object `assets/map.ts` builds from the page's search links, fragment loader, manifest URLs, popup template and logging. The moved page modules take it (or the site instance) instead of importing from `assets/`.
+- The page's helper modules are imported by path, not from the barrel, apart from `FlatbushManager`: `controls.ts` (basemap switcher, overlay toggles), `icons.ts` and `icons-svg-bundle.ts` (category icons; `npm run generate-icon-bundle` rewrites the bundle), `marker-image.ts`, `touch.ts`, `css-vars.ts`, `popup.ts` (feature selection and popups), `reset-control.ts` (navigation control and `addButton`) and `layer-manager.ts` (register layers).
+- `flatbush-manager.ts` has `FlatbushManager`, built with the site instance and the host; `assets/map.ts` creates and provides it as `flatbushManager`. `markers.ts` has `buildMarkers`, which takes the search-link function and the error logger as arguments.
 
 The spatial indexer (Node only) is in `src/indexer/`: `locations.ts`, `flatbush.ts` and `spatial.ts` (the `Indexer`, which requires `pagefind`). `flatbush.ts` writes FlatGeobuf through the builder's `native-reindex`.
 

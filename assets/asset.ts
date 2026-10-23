@@ -3,7 +3,7 @@ import * as Handlebars from 'handlebars';
 import { Map as MLMap } from 'maplibre-gl';
 import { AlizarinModel, client, RDM, graphManager, staticStore, staticTypes, viewModels, renderers, wasmReady, slugify } from './alizarin-loader';
 import { createRecords } from '@starches/core/alizarin';
-import { addMarkerImage } from 'map-tools';
+import { addMarkerImage } from '@starches/map/marker-image.js';
 import {
   getAssetUrlWithContext,
   writeLastViewed,

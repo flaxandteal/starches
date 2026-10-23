@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const features: any[] = [];
@@ -6,18 +7,25 @@ const loadFragment = vi.fn();
 vi.mock('flatgeobuf/lib/mjs/geojson.js', () => ({
   deserialize: async function* () { yield* features; },
 }));
-vi.mock('../pagefind-fragment', () => ({ loadFragment }));
-vi.mock('../manifest', () => ({ loadManifest: async () => null, outputUrl: (_m: unknown, _k: string, fallback: string) => fallback }));
-vi.mock('../managers', () => ({ resolveFlatbushManagerWith: () => {}, getSiteInstance: () => ({ emit: () => {} }) }));
 
-const { FlatbushManager } = await import('../fbwrapper');
+const { FlatbushManager } = await import('../src/flatbush-manager.js');
 const { default: Flatbush } = await import('flatbush');
-const { createSpatial } = await import('@starches/map');
+const { createSpatial } = await import('../src/spatial.js');
+
+const host = {
+  searchQuery: async (path: string | null) => path ?? '',
+  loadFragment,
+  outputUrl: async (_key: string, fallback: string) => fallback,
+  popupTemplate: Promise.resolve(null),
+  debugWarn: () => {},
+  debugError: () => {},
+};
+const newManager = () => new FlatbushManager({ emit: () => {} } as any, host);
 
 const geometry = { type: 'Point', coordinates: [0, 0] };
 
 async function filtered() {
-  const fb = new FlatbushManager();
+  const fb = newManager();
   const index = new Flatbush(1);
   index.add(0, 0, 0, 0);
   index.finish();
@@ -72,7 +80,7 @@ function withIndex(locs: any[]) {
   index.add(3, 4, 3, 4);
   index.add(5, 6, 5, 6);
   index.finish();
-  const fb = new FlatbushManager();
+  const fb = newManager();
   fb.spatial = createSpatial(index, locs, '/fgb/global-assets.fgb');
   return fb;
 }
@@ -97,7 +105,7 @@ describe('initialize with a failed index load', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 404 })));
     features.push({ geometry, properties: { regcode: 3 }, type: 'Feature' });
     document.body.innerHTML = '<div id="filter-warning"></div>';
-    const fb = new FlatbushManager();
+    const fb = newManager();
     expect(await fb.initialize('/flatbush.bin')).toBe(false);
     expect(await fb.nearest([0, 0], 3)).toBeDefined();
   });

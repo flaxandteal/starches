@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../searchContext', () => ({ makeSearchQuery: async (url: string) => `/q${url}` }));
+import { buildMarkers as build } from '../src/markers.js';
 
-const { buildMarkers } = await import('../markers');
+const buildMarkers = (fg: any, results: any[], fb: any, max: number) => build(fg, results, fb, max, async (url) => `/q${url}`, () => {});
 
 const emptyFg = () => ({ type: 'FeatureCollection' as const, features: [] as any[] });
 const located = (n: number) => ({
