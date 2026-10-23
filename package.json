@@ -54,7 +54,7 @@
     "reindex": "dotenv -- bash -c 'rm -f prebuild/preindex/* docs/definitions/business_data/* && for data in prebuild/business_data/*; do echo DATA $data; dotenv -- node --loader ts-node/esm/transpile-only utils/preindex.ts $data; done && dotenv -- node --loader ts-node/esm/transpile-only utils/reindex.ts'",
     "generate-icon-bundle": "node scripts/generate-icon-bundle.mjs",
     "generate-wasm-fallback": "node scripts/generate-wasm-fallback.mjs",
-    "gen:config-runtime": "node packages/contracts/scripts/bundle-config-validator.mjs assets/generated/config-runtime.js",
+    "gen:config-runtime": "node adapters/hugo/config/bundle-config-runtime.mjs assets/generated/config-runtime.js",
     "gen:basemap-presets": "node packages/contracts/scripts/bundle-basemap-presets.mjs assets/generated/basemap-presets.js",
     "gen:types": "node packages/contracts/scripts/gen-types.mjs",
     "build:cli": "npm run gen:types && node scripts/build-cli.mjs",

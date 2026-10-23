@@ -1,4 +1,4 @@
-// Writes src/generated/types.ts, schemas.ts, config-runtime.ts (key shape, defaults, aliases for normaliseConfig) and config-validate.js from schemas/*.json.
+// Writes src/generated/types.ts, schemas.ts, config-runtime.ts (key shape and defaults for normaliseConfig) and config-validate.js from schemas/*.json.
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,7 +35,7 @@ function declaredProperties(node) {
   return Object.assign({}, ...branches.map((branch) => deref(branch).properties));
 }
 
-// The key names the browser needs to restore Hugo's lowercased keys and spot unknown ones: 0 for a leaf or free-form map, [shape] for an array, {name: shape} for a closed object.
+// The key names that spot unknown keys and let the Hugo adapter restore their spelling: 0 for a leaf or free-form map, [shape] for an array, {name: shape} for a closed object.
 function shapeOf(node) {
   const here = deref(node);
   if (here.items) {
@@ -60,13 +60,11 @@ writeFileSync(
   join(root, "src/generated/config-runtime.ts"),
   `export const configShape: any = ${JSON.stringify(shapeOf(configSchema))};
 export const configDefaults: Record<string, any> = ${JSON.stringify(defaultsOf(configSchema))};
-export const legacyAliases: Record<string, string> = ${JSON.stringify(configSchema["x-legacyAliases"])};
 `,
 );
 
 // Precompiled, so the validator needs no runtime compiler (a strict CSP blocks new Function) and no imports.
 const ajv = new Ajv({ allErrors: true, useDefaults: true, allowUnionTypes: true, code: { source: true, esm: true } });
-ajv.addKeyword("x-legacyAliases");
 writeFileSync(join(root, "src/generated/config-validate.js"), standaloneCode(ajv, ajv.compile(configSchema)));
 writeFileSync(
   join(root, "src/generated/config-validate.d.ts"),

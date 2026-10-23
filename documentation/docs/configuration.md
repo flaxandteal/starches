@@ -72,7 +72,7 @@ title: Map
 
 Merge order, lowest to highest: the legacy params keys (`search_config`, `map_config`, `map_api_keys`, `map_icons`, `node_config`, `default_show_full_asset`, `ros_madair`, `carousel`, `is_production`), then the site block, then the page block. Page keys win over site keys, and nested maps merge key by key. A canonical key beats its legacy equivalent.
 
-The legacy params keys, and the `{{ product_slug }}_config` key, still work and are mapped to their canonical names. Pages built before the block existed, which carry config in a `data-config` attribute or a window global, still load but log a deprecation warning in development.
+The legacy params keys, and the `{{ product_slug }}_config` key, still work and are mapped to their canonical names by the Hugo adapter (`adapters/hugo/config`), which also restores the camelCase of keys Hugo lowercases and turns the strings `"true"` and `"false"` into booleans. Pages built before the block existed, which carry config in a `data-config` attribute or a window global, still load but log a deprecation warning in development.
 
 The browser does not check values, only key names. An unknown key is logged as `config: <path>: unknown key` in development and never stops the page. To check values before publishing, run `node scripts/validate-site-config.mjs <file>` on the merged config as JSON (for example from `hugo config --format json`); it prints each problem with its key path and exits 1 on errors.
 

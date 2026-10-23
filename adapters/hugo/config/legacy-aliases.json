@@ -1,0 +1,13 @@
+{
+  "{slug}_config": "",
+  "{slug}.use_card_rendering": "asset.useCardRendering",
+  "{slug}.filter_labels": "search.filterLabels",
+  "map_config": "map",
+  "map_api_keys": "map.apiKeys",
+  "map_icons": "map.icons",
+  "search_config": "search",
+  "node_config": "asset",
+  "default_show_full_asset": "asset.defaultShowFull",
+  "ros_madair": "relations",
+  "is_production": "isProduction"
+}

@@ -101,7 +101,7 @@ describe('generated config runtime', () => {
   it('regenerating the browser normaliser gives no diff', () => {
     const root = resolve(__dirname, '../..');
     const out = join(mkdtempSync(join(tmpdir(), 'config-runtime-')), 'config-runtime.js');
-    execFileSync('node', ['packages/contracts/scripts/bundle-config-validator.mjs', out], { cwd: root });
+    execFileSync('node', ['adapters/hugo/config/bundle-config-runtime.mjs', out], { cwd: root });
     expect(readFileSync(out, 'utf8')).toBe(readFileSync(join(root, 'assets/generated/config-runtime.js'), 'utf8'));
   }, 60000);
 });

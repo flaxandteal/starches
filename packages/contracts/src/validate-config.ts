@@ -56,7 +56,7 @@ function resolveBasemaps(entries: unknown[], errors: string[]): BasemapDefinitio
   return resolved;
 }
 
-/** Turns raw config, as Hugo emits it, into canonical config with defaults applied and basemap presets resolved. */
+/** Turns canonical config with defaults applied and basemap presets resolved. */
 export function validateConfig(raw: unknown): ConfigResult {
   const errors: string[] = [];
   const warnings: string[] = [];

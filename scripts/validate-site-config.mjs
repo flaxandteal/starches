@@ -8,14 +8,19 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 export async function validateSiteConfig(raw) {
   const result = await build({
-    entryPoints: [join(root, "packages/contracts/src/validate-config.ts")],
+    stdin: {
+      contents: `export { validateConfig } from "./packages/contracts/src/validate-config.ts";
+export { normaliseHugoConfig } from "./adapters/hugo/config/normalise-config.ts";`,
+      resolveDir: root,
+      loader: "ts",
+    },
     bundle: true,
     format: "esm",
     platform: "node",
     write: false,
   });
-  const { validateConfig } = await import(`data:text/javascript,${encodeURIComponent(result.outputFiles[0].text)}`);
-  return validateConfig(raw);
+  const { validateConfig, normaliseHugoConfig } = await import(`data:text/javascript,${encodeURIComponent(result.outputFiles[0].text)}`);
+  return validateConfig(normaliseHugoConfig(raw).config);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

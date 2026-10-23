@@ -1,0 +1,241 @@
+{
+  "empty": {},
+  "lowercased": {
+    "minsearchzoom": 7,
+    "map": {
+      "defaultbasemap": "osm",
+      "basemaps": [
+        {
+          "id": "a",
+          "config": {
+            "tilesize": 256
+          }
+        }
+      ]
+    }
+  },
+  "legacy": {
+    "{slug}_config": {
+      "maxmappoints": 99
+    },
+    "map_config": {
+      "pitch": 30
+    },
+    "node_config": {
+      "collapsednodes": [
+        "a-1"
+      ]
+    },
+    "default_show_full_asset": "true",
+    "is_production": false
+  },
+  "siteBlock": {
+    "use_card_rendering": true,
+    "filter_labels": {
+      "Type": "Kind"
+    }
+  },
+  "siteBlockNamed": {
+    "{slug}": {
+      "use_card_rendering": true,
+      "filter_labels": {
+        "Type": "Kind"
+      },
+      "other": 1
+    }
+  },
+  "everyLegacyKey": {
+    "{slug}_config": {
+      "maxmappoints": 99
+    },
+    "{slug}": {
+      "use_card_rendering": true,
+      "filter_labels": {
+        "Type": "Kind"
+      }
+    },
+    "map_config": {
+      "pitch": 30
+    },
+    "map_api_keys": {
+      "key_one": "k"
+    },
+    "map_icons": {
+      "defaultIcon": "place",
+      "defaultColor": "#000"
+    },
+    "search_config": {
+      "usecustominput": true
+    },
+    "node_config": {
+      "collapsednodes": [
+        "a-1"
+      ]
+    },
+    "default_show_full_asset": "true",
+    "ros_madair": {
+      "wasm_module": "m.wasm",
+      "index_base_url": "/i",
+      "rdf_base_uri": "urn:x"
+    },
+    "is_production": false
+  },
+  "showFullFalse": {
+    "default_show_full_asset": "false"
+  },
+  "showFullBoolean": {
+    "default_show_full_asset": true
+  },
+  "canonicalBeatsLegacy": {
+    "map_config": {
+      "pitch": 10
+    },
+    "map": {
+      "pitch": 50
+    },
+    "{slug}_config": {
+      "minSearchZoom": 3
+    },
+    "minSearchZoom": 8
+  },
+  "nulls": {
+    "minSearchZoom": null,
+    "map_config": null,
+    "map": {
+      "pitch": null
+    },
+    "search": null
+  },
+  "unknownKeys": {
+    "nope": 1,
+    "map": {
+      "pitch": 1,
+      "wat": 2
+    }
+  },
+  "freeFormMaps": {
+    "search": {
+      "filterlabels": {
+        "Some_Key": "x"
+      }
+    }
+  },
+  "apiKeys": {
+    "map_api_keys": {
+      "MyKey": "a",
+      "other_key": "b"
+    }
+  },
+  "carousel": {
+    "carousel": {}
+  },
+  "quartzMapConfig": {
+    "map_config": {
+      "defaultbasemap": "vector",
+      "basemaps": [
+        {
+          "id": "vector",
+          "label": "Map",
+          "config": {
+            "type": "arcgis-vector",
+            "url": "https://spatial.information.qld.gov.au/arcgis/rest/services/Hosted/Basemaps_QldBase_Overview/VectorTileServer",
+            "attribution": "© State of Queensland"
+          }
+        },
+        {
+          "id": "aerial",
+          "label": "Aerial",
+          "config": {
+            "type": "raster",
+            "tiles": "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/tile/{z}/{y}/{x}",
+            "attribution": "© State of Queensland"
+          }
+        }
+      ],
+      "overlays": [
+        {
+          "id": "cadastre",
+          "label": "Cadastral Parcels",
+          "visible": false,
+          "config": {
+            "type": "wms-export",
+            "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:4&f=image"
+          }
+        },
+        {
+          "id": "heritage",
+          "label": "Heritage Register",
+          "visible": false,
+          "config": {
+            "type": "wms-export",
+            "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:78&f=image"
+          }
+        },
+        {
+          "id": "lga",
+          "label": "Local Government Areas",
+          "visible": false,
+          "config": {
+            "type": "wms-export",
+            "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:11&f=image"
+          }
+        }
+      ]
+    }
+  },
+  "quartzPageConfig": {
+    "is_production": true,
+    "map_config": {
+      "defaultbasemap": "vector",
+      "basemaps": [
+        {
+          "id": "vector",
+          "label": "Map",
+          "config": {
+            "type": "arcgis-vector",
+            "url": "https://spatial.information.qld.gov.au/arcgis/rest/services/Hosted/Basemaps_QldBase_Overview/VectorTileServer",
+            "attribution": "© State of Queensland"
+          }
+        },
+        {
+          "id": "aerial",
+          "label": "Aerial",
+          "config": {
+            "type": "raster",
+            "tiles": "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/tile/{z}/{y}/{x}",
+            "attribution": "© State of Queensland"
+          }
+        }
+      ],
+      "overlays": [
+        {
+          "id": "cadastre",
+          "label": "Cadastral Parcels",
+          "visible": false,
+          "config": {
+            "type": "wms-export",
+            "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:4&f=image"
+          }
+        },
+        {
+          "id": "heritage",
+          "label": "Heritage Register",
+          "visible": false,
+          "config": {
+            "type": "wms-export",
+            "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:78&f=image"
+          }
+        },
+        {
+          "id": "lga",
+          "label": "Local Government Areas",
+          "visible": false,
+          "config": {
+            "type": "wms-export",
+            "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:11&f=image"
+          }
+        }
+      ]
+    }
+  }
+}

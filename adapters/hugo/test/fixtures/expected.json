@@ -1,0 +1,405 @@
+{
+  "empty": {
+    "config": {
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "lowercased": {
+    "config": {
+      "minSearchZoom": 7,
+      "map": {
+        "defaultBasemap": "osm",
+        "basemaps": [
+          {
+            "id": "a",
+            "config": {
+              "tileSize": 256
+            }
+          }
+        ]
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "legacy": {
+    "config": {
+      "maxMapPoints": 99,
+      "map": {
+        "pitch": 30,
+        "basemaps": [
+          "openfreemap-liberty"
+        ]
+      },
+      "asset": {
+        "collapsedNodes": [
+          "a-1"
+        ],
+        "defaultShowFull": true
+      },
+      "isProduction": false,
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "siteBlock": {
+    "config": {
+      "asset": {
+        "useCardRendering": true
+      },
+      "search": {
+        "filterLabels": {
+          "Type": "Kind"
+        }
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "siteBlockNamed": {
+    "config": {
+      "asset": {
+        "useCardRendering": true
+      },
+      "search": {
+        "filterLabels": {
+          "Type": "Kind"
+        }
+      },
+      "{slug}": {
+        "other": 1
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": [
+      "{slug}"
+    ]
+  },
+  "everyLegacyKey": {
+    "config": {
+      "maxMapPoints": 99,
+      "asset": {
+        "useCardRendering": true,
+        "collapsedNodes": [
+          "a-1"
+        ],
+        "defaultShowFull": true
+      },
+      "search": {
+        "filterLabels": {
+          "Type": "Kind"
+        },
+        "useCustomInput": true
+      },
+      "map": {
+        "pitch": 30,
+        "apiKeys": {
+          "key_one": "k"
+        },
+        "icons": {
+          "defaultIcon": "place",
+          "defaultColor": "#000"
+        },
+        "basemaps": [
+          "openfreemap-liberty"
+        ]
+      },
+      "relations": {
+        "wasmModule": "m.wasm",
+        "indexBaseUrl": "/i",
+        "rdfBaseUri": "urn:x"
+      },
+      "isProduction": false,
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "showFullFalse": {
+    "config": {
+      "asset": {
+        "defaultShowFull": false
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "showFullBoolean": {
+    "config": {
+      "asset": {
+        "defaultShowFull": true
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "canonicalBeatsLegacy": {
+    "config": {
+      "map": {
+        "pitch": 50,
+        "basemaps": [
+          "openfreemap-liberty"
+        ]
+      },
+      "minSearchZoom": 8,
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "nulls": {
+    "config": {
+      "map": {
+        "basemaps": [
+          "openfreemap-liberty"
+        ]
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "unknownKeys": {
+    "config": {
+      "nope": 1,
+      "map": {
+        "pitch": 1,
+        "wat": 2,
+        "basemaps": [
+          "openfreemap-liberty"
+        ]
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": [
+      "nope",
+      "map.wat"
+    ]
+  },
+  "freeFormMaps": {
+    "config": {
+      "search": {
+        "filterLabels": {
+          "Some_Key": "x"
+        }
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "apiKeys": {
+    "config": {
+      "map": {
+        "apiKeys": {
+          "MyKey": "a",
+          "other_key": "b"
+        },
+        "basemaps": [
+          "openfreemap-liberty"
+        ]
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "carousel": {
+    "config": {
+      "carousel": {
+        "path": "img"
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "quartzMapConfig": {
+    "config": {
+      "map": {
+        "defaultBasemap": "vector",
+        "basemaps": [
+          {
+            "id": "vector",
+            "label": "Map",
+            "config": {
+              "type": "arcgis-vector",
+              "url": "https://spatial.information.qld.gov.au/arcgis/rest/services/Hosted/Basemaps_QldBase_Overview/VectorTileServer",
+              "attribution": "© State of Queensland"
+            }
+          },
+          {
+            "id": "aerial",
+            "label": "Aerial",
+            "config": {
+              "type": "raster",
+              "tiles": "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/tile/{z}/{y}/{x}",
+              "attribution": "© State of Queensland"
+            }
+          }
+        ],
+        "overlays": [
+          {
+            "id": "cadastre",
+            "label": "Cadastral Parcels",
+            "visible": false,
+            "config": {
+              "type": "wms-export",
+              "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:4&f=image"
+            }
+          },
+          {
+            "id": "heritage",
+            "label": "Heritage Register",
+            "visible": false,
+            "config": {
+              "type": "wms-export",
+              "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:78&f=image"
+            }
+          },
+          {
+            "id": "lga",
+            "label": "Local Government Areas",
+            "visible": false,
+            "config": {
+              "type": "wms-export",
+              "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:11&f=image"
+            }
+          }
+        ]
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  },
+  "quartzPageConfig": {
+    "config": {
+      "isProduction": true,
+      "map": {
+        "defaultBasemap": "vector",
+        "basemaps": [
+          {
+            "id": "vector",
+            "label": "Map",
+            "config": {
+              "type": "arcgis-vector",
+              "url": "https://spatial.information.qld.gov.au/arcgis/rest/services/Hosted/Basemaps_QldBase_Overview/VectorTileServer",
+              "attribution": "© State of Queensland"
+            }
+          },
+          {
+            "id": "aerial",
+            "label": "Aerial",
+            "config": {
+              "type": "raster",
+              "tiles": "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/tile/{z}/{y}/{x}",
+              "attribution": "© State of Queensland"
+            }
+          }
+        ],
+        "overlays": [
+          {
+            "id": "cadastre",
+            "label": "Cadastral Parcels",
+            "visible": false,
+            "config": {
+              "type": "wms-export",
+              "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:4&f=image"
+            }
+          },
+          {
+            "id": "heritage",
+            "label": "Heritage Register",
+            "visible": false,
+            "config": {
+              "type": "wms-export",
+              "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:78&f=image"
+            }
+          },
+          {
+            "id": "lga",
+            "label": "Local Government Areas",
+            "visible": false,
+            "config": {
+              "type": "wms-export",
+              "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:11&f=image"
+            }
+          }
+        ]
+      },
+      "allowSearchContext": true,
+      "showGeolocateControl": false,
+      "changeMapLayerOnZoom": false,
+      "minSearchZoom": 10,
+      "maxMapPoints": 300,
+      "minSearchLength": 4
+    },
+    "unknownKeys": []
+  }
+}
