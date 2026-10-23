@@ -23,6 +23,7 @@
           "properties": {
             "path": { "type": "string" },
             "ids": { "type": "string" },
+            "key": { "enum": ["record", "pagefind"], "description": "What the rows of the ids file are keyed on: resourceinstanceid, or the Pagefind hash. Absent means pagefind." },
             "type": { "type": "string" },
             "formatVersion": { "type": "integer" }
           }

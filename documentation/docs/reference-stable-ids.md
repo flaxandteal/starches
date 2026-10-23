@@ -21,7 +21,7 @@ Every `index` run writes `ids.json` next to `flatbush.json`. It is minified, and
 
 ## Order
 
-The first entries are the located records, in the item order of `flatbush.bin` and `flatbush.json`: entry `i` is flatbush item `i`. The records with no location follow, sorted by slug. This lets a reader take the flatbush row of a viewport match and find its ID at the same position.
+When the map is joined to Pagefind (`outputs.spatial.key` is `pagefind`), the first entries are the located records, in the item order of `flatbush.bin` and `flatbush.json`: entry `i` is flatbush item `i`. The records with no location follow, sorted by slug. This lets a reader take the flatbush row of a viewport match and find its ID at the same position.
 
 ## Records without an ID
 

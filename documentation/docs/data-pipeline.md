@@ -91,6 +91,14 @@ This clears existing indexes, pre-processes each business data file, then runs t
 | `page-plans` | `page-plans/{graphid}.json`, compiled page templates |
 | `cards` | nothing: each model's card schema goes in the manifest |
 
+The `spatial` emitter keys its rows (and the record's feature in `global-assets.fgb`) on the record's `resourceinstanceid`, so the map works without Pagefind. To join them on Pagefind hashes, so search results and the map match without loading fragments, set this in `prebuild/prebuild.json`:
+
+```json
+"indexes": { "map": { "join": "pagefind" } }
+```
+
+The manifest's `outputs.spatial.key` says which (`record` or `pagefind`). Joined, `pagefind` runs first and `flatbush.json` is keyed on hashes. With record keys the map list resolves each record from its feature, with no fragment, and search results do not match the map's rows: use `join: pagefind` when both are on the page. `slimFgb` applies only when joined.
+
 With `FOR_ARCHES=true` the build is for importing back into Arches: `spatial` and `ids.json` are left out, and `arches-business-data` is added to write the resources in chunks per model.
 
 ## Source Configuration

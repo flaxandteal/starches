@@ -6,7 +6,7 @@
   "$defs": {
     "flatbushIds": {
       "type": "array",
-      "description": "[hash, regcode, category] in flatbush.bin row order. Category is the record's first Category value, or null. A build of this version always writes the third column; two-column files from older builds stay valid. The hash is valid within one build only.",
+      "description": "[key, regcode, category] in flatbush.bin row order. The key is the Pagefind hash when the manifest says key pagefind (or has none), otherwise the resourceinstanceid. Category is the record's first Category value, or null. A build of this version always writes the third column; two-column files from older builds stay valid. A hash is valid within one build only.",
       "items": {
         "type": "array",
         "items": [{ "type": "string" }, { "type": "integer" }, { "type": ["string", "null"] }],
@@ -34,6 +34,7 @@
       "description": "Properties of a feature in the global assets file, as flatgeobuf reads them back. Null values are dropped, and a column missing from the first feature is lost.",
       "required": ["regcode"],
       "properties": {
+        "id": { "type": "string", "description": "The resourceinstanceid; present when the map is not joined to Pagefind." },
         "url": { "type": "string" },
         "content": { "type": ["string", "null"] },
         "language": { "type": "string" },

@@ -7,73 +7,85 @@ import { buildFlatbush } from "./flatbush";
 import { safeJsonParseFileSync } from "@starches/builder/safe-utils";
 import { registriesToRegcode } from "@starches/builder/utils";
 import { pagefindResult } from "@starches/pagefind/indexer/emitter";
+import { preindexResult } from "@starches/builder/preindex-loader";
+import { getLocations } from "./locations";
 
-/** Writes the register FlatGeoBuf files, the global features and the flatbush index; needs the pagefind hashes. */
-export const spatialEmitter: Indexer = {
-  name: "spatial",
-  formatVersion: 1,
-  configSchema: {},
-  requires: ["pagefind"],
-  async build(_entries, ctx) {
-    const { locations } = pagefindResult(ctx, "the spatial emitter");
-    const outputDir = ctx.outDir;
+/** The `indexes.map` block of prebuild.json: `join: "pagefind"` keys features on Pagefind hashes instead of record ids. */
+export interface MapIndexConfig {
+  join?: "pagefind";
+}
 
-    const fgbFiles: {[key: string]: string[]} = {};
-    for (const file of await fs.promises.readdir("prebuild/fgb")) {
-        if (!file.endsWith(".json")) continue;
-        const [registry] = file.split("---");
-        fgbFiles[registry] = fgbFiles[registry] || [];
-        fgbFiles[registry].push(file);
-    }
-    await fs.promises.mkdir(`${outputDir}/fgb`, {"recursive": true});
-    const registries: {[key: string]: number} = {};
-    for (const [registry, filenames] of Object.entries(fgbFiles)) {
-        const regcode = registriesToRegcode([registry]);
-        registries[registry] = regcode;
-        const points = filenames.reduce((acc: number[][], filename: string) => {
-            const filePoints = safeJsonParseFileSync<number[][]>(`prebuild/fgb/${filename}`);
-            return [...acc, ...filePoints];
-        }, []);
-        const geoJson: FeatureCollection = {
-          "type": "FeatureCollection",
-          "features": [{
-            "type": "Feature",
-            "properties": {
-              "registry": registry,
-              "regcode": regcode
-            },
-            "geometry": {
-              "type": "MultiPoint",
-              "coordinates": points
-            }
-          }]
-        };
-        fs.writeFileSync(
-            `${outputDir}/fgb/${registry}.fgb`,
-            fgbSerialize(geoJson)
-        );
-    }
-    fs.writeFileSync(
-        `${outputDir}/fgb/index.json`,
-        JSON.stringify(registries)
-    );
+/** Writes the register FlatGeoBuf files, the global features and the flatbush index, keyed on record ids or, when joined, on the pagefind hashes. */
+export function spatialEmitter({ join }: MapIndexConfig = {}): Indexer {
+  const key = join ? "pagefind" : "record";
+  return {
+    name: "spatial",
+    formatVersion: 1,
+    configSchema: {},
+    requires: join ? ["pagefind"] : [],
+    async build(_entries, ctx) {
+      const locations = join
+        ? pagefindResult(ctx, "the spatial emitter").locations
+        : await getLocations(null, preindexResult(ctx, "the spatial emitter").assetMetadata, ctx.includePrivate);
+      const outputDir = ctx.outDir;
 
-    await buildFlatbush(locations, outputDir);
+      const fgbFiles: {[key: string]: string[]} = {};
+      for (const file of await fs.promises.readdir("prebuild/fgb")) {
+          if (!file.endsWith(".json")) continue;
+          const [registry] = file.split("---");
+          fgbFiles[registry] = fgbFiles[registry] || [];
+          fgbFiles[registry].push(file);
+      }
+      await fs.promises.mkdir(`${outputDir}/fgb`, {"recursive": true});
+      const registries: {[key: string]: number} = {};
+      for (const [registry, filenames] of Object.entries(fgbFiles)) {
+          const regcode = registriesToRegcode([registry]);
+          registries[registry] = regcode;
+          const points = filenames.reduce((acc: number[][], filename: string) => {
+              const filePoints = safeJsonParseFileSync<number[][]>(`prebuild/fgb/${filename}`);
+              return [...acc, ...filePoints];
+          }, []);
+          const geoJson: FeatureCollection = {
+            "type": "FeatureCollection",
+            "features": [{
+              "type": "Feature",
+              "properties": {
+                "registry": registry,
+                "regcode": regcode
+              },
+              "geometry": {
+                "type": "MultiPoint",
+                "coordinates": points
+              }
+            }]
+          };
+          fs.writeFileSync(
+              `${outputDir}/fgb/${registry}.fgb`,
+              fgbSerialize(geoJson)
+          );
+      }
+      fs.writeFileSync(
+          `${outputDir}/fgb/index.json`,
+          JSON.stringify(registries)
+      );
 
-    const located = locations.length > 0;
-    return {
-      outputs: {
-        ...(located && {
-          spatial: { path: "flatbush.bin", ids: "flatbush.json" },
-          features: { path: "fgb/global-assets.fgb" },
-        }),
-        registerFeatures: { path: "fgb/{registry}.fgb", index: "fgb/index.json" },
-      },
-      files: {
-        ...(located && { spatial: "flatbush.bin", spatialIds: "flatbush.json", features: "fgb/global-assets.fgb" }),
-        registerIndex: "fgb/index.json",
-      },
-      client: {},
-    };
-  },
-};
+      await buildFlatbush(locations, outputDir);
+
+      const located = locations.length > 0;
+      return {
+        outputs: {
+          ...(located && {
+            spatial: { path: "flatbush.bin", ids: "flatbush.json", key },
+            features: { path: "fgb/global-assets.fgb" },
+          }),
+          registerFeatures: { path: "fgb/{registry}.fgb", index: "fgb/index.json" },
+        },
+        files: {
+          ...(located && { spatial: "flatbush.bin", spatialIds: "flatbush.json", features: "fgb/global-assets.fgb" }),
+          registerIndex: "fgb/index.json",
+        },
+        client: { key },
+      };
+    },
+  };
+}

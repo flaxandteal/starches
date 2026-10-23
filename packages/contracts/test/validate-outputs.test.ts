@@ -135,6 +135,21 @@ describe('validateOutputs', () => {
     expect(errors[0]).toEqual({ file: 'ids.json', message: 'entry 1 has hash zzz, which flatbush.json lacks' });
   });
 
+  it('does not compare ids.json with a flatbush.json keyed on record ids', async () => {
+    const recordManifest = { ...manifest, outputs: { ...manifest.outputs, spatial: { ...manifest.outputs.spatial, key: 'record' } } };
+    const dir = build((d) => {
+      write(d, brand.manifestFile, JSON.stringify(recordManifest));
+      write(d, 'flatbush.json', JSON.stringify([['11111111-aaaa', 1], ['22222222-bbbb', 2]]));
+    });
+    expect((await validateOutputs(dir)).errors).toEqual([]);
+  });
+
+  it('rejects an unknown spatial key', async () => {
+    const bad = { ...manifest, outputs: { ...manifest.outputs, spatial: { ...manifest.outputs.spatial, key: 'slug' } } };
+    const dir = build((d) => write(d, brand.manifestFile, JSON.stringify(bad)));
+    expect(await errorFiles(dir)).toEqual([brand.manifestFile]);
+  });
+
   it('reports ids.json out of flatbush order', async () => {
     const dir = build((d) => write(d, 'ids.json', JSON.stringify([['bbb', null, 'b-title', 2], ['aaa', null, 'a-title', 1]])));
     const { errors } = await validateOutputs(dir);

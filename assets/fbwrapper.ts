@@ -56,9 +56,9 @@ export class FlatbushManager {
         return true;
     }
 
-    /** Point and icon category for a Pagefind hash, from the loaded index; undefined for an old two-column flatbush.json. */
-    pointOf(hash: string): { point: [number, number]; category: string | null } | undefined {
-        return this.spatial?.pointOf(hash);
+    /** Point and icon category for a row key (Pagefind hash or record id, as built), from the loaded index; undefined for an old two-column flatbush.json. */
+    pointOf(key: string): { point: [number, number]; category: string | null } | undefined {
+        return this.spatial?.pointOf(key);
     }
 
     handleHeader(headerMeta) {
@@ -78,8 +78,8 @@ export class FlatbushManager {
                 const hash = re.hash;
                 const slim = hash && !re.properties.meta;
                 return {
-                    // Needs corrected to the hash
-                    id: hash ?? re.id,
+                    // The FGB feature id does not survive the round trip, so the key comes from the properties.
+                    id: hash ?? re.properties?.id ?? re.id,
                     excerpt: slim ? '' : re.properties.content,
                     filters: re.properties?.filters,
                     data: async () => {

@@ -25,7 +25,8 @@ export async function reindex(
 
     const ctx: BuildContext = { outDir: outputDir, workDir: process.cwd(), includePrivate, minify, warn: console.warn, shared: {} };
     ctx.shared.preindex = await loadPreindex(files, includePrivate);
-    const options = { definitionsDir, allowMissingIds };
+    await assetFunctions.initialize();
+    const options = { definitionsDir, allowMissingIds, map: assetFunctions.config?.indexes?.map };
     const emitters = FOR_ARCHES ? archesEmitters(options) : defaultEmitters(options);
     const emitted = await runEmitters(noEntries(), emitters, ctx);
 

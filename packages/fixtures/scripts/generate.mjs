@@ -145,6 +145,7 @@ async function generate(out) {
     graphSettings: { [place.graph.graphid]: { indexTemplate: "place-index.md" } },
     paths: { location: ".geometry.geometry_feature", geometry: ".geometry.geometry_feature" },
     allowMissingIds: true,
+    indexes: { map: { join: "pagefind" } },
     sources: [
       { resources: "prebuild/business_data/place-public.json", public: true, slugPrefix: "PL_", searchFor: [place.graph.graphid] },
       { resources: "prebuild/business_data/place-private.json", public: false, slugPrefix: "PX_", searchFor: [place.graph.graphid] },

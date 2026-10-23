@@ -41,8 +41,9 @@ export function pagefindEmitter({ allowMissingIds }: PagefindOptions): Indexer {
       const preindex = preindexResult(ctx, "the pagefind emitter");
       const { assetMetadata, registriesSet } = preindex;
       const { index } = await buildPagefind(preindex, ctx.outDir, ctx.includePrivate);
+      const hashes = assetMetadata.length > 0 ? await catalogueHashes(index) : {};
       const locations = assetMetadata.length > 0
-        ? await getLocations(index, assetMetadata, ctx.includePrivate)
+        ? await getLocations(hashes, assetMetadata, ctx.includePrivate)
         : [];
       if (assetMetadata.length === 0) {
         ctx.warn("No asset metadata was found");
@@ -51,7 +52,6 @@ export function pagefindEmitter({ allowMissingIds }: PagefindOptions): Indexer {
       await assetFunctions.initialize();
       checkIdentities(assetMetadata, allowMissingIds || assetFunctions.config?.allowMissingIds === true);
 
-      const hashes = assetMetadata.length > 0 ? await catalogueHashes(index) : {};
       ctx.shared.pagefind = { assetMetadata, registriesSet, locations, hashes } satisfies PagefindResult;
 
       return { outputs: { text: { path: "pagefind" } }, files: { text: "pagefind" }, client: {} };

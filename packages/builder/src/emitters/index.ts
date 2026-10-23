@@ -9,17 +9,19 @@ import { pagePlansEmitter } from "./page-plans";
 import { referenceDataEmitter } from "./reference-data";
 import type { CardField } from "../search-definition";
 import { resourceIndexesEmitter } from "./resource-indexes";
-import { spatialEmitter } from "@starches/map/indexer/spatial";
+import { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer/spatial";
 import { pagefindEmitter, pagefindResult } from "@starches/pagefind/indexer/emitter";
 
 import { idsEntries, writeIds } from "../ids";
 
 export { pagefindEmitter, pagefindResult, type PagefindResult } from "@starches/pagefind/indexer/emitter";
-export { spatialEmitter } from "@starches/map/indexer/spatial";
+export { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer/spatial";
 
 export interface EmitterOptions {
   definitionsDir: string;
   allowMissingIds: boolean;
+  /** `indexes.map` from prebuild.json. */
+  map?: MapIndexConfig;
 }
 
 /** Graphs come first: the emitters after them read the models. */
@@ -54,8 +56,8 @@ function pagefindWithIds(allowMissingIds: boolean): Indexer {
 
 /** The emitters for a normal build: search index, map layers, definitions. */
 export function defaultEmitters(options: EmitterOptions): Indexer[] {
-  const { allowMissingIds } = options;
-  return [pagefindWithIds(allowMissingIds), spatialEmitter, ...graphEmitters(options)];
+  const { allowMissingIds, map } = options;
+  return [pagefindWithIds(allowMissingIds), spatialEmitter(map), ...graphEmitters(options)];
 }
 
 /** The emitters for a build that Arches imports: no map layers or ids, plus the chunked business data. */

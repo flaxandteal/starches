@@ -45,6 +45,16 @@ describe('getFiltered(true)', () => {
     expect(loadFragment).toHaveBeenCalledWith('en_abc');
   });
 
+  it('record-keyed feature: id is the record id from the properties and data() needs no fetch', async () => {
+    const properties = { id: '11111111-aaaa', url: '/asset/?slug=a', content: 'A chapel', meta: { title: 'A chapel' }, filters: {} };
+    features.push({ geometry, properties });
+    const [result] = await filtered();
+    expect(result.id).toBe('11111111-aaaa');
+    expect(await result.data()).toEqual({ ...properties, excerpt: 'A chapel' });
+    expect(loadFragment).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('fat feature: data() returns the FGB properties with no fetch', async () => {
     const properties = { url: '/asset/?slug=a', content: 'A chapel', meta: { title: 'A chapel' }, filters: {} };
     features.push({ id: 'en_fat', geometry, properties });

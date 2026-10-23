@@ -3,7 +3,7 @@ import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson.js';
 import { nearestPoint } from '@turf/nearest-point';
 
 export type Bbox = [number, number, number, number];
-/** One flatbush.json row: [hash, regcode, icon category]; old builds have no category column. */
+/** One flatbush.json row: [key, regcode, icon category]; the key is a Pagefind hash or a record id, as built. Old builds have no category column. */
 export type SpatialRow = [string, number, (string | null)?];
 export type PointInfo = { point: [number, number]; category: string | null };
 /** A FlatGeobuf feature with a geometry; `id` is the feature id and `hash` is `properties.hash`. */
@@ -18,7 +18,7 @@ const NEAREST_RADIUS = 0.03;
 
 export interface Spatial {
   idsInBounds(bbox: Bbox): Set<string>;
-  pointOf(hash: string): PointInfo | undefined;
+  pointOf(key: string): PointInfo | undefined;
   inBounds(bbox: Bbox, onHeader?: (header: { featuresCount: number }) => void): Promise<FeatureRecord[]>;
   nearest(loc: [number, number], regcode?: number): Promise<any>;
 }
@@ -54,7 +54,7 @@ export function createSpatial(index: Flatbush | null, rows: SpatialRow[], featur
       return new Set(index.search(...bbox).map((i) => rows[i][0]));
     },
 
-    pointOf(hash) {
+    pointOf(key) {
       if (!points) {
         const built = new Map<string, PointInfo>();
         if (index && rows.length && rows.every((row) => row.length === 3)) {
@@ -65,7 +65,7 @@ export function createSpatial(index: Flatbush | null, rows: SpatialRow[], featur
         }
         points = built;
       }
-      return points.get(hash);
+      return points.get(key);
     },
 
     async inBounds(bbox, onHeader) {

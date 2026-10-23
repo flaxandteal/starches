@@ -41,6 +41,12 @@ describe("featureProperties", () => {
     });
   });
 
+  it("without a Pagefind join the card is always full and carries the record id", () => {
+    const properties = featureProperties(full, "rec-1", ["reg"], ["des"], 7, "Church", { slimFgb: true } as any, false);
+    expect(properties).toMatchObject({ id: "rec-1", content: "text", regcode: 7 });
+    expect(properties).not.toHaveProperty("hash");
+  });
+
   it("without slimFgb the properties are unchanged", () => {
     expect(call({})).toEqual({
       url: "/asset/?slug=a",

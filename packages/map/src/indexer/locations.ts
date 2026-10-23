@@ -44,13 +44,14 @@ export async function catalogueHashes(index: pagefind.PagefindIndex): Promise<{[
     }, {});
 }
 
-/** Global FGB properties: the full card, or with slimFgb only what the map filters on and the hash to fetch the card by. */
-export function featureProperties(asset: Asset, hash: string, registries: string[], designations: string[], regcode: number | undefined, category: string | undefined, config?: PrebuildConfiguration): Record<string, unknown> {
+/** Global FGB properties: the full card, or with slimFgb only what the map filters on and the hash to fetch the card by. Without a Pagefind join there is no fragment, so the card is always full and carries the record id. */
+export function featureProperties(asset: Asset, key: string, registries: string[], designations: string[], regcode: number | undefined, category: string | undefined, config?: PrebuildConfiguration, joined: boolean = true): Record<string, unknown> {
     const filters = buildFeatureFilters(asset, registries, designations, config);
     // flatgeobuf cannot serialize undefined, so optional properties are only set when defined
-    const properties: Record<string, unknown> = config?.slimFgb
-        ? { hash, regcode, filters }
+    const properties: Record<string, unknown> = joined && config?.slimFgb
+        ? { hash: key, regcode, filters }
         : {
+            ...(!joined && { id: key }),
             url: `/asset/?slug=${asset.meta.slug}`,
             content: asset.content ?? null,
             language: DEFAULT_LANGUAGE ?? "en",
@@ -64,8 +65,8 @@ export function featureProperties(asset: Asset, hash: string, registries: string
     return properties;
 }
 
-export async function getLocations(index: pagefind.PagefindIndex, assetMetadata: Asset[], includePrivate: boolean=false): Promise<[IndexEntry, Feature][]> {
-    const hashes = await catalogueHashes(index);
+/** Located records keyed by Pagefind hash, or by resourceinstanceid when `hashes` is null (no Pagefind join). */
+export async function getLocations(hashes: {[slug: string]: string} | null, assetMetadata: Asset[], includePrivate: boolean=false): Promise<[IndexEntry, Feature][]> {
     await assetFunctions.initialize();
     const publicModels = assetFunctions.getPermittedModels()
     return (await Promise.all(assetMetadata.map(async (asset: Asset) => {
@@ -80,14 +81,16 @@ export async function getLocations(index: pagefind.PagefindIndex, assetMetadata:
                 const category: string | undefined = asset.meta.Category ? safeJsonParse<string[]>(asset.meta.Category, `asset ${asset.slug} categories`)[0] : undefined;
                 const regcode = registriesToRegcode(registries);
 
-                const hash = hashes[asset.meta.slug];
+                const hash = hashes ? hashes[asset.meta.slug] : asset.meta.resourceinstanceid;
                 if (!hash) {
-                    console.warn(`Asset ${asset.meta.slug} not found in pagefind index, skipping location`);
+                    console.warn(hashes
+                        ? `Asset ${asset.meta.slug} not found in pagefind index, skipping location`
+                        : `Asset ${asset.meta.slug} has no resourceinstanceid, skipping location`);
                     return undefined;
                 }
                 if (Array.isArray(loc) && loc.length >= 2
                     && Number.isFinite(loc[0]) && Number.isFinite(loc[1])) {
-                  const properties = featureProperties(asset, hash, registries, designations, regcode, category, assetFunctions.config);
+                  const properties = featureProperties(asset, hash, registries, designations, regcode, category, assetFunctions.config, hashes !== null);
                   const feature: Feature = {
                     id: hash,
                     type: 'Feature',

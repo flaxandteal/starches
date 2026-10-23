@@ -111,6 +111,17 @@ describe('pointOf', () => {
   });
 });
 
+describe('record-keyed rows', () => {
+  const recordRows: SpatialRow[] = rows.map(([, regcode, category], i) => [`0000000${i}-aaaa-bbbb-cccc-000000000000`, regcode, category]);
+
+  it('look up points and bounds by record id', () => {
+    const spatial = createSpatial(buildIndex(), recordRows, '');
+    expect(spatial.pointOf(recordRows[0][0])).toEqual({ point: [1, 2], category: 'Church' });
+    expect(spatial.pointOf('a')).toBeUndefined();
+    expect(spatial.idsInBounds([0, 0, 3.5, 4.5])).toEqual(new Set([recordRows[0][0], recordRows[1][0], recordRows[3][0]]));
+  });
+});
+
 describe('FlatGeobuf reads', () => {
   it('inBounds returns the records with their hash and reports the header', async () => {
     const spatial = createSpatial(buildIndex(), rows, `${base}/features.fgb`);

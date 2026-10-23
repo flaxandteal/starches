@@ -131,7 +131,7 @@ This software is licensed under the GNU Affero General Public License v3.0 (AGPL
 `reindex` loads nothing itself: it picks a list (`defaultEmitters`, or `archesEmitters` when `FOR_ARCHES` is set), runs it through `runEmitters` (`src/run-emitters.ts`), writes the manifest and validates the outputs. Each emitter writes its own output and returns the manifest `outputs` entries it wrote; `buildManifest` lists those plus the fixed ones. The emitters are in `src/emitters/`, in the order they run:
 
 - `pagefind` builds the search index, finds the located records and writes `ids.json`. It leaves the assets, registries, located entries and Pagefind catalogue hashes in `ctx.shared.pagefind`.
-- `spatial` writes the register `.fgb` files, `global-assets.fgb`, `flatbush.bin` and `flatbush.json`. It reads the hashes from `ctx.shared.pagefind`, so it must come after `pagefind`; run first, it throws. Not in the Arches list.
+- `spatial` writes the register `.fgb` files, `global-assets.fgb`, `flatbush.bin` and `flatbush.json`. Rows are keyed on `resourceinstanceid` and it needs no other emitter. With `indexes.map.join: "pagefind"` in `prebuild.json` it keys on Pagefind hashes instead, reads them from `ctx.shared.pagefind` and must come after `pagefind`; run first, it throws. Not in the Arches list.
 - `graphs` writes the permitted graphs and `definitions/graphs/_all.json`, and leaves the models in `ctx.shared.graphs`.
 - `reference-data` copies the collections the models use to `definitions/reference_data`.
 - `resource-indexes` writes `definitions/business_data/_{graphid}.json`.

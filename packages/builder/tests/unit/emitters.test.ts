@@ -67,8 +67,13 @@ describe("runEmitters", () => {
   });
 
   it("fails naming the indexer whose requirement is not in the list", async () => {
-    await expect(runEmitters(noEntries(), [spatialEmitter], ctx()))
+    await expect(runEmitters(noEntries(), [spatialEmitter({ join: "pagefind" })], ctx()))
       .rejects.toThrow("indexer spatial requires pagefind, which is not being run");
+  });
+
+  it("the spatial indexer needs pagefind only when joined to it", () => {
+    expect(spatialEmitter().requires).toEqual([]);
+    expect(spatialEmitter({ join: "pagefind" }).requires).toEqual(["pagefind"]);
   });
 
   it("writes indexes.json with the files and client of each indexer", async () => {

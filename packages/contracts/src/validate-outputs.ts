@@ -298,7 +298,7 @@ export async function validateOutputs(dir: string): Promise<Report> {
     const message = ids === undefined ? undefined : problems(checkIds, ids);
     if (message) {
       report.errors.push({ file: idsPath, message });
-    } else if (ids && flatbush) {
+    } else if (ids && flatbush && outputs.spatial?.key !== 'record') {
       checkIdsAgainstFlatbush(idsPath, ids as IdsEntry[], flatbush as [string, number, (string | null)?][], report);
     }
   }

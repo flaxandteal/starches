@@ -3494,6 +3494,7 @@ exports[`snapshots the manifest outputs the build wrote 1`] = `
   },
   "spatial": {
     "ids": "flatbush.json",
+    "key": "pagefind",
     "path": "flatbush.bin",
   },
   "text": {
