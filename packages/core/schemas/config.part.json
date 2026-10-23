@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.invalid/contracts/config.schema.json",
+  "title": "Config",
+  "description": "Site and page configuration. Keys are canonical camelCase; legacy and Hugo-lowercased keys are mapped onto them by validateConfig.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-legacyAliases": {
+    "{slug}_config": "",
+    "{slug}.use_card_rendering": "asset.useCardRendering",
+    "{slug}.filter_labels": "search.filterLabels",
+    "map_config": "map",
+    "map_api_keys": "map.apiKeys",
+    "map_icons": "map.icons",
+    "search_config": "search",
+    "node_config": "asset",
+    "default_show_full_asset": "asset.defaultShowFull",
+    "ros_madair": "relations",
+    "is_production": "isProduction"
+  },
+  "properties": {
+    "allowSearchContext": {
+      "type": "boolean",
+      "default": true,
+      "description": "Keep the search state when moving between search, detail and back."
+    },
+    "isProduction": {
+      "type": "boolean",
+      "description": "Set by the layout. False turns on debug logging."
+    }
+  }
+}

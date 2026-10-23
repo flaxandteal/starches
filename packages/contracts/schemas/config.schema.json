@@ -1,4 +1,5 @@
 {
+  "$comment": "Composed from packages/*/schemas/config.part.json by compose-config-schema.mjs; edit the parts.",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.invalid/contracts/config.schema.json",
   "title": "Config",
@@ -19,24 +20,75 @@
     "is_production": "isProduction"
   },
   "properties": {
-    "showGeolocateControl": { "type": "boolean", "default": false, "description": "Show the map's geolocate control." },
-    "changeMapLayerOnZoom": { "type": "boolean", "default": false, "description": "Switch the map layer as the zoom changes." },
-    "minSearchZoom": { "type": "number", "default": 10, "description": "Smallest map zoom at which a viewport search runs." },
-    "minSearchLength": { "type": "number", "default": 4, "description": "Fewest characters a search term needs before a search runs." },
-    "maxMapPoints": { "type": "number", "default": 300, "description": "Most points drawn on the map at once." },
-    "allowSearchContext": { "type": "boolean", "default": true, "description": "Keep the search state when moving between search, detail and back." },
-    "components": { "type": "array", "items": { "type": "string" }, "description": "Default components to bundle, read at build time; empty ships them all." },
-    "isProduction": { "type": "boolean", "description": "Set by the layout. False turns on debug logging." },
-    "search": {
+    "allowSearchContext": {
+      "type": "boolean",
+      "default": true,
+      "description": "Keep the search state when moving between search, detail and back."
+    },
+    "isProduction": {
+      "type": "boolean",
+      "description": "Set by the layout. False turns on debug logging."
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Default components to bundle, read at build time; empty ships them all."
+    },
+    "carousel": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Search page settings.",
+      "description": "Banner image carousel.",
       "properties": {
-        "useCustomInput": { "type": "boolean", "description": "Bind search to an input the site provides instead of rendering one." },
-        "filterLabels": {
-          "type": "object",
-          "additionalProperties": { "type": "string" },
-          "description": "Display label for each filter, keyed by filter name. Keys are kept as written."
+        "path": {
+          "type": "string",
+          "default": "img",
+          "description": "Folder the images are served from."
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Image file name."
+              },
+              "alt": {
+                "type": "string",
+                "description": "Alternative text."
+              }
+            },
+            "required": [
+              "name",
+              "alt"
+            ]
+          },
+          "description": "Images to show."
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Asset detail page settings.",
+      "properties": {
+        "defaultShowFull": {
+          "type": "boolean",
+          "description": "Open the full view of an asset by default instead of the public view."
+        },
+        "collapsedNodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of the sections that start collapsed."
+        },
+        "useCardRendering": {
+          "type": "boolean",
+          "description": "Render the public view from cards."
         }
       }
     },
@@ -47,20 +99,34 @@
       "properties": {
         "basemaps": {
           "type": "array",
-          "items": { "$ref": "#/$defs/basemapEntry" },
-          "default": ["openfreemap-liberty"],
+          "items": {
+            "$ref": "#/$defs/basemapEntry"
+          },
+          "default": [
+            "openfreemap-liberty"
+          ],
           "description": "Basemaps, each a built-in preset id or a full definition. With none, the openfreemap-liberty preset is used."
         },
-        "defaultBasemap": { "type": "string", "description": "Id of the basemap shown first. Must match a basemap id; the first basemap when unset." },
+        "defaultBasemap": {
+          "type": "string",
+          "description": "Id of the basemap shown first. Must match a basemap id; the first basemap when unset."
+        },
         "overlays": {
           "type": "array",
-          "items": { "$ref": "#/$defs/overlayDefinition" },
+          "items": {
+            "$ref": "#/$defs/overlayDefinition"
+          },
           "description": "Optional layers drawn over the basemap."
         },
-        "pitch": { "type": "number", "description": "Initial map pitch in degrees." },
+        "pitch": {
+          "type": "number",
+          "description": "Initial map pitch in degrees."
+        },
         "apiKeys": {
           "type": "object",
-          "additionalProperties": { "type": "string" },
+          "additionalProperties": {
+            "type": "string"
+          },
           "description": "Values for {name} placeholders in basemap and overlay URLs. Names are kept as written."
         },
         "icons": {
@@ -74,61 +140,92 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "icon": { "type": "string", "description": "Material icon name." },
-                  "color": { "type": "string", "description": "Marker colour." }
+                  "icon": {
+                    "type": "string",
+                    "description": "Material icon name."
+                  },
+                  "color": {
+                    "type": "string",
+                    "description": "Marker colour."
+                  }
                 },
-                "required": ["icon"]
+                "required": [
+                  "icon"
+                ]
               },
               "description": "Icon for each heritage category, keyed by category. Keys are kept as written."
             },
-            "defaultIcon": { "type": "string", "description": "Material icon name for a category with no icon." },
-            "defaultColor": { "type": "string", "description": "Marker colour for a category with no colour." }
+            "defaultIcon": {
+              "type": "string",
+              "description": "Material icon name for a category with no icon."
+            },
+            "defaultColor": {
+              "type": "string",
+              "description": "Marker colour for a category with no colour."
+            }
           }
         }
       }
     },
-    "asset": {
+    "showGeolocateControl": {
+      "type": "boolean",
+      "default": false,
+      "description": "Show the map's geolocate control."
+    },
+    "changeMapLayerOnZoom": {
+      "type": "boolean",
+      "default": false,
+      "description": "Switch the map layer as the zoom changes."
+    },
+    "minSearchZoom": {
+      "type": "number",
+      "default": 10,
+      "description": "Smallest map zoom at which a viewport search runs."
+    },
+    "maxMapPoints": {
+      "type": "number",
+      "default": 300,
+      "description": "Most points drawn on the map at once."
+    },
+    "search": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Asset detail page settings.",
+      "description": "Search page settings.",
       "properties": {
-        "defaultShowFull": { "type": "boolean", "description": "Open the full view of an asset by default instead of the public view." },
-        "collapsedNodes": {
-          "type": "array",
-          "items": { "type": "string" },
-          "description": "Ids of the sections that start collapsed."
+        "useCustomInput": {
+          "type": "boolean",
+          "description": "Bind search to an input the site provides instead of rendering one."
         },
-        "useCardRendering": { "type": "boolean", "description": "Render the public view from cards." }
+        "filterLabels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Display label for each filter, keyed by filter name. Keys are kept as written."
+        }
       }
+    },
+    "minSearchLength": {
+      "type": "number",
+      "default": 4,
+      "description": "Fewest characters a search term needs before a search runs."
     },
     "relations": {
       "type": "object",
       "additionalProperties": false,
       "description": "Search by related resource. Leave out to keep it hidden.",
       "properties": {
-        "wasmModule": { "type": "string", "description": "URL of the WebAssembly module." },
-        "indexBaseUrl": { "type": "string", "description": "Base URL of the relations index." },
-        "rdfBaseUri": { "type": "string", "description": "Base URI for resource identifiers." }
-      }
-    },
-    "carousel": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Banner image carousel.",
-      "properties": {
-        "path": { "type": "string", "default": "img", "description": "Folder the images are served from." },
-        "images": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "name": { "type": "string", "description": "Image file name." },
-              "alt": { "type": "string", "description": "Alternative text." }
-            },
-            "required": ["name", "alt"]
-          },
-          "description": "Images to show."
+        "wasmModule": {
+          "type": "string",
+          "description": "URL of the WebAssembly module."
+        },
+        "indexBaseUrl": {
+          "type": "string",
+          "description": "Base URL of the relations index."
+        },
+        "rdfBaseUri": {
+          "type": "string",
+          "description": "Base URI for resource identifiers."
         }
       }
     }
@@ -137,71 +234,172 @@
     "basemapEntry": {
       "title": "BasemapEntry",
       "description": "A preset id or a full basemap definition.",
-      "type": ["string", "object"],
-      "if": { "type": "object" },
-      "then": { "$ref": "#/$defs/basemapDefinition" }
+      "type": [
+        "string",
+        "object"
+      ],
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "$ref": "#/$defs/basemapDefinition"
+      }
     },
     "basemapDefinition": {
       "title": "BasemapDefinition",
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "label", "config"],
+      "required": [
+        "id",
+        "label",
+        "config"
+      ],
       "properties": {
-        "id": { "type": "string", "description": "Id that defaultBasemap refers to." },
-        "label": { "type": "string", "description": "Name shown in the basemap switcher." },
+        "id": {
+          "type": "string",
+          "description": "Id that defaultBasemap refers to."
+        },
+        "label": {
+          "type": "string",
+          "description": "Name shown in the basemap switcher."
+        },
         "config": {
           "type": "object",
           "description": "How to draw the basemap. Set type to raster (tiles, tileSize), arcgis-vector (url, labelUrl, supplements) or style (url); attribution is required for all three.",
-          "required": ["type"],
-          "properties": { "type": { "enum": ["raster", "arcgis-vector", "style"] } },
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "raster",
+                "arcgis-vector",
+                "style"
+              ]
+            }
+          },
           "allOf": [
             {
-              "if": { "properties": { "type": { "const": "raster" } }, "required": ["type"] },
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "raster"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
               "then": {
                 "additionalProperties": false,
-                "required": ["tiles", "attribution"],
+                "required": [
+                  "tiles",
+                  "attribution"
+                ],
                 "properties": {
-                  "type": { "const": "raster" },
-                  "tiles": { "type": ["string", "array"], "items": { "type": "string" } },
-                  "tileSize": { "type": "number" },
-                  "attribution": { "type": "string" }
+                  "type": {
+                    "const": "raster"
+                  },
+                  "tiles": {
+                    "type": [
+                      "string",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "tileSize": {
+                    "type": "number"
+                  },
+                  "attribution": {
+                    "type": "string"
+                  }
                 }
               }
             },
             {
-              "if": { "properties": { "type": { "const": "arcgis-vector" } }, "required": ["type"] },
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "arcgis-vector"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
               "then": {
                 "additionalProperties": false,
-                "required": ["url", "attribution"],
+                "required": [
+                  "url",
+                  "attribution"
+                ],
                 "properties": {
-                  "type": { "const": "arcgis-vector" },
-                  "url": { "type": "string" },
-                  "labelUrl": { "type": "string" },
+                  "type": {
+                    "const": "arcgis-vector"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "labelUrl": {
+                    "type": "string"
+                  },
                   "supplements": {
                     "type": "array",
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["url", "sourceLayers"],
+                      "required": [
+                        "url",
+                        "sourceLayers"
+                      ],
                       "properties": {
-                        "url": { "type": "string" },
-                        "sourceLayers": { "type": "array", "items": { "type": "string" } }
+                        "url": {
+                          "type": "string"
+                        },
+                        "sourceLayers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
                       }
                     }
                   },
-                  "attribution": { "type": "string" }
+                  "attribution": {
+                    "type": "string"
+                  }
                 }
               }
             },
             {
-              "if": { "properties": { "type": { "const": "style" } }, "required": ["type"] },
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "style"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
               "then": {
                 "additionalProperties": false,
-                "required": ["url", "attribution"],
+                "required": [
+                  "url",
+                  "attribution"
+                ],
                 "properties": {
-                  "type": { "const": "style" },
-                  "url": { "type": "string" },
-                  "attribution": { "type": "string" }
+                  "type": {
+                    "const": "style"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "attribution": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -213,44 +411,125 @@
       "title": "OverlayDefinition",
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "label", "config"],
+      "required": [
+        "id",
+        "label",
+        "config"
+      ],
       "properties": {
-        "id": { "type": "string", "description": "Id of the overlay." },
-        "label": { "type": "string", "description": "Name shown in the layer control." },
-        "visible": { "type": "boolean", "description": "Whether the overlay starts switched on." },
+        "id": {
+          "type": "string",
+          "description": "Id of the overlay."
+        },
+        "label": {
+          "type": "string",
+          "description": "Name shown in the layer control."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Whether the overlay starts switched on."
+        },
         "config": {
           "type": "object",
           "description": "How to draw the overlay. Set type to raster or wms-export (tiles, tileSize), or geojson-extrusion (url, heightProperty, idProperty, baseColor, highlightColor, opacity). Attribution is optional but a warning is given without it. idProperty is matched against the slugs of search results that have them; set it to hash to match Pagefind hashes instead. Hashes change on every build, so idProperty hash only suits an overlay generated in the same build. A slug-keyed external overlay does not highlight located results now the hash-to-slug index is gone; a slug column in flatbush.json is the fix if a site needs it.",
-          "required": ["type"],
-          "properties": { "type": { "enum": ["raster", "wms-export", "geojson-extrusion"] } },
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "raster",
+                "wms-export",
+                "geojson-extrusion"
+              ]
+            }
+          },
           "allOf": [
             {
-              "if": { "properties": { "type": { "enum": ["raster", "wms-export"] } }, "required": ["type"] },
+              "if": {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "raster",
+                      "wms-export"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
               "then": {
                 "additionalProperties": false,
-                "required": ["tiles"],
+                "required": [
+                  "tiles"
+                ],
                 "properties": {
-                  "type": { "enum": ["raster", "wms-export"] },
-                  "tiles": { "type": ["string", "array"], "items": { "type": "string" } },
-                  "tileSize": { "type": "number" },
-                  "attribution": { "type": "string" }
+                  "type": {
+                    "enum": [
+                      "raster",
+                      "wms-export"
+                    ]
+                  },
+                  "tiles": {
+                    "type": [
+                      "string",
+                      "array"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "tileSize": {
+                    "type": "number"
+                  },
+                  "attribution": {
+                    "type": "string"
+                  }
                 }
               }
             },
             {
-              "if": { "properties": { "type": { "const": "geojson-extrusion" } }, "required": ["type"] },
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "geojson-extrusion"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
               "then": {
                 "additionalProperties": false,
-                "required": ["url"],
+                "required": [
+                  "url"
+                ],
                 "properties": {
-                  "type": { "const": "geojson-extrusion" },
-                  "url": { "type": "string" },
-                  "heightProperty": { "type": "string" },
-                  "idProperty": { "type": "string" },
-                  "baseColor": { "type": "string" },
-                  "highlightColor": { "type": "string" },
-                  "opacity": { "type": "number" },
-                  "attribution": { "type": "string" }
+                  "type": {
+                    "const": "geojson-extrusion"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "heightProperty": {
+                    "type": "string"
+                  },
+                  "idProperty": {
+                    "type": "string"
+                  },
+                  "baseColor": {
+                    "type": "string"
+                  },
+                  "highlightColor": {
+                    "type": "string"
+                  },
+                  "opacity": {
+                    "type": "number"
+                  },
+                  "attribution": {
+                    "type": "string"
+                  }
                 }
               }
             }

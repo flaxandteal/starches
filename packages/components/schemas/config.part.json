@@ -1,0 +1,67 @@
+{
+  "properties": {
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Default components to bundle, read at build time; empty ships them all."
+    },
+    "carousel": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Banner image carousel.",
+      "properties": {
+        "path": {
+          "type": "string",
+          "default": "img",
+          "description": "Folder the images are served from."
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Image file name."
+              },
+              "alt": {
+                "type": "string",
+                "description": "Alternative text."
+              }
+            },
+            "required": [
+              "name",
+              "alt"
+            ]
+          },
+          "description": "Images to show."
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Asset detail page settings.",
+      "properties": {
+        "defaultShowFull": {
+          "type": "boolean",
+          "description": "Open the full view of an asset by default instead of the public view."
+        },
+        "collapsedNodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of the sections that start collapsed."
+        },
+        "useCardRendering": {
+          "type": "boolean",
+          "description": "Render the public view from cards."
+        }
+      }
+    }
+  }
+}

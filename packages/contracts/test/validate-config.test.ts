@@ -1,3 +1,4 @@
+import { Ajv } from 'ajv';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -121,4 +122,41 @@ describe('validateConfig', () => {
     expect(source.length).toBeGreaterThan(1000);
     expect(source).not.toMatch(/\bimport\b|\brequire\b/);
   });
+});
+
+describe('composed schema against the schema from before it was split into parts', () => {
+  const before = JSON.parse(readFileSync(join(here, 'fixtures/config.schema.before.json'), 'utf8'));
+  const after = JSON.parse(readFileSync(join(here, '../schemas/config.schema.json'), 'utf8'));
+  const run = (schema: object, input: unknown) => {
+    const ajv = new Ajv({ allErrors: true, useDefaults: true, allowUnionTypes: true });
+    ajv.addKeyword('x-legacyAliases');
+    const data = structuredClone(input);
+    const validate = ajv.compile(schema);
+    validate(data);
+    return { data, errors: (validate.errors ?? []).map((e) => `${e.instancePath} ${e.message}`).sort() };
+  };
+  const inputs: Record<string, unknown> = {
+    demo: {},
+    quartz: quartzMapConfig,
+    bad: { minSearchZoom: 'x', nope: 1, search: { bad: 1 }, map: { basemaps: [{ id: 'a' }], pitch: 'p' }, asset: { collapsedNodes: [1] }, relations: { x: 1 }, carousel: { images: [{ name: 'n' }] } },
+  };
+
+  it('has the same properties and definitions, each unchanged', () => {
+    const { properties: beforeProps, $defs: beforeDefs, ...beforeRest } = before;
+    const { properties, $defs, $comment: comment, ...rest } = after;
+    expect(comment).toBeTypeOf('string');
+    expect(rest).toEqual(beforeRest);
+    expect(properties).toEqual(beforeProps);
+    expect($defs).toEqual(beforeDefs);
+  });
+
+  for (const [name, input] of Object.entries(inputs)) {
+    it(`gives the same errors and defaults for ${name}`, () => {
+      const old = run(before, input);
+      const now = run(after, input);
+      expect(now.errors).toEqual(old.errors);
+      expect(now.data).toEqual(old.data);
+      if (name === 'bad') expect(now.errors.length).toBeGreaterThan(3);
+    });
+  }
 });

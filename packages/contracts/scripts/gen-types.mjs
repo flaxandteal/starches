@@ -5,8 +5,10 @@ import { fileURLToPath } from "node:url";
 import { Ajv } from "ajv";
 import standaloneCode from "ajv/dist/standalone/index.js";
 import { compile } from "json-schema-to-typescript";
+import { composedText } from "./compose-config-schema.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+writeFileSync(join(root, "schemas/config.schema.json"), composedText());
 const files = readdirSync(join(root, "schemas")).filter((f) => f.endsWith(".schema.json")).sort();
 
 const camel = (name) => name.replace(/\.schema\.json$/, "").replace(/-(\w)/g, (_, c) => c.toUpperCase());

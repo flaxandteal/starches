@@ -1,0 +1,27 @@
+{
+  "properties": {
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Search page settings.",
+      "properties": {
+        "useCustomInput": {
+          "type": "boolean",
+          "description": "Bind search to an input the site provides instead of rendering one."
+        },
+        "filterLabels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Display label for each filter, keyed by filter name. Keys are kept as written."
+        }
+      }
+    },
+    "minSearchLength": {
+      "type": "number",
+      "default": 4,
+      "description": "Fewest characters a search term needs before a search runs."
+    }
+  }
+}

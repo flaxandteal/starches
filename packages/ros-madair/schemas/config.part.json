@@ -1,0 +1,23 @@
+{
+  "properties": {
+    "relations": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Search by related resource. Leave out to keep it hidden.",
+      "properties": {
+        "wasmModule": {
+          "type": "string",
+          "description": "URL of the WebAssembly module."
+        },
+        "indexBaseUrl": {
+          "type": "string",
+          "description": "Base URL of the relations index."
+        },
+        "rdfBaseUri": {
+          "type": "string",
+          "description": "Base URI for resource identifiers."
+        }
+      }
+    }
+  }
+}

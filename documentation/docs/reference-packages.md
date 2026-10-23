@@ -7,6 +7,7 @@ Browser code shared by pages lives in plain folders under `packages/`: sources a
 Types, JSON Schemas and validators that the builder and the frontend must agree on (contract C10). Sources, schemas, scripts and tests only. The brand lives in `src/brand.ts`, which the Hugo mounts and the name check read.
 
 - `npm run gen:types` builds `src/generated/` (types, schemas, the compiled config validator) from `schemas/*.json`. They are not committed. `typecheck`, `build:cli` and the builder's `build` and `pretest` run it.
+- `scripts/compose-config-schema.mjs` writes `schemas/config.schema.json` from the `packages/*/schemas/config.part.json` fragments (core first, then the other parts by folder name) and fails when two parts declare the same key. `gen-types.mjs` runs it first; contracts names no tool.
 - The main entry (`src/index.ts`) has no runtime dependencies: types, schemas (manifest, Pagefind record, spatial outputs, config), the brand, `validateConfig`, the runtime interfaces and the builder interfaces. A bundle test checks it pulls in nothing from `node_modules`.
 - `src/runtime.ts` holds the provider interfaces, event names, plus `CONTRACTS_VERSION` and `brand`. It uses `import type` for generated config types, so it loads nothing from `src/generated/`. Core imports `@<scope>/contracts/runtime`, not the barrel. See [runtime interfaces](reference-runtime-interfaces.md).
 - `src/builder.ts` holds `Source`, `Stage`, `Indexer`, `BuildContext`, `SourceRecord` and `IndexEntry`: types only. See [builder interfaces](reference-builder-interfaces.md).
@@ -15,6 +16,8 @@ Types, JSON Schemas and validators that the builder and the frontend must agree 
 - Its tests are in the root `packages` project; the type-level tests (`test/runtime.test.ts`, `test/builder.test.ts`) are compiled by `npm run typecheck`.
 
 ## Core
+
+Core owns the base of the site config schema (`schemas/config.part.json`: the schema header, legacy aliases, `allowSearchContext`, `isProduction`).
 
 Headless core: no DOM, no rendering engines. It runs in Node and in the browser bundle. `npm run typecheck` checks it against the ES2022 library with no DOM types, so a stray `document` fails the build.
 
@@ -34,11 +37,15 @@ It imports only the contracts package's runtime subpath (never its barrel).
 
 ## Pagefind (`pagefind`)
 
+The tool owns the `search` and `minSearchLength` config keys (`schemas/config.part.json`).
+
 The Pagefind tool's client: `createSearch` (the search decision) and `pagefind.ts` (the text search, the fragment loader and the `.txt` fetch fallback). Moved unchanged out of core. Core does not import it. The map-facing types `Viewport` and `PolygonFilter` live in `@<scope>/contracts/runtime`, so the map does not depend on this package.
 
 The Pagefind indexer (Node only) is in `src/indexer/`: `pagefind.ts` builds the index, `emitter.ts` is the `Indexer` the builder runs. It reaches builder modules through `@<scope>/builder/*`. The client entry never imports it; a bundle test checks that no page bundle contains an `/indexer/` path.
 
 ## Map (`map`)
+
+The map owns the `map`, `showGeolocateControl`, `changeMapLayerOnZoom`, `minSearchZoom` and `maxMapPoints` config keys and the basemap and overlay definitions (`schemas/config.part.json`).
 
 The map logic the add-on carries, so core imports no flatbush, flatgeobuf or Turf. A search-only page bundle contains none of them (tested in `scripts/bundle-contents.test.mjs`).
 
@@ -53,6 +60,8 @@ import { loadSpatial, createViewport, clipToPolygon, filterByPolygon } from '@<s
 - `filterByPolygon` keeps the results inside the selection polygon. The map bundle provides it on the site instance as `polygonFilter`, and `assets/search.ts` reads it when a search runs; `createSearch` takes it as the optional `filterPolygon`. Without it a polygon is ignored and a warning is logged.
 
 ## Relations provider (`ros-madair`)
+
+The provider owns the `relations` config key (`schemas/config.part.json`).
 
 Optional relations provider: finds the resources linked to and from a resource, and lists a model's resources page by page, using the Ros Madair index. It runs on the v1 engine (`SparqlStore`); the engine is loaded with `import()` on first use and nothing in core imports this package. Only the `relations-entry` bundle imports it: the page templates include that bundle when `ros_madair` is set in the site params, and it provides the provider as `relations` on the site instance. The asset and graph-detail pages read `relations` from the instance only when their config enables relations, so with `ros_madair` unset nothing of this package is downloaded.
 
@@ -72,6 +81,8 @@ const firstPage = await search.loadNext();
 - The `window.sparqlStore` debug global that the page code set is deliberately removed: this package has no DOM.
 
 ## Components
+
+Components own the `components`, `carousel` and `asset` config keys (`schemas/config.part.json`).
 
 Web components for the search UI, and the plain-HTML binding they share. Their tests are `test/*.browser.test.ts`, run in Chromium by the root `browser` project.
 
