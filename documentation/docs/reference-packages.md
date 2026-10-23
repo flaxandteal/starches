@@ -80,6 +80,8 @@ Web components for the search UI, and the plain-HTML binding they share. Their t
 - A template whose name has no component defines `<elementPrefix>-<name>` on load (`definePageComponents()`), rendering only that layout.
 - `ResultCard` is plain Lit (`static styles`, `static properties`, `render()`). Its default markup exposes `part="card"`, `title`, `image` and `excerpt` for `::part()`, and reads the `--<cssPrefix>-card-gap` token.
 
+The folder is mounted for Hugo at `assets/<npmScope>/components`, and components read the site instance through context: see the [components reference](reference-components.md).
+
 The structure styles (focus-visible, screen-reader-only text, reduced motion) always apply, with or without a page template. The root `package.json` lists `packages/components/src/**` in `sideEffects`, so the bundle that imports the components only for their registration is not tree-shaken to nothing.
 
 ## UI build (`ui-build`)

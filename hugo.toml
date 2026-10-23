@@ -57,6 +57,10 @@ source = "packages/map/src"
 target = "assets/@starches/map"
 
 [[module.mounts]]
+source = "packages/components/src"
+target = "assets/@starches/components"
+
+[[module.mounts]]
 source = "packages/ros-madair/src"
 target = "assets/@starches/ros-madair"
 

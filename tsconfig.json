@@ -34,6 +34,7 @@
       "@starches/map": ["./packages/map/src/index.ts"],
       "@starches/map/*": ["./packages/map/src/*"],
       "@starches/components": ["./packages/components/src/index.ts"],
+      "@starches/components/*": ["./packages/components/src/*"],
       "@starches/ros-madair": ["./packages/ros-madair/src/index.ts"],
       "@starches/templates": ["./packages/templates/src/index.ts"],
       "@starches/templates/*": ["./packages/templates/src/*"],

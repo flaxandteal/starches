@@ -159,7 +159,7 @@ describe('init', () => {
       expect(snippet).toContain(`- source: node_modules/${brand.slug}/adapters/hugo/${folder}\n      target: ${folder}`);
     }
     expect(snippet).toContain('target: static/wasm/alizarin_bg.wasm');
-    for (const name of ['contracts', 'core', 'pagefind', 'map']) {
+    for (const name of ['contracts', 'core', 'pagefind', 'map', 'components']) {
       expect(snippet).toContain(`- source: node_modules/${brand.slug}/packages/${name}/src\n      target: assets/${brand.npmScope}/${name}`);
     }
     expect(snippet).toContain(`- source: ${brand.projectFolder}\n      target: assets/${brand.projectFolder}`);

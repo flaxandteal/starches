@@ -14,7 +14,7 @@ const ADAPTER_FOLDERS = ['layouts', 'i18n', 'static/css', 'static/js'];
 
 /** The Hugo mounts that take the packages from node_modules, as an alternative to the Hugo module. */
 // Must match the package mounts in the root hugo.toml (035): bundles import these by scope name.
-const BROWSER_PACKAGES = ['contracts', 'core', 'pagefind', 'map', 'ros-madair'];
+const BROWSER_PACKAGES = ['contracts', 'core', 'pagefind', 'map', 'components', 'ros-madair'];
 
 export function mountsSnippet(): string {
   const mount = (source: string, target: string) => [`    - source: ${source}`, `      target: ${target}`];

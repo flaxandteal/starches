@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 import { readBrand } from "./name-patterns.mjs";
 
 const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "relations-entry", "csp-actions", "pagefind-wasm-fallback", "index", "search"];
+// Per page type, the component modules its template registers (folder and file stem under the scope); 112 and 114 add the first.
+const PAGE_COMPONENTS = {};
 const SITE_PROVIDED = ["html-to-pdfmake", "@mapbox/mapbox-gl-draw", "swiper", "swiper/*", "@esri/maplibre-arcgis"];
 
 const dir = mkdtempSync(join(tmpdir(), "verify-"));
@@ -38,6 +40,17 @@ export function bundleOptions(entry) {
   };
 }
 
+// Options for the one components bundle of a page, built from a stdin entry listing its modules like components-bundle.html does.
+export function pageComponentsOptions(page, modules) {
+  const { npmScope } = readBrand(".");
+  const contents = modules.map((module) => `import '${npmScope}/${module}.ts';`).join("\n");
+  const { entryPoints, ...options } = bundleOptions(page);
+  return {
+    ...options,
+    stdin: { contents, resolveDir: resolve("."), loader: "ts", sourcefile: `${page}-components.ts` },
+  };
+}
+
 async function main() {
   const budgets = JSON.parse(readFileSync("bench/budgets.json", "utf8"));
   const rows = [];
@@ -45,6 +58,19 @@ async function main() {
   for (const name of ENTRIES) {
     try {
       const result = await build({ ...bundleOptions(name), outfile: join(dir, `${name}.js`), minify: true });
+      const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
+      rows.push({ name, bytes, budget: budgets[name] });
+      console.log(`ok   ${name}`);
+    } catch {
+      console.log(`FAIL ${name}`);
+      failed++;
+    }
+  }
+
+  for (const [page, modules] of Object.entries(PAGE_COMPONENTS)) {
+    const name = `${page}-components`;
+    try {
+      const result = await build({ ...pageComponentsOptions(page, modules), outfile: join(dir, `${name}.js`), minify: true });
       const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
       rows.push({ name, bytes, budget: budgets[name] });
       console.log(`ok   ${name}`);

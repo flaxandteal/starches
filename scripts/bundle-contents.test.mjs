@@ -1,11 +1,16 @@
 // @vitest-environment node
 import { build } from "esbuild";
 import { describe, expect, it } from "vitest";
-import { bundleOptions } from "./verify.mjs";
+import { bundleOptions, pageComponentsOptions } from "./verify.mjs";
 
 async function inputsOf(entry) {
   const result = await build({ ...bundleOptions(entry), write: false });
   return Object.keys(result.metafile.inputs);
+}
+
+// How many copies of Lit a page's bundles carry between them; the page-components cases expect 1.
+export function litCopies(bundles) {
+  return bundles.flatMap((inputs) => inputs).filter((path) => path.endsWith("node_modules/lit-html/lit-html.js")).length;
 }
 
 describe("pages that must not load Alizarin", () => {
@@ -63,4 +68,13 @@ describe("the Node-only indexers", () => {
       expect(inputs.filter((path) => path.includes("/indexer/"))).toEqual([]);
     }
   }, 120000);
+});
+
+describe("a page's components bundle", () => {
+  it("carries one copy of Lit for several components", async () => {
+    const result = await build({ ...pageComponentsOptions("test", ["components/result-card", "components/context"]), write: false });
+    const inputs = Object.keys(result.metafile.inputs);
+    expect(inputs.filter((path) => path.includes("packages/components/src/result-card.ts"))).toHaveLength(1);
+    expect(litCopies([inputs])).toBe(1);
+  }, 60000);
 });

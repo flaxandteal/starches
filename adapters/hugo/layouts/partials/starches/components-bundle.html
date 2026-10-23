@@ -1,0 +1,20 @@
+{{- if not (.Page.Store.Get "components-bundle-flag") -}}
+{{- .Page.Store.Set "components-bundle-flag" true -}}
+{{- $modules := (.Page.Store.Get (printf "%s-modules" site.Data.brand.slug)) | default slice | uniq -}}
+{{- if $modules -}}
+{{- $entry := "" -}}
+{{- range $modules -}}
+{{- $entry = printf "%simport '%s/%s.ts';\n" $entry site.Data.brand.npmScope . -}}
+{{- end -}}
+{{- $js := resources.FromString (printf "components-%s.ts" (md5 $entry)) $entry -}}
+{{- $sourceMap := cond hugo.IsProduction "" "inline" -}}
+{{- $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2022" -}}
+{{- $js = $js | js.Build $opts -}}
+{{- if hugo.IsProduction }}{{ $js = $js | fingerprint }}{{ end }}
+<script
+  src="{{ $js.RelPermalink }}"
+  {{ if hugo.IsProduction }}integrity="{{ $js.Data.Integrity }}"{{ end }}
+  type="module">
+</script>
+{{- end -}}
+{{- end -}}
