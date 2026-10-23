@@ -53,6 +53,7 @@ These older keys still work. When a key is set both ways, the canonical key wins
 | `maxMapPoints` | `number` | `300` | Most points drawn on the map at once. |
 | `timeToShowLoadingMs` | `number` | `50` | Milliseconds a search waits before showing its loading state. |
 | `allowSearchContext` | `boolean` | `true` | Keep the search state when moving between search, detail and back. |
+| `components` | `string`[] |  | Default components to bundle, read at build time; empty ships them all. |
 | `isProduction` | `boolean` |  | Set by the layout. False turns on debug logging. |
 | `plugins` | `object` |  | Settings for plugins, keyed by plugin name. Not checked here. |
 

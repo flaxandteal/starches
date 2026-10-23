@@ -10,3 +10,4 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 6. **Regenerate precompiled templates** with `next`'s builder (`precompileTemplates`).
 7. **Data:** run `next`'s builder ETL + index (the manifest, `ids.json` and output validation come with it). Quartz's local `prebuild/graphs.json` names "Heritage Place" while the local blob graph files are "Heritage Item"/"Heritage Asset" — the local prebuild is stale against blob storage.
 8. **Theme gaps on QLD:** no prev/next, related-resources or search-breadcrumb markup in its asset partial, so those features don't show on Quartz yet.
+9. **Move `components` out of `prebuild/prebuild.json`** (task 147). Hugo sites list it as `params.<slug>.components` in the Hugo config; sites without a generator use `<projectFolder>/site.json`. `prebuild.json` now only describes the data build, and `init` no longer adds `components` to it.

@@ -7,7 +7,7 @@ The `{{ cli }}` command is installed by the CLI package. Every command takes `--
 The CLI does the data side of `init` and `build`; an adapter adds what a site generator needs. `--adapter hugo|plain` picks one. Without the flag it is `hugo` when the site has a Hugo config, otherwise `plain`.
 
 - `hugo`: `init` writes the layouts and content pages and prints the Hugo config snippet. `build` has no bundling step, because `js.Build` in the partials bundles the components.
-- `plain`: `build` bundles the components with your overrides.
+- `plain`: `init` writes `<projectFolder>/site.json` (site config, with `"components": []`); `build` bundles the components with your overrides.
 
 ## `{{ cli }} init`
 

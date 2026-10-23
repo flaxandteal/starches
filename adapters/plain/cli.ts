@@ -1,11 +1,23 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { brand } from '@starches/contracts';
+import { brand, validateConfig } from '@starches/contracts';
 import { buildUi } from '@starches/ui-build';
 import type { Adapter } from '@starches/cli/adapter.js';
+import { writeIfMissing } from '@starches/cli/init.js';
 
 /** Sites without a generator get the component bundle from the CLI. */
 export const plainAdapter: Adapter = {
   name: 'plain',
+  components(siteDir) {
+    const file = join(siteDir, brand.projectFolder, 'site.json');
+    if (!existsSync(file)) return undefined;
+    const { config, errors } = validateConfig(JSON.parse(readFileSync(file, 'utf8')));
+    if (errors.length > 0) throw new Error(`${file}: ${errors.join('; ')}`);
+    return config.components;
+  },
+  init(siteDir, result) {
+    writeIfMissing(result, join(siteDir, brand.projectFolder, 'site.json'), '{\n  "components": []\n}\n');
+  },
   async bundle({ siteDir, out, components }) {
     const { templates } = await buildUi({ siteDir, outDir: out, manifest: join(out, brand.manifestFile), components });
     console.log(`component templates: ${templates}`);

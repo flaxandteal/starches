@@ -27,6 +27,7 @@
     "maxMapPoints": { "type": "number", "default": 300, "description": "Most points drawn on the map at once." },
     "timeToShowLoadingMs": { "type": "number", "default": 50, "description": "Milliseconds a search waits before showing its loading state." },
     "allowSearchContext": { "type": "boolean", "default": true, "description": "Keep the search state when moving between search, detail and back." },
+    "components": { "type": "array", "items": { "type": "string" }, "description": "Default components to bundle, read at build time; empty ships them all." },
     "isProduction": { "type": "boolean", "description": "Set by the layout. False turns on debug logging." },
     "search": {
       "type": "object",

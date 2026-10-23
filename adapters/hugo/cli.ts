@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { brand } from '@starches/contracts';
@@ -77,9 +78,26 @@ function scaffoldHugo(siteDir: string, result: WriteResult): void {
   writeIfMissing(result, join(siteDir, 'content', 'accessibility.md'), accessibilityStatement());
 }
 
+/** Asks Hugo for its resolved config and reads `params.<slug>.components`; all components, with the reason printed, if Hugo cannot be run. */
+function hugoComponents(siteDir: string): string[] | undefined {
+  try {
+    const resolved = JSON.parse(execFileSync('hugo', ['config', '--format', 'json'], { cwd: siteDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
+    const components = resolved.params?.[brand.slug.toLowerCase()]?.components;
+    if (components !== undefined && !(Array.isArray(components) && components.every((name) => typeof name === 'string'))) {
+      throw new Error(`params.${brand.slug}.components must be a list of component names`);
+    }
+    return components;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT' && !(error as any).stderr) throw error;
+    console.log(`Could not read params.${brand.slug}.components from Hugo (${(error as Error).message.split('\n')[0]}); bundling every component.`);
+    return undefined;
+  }
+}
+
 /** Hugo sites still get the CLI's component bundle until the partials build it (108). */
 export const hugoAdapter: Adapter = {
   name: 'hugo',
+  components: hugoComponents,
   bundle: plainAdapter.bundle,
   init(siteDir, result) {
     scaffoldHugo(siteDir, result);

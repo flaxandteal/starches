@@ -76,7 +76,7 @@ describe('init', () => {
     for (const file of ['pages/place.md', 'pages/person.md', 'search/place.yaml', 'search/person.yaml', 'components/README.md']) {
       expect(existsSync(join(root(site), file)), file).toBe(true);
     }
-    expect(created).toHaveLength(7);
+    expect(created).toHaveLength(8);
     expect(readFileSync(join(root(site), 'pages/place.md'), 'utf8')).toContain('model: Place');
     expect(readFileSync(join(root(site), 'search/place.yaml'), 'utf8')).toMatch(/^index:\n {2}- \w+/);
     expect(readFileSync(join(root(site), 'search/place.yaml'), 'utf8')).not.toMatch(/^card:/m);
@@ -189,13 +189,22 @@ describe('init', () => {
     expect(kept).toContain(page);
   });
 
+  it('writes site.json for the plain adapter and leaves site config to Hugo otherwise', () => {
+    const plain = tempDir();
+    init(plain, pickAdapter(plain, 'plain'));
+    expect(JSON.parse(readFileSync(join(root(plain), 'site.json'), 'utf8'))).toEqual({ components: [] });
+    const hugo = tempDir();
+    init(hugo, pickAdapter(hugo, 'hugo'));
+    expect(existsSync(join(root(hugo), 'site.json'))).toBe(false);
+  });
+
   it('copies only missing prebuild files', () => {
     const site = tempDir();
     mkdirSync(join(site, 'prebuild'));
     writeFileSync(join(site, 'prebuild/graphs.json'), 'mine');
     init(site, pickAdapter(site));
     expect(readFileSync(join(site, 'prebuild/graphs.json'), 'utf8')).toBe('mine');
-    expect(JSON.parse(readFileSync(join(site, 'prebuild/prebuild.json'), 'utf8'))).toEqual({ sources: [], components: [] });
+    expect(JSON.parse(readFileSync(join(site, 'prebuild/prebuild.json'), 'utf8'))).toEqual({ sources: [] });
     expect(existsSync(join(site, 'static/templates'))).toBe(false);
   });
 });

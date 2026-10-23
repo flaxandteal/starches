@@ -106,6 +106,31 @@ describe('build', () => {
     await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/^templates failed: result-card-template\.html/);
   });
 
+  it('bundles only the components site.json lists, and rejects a bad site.json', async () => {
+    const site = fixtureSite();
+    installPackageTemplates(site);
+    mkdirSync(join(site, brand.projectFolder));
+    const siteJson = join(site, brand.projectFolder, 'site.json');
+    writeFileSync(siteJson, '{"components":["no-such-component"]}');
+    await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/ui bundle failed.*no-such-component/);
+    writeFileSync(siteJson, '{"components":"result-card"}');
+    await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/site\.json.*components/);
+  });
+
+  it('reads the Hugo adapter list from the params Hugo resolves', async () => {
+    const site = fixtureSite();
+    installPackageTemplates(site);
+    const bin = tempDir();
+    writeFileSync(join(bin, 'hugo'), `#!/bin/sh\necho '{"params":{"${brand.slug}":{"components":["no-such-component"]}}}'\n`, { mode: 0o755 });
+    const path = process.env.PATH;
+    process.env.PATH = `${bin}:${path}`;
+    try {
+      await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site, 'hugo') })).rejects.toThrow(/no-such-component/);
+    } finally {
+      process.env.PATH = path;
+    }
+  });
+
   it('stops and names the failing step', async () => {
     const site = fixtureSite();
     process.env.STUB_FAIL = 'index';
