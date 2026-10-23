@@ -4,6 +4,7 @@ import { brand } from '@starches/contracts';
 import type { Adapter } from '@starches/cli/adapter.js';
 import { accessibilityStatement } from '@starches/cli/accessibility-statement.js';
 import { writeIfMissing, type WriteResult } from '@starches/cli/init.js';
+import { plainAdapter } from '@starches/plain-adapter';
 
 export const HUGO_CONFIGS = ['hugo.toml', 'hugo.yaml', 'hugo.json', 'config.toml', 'config.yaml', 'config.json'];
 const MOUNTED_FOLDERS = ['layouts', 'static', 'assets', 'i18n', 'data'];
@@ -76,9 +77,10 @@ function scaffoldHugo(siteDir: string, result: WriteResult): void {
   writeIfMissing(result, join(siteDir, 'content', 'accessibility.md'), accessibilityStatement());
 }
 
-/** Hugo sites are bundled by `js.Build` in the partials, so there is no `bundle` step. */
+/** Hugo sites still get the CLI's component bundle until the partials build it (108). */
 export const hugoAdapter: Adapter = {
   name: 'hugo',
+  bundle: plainAdapter.bundle,
   init(siteDir, result) {
     scaffoldHugo(siteDir, result);
     result.notes.push(
