@@ -26,11 +26,12 @@ describe('buildUi', () => {
     expect(readFileSync(templates, 'utf8').trim()).toBe('');
   });
 
-  it('a listed component and an empty list both define result-card, and page-components is left out', async () => {
-    const listed = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['result-card'] });
+  it('a list naming every default and an empty list both define result-card and result-list, and page-components is left out', async () => {
+    const listed = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['result-card', 'result-list'] });
     const all = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: [] });
     const code = readFileSync(listed.file, 'utf8');
     expect(code).toContain('"result-card"');
+    expect(code).toContain('"result-list"');
     expect(readFileSync(all.file, 'utf8')).toBe(code);
     expect(code).not.toMatch(pageComponents);
     console.log(`components bundle: ${code.length} bytes, ${gzipSync(code).length} gzip`);
@@ -38,7 +39,7 @@ describe('buildUi', () => {
 
   it('an unknown component name fails and names the available ones', async () => {
     await expect(buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['no-such'] })).rejects.toThrow(
-      'Unknown component "no-such"; available: result-card',
+      'Unknown component "no-such"; available: result-card, result-list',
     );
   });
 
