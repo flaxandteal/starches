@@ -127,6 +127,28 @@ async function loadOverlaysFromConfig(
   return layerIdMap;
 }
 
+export const DEFAULT_MOVE_SEARCH_MS = 150;
+
+/** Runs `search` at most once per `ms` while `move` is called (first call at once, last call after the wait); `end` runs it now and drops any waiting call. */
+export function throttleSearch(search: () => unknown, ms: number) {
+  let lastRun = -Infinity;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function run() {
+    clearTimeout(timer);
+    timer = undefined;
+    lastRun = Date.now();
+    search();
+  }
+  return {
+    move() {
+      const wait = lastRun + ms - Date.now();
+      if (wait <= 0) run();
+      else timer ??= setTimeout(run, wait);
+    },
+    end: run,
+  };
+}
+
 async function updateBounds(instance: CoreApi, map: TargetingMap) {
   const mapBounds = map.getBounds();
   const fb = await instance.get<FlatbushManager | undefined>('flatbushManager');
@@ -336,13 +358,13 @@ export class MapController implements ReactiveController {
     }
     map.targeting = false;
 
-    const moveEnd = async () => {
+    const search = throttleSearch(async () => {
       const primary = await instance.get<TargetingMap>('map');
       await updateBounds(instance, primary);
       primary.targeting = false;
-    };
-    map.on('dragend', moveEnd);
-    map.on('zoomend', moveEnd);
+    }, config.map?.moveSearchMs ?? DEFAULT_MOVE_SEARCH_MS);
+    map.on('move', search.move);
+    map.on('moveend', search.end);
 
     await new Promise((resolve) => map.once('load', resolve));
     if (run !== this.run) return;
