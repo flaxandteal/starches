@@ -101,3 +101,19 @@ describe("the map page", () => {
     expect(text).not.toContain("result-card-template");
   }, 60000);
 });
+
+describe("the asset page", () => {
+  it.each(["asset", "relations-entry"])("the %s bundle holds no Lit", async (entry) => {
+    const inputs = await inputsOf(entry);
+    expect(inputs).toContain(`assets/${entry}.ts`);
+    expect(inputs.filter((path) => /node_modules\/(lit|lit-html|lit-element|@lit\/reactive-element)\//.test(path))).toEqual([]);
+  }, 60000);
+
+  it("its bundles hold one copy of Lit, in the components bundle with the asset-page element", async () => {
+    const result = await build({ ...pageComponentsOptions("asset", PAGE_COMPONENTS.asset), write: false });
+    const components = Object.keys(result.metafile.inputs);
+    expect(components).toContain("packages/components/src/asset-page.ts");
+    const pages = await Promise.all(["asset", "relations-entry"].map(inputsOf));
+    expect(litCopies([components, ...pages])).toBe(1);
+  }, 60000);
+});

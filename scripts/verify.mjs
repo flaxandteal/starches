@@ -9,7 +9,8 @@ import { readBrand } from "./name-patterns.mjs";
 
 const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "relations-entry", "csp-actions", "pagefind-wasm-fallback", "index", "search"];
 // Per page type, the component modules its template registers (folder and file stem under the scope).
-export const PAGE_COMPONENTS = { map: ["map/map-element", "components/result-card", "components/result-list"] };
+// asset lists record-content too, the opt-in, so its budget covers the largest bundle the template can build.
+export const PAGE_COMPONENTS = { map: ["map/map-element", "components/result-card", "components/result-list"], asset: ["components/asset-page", "components/record-content"] };
 const SITE_PROVIDED = ["html-to-pdfmake", "@mapbox/mapbox-gl-draw", "swiper", "swiper/*", "@esri/maplibre-arcgis"];
 
 const dir = mkdtempSync(join(tmpdir(), "verify-"));

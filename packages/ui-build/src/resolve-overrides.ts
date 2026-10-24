@@ -21,10 +21,12 @@ export const componentModules: Record<string, string> = {
   section: 'components/section',
   nodegroup: 'components/nodegroup',
   field: 'components/field',
+  'asset-page': 'components/asset-page',
+  'record-content': 'components/record-content',
 };
 
 /** Components shipped when a site lists none; the map is left out because it brings MapLibre. */
-export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'nodegroup', 'field'];
+export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'nodegroup', 'field', 'asset-page', 'record-content'];
 
 const VALID_NAME = /^[a-z][a-z0-9-]*$/;
 

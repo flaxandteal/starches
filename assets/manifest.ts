@@ -1,4 +1,5 @@
 import type { BuildManifest as Manifest } from '@starches/contracts';
+import type { Plan } from '@starches/templates';
 import { brand } from './generated/brand';
 
 type PathValues = Record<string, string>;
@@ -104,4 +105,15 @@ export function graphIdForSlug(manifest: Manifest | null, slug: string): string 
     if (model.slugPrefixes?.some((prefix) => slug.startsWith(prefix))) return graphId;
   }
   return null;
+}
+
+/** A model's compiled page plan; null when the build wrote none or it cannot be read. */
+export async function loadPagePlan(manifest: Manifest | null, graphId: string): Promise<Plan | null> {
+  if (!manifest?.models?.[graphId]?.pagePlan) return null;
+  try {
+    const response = await fetch(outputUrl(manifest, 'pagePlans', `/page-plans/${graphId}.json`, { graphid: graphId }));
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
 }

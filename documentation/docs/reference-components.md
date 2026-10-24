@@ -94,6 +94,18 @@ Parts: `section`, `title` (section and group), `icon`, `row`, `text`, `field`, `
 - `nodegroup`: `title`, `icon` and `rows`; each row has `items` (a field item has `label` and `values`, each value `text`, `kind` and `href`).
 - `field`: `label` and `values`. It applies inside the `<dl>` of both `field` and `nodegroup`, so write `<dt>` and `<dd>` elements.
 
+## The asset page
+
+`<slug>-asset-page` (module `components/asset-page`) wraps an asset page and hands its record to the elements below it through `@lit/context`. It has no styling (`display: contents`) and renders a `<slot>`. The page script sets its `record` property (an `AssetRecord`: `id`, `graphId`, `title`, `publicView`, `markdown`, `nodes`, `images`, `navigation`, `content`); a record set before the element is defined is kept. Furniture reads it with a `ContextConsumer` on `recordContext` from `components/context`. Define `asset-page` before the furniture that reads it: a consumer that connects before any provider exists is never told about one added later.
+
+The base `asset.html` puts the page in four plain areas, `data-area="header"`, `main`, `aside` and `actions`; the theme lays them out.
+
+`<slug>-record-content` (module `components/record-content`) draws `record.content`, the page plan rendered by `renderPlan`, as one `<slug>-section` per section; it renders nothing while `content` is unset. The base template places it in `main` only when `asset.render` is `"components"`; with no plan for the model the page falls back to the HTML render.
+
+| Config | Values | Effect |
+| --- | --- | --- |
+| `asset.render` | `html` (default), `components` | Where the record content comes from. |
+
 ## Bundle size
 
 `npm run verify` bundles the default component set the way `buildUi` does and checks it against the `components` entry of `bench/budgets.json`. A task that adds a component raises that entry to the measured size and says why.

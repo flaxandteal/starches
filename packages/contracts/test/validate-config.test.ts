@@ -98,6 +98,12 @@ describe('validateConfig', () => {
     expect(config.map?.apiKeys).toEqual({ MyKey: 'a', other_key: 'b' });
   });
 
+  it('asset.render accepts html and components only', () => {
+    expect(validateConfig({ asset: { render: 'html' } }).errors).toEqual([]);
+    expect(validateConfig({ asset: { render: 'components' } }).errors).toEqual([]);
+    expect(validateConfig({ asset: { render: 'other' } }).errors[0]).toContain('asset.render');
+  });
+
   it('generated validator has no imports', () => {
     const source = readFileSync(join(here, '../src/generated/config-validate.js'), 'utf8');
     expect(source.length).toBeGreaterThan(1000);

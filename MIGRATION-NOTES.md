@@ -138,3 +138,5 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     ```
 
     The default card has no "View on map" link; an `a.view-button` with `data-location` in an override still flies the map there.
+
+18. **Wrap the asset page in the provider and use the named areas** (task 114). Page furniture (PDF export, gallery, trail and pager, relations) reads the record from `<elementPrefix>-asset-page`, so a theme that overrides `asset.html` gets none of it until its page is inside that element. Wrap the page in `<elementPrefix>-asset-page`, move the markup into `data-area="header"`, `main`, `aside` and `actions` elements (every id unchanged), register `components/asset-page` with `.Page.Store.Add` and end with the components bundle partial, as the base `asset.html` does. The bottom navigation now sits in `actions`, after the record. Until a theme does this, QLD on `next` shows no furniture from these tasks. Optional: `asset.render: "components"` draws the record from the model's page plan.

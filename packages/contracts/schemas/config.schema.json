@@ -76,6 +76,14 @@
         "useCardRendering": {
           "type": "boolean",
           "description": "Render the public view from cards."
+        },
+        "render": {
+          "type": "string",
+          "enum": [
+            "html",
+            "components"
+          ],
+          "description": "How the record content is drawn; unset is \"html\", which keeps the current render; \"components\" renders the model's page plan with the section, nodegroup and field components."
         }
       }
     },

@@ -13,7 +13,10 @@ import {
 } from './searchContext';
 import { debug, debugError } from './debug';
 import type { AssetRef } from '@starches/contracts/runtime';
-import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, templateForGraph } from './manifest';
+import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, loadPagePlan, templateForGraph } from './manifest';
+import { renderPlan, type RenderedPage } from '@starches/templates/runtime/render-plan.js';
+import type { AssetNavigation, AssetRecord } from '@starches/components/context.js';
+import { brand } from './generated/brand';
 import { loadAndRenderRelations } from './relations';
 import type { RosMadairRelations, DiscoveredMeta } from '@starches/ros-madair';
 import { parseAssetUrlParams, setupSwapLink, isInitiallyCollapsed, usesCardRendering, relationsOptions } from './asset-config';
@@ -611,6 +614,29 @@ async function renderToHtml(markdown: string, nodes: Map<string, any>, showNodeD
   return sections;
 }
 
+// The record the asset page provider hands to page furniture; null until the first render.
+let currentRecord: AssetRecord | null = null;
+
+function setRecord(record: AssetRecord): void {
+  currentRecord = record;
+  const page = document.querySelector<HTMLElement & { record?: AssetRecord }>(`${brand.elementPrefix}-asset-page`);
+  if (page) page.record = record;
+}
+
+function setNavigation(navigation: AssetNavigation): void {
+  if (currentRecord) setRecord({ ...currentRecord, navigation });
+}
+
+// The model's page plan drawn for this record; undefined when the build wrote no plan, so the HTML render runs instead.
+async function renderPagePlan(asset: Asset): Promise<RenderedPage | undefined> {
+  const plan = await loadPagePlan(await loadManifest(), asset.asset.__.wkrm.graphId);
+  return plan ? renderPlan(asset.asset, plan) : undefined;
+}
+
+function provideRecord(asset: Asset, parts: Pick<AssetRecord, 'markdown' | 'nodes' | 'images' | 'publicView' | 'content'>): void {
+  setRecord({ id: asset.meta.resourceinstanceid, graphId: asset.asset.__.wkrm.graphId, title: asset.meta.title, ...parts });
+}
+
 // Helper to inject sectioned HTML into the DOM
 function injectSections(sections: SectionedHtml): void {
   for (const [sectionId, html] of Object.entries(sections)) {
@@ -689,6 +715,7 @@ async function renderAssetForDebug(asset: Asset): Promise<Record<string, Dialog>
 
   // Hide carousel in debug/full view — no image handling here
   initSwiper([], 'media/images');
+  provideRecord(asset, { markdown, nodes, images: [], publicView: false });
 
   return buildImageDialogs([], asset.meta.title);
 }
@@ -837,7 +864,8 @@ async function renderAsset(asset: Asset, template: HandlebarsTemplateDelegate): 
 
   const nodes = asset.asset.__.getNodeObjectsByAlias();
 
-  const sections = await renderToHtml(markdown, nodes, false);
+  const content = (await getConfig()).asset?.render === 'components' ? await renderPagePlan(asset) : undefined;
+  const sections = content ? null : await renderToHtml(markdown, nodes, false);
 
   const hasImages = await asset.asset.__has('images');
   let imageArray = (await Promise.all(((hasImages ? await asset.asset.images : null) || []).map(async (i) => {
@@ -853,7 +881,8 @@ async function renderAsset(asset: Asset, template: HandlebarsTemplateDelegate): 
 
   initSwiper(assetImages, 'media/images')
 
-  injectSections(sections);
+  if (sections) injectSections(sections);
+  provideRecord(asset, { markdown, nodes, images: assetImages, publicView: true, content });
 
   const downloadPdfButton = document.getElementById('asset-download');
   if (downloadPdfButton) {
@@ -904,7 +933,8 @@ async function renderAssetFromCards(asset: Asset): Promise<Record<string, Dialog
   // Card-directed render: visitor pattern for values, card tree for structure
   const { markdown, rendered: nonstaticAsset } = await cardRenderer.render(asset.asset, graph, nodesById, nodegroups);
 
-  const sections = await renderToHtml(markdown, nodesByAlias, false);
+  const content = (await getConfig()).asset?.render === 'components' ? await renderPagePlan(asset) : undefined;
+  const sections = content ? null : await renderToHtml(markdown, nodesByAlias, false);
 
   // Image handling (same as template path)
   const hasImages = await asset.asset.__has('images');
@@ -919,7 +949,8 @@ async function renderAssetFromCards(asset: Asset): Promise<Record<string, Dialog
 
   const assetImages = await extractImageList(imageArray);
   initSwiper(assetImages, 'media/images');
-  injectSections(sections);
+  if (sections) injectSections(sections);
+  provideRecord(asset, { markdown, nodes: nodesByAlias, images: assetImages, publicView: true, content });
 
   const downloadPdfButton = document.getElementById('asset-download');
   if (downloadPdfButton) {
@@ -1207,7 +1238,8 @@ function resolverFor(source: string): Promise<NavigationResolver | undefined> {
 async function setupAssetNavigation(current: AssetRef): Promise<void> {
   debug("Setting up asset navigation for:", current);
 
-  updateBreadcrumbs(await getSearchContextParams());
+  const searchParams = await getSearchContextParams();
+  updateBreadcrumbs(searchParams);
 
   const navigation = await getNavigationContext();
   const context = navigation.load();
@@ -1218,14 +1250,28 @@ async function setupAssetNavigation(current: AssetRef): Promise<void> {
   } catch (error) {
     debugError("Could not resolve prev/next:", error);
   }
+  const trail = {
+    term: searchParams.searchTerm,
+    filters: searchParams.searchFilters ?? {},
+    area: Boolean(searchParams.geoBounds || searchParams.selectionPolygon),
+    backHref: document.querySelector<HTMLAnchorElement>('a.back-link')?.getAttribute('href') ?? '',
+  };
   if (!context || !neighbours) {
     debug("No navigation context available");
+    setNavigation({ trail });
     hideNavigationCounters();
     return;
   }
 
   const { prev, next, position, total } = neighbours;
   debug("Navigation:", { prev, next, position, total });
+  setNavigation({
+    position,
+    total,
+    prevHref: prev ? await getAssetUrlWithContext(prev) : undefined,
+    nextHref: next ? await getAssetUrlWithContext(next) : undefined,
+    trail,
+  });
 
   const sections = [
     { location: 'top', prevId: 'prev-asset-top', nextId: 'next-asset-top', counterId: 'position-counter-top' },

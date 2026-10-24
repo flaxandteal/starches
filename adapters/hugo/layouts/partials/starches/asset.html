@@ -27,6 +27,16 @@
 {{- .Page.Store.Set "asset-style-loaded-flag" true -}}
 {{- end -}}
 
+{{- $slug := site.Data.brand.slug -}}
+{{- $tag := printf "%s-asset-page" site.Data.brand.elementPrefix -}}
+{{- $config := merge (index site.Params $slug | default dict) (index .Params $slug | default dict) -}}
+{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/asset-page") -}}
+{{- $components := eq ((index $config "asset" | default dict).render | default "html") "components" -}}
+{{- if $components -}}
+{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/record-content") -}}
+{{- end -}}
+{{ printf "<%s>" $tag | safeHTML }}
+<div data-area="header">
 <div id="demo-warning">
   This is a front-end demo with full datasets - if you see this banner, potentially-sensitive data will be loaded, even it is not displayed (<a href="#" id="swap-link"></a>)
 </div>
@@ -59,6 +69,9 @@
 </div>
 
 <div id="map" class="maplibregl-map"></div>
+</div>
+
+<div data-area="main">
 <h1 id="asset-title"></h1>
 <h4 id="asset-model-name" class="asset-model-subtitle"></h4>
 
@@ -72,6 +85,20 @@
   </div>
 </div>
 
+<div id="asset">
+</div>
+
+<div id="resource-relations" hidden>
+</div>
+{{- if $components }}
+{{ printf "<%s-record-content>" site.Data.brand.elementPrefix | safeHTML }}{{ printf "</%s-record-content>" site.Data.brand.elementPrefix | safeHTML }}
+{{ end -}}
+</div>
+
+<div data-area="aside">
+</div>
+
+<div data-area="actions">
 <div class="modern-navigation" id="bottom-nav-container">
   <div class="nav-back">
     <a href="{{ site.BaseURL }}" class="govuk-back-link back-link">{{ i18n "starches_return_to_search" }}</a>
@@ -85,10 +112,6 @@
   </div>
 </div>
 
-<div id="asset">
-</div>
-
-<div id="resource-relations" hidden>
 </div>
 
 <dialog id="asset-dialog" aria-labelledby="asset-dialog__heading">
@@ -114,3 +137,6 @@
 <pre id="legacy-record">
 </pre>
 </div>
+{{ printf "</%s>" $tag | safeHTML }}
+
+{{ partial (printf "%s/components-bundle.html" $slug) . }}
