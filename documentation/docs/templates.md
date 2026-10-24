@@ -167,7 +167,7 @@ This Handlebars template controls how each group of related fields is displayed 
 
 Controls the layout and styling of individual search result cards displayed in the results list.
 
-This is a Handlebars template stored in `static/templates/`. Available variables:
+On the Hugo route the map page's results render through `<slug>-result-list` and `<slug>-result-card`, so this Handlebars template is no longer used there; to change a card, override the component's `result-card.html` (see the migration notes). Available variables:
 
 | Variable | Description |
 |----------|-------------|
@@ -184,7 +184,7 @@ This is a Handlebars template stored in `static/templates/`. Available variables
 
 Controls the popup that appears when clicking a marker on the map.
 
-This is a Handlebars template stored in `static/templates/`. Available variables:
+On the Hugo route the map page's results render through `<slug>-result-list` and `<slug>-result-card`, so this Handlebars template is no longer used there; to change a card, override the component's `result-card.html` (see the migration notes). Available variables:
 
 | Variable | Description |
 |----------|-------------|

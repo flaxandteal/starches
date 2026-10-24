@@ -43,7 +43,12 @@ class LazyCards implements ReactiveController {
     if (this.host.ids === this.ids) return;
     this.ids = this.host.ids;
     this.generation++;
-    this.loaded = new Map();
+    const kept = new Map<string, CardData>();
+    for (const id of this.host.ids) {
+      const data = this.loaded.get(id);
+      if (data) kept.set(id, data);
+    }
+    this.loaded = kept;
     this.observer?.disconnect();
     this.observer = undefined;
   }
@@ -94,6 +99,9 @@ export class ResultList extends LitElement {
       ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: ${token('card.gap')}; }
       li { min-height: 6rem; }
       li[data-pending] { border: 1px solid ${token('card.border')}; }
+      li:not([data-pending]) { animation: fade-in 150ms ease-out; }
+      @keyframes fade-in { from { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { li { animation: none; } }
     `,
   ];
 

@@ -104,6 +104,32 @@ describe('result-list', () => {
     expect(ol.getAttribute('aria-busy')).toBe('true');
     expect(ol.querySelector('li[data-pending]')!.getAttribute('aria-hidden')).toBe('true');
     await vi.waitFor(() => expect(ol.getAttribute('aria-busy')).toBe('false'));
+    await settle();
+    await Promise.all(document.getAnimations().map(a => a.finished));
     await expectNoAxeViolations(el);
+  });
+
+  it('keeps the nodes of cards in both result sets, drops the removed and fades in the new', async () => {
+    const { box: grower } = box('overflow: auto;');
+    const el = list(grower, loadFrom(), { ids: ['a', 'b', 'c'] });
+    const items = () => [...el.shadowRoot!.querySelectorAll<HTMLElement>('li')];
+    await vi.waitFor(() => expect(el.shadowRoot!.querySelectorAll(`${brand.elementPrefix}-result-card`)).toHaveLength(3));
+    const [a, b, c] = items();
+
+    el.ids = ['b', 'c', 'd'];
+    await vi.waitFor(() => expect(linkOf(el, 'd')).not.toBeNull());
+
+    const after = items();
+    expect(after.map(li => li.dataset.id)).toEqual(['b', 'c', 'd']);
+    expect(after[0]).toBe(b);
+    expect(after[1]).toBe(c);
+    expect(a.isConnected).toBe(false);
+    expect(el.shadowRoot!.querySelectorAll(`${brand.elementPrefix}-result-card`)).toHaveLength(el.ids.length);
+    expect(getComputedStyle(after[2]).animationName).toBe('fade-in');
+  });
+
+  it('does not fade under prefers-reduced-motion', () => {
+    const css = (customElements.get(tag) as unknown as { styles: Array<{ cssText: string }> }).styles.map(s => s.cssText).join('');
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*li \{ animation: none; \}/);
   });
 });

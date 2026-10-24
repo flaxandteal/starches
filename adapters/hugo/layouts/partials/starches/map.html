@@ -29,6 +29,7 @@
 <div id="map-row">
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 {{ if .Params.includeSearch }}
+    {{- .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "components/result-card" "components/result-list") -}}
     <div id="starches-has-search" hidden></div>
     <div id="search-column" class="search-column">
         <div id="search"></div>

@@ -93,4 +93,11 @@ describe("the map page", () => {
     const pages = await Promise.all(["map", "search"].map(inputsOf));
     expect(litCopies([components, ...pages])).toBe(1);
   }, 60000);
+
+  it("the search bundle renders cards through the result list, not the Handlebars result template", async () => {
+    const result = await build({ ...bundleOptions("search"), write: false });
+    const text = result.outputFiles?.map((f) => f.text).join("") ?? "";
+    expect(text).toContain("-result-list");
+    expect(text).not.toContain("result-card-template");
+  }, 60000);
 });

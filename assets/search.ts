@@ -5,7 +5,7 @@ import type { PolygonFilter } from '@starches/contracts/runtime';
 import { getConfig } from './managers';
 import { getFilters, getTerm, makeSearchQuery, updateSearchParams, getSelectionPolygon } from './searchContext';
 import { debug, debugWarn, debugError } from './debug';
-import { buildPagefind } from './pagefind';
+import { buildPagefind, slugOfResult } from './pagefind';
 import { loadManifest } from './manifest';
 import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager, getNavigationContext, getSiteInstance } from './managers';
 import { buildMarkers } from '@starches/map/markers.js';
@@ -76,6 +76,7 @@ class SearchManager {
       if (instance) {
           instance.on("results", async (results) => {
               const seq = ++this._searchSeq;
+              toggleInstructions(results.results.length > 0);
               await getMap();
               return handleResults(fg, results).then(async (fg) => {
                   if (seq !== this._searchSeq) return;
@@ -109,16 +110,18 @@ class SearchManager {
       const buildId = (await loadManifest())?.buildId ?? '';
       // Saved in the click itself, so it is stored before a link opens in a new tab and copies session storage.
       document.getElementById('results')?.addEventListener('click', (event) => {
-          const link = (event.target as Element).closest('a[href]:not([data-location])');
-          const card = link?.closest<HTMLElement>('[data-slug]');
-          const position = card ? Array.from(card.parentElement!.children).indexOf(card) : -1;
-          if (!card || card.parentElement?.id !== 'results' || position >= this.resultHashes.length) return;
+          const path = event.composedPath();
+          const link = path.find((node): node is Element => node instanceof Element && node.matches('a[href]:not([data-location])'));
+          const item = path.find((node): node is HTMLElement => node instanceof HTMLElement && node.matches('li[data-id]'));
+          const position = item ? this.resultHashes.indexOf(item.dataset.id!) : -1;
+          const slug = position >= 0 ? slugOfResult(item!.dataset.id!) : undefined;
+          if (!link || !slug) return;
           navigation.save({
               source: 'pagefind',
               buildId,
               refs: this.resultHashes,
               position,
-              slug: card.dataset.slug!,
+              slug,
               backUrl: location.href
           });
       });
@@ -153,12 +156,6 @@ class SearchManager {
           instance.retriggerSearch();
       }
 
-      var target = document.querySelector('div#results')
-      var observer = new MutationObserver(() => {
-          toggleInstructions(target.childNodes.length > 0);
-      });
-      var config = { characterData: true, attributes: false, childList: true, subtree: true };
-      observer.observe(target, config);
       return instance;
   }
 

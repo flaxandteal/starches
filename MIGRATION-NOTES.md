@@ -120,3 +120,21 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 15. **`maxMapPoints` no longer cuts the result list** (task 162). It limits only results the spatial index cannot place, each fetched one by one; every placed result is drawn and listed, and the count reads "Showing all N". Sites that relied on the cut to keep the map light now show everything; leave the key as is, or lower it to limit fallback fetches.
 
 16. **Install flatgeobuf 4.6 or later, and flatbush 4.6** (task 155). Hugo's `js.Build` bundles the site's own copies. Since 155 the map calls flatgeobuf's `deserialize(input, { rect })`; an older site copy (Quartz had 4.4.0) takes those arguments positionally and ignores the view, so map search without text lists every record or nothing, with no error. `npm install flatgeobuf@^4.6.1 flatbush@^4.6.2`.
+
+17. **Search result cards on the Hugo route are the `result-card` component** (task 167). `#results` now holds one `<prefix>-result-list`; `result-card-template.html` is no longer read for results. The component's markup is `<article part="card">` with an image, an `h3` link and the excerpt, so CSS keyed to the old classes (`.result-card`, `.card-image`) no longer matches. A site that wants the old markup adds `components/result-card.html` under its project folder, for example the old template with `{{thumbnailUrl}}` in place of `{{thumbnailURL}}`:
+
+    ```html
+    <div class="result-card" data-slug="{{slug}}">
+      <img class="result-card-image" src="{{thumbnailUrl}}" alt="{{thumbnailAltText}}" loading="lazy">
+      <div class="result-card-body">
+        <h4 class="result-card-title"><a href="{{url}}">{{title}}</a></h4>
+        <div class="result-card-text">{{{excerpt}}}</div>
+        <ul class="result-card-links">
+          <li><a class="open-button" href="{{url}}">Open</a></li>
+          <li><a class="view-button" href="#" data-location="{{location}}">View on map</a></li>
+        </ul>
+      </div>
+    </div>
+    ```
+
+    The default card has no "View on map" link; an `a.view-button` with `data-location` in an override still flies the map there.

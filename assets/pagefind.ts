@@ -1,28 +1,19 @@
 import * as PagefindModularUI from "@pagefind/modular-ui";
-import { ResultList } from "./result-list";
-import { marked } from 'marked';
 import { customFilterPills } from "filterPills";
 
 import { makeSearchQuery, readLastViewed, updateSearchParams } from "./searchContext";
-import { getConfig } from './managers';
+import { getConfig, getNavigationContext } from './managers';
+import { brand } from './generated/brand';
 import { loadFilterLabels, loadManifest } from "./manifest";
 import { wrapFetchWithTextFallback } from "@starches/pagefind/pagefind";
 import { renderFilters, addActiveFilter } from "./map-ui";
 
 window.fetch = wrapFetchWithTextFallback(window.fetch);
 
-/**
- * Get a precompiled Handlebars template
- * @param templateName - The name of the precompiled template
- * @returns Precompiled Handlebars template function
- */
-function getPrecompiledTemplate(templateName: string): HandlebarsTemplateDelegate {
-    const precompiled = (window as any).__PRECOMPILED_TEMPLATES?.[templateName];
-    if (!precompiled?.template) {
-        throw new Error(`Precompiled template not found: ${templateName}`);
-    }
-    return precompiled.template;
-}
+const slugs = new Map<string, string>();
+
+/** The slug of a result card that has loaded, by Pagefind result id. */
+export const slugOfResult = (id: string): string | undefined => slugs.get(id);
 
 /**
  * Get template text (for non-compiled use like filter templates)
@@ -112,44 +103,40 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
     });
     const config = await getConfig();
 
-    // Get the result card template (precompiled)
-    const resultCardTemplate = getPrecompiledTemplate('result-card-template');
-    
-    const resultTemplate = async function (result) {
-        let description = result.meta.rawContent;
-        result.excerpt = await marked.parse(description.trim());
+    const resultsEl = document.getElementById('results')!;
+    const list = document.createElement(`${brand.elementPrefix}-result-list`) as HTMLElement & {
+        ids: string[];
+        load: (id: string) => Promise<Record<string, unknown>>;
+        focusId?: string;
+    };
+    resultsEl.append(list);
 
-        const url = await makeSearchQuery(result.url);
-        const location = result.meta.location ? JSON.parse(result.meta.location) : null;
-        const thumbnailURL = result.meta.thumbnailUrl;
-        // const thumbnailURL  = params.blob_base_url + '/media/images/' + result.meta.thumbnailName;
-
-        const zoomLevel = (config.minSearchZoom || 10) + 1;
-        const templateData = {
-            title: result.meta.title || 'Untitled',
-            excerpt: result.excerpt,
-            url: url,
-            location: location,
-            zoomLevel,
-            thumbnailURL,
-            thumbnailAlt: result.meta.thumbnailAltText ?? '',
-            icon: result.meta.icon || 'building',
-            slug: result.meta.slug || '',
+    let current = new Map<string, any>();
+    list.load = async (id) => {
+        const data = await current.get(id).data();
+        const meta = data.meta;
+        slugs.set(id, meta.slug || '');
+        return {
+            ...meta,
+            title: meta.title || 'Untitled',
+            url: await makeSearchQuery(data.url),
+            excerpt: (meta.rawContent ?? '').trim(),
+            location: meta.location ? JSON.parse(meta.location) : null,
+            slug: meta.slug || '',
         };
-
-        // Render the Handlebars template
-        const rawHtml = resultCardTemplate(templateData);
-        return rawHtml;
     };
 
-    // build the results list with the supplied template
-    const resultList = new ResultList({
-        containerElement: "#results",
-        resultTemplate
+    // Return from an asset page: focus the card that was clicked, found by its place in the saved results.
+    const focusSlug = readLastViewed()?.slug;
+    const saved = focusSlug ? (await getNavigationContext()).load() : null;
+    const focusId = saved && saved.slug === focusSlug ? saved.refs[saved.position] : undefined;
+
+    instance.on("results", (found: { results: Array<{ id: string }> }) => {
+        current = new Map(found.results.map(r => [r.id, r]));
+        list.ids = found.results.map(r => r.id);
+        if (focusId && current.has(focusId)) list.focusId = focusId;
     });
     await instance.__load__();
-
-    instance.add(resultList);
 
     // Get all available filters directly from the index
     const filterList = await instance.__pagefind__.filters() || {};
@@ -192,21 +179,12 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
     }
     
 
-    // Event delegation for thumbnail load errors
+    // Cards render in shadow roots, so the click's path is the way to find a site's view-on-map link.
     const resultsContainer = document.querySelector('#results');
     if (resultsContainer) {
-        resultsContainer.addEventListener('error', (event) => {
-            const target = event.target as HTMLElement;
-            if (target.tagName === 'IMG' && target.closest('.card-image')) {
-                target.classList.add('hidden');
-                const fallback = target.parentElement?.querySelector('.qld-icon');
-                fallback?.classList.remove('hidden');
-            }
-        }, true);
-
         resultsContainer.addEventListener('click', (event) => {
-            const target = event.target as HTMLElement;
-            const viewButton = target.closest('a.view-button');
+            const viewButton = event.composedPath().find(
+                (node): node is Element => node instanceof Element && node.matches('a.view-button'));
             if (viewButton) {
                 event.preventDefault();
                 let locationStr = viewButton.getAttribute('data-location');
@@ -235,26 +213,6 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
                 }
             }
         });
-    }
-
-    // Scroll to focused result when returning from asset page
-    const focusResult = readLastViewed()?.slug;
-    if (focusResult) {
-        
-        // Use MutationObserver to detect when results are rendered
-        const observer = new MutationObserver(() => {
-            const targetCard = document.querySelector(`[data-slug="${focusResult}"]`);
-            if (targetCard) {
-                observer.disconnect();
-                // Scroll the card into view
-                targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                // Add highlight class
-                targetCard.classList.add('result-focused');
-                // Remove highlight after a delay
-                setTimeout(() => targetCard.classList.remove('result-focused'), 3000);
-            }
-        });
-        observer.observe(document.getElementById('results'), { childList: true, subtree: true });
     }
 
     return instance;

@@ -9,7 +9,7 @@ import { readBrand } from "./name-patterns.mjs";
 
 const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "relations-entry", "csp-actions", "pagefind-wasm-fallback", "index", "search"];
 // Per page type, the component modules its template registers (folder and file stem under the scope).
-export const PAGE_COMPONENTS = { map: ["map/map-element"] };
+export const PAGE_COMPONENTS = { map: ["map/map-element", "components/result-card", "components/result-list"] };
 const SITE_PROVIDED = ["html-to-pdfmake", "@mapbox/mapbox-gl-draw", "swiper", "swiper/*", "@esri/maplibre-arcgis"];
 
 const dir = mkdtempSync(join(tmpdir(), "verify-"));
