@@ -118,3 +118,5 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     The site must also install `lit` and `@lit/context` (the versions in this repo's `package.json`), because Hugo's `js.Build` resolves them from the site's own `node_modules`: `npm install lit@^3.3.3 @lit/context@^1.1.6`. Without them the map page fails to build with `Could not resolve "@lit/context"`.
 
 15. **`maxMapPoints` no longer cuts the result list** (task 162). It limits only results the spatial index cannot place, each fetched one by one; every placed result is drawn and listed, and the count reads "Showing all N". Sites that relied on the cut to keep the map light now show everything; leave the key as is, or lower it to limit fallback fetches.
+
+16. **Install flatgeobuf 4.6 or later, and flatbush 4.6** (task 155). Hugo's `js.Build` bundles the site's own copies. Since 155 the map calls flatgeobuf's `deserialize(input, { rect })`; an older site copy (Quartz had 4.4.0) takes those arguments positionally and ignores the view, so map search without text lists every record or nothing, with no error. `npm install flatgeobuf@^4.6.1 flatbush@^4.6.2`.
