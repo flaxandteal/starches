@@ -1,0 +1,82 @@
+import { brand } from '@starches/contracts';
+import { LitElement, css, html, nothing } from 'lit';
+import type { RenderedField, RenderedGroup, RenderedItem } from '@starches/templates/runtime/render-plan.js';
+import { define } from './define.js';
+import { renderField, renderHtml, renderValue } from './field.js';
+import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
+import { structure, token } from './styles.js';
+
+/** A row's items in order: consecutive fields share one `<dl>`, since only `<dt>` and `<dd>` may sit inside it. */
+function renderRow(row: RenderedItem[]) {
+  const parts = [];
+  let fields: RenderedField[] = [];
+  const flush = () => {
+    if (fields.length === 0) return;
+    parts.push(html`<dl part="row">${fields.map(renderField)}</dl>`);
+    fields = [];
+  };
+  for (const item of row) {
+    if (item.type === 'field') {
+      fields.push(item);
+      continue;
+    }
+    flush();
+    parts.push(item.type === 'text' ? html`<p part="text">${item.values.map(renderValue)}</p>` : renderHtml(item));
+  }
+  flush();
+  return parts;
+}
+
+/** A planned group: an `<h3>` with its decorative icon, then each row. */
+export class Nodegroup extends LitElement {
+  static properties = { data: { attribute: false } };
+  static styles = [
+    structure,
+    css`
+      :host { container-type: inline-size; }
+      h3 { margin: 0 0 ${token('space.sm')}; color: ${token('color.text.default')}; }
+      dl, p { margin: 0 0 ${token('space.sm')}; color: ${token('color.text.default')}; }
+      dt { font-weight: 700; }
+      dd { margin: 0; }
+      a { color: ${token('color.text.link')}; }
+      a:hover { color: ${token('color.text.link-hover')}; }
+      a:visited { color: ${token('color.text.link-visited')}; }
+      @container (min-width: 40rem) {
+        dl { display: grid; grid-template-columns: 1fr 2fr; column-gap: ${token('space.sm')}; }
+        dl > div { display: contents; }
+      }
+    `,
+  ];
+
+  declare data?: RenderedGroup;
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    adoptLayoutSheet(this, 'nodegroup');
+  }
+
+  render() {
+    const group = this.data;
+    if (!group) return nothing;
+    const layout = pageTemplate('nodegroup');
+    if (layout && hasMarkup(layout)) {
+      return renderLayout(layout, { title: group.title, icon: group.icon, rows: group.rows.map((items) => ({ items })) });
+    }
+
+    return html`
+      <h3 part="title">
+        ${group.icon ? html`<span part="icon" class="icon ${group.icon}" aria-hidden="true"></span>` : nothing}
+        ${group.title}
+      </h3>
+      ${group.rows.map(renderRow)}
+    `;
+  }
+}
+
+define('nodegroup', Nodegroup);
+
+type NodegroupTag = Record<`${typeof brand.elementPrefix}-nodegroup`, Nodegroup>;
+
+declare global {
+  interface HTMLElementTagNameMap extends NodegroupTag {}
+}

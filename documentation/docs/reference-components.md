@@ -74,6 +74,26 @@ Parts: `notice`, `message`. Slot: the default slot holds the action. Tokens: `co
 
 Parts: `credit`, `link`. Tokens: `color.text.muted`, `color.text.link`, `color.text.link-hover`, `color.text.link-visited`, `font.size.sm`. Events: none. Page template name: `credit`, bound to `label`, `name` and `url`.
 
+## The asset sections
+
+`<slug>-section`, `<slug>-nodegroup` and `<slug>-field` (modules `components/section`, `components/nodegroup`, `components/field`) display a planned page: the `RenderedSection`, `RenderedGroup` and `RenderedField` values from `<npmScope>/templates`. Set each one's `data` property; the section renders its groups with `<slug>-nodegroup`.
+
+| Element | `data` | Renders |
+|---|---|---|
+| `section` | `RenderedSection` | A `<section>` labelled (`aria-labelledby`) by its `<h2>`, then its groups and HTML blocks. |
+| `nodegroup` | `RenderedGroup` | An `<h3>` (its `icon` class on a decorative `aria-hidden` span), then one `<dl>` per row of fields; text items are paragraphs. |
+| `field` | `RenderedField` | A `<dl>` with the label as `<dt>` and each value as a `<dd>`. |
+
+Values by kind: `text` is plain text, `date` is a `<time datetime>`, `link` is an `<a>` through `safeUrl` (an unsafe address shows as text), and `markdown` values and HTML blocks go through DOMPurify before they reach the page.
+
+Heading levels are fixed (h2 for sections, h3 for groups) because the asset page's `h1` is the record title. A site whose layout needs other levels replaces the markup with a page template.
+
+Parts: `section`, `title` (section and group), `icon`, `row`, `text`, `field`, `label`, `value`, `list`. Tokens: `color.text.default`, `color.text.link`, `color.text.link-hover`, `color.text.link-visited`, `space.sm`. Events: none. Page template names, bound to the element's `data`:
+
+- `section`: `title` and `blocks`.
+- `nodegroup`: `title`, `icon` and `rows`; each row has `items` (a field item has `label` and `values`, each value `text`, `kind` and `href`).
+- `field`: `label` and `values`. It applies inside the `<dl>` of both `field` and `nodegroup`, so write `<dt>` and `<dd>` elements.
+
 ## Bundle size
 
 `npm run verify` bundles the default component set the way `buildUi` does and checks it against the `components` entry of `bench/budgets.json`. A task that adds a component raises that entry to the measured size and says why.

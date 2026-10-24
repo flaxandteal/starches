@@ -18,10 +18,13 @@ export const componentModules: Record<string, string> = {
   notice: 'components/notice',
   credit: 'components/credit',
   map: 'map/map-element',
+  section: 'components/section',
+  nodegroup: 'components/nodegroup',
+  field: 'components/field',
 };
 
 /** Components shipped when a site lists none; the map is left out because it brings MapLibre. */
-export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit'];
+export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'nodegroup', 'field'];
 
 const VALID_NAME = /^[a-z][a-z0-9-]*$/;
 
