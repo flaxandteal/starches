@@ -115,7 +115,7 @@ describe('map element', () => {
     const bar = toolbar(el);
     expect(bar.getAttribute('aria-label')).toBe('Map tools');
     const all = buttons(el);
-    expect(all.map((b) => b.getAttribute('aria-label') ?? b.title)).toEqual(['Zoom in', 'Zoom out', 'Reset bearing to north', 'Reset view']);
+    expect(all.map((b) => b.getAttribute('aria-label') ?? b.title)).toEqual(['Zoom in', 'Zoom out', 'Drag to rotate map, click to reset north', 'Reset view']);
     expect(all.filter((b) => b.tabIndex === 0)).toEqual([all[0]]);
     all[0].focus();
     await userEvent.keyboard('{ArrowDown}');

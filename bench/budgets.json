@@ -1,5 +1,5 @@
 {
-  "asset": 1689152,
+  "asset": 1730159,
   "asset-list": 492311,
   "map": 134254,
   "graph-detail": 538279,
@@ -8,6 +8,6 @@
   "pagefind-wasm-fallback": 708,
   "index": 4149,
   "search": 84504,
-  "map-components": 1177254,
-  "components": 89759
+  "map-components": 1227946,
+  "components": 98326
 }

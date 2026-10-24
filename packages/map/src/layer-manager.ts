@@ -1,6 +1,6 @@
 import type { MapMouseEvent } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
-import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson';
+import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson.js';
 import type { CoreApi } from '@starches/contracts/runtime';
 import type { FlatbushManager } from './flatbush-manager.js';
 import type { MapHost } from './host.js';

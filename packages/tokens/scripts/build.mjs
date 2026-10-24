@@ -1,6 +1,5 @@
 // Writes packages/tokens/dist/<theme>.css for every theme, and tokens.json, from the token files.
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -9,7 +8,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
 // Bundles src/build.ts into a temp file so Node can run it, and returns buildTokens() with the token files read from disk.
 export async function loadBuildTokens() {
-  const outfile = join(mkdtempSync(join(tmpdir(), "tokens-")), "build.mjs");
+  // Inside the repo, not tmpdir(): vite 6.4.5 refuses to load a module from outside the project root.
+  const cache = join(root, "node_modules/.cache");
+  mkdirSync(cache, { recursive: true });
+  const outfile = join(mkdtempSync(join(cache, "tokens-")), "build.mjs");
   await build({
     entryPoints: [join(root, "packages/tokens/src/build.ts")],
     outfile,

@@ -72,7 +72,7 @@ export function createSpatial(index: Flatbush | null, rows: SpatialRow[], featur
       const records: FeatureRecord[] = [];
       const rect = { minX: bbox[0], minY: bbox[1], maxX: bbox[2], maxY: bbox[3] };
       try {
-        for await (const re of fgbDeserialize(featuresUrl, rect, onHeader) as AsyncIterable<any>) {
+        for await (const re of fgbDeserialize(featuresUrl, { rect, headerMetaFn: onHeader }) as AsyncIterable<any>) {
           if (!re || !re.geometry) continue;
           records.push({ id: re.id, hash: re.properties?.hash, geometry: re.geometry, properties: re.properties });
         }
@@ -90,7 +90,7 @@ export function createSpatial(index: Flatbush | null, rows: SpatialRow[], featur
         maxX: loc[0] + NEAREST_RADIUS,
         maxY: loc[1] + NEAREST_RADIUS,
       };
-      for await (const re of fgbDeserialize(featuresUrl, rect) as AsyncIterable<any>) {
+      for await (const re of fgbDeserialize(featuresUrl, { rect }) as AsyncIterable<any>) {
         if (!regcode || re.properties.regcode === regcode) features.push(re);
       }
       if (features.length) return nearestPoint(loc, { type: 'FeatureCollection', features } as any);
