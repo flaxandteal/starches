@@ -26,7 +26,11 @@ function render(name: string, page: string): { html: string; scripts: string[] }
   mkdirSync(partials, { recursive: true });
   mkdirSync(path.join(site, 'data'), { recursive: true });
   cpSync(path.join(root, 'data/brand.json'), path.join(site, 'data/brand.json'));
-  cpSync(path.join(root, `adapters/hugo/layouts/partials/${brand.projectFolder}/components-bundle.html`), path.join(partials, 'components-bundle.html'));
+  for (const file of ['components-bundle.html', 'component-templates.html']) {
+    cpSync(path.join(root, `adapters/hugo/layouts/partials/${brand.projectFolder}/${file}`), path.join(partials, file));
+  }
+  mkdirSync(path.join(site, brand.projectFolder, 'components'), { recursive: true });
+  writeFileSync(path.join(site, brand.projectFolder, 'components/result-card.html'), '<p data-field="title">OVERRIDE-MARKER</p>');
   writeFileSync(path.join(site, "layouts/index.html"), `<p>page</p>${page}`);
   // The scripts import lit from node_modules, which Hugo looks for beside the site.
   symlinkSync(path.join(root, 'node_modules'), path.join(site, 'node_modules'));
@@ -70,6 +74,14 @@ describe.skipIf(!hasHugo)('components bundle partial', () => {
     const sources = sourcesOf(scripts[0]);
     expect(sources.filter((s) => s.endsWith('node_modules/lit-html/src/lit-html.ts'))).toHaveLength(1);
     expect(sources.filter((s) => s.endsWith('components/src/context.ts'))).toHaveLength(1);
+  });
+
+  it('emits the site component templates before the bundle script', () => {
+    const { html } = render('templates', `${register('components/result-card')}${partial}`);
+    const template = html.indexOf(`<template data-${brand.slug}="result-card">`);
+    expect(template).toBeGreaterThan(-1);
+    expect(html).toContain('OVERRIDE-MARKER');
+    expect(template).toBeLessThan(html.indexOf('<script'));
   });
 
   it('outputs nothing when no component is registered', () => {

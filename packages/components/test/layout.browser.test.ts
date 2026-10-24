@@ -95,3 +95,17 @@ describe('page template', () => {
     expect(el.shadowRoot!.querySelector('span')?.textContent).toBe('new');
   });
 });
+
+describe('site override with a stylesheet and view-on-map link', () => {
+  const override = `<style>.card { display: flex; }</style>
+<article class="card"><h3><a data-field="url" data-attr="href"><span data-field="title"></span></a></h3>
+<a class="view-button" href="#" data-field="location" data-attr="data-location">View on map</a></article>`;
+
+  it('renders the markup with the sheet adopted and the location bound', async () => {
+    pageTemplate('result-card', override);
+    const root = (await card({ title: 'Old Mill', url: '/mill', location: '[1,2]' })).shadowRoot!;
+    expect(getComputedStyle(root.querySelector('.card')!).display).toBe('flex');
+    expect(root.querySelector('a.view-button')?.getAttribute('data-location')).toBe('[1,2]');
+    expect(root.querySelector('h3 span')?.textContent).toBe('Old Mill');
+  });
+});

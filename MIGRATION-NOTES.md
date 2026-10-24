@@ -121,22 +121,28 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 
 16. **Install flatgeobuf 4.6 or later, and flatbush 4.6** (task 155). Hugo's `js.Build` bundles the site's own copies. Since 155 the map calls flatgeobuf's `deserialize(input, { rect })`; an older site copy (Quartz had 4.4.0) takes those arguments positionally and ignores the view, so map search without text lists every record or nothing, with no error. `npm install flatgeobuf@^4.6.1 flatbush@^4.6.2`.
 
-17. **Search result cards on the Hugo route are the `result-card` component** (task 167). `#results` now holds one `<prefix>-result-list`; `result-card-template.html` is no longer read for results. The component's markup is `<article part="card">` with an image, an `h3` link and the excerpt, so CSS keyed to the old classes (`.result-card`, `.card-image`) no longer matches. A site that wants the old markup adds `components/result-card.html` under its project folder, for example the old template with `{{thumbnailUrl}}` in place of `{{thumbnailURL}}`:
+17. **Search result cards on the Hugo route are the `result-card` component** (task 167). `#results` now holds one `<prefix>-result-list`; `result-card-template.html` is no longer read for results. The component's markup is `<article part="card">` with an image, an `h3` link and the excerpt, so CSS keyed to the old classes (`.result-card`, `.card-image`) no longer matches. A site restyles or replaces the card with `components/result-card.html` and `.css` under its project folder. Every page that registers components emits these files as templates before the components bundle, and the card adopts the `.css` inside its shadow root (page CSS does not reach in). For example, a horizontal card:
 
     ```html
-    <div class="result-card" data-slug="{{slug}}">
-      <img class="result-card-image" src="{{thumbnailUrl}}" alt="{{thumbnailAltText}}" loading="lazy">
-      <div class="result-card-body">
-        <h4 class="result-card-title"><a href="{{url}}">{{title}}</a></h4>
-        <div class="result-card-text">{{{excerpt}}}</div>
-        <ul class="result-card-links">
-          <li><a class="open-button" href="{{url}}">Open</a></li>
-          <li><a class="view-button" href="#" data-location="{{location}}">View on map</a></li>
+    <article class="card">
+      <img data-if="thumbnailUrl" data-field="thumbnailUrl" data-attr="src" alt="">
+      <div class="body">
+        <h3><a data-field="url" data-attr="href"><span data-field="title"></span></a></h3>
+        <div data-markdown="excerpt"></div>
+        <ul>
+          <li><a class="open-button" data-field="url" data-attr="href">Open</a></li>
+          <li><a class="view-button" href="#" data-field="location" data-attr="data-location">View on map</a></li>
         </ul>
       </div>
-    </div>
+    </article>
     ```
 
-    The default card has no "View on map" link; an `a.view-button` with `data-location` in an override still flies the map there.
+    ```css
+    .card { display: flex; gap: 1rem; }
+    img { width: 8rem; object-fit: cover; }
+    ul { display: flex; gap: 1rem; list-style: none; padding: 0; }
+    ```
+
+    The default card has no "View on map" link; an `a.view-button` with `data-location` in an override flies the map there. A theme that overrides `map.html` must register the components itself, with `{{ .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "components/result-card" "components/result-list") }}` before calling the components bundle partial.
 
 18. **Wrap the asset page in the provider and use the named areas** (task 114). Page furniture (PDF export, gallery, trail and pager, relations) reads the record from `<elementPrefix>-asset-page`, so a theme that overrides `asset.html` gets none of it until its page is inside that element. Wrap the page in `<elementPrefix>-asset-page`, move the markup into `data-area="header"`, `main`, `aside` and `actions` elements (every id unchanged), register `components/asset-page` with `.Page.Store.Add` and end with the components bundle partial, as the base `asset.html` does. The bottom navigation now sits in `actions`, after the record. Until a theme does this, QLD on `next` shows no furniture from these tasks. Optional: `asset.render: "components"` draws the record from the model's page plan.

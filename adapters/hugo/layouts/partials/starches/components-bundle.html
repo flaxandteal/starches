@@ -2,6 +2,7 @@
 {{- .Page.Store.Set "components-bundle-flag" true -}}
 {{- $modules := (.Page.Store.Get (printf "%s-modules" site.Data.brand.slug)) | default slice | uniq -}}
 {{- if $modules -}}
+{{ partial (printf "%s/component-templates.html" site.Data.brand.projectFolder) . }}
 {{- $entry := "" -}}
 {{- range $modules -}}
 {{- $entry = printf "%simport '%s/%s.ts';\n" $entry site.Data.brand.npmScope . -}}

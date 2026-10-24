@@ -6,14 +6,14 @@ vi.mock('../pagefind', () => ({ buildPagefind: vi.fn() }));
 describe('toggleInstructions', () => {
   afterEach(() => { document.body.innerHTML = ''; });
 
-  it('hides the map cover text and the search prompt once there are results, and shows them again', () => {
-    document.body.innerHTML = '<div id="map-instructions"></div><div id="instructions"></div>';
-    const hidden = () => ['map-instructions', 'instructions'].map((id) => document.getElementById(id)!.classList.contains('instructions-hidden'));
+  it('hides the map cover text, the search prompt and the help text once there are results, and shows them again', () => {
+    document.body.innerHTML = '<div id="map-instructions"></div><div id="instructions"></div><div id="help-content"></div>';
+    const hidden = () => ['map-instructions', 'instructions', 'help-content'].map((id) => document.getElementById(id)!.classList.contains('instructions-hidden'));
 
     toggleInstructions(true);
-    expect(hidden()).toEqual([true, true]);
+    expect(hidden()).toEqual([true, true, true]);
     toggleInstructions(false);
-    expect(hidden()).toEqual([false, false]);
+    expect(hidden()).toEqual([false, false, false]);
   });
 
   it('does nothing when the page has neither element', () => {

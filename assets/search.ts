@@ -12,9 +12,7 @@ import { buildMarkers } from '@starches/map/markers.js';
 
 /** Shows the "search to begin" text while there are no results, and hides it once there are. */
 export function toggleInstructions(hasResults: boolean) {
-  for (const id of ['map-instructions', 'instructions']) {
-    document.getElementById(id)?.classList.toggle('instructions-hidden', hasResults);
-  }
+  document.querySelectorAll('#map-instructions,#instructions,#help-content').forEach((el) => el.classList.toggle('instructions-hidden', hasResults));
 }
 
 let resolveSearchManager;
