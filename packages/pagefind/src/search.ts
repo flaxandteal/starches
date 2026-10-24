@@ -28,7 +28,7 @@ export interface SearchDeps {
   pointOf(hash: string): [number, number] | undefined;
   /** Provided by the map add-on; without it a polygon is ignored. */
   filterPolygon?: PolygonFilter;
-  config: { minSearchLength: number; minSearchZoom: number; maxMapPoints: number };
+  config: { minSearchLength: number; minSearchZoom: number };
   emit(name: 'results', detail: AssetRef[]): void;
 }
 
@@ -105,7 +105,7 @@ export function createSearch(deps: SearchDeps): Search {
       lastTerm = term;
       lastFilters = settings?.filters && JSON.parse(JSON.stringify(settings.filters));
       results.context = { term, settings };
-      results.results = (results.results || []).slice(0, config.maxMapPoints);
+      results.results = results.results || [];
       results.geofilteredResultCount = results.results.length;
       results.covered = false;
       emit('results', results.results.map((r: SearchResult) => ({ id: null, slug: r.id })));

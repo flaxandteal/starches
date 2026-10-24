@@ -47,7 +47,7 @@ On a Hugo site the adapter maps these older keys onto the canonical ones. When a
 | `isProduction` | `boolean` |  | Set by the layout. False turns on debug logging. |
 | `components` | `string`[] |  | Default components to bundle, read at build time; empty ships them all. |
 | `minSearchZoom` | `number` | `10` | Smallest map zoom at which a viewport search runs. |
-| `maxMapPoints` | `number` | `300` | Most points drawn on the map at once. |
+| `maxMapPoints` | `number` | `300` | Most results fetched one by one when the index cannot place them; results it can place are all drawn. |
 | `minSearchLength` | `number` | `4` | Fewest characters a search term needs before a search runs. |
 
 ## `carousel`

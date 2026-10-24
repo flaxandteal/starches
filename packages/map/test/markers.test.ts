@@ -47,9 +47,18 @@ describe('buildMarkers', () => {
     expect(fg.features.map(f => f.properties.hash).sort()).toEqual(['h1', 'h2']);
   });
 
-  it('caps markers at maxMapPoints', async () => {
-    const results = Array.from({ length: 10 }, (_, i) => result(`h${i}`));
-    const fg = await buildMarkers(emptyFg(), results, located(10), 4);
-    expect(fg.features).toHaveLength(4);
+  it('draws every located result past maxMapPoints without calling data()', async () => {
+    const results = Array.from({ length: 1000 }, (_, i) => result(`h${i}`));
+    const fg = await buildMarkers(emptyFg(), results, located(1000), 300);
+    expect(fg.features).toHaveLength(1000);
+    for (const r of results) expect(r.data).not.toHaveBeenCalled();
+  });
+
+  it('fetches at most maxMapPoints results the index cannot place', async () => {
+    const results = Array.from({ length: 400 }, (_, i) => result(`h${i}`));
+    for (const r of results) r.data.mockResolvedValue({ url: '/a', meta: { location: '[1,2]', slug: r.id } });
+    const fg = await buildMarkers(emptyFg(), results, located(0), 300);
+    expect(results.filter(r => r.data.mock.calls.length).length).toBe(300);
+    expect(fg.features).toHaveLength(300);
   });
 });

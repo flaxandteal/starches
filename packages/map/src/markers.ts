@@ -5,7 +5,8 @@ import type { FlatbushManager } from './flatbush-manager.js';
 export async function buildMarkers(fg: FeatureCollection, results: any[], fb: FlatbushManager | undefined, maxMapPoints: number, makeSearchQuery: (path: string) => Promise<string>, debugError: (...args: unknown[]) => void): Promise<FeatureCollection> {
   const keyOf = (marker: { properties: any }) => marker.properties.hash ?? marker.properties.slug;
   const visibleIds = new Set(fg.features.map(keyOf).filter(key => key));
-  const promises = await Promise.all(results.slice(0, maxMapPoints).map(async r => {
+  let fetches = 0;
+  const promises = await Promise.all(results.map(async r => {
     try {
       const located = fb?.pointOf(r.id);
       if (located) {
@@ -19,6 +20,8 @@ export async function buildMarkers(fg: FeatureCollection, results: any[], fb: Fl
         visibleIds.delete(r.id);
         return true;
       }
+      if (fetches >= maxMapPoints) return true;
+      fetches++;
       const re = await r.data();
       if (re.meta.location) {
         const loc = JSON.parse(re.meta.location);

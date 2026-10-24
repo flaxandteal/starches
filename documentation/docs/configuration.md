@@ -79,6 +79,8 @@ title: Map
 ---
 ```
 
+Every result the spatial index can place is drawn and listed. `maxMapPoints` (default 300) limits only the results the index cannot place, each of which costs a fragment fetch.
+
 Merge order, lowest to highest: the legacy params keys (`search_config`, `map_config`, `map_api_keys`, `map_icons`, `node_config`, `default_show_full_asset`, `ros_madair`, `carousel`, `is_production`), then the site block, then the page block. Page keys win over site keys, and nested maps merge key by key. A canonical key beats its legacy equivalent.
 
 The legacy params keys, and the `{{ product_slug }}_config` key, still work and are mapped to their canonical names by the Hugo adapter (`adapters/hugo/config`), which also restores the camelCase of keys Hugo lowercases and turns the strings `"true"` and `"false"` into booleans. Pages built before the block existed, which carry config in a `data-config` attribute or a window global, still load but log a deprecation warning in development.

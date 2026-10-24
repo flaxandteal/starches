@@ -5,7 +5,7 @@ import type { PolygonFilter } from '@starches/contracts/runtime';
 const square = { type: 'Polygon', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] };
 const pointsOf = (points: Record<string, [number, number]>) => (h: string) => points[h];
 
-const config = { minSearchLength: 3, minSearchZoom: 10, maxMapPoints: 3 };
+const config = { minSearchLength: 3, minSearchZoom: 10 };
 
 function setup(over: { ids?: Set<string> | null | false; records?: any[] | null; points?: Record<string, [number, number]>; filterPolygon?: PolygonFilter } = {}) {
   const hits = (ids: string[]) => ({ results: ids.map(id => ({ id })), filters: { tags: { a: 1 } } });
@@ -59,7 +59,7 @@ describe('createSearch text path', () => {
     const { search, state } = setup({ ids: new Set(['b', 'c', 'zz']) });
     expect((await search.run('church', undefined, zoomed)).results.map(r => r.id)).toEqual(['b', 'c']);
     state.ids = null;
-    expect((await search.run('church', undefined, zoomed)).results).toHaveLength(3);
+    expect((await search.run('church', undefined, zoomed)).results).toHaveLength(4);
     state.ids = new Set();
     expect((await search.run('church', undefined, zoomed)).results).toEqual([]);
   });
@@ -90,15 +90,21 @@ describe('createSearch text path', () => {
     expect(out.context).toEqual({ term: 'church', settings });
   });
 
-  it('caps at maxMapPoints but counts the cap, and emits results once with the capped hashes', async () => {
+  it('returns every result, counts them, and emits results once with all hashes', async () => {
     const { search, emit } = setup();
     const out = await search.run('church', undefined, zoomed);
-    expect(out.results.map(r => r.id)).toEqual(['a', 'b', 'c']);
-    expect(out.geofilteredResultCount).toBe(3);
+    expect(out.results.map(r => r.id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(out.geofilteredResultCount).toBe(4);
     expect(emit).toHaveBeenCalledTimes(1);
-    expect(emit).toHaveBeenCalledWith('results', [
-      { id: null, slug: 'a' }, { id: null, slug: 'b' }, { id: null, slug: 'c' },
-    ]);
+    expect(emit).toHaveBeenCalledWith('results', ['a', 'b', 'c', 'd'].map(slug => ({ id: null, slug })));
+  });
+
+  it('returns more than 300 results', async () => {
+    const { search, text } = setup();
+    text.search.mockResolvedValue({ results: Array.from({ length: 500 }, (_, i) => ({ id: `h${i}` })), filters: {} });
+    const out = await search.run('church', undefined, zoomed);
+    expect(out.results).toHaveLength(500);
+    expect(out.geofilteredResultCount).toBe(500);
   });
 
   it('hands the results, polygon and index lookup to the polygon filter', async () => {
@@ -116,7 +122,7 @@ describe('createSearch text path', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { search } = setup();
     const out = await search.run('church', undefined, { ...zoomed, polygon: square });
-    expect(out.results.map(r => r.id)).toEqual(['a', 'b', 'c']);
+    expect(out.results.map(r => r.id)).toEqual(['a', 'b', 'c', 'd']);
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
   });

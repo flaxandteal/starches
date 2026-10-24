@@ -128,7 +128,7 @@
     "maxMapPoints": {
       "type": "number",
       "default": 300,
-      "description": "Most points drawn on the map at once."
+      "description": "Most results fetched one by one when the index cannot place them; results it can place are all drawn."
     }
   },
   "$defs": {

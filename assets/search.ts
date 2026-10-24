@@ -27,27 +27,10 @@ async function handleResults(fg: FeatureCollection, results): Promise<FeatureCol
   const map = await getMap();
   if (results.geofilteredResultCount) {
       const layer = map.getLayer('assets-flat');
-      if (results.geofilteredResultCount == results.unfilteredResultCount) {
-        if (layer) {
-            map.setLayoutProperty('assets-flat', 'visibility', 'visible');
-        }
-        resultCount.innerHTML = `Showing all <strong>${results.unfilteredResultCount}</strong> search results`;
-      } else if (results.unfilteredResultCount === 0 && results.geofilteredResultCount < config.maxMapPoints) {
-        if (layer) {
-            map.setLayoutProperty('assets-flat', 'visibility', 'visible');
-        }
-        resultCount.innerHTML = `Showing all <strong>${results.geofilteredResultCount}</strong> search results`;
-      } else if (results.geofilteredResultCount > results.unfilteredResultCount) { // when there is no term
-        if (layer) {
-            map.setLayoutProperty('assets-flat', 'visibility', 'none');
-        }
-        resultCount.innerHTML = `Showing first <strong>${results.geofilteredResultCount}</strong> search results`;
-      } else {
-        if (layer) {
-            map.setLayoutProperty('assets-flat', 'visibility', 'visible');
-        }
-        resultCount.innerHTML = `Showing first <strong>${results.geofilteredResultCount}</strong> / <strong>${results.unfilteredResultCount}</strong> search results`;
-      }
+      const noTerm = results.geofilteredResultCount > results.unfilteredResultCount
+        && !(results.unfilteredResultCount === 0 && results.geofilteredResultCount < config.maxMapPoints);
+      if (layer) map.setLayoutProperty('assets-flat', 'visibility', noTerm ? 'none' : 'visible');
+      resultCount.innerHTML = `Showing all <strong>${results.geofilteredResultCount}</strong> search results`;
 
   } else {
       resultCount.innerHTML = "";

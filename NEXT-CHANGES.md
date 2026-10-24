@@ -58,7 +58,7 @@ To build (needs specs):
 1. **Markers keep the Pagefind hash, not the slug.**
    - The popup loads the fragment when the marker is clicked.
    - Duplicates are removed by hash.
-   - With no per-marker fetch, the 300 `maxMapPoints` cap becomes a rendering choice, not a network one.
+   - With no per-marker fetch, the 300 `maxMapPoints` cap becomes a rendering choice, not a network one (162: it now limits only `data()` fallbacks).
 2. **Prev/next: when a result is clicked, save `{buildId, hashes, position}` to sessionStorage.**
    - The asset page fetches only the two neighbouring fragments.
    - "Result N of M" comes from the position and the list length.
@@ -192,6 +192,7 @@ Check first, on the Quartz test copy: delete `ids.json` and count `.pf_fragment`
 - **121** The builder's search and spatial outputs are emitters (`pagefindEmitter`, `spatialEmitter`, `runEmitters`) and the manifest is built from what they return. Quartz index output byte-identical.
 - **122** Every remaining reindex step is an emitter; `reindex()` is a short runner over `defaultEmitters`/`archesEmitters`, and the duplicate `initialize()` calls are gone. Quartz index output identical.
 - **112** The map is `<elementPrefix>-map` in the map page's components bundle; `MapController` holds the old `MapManager` code; zoom/compass/reset is a keyboard toolbar; Escape closes a popup and returns focus. Map bundle 1,287,342 → 134,254 B, components bundle 1,177,254 B (+23.9 KB page total, mostly Lit). Quartz copy (note 14 applied, plus `lit` and `@lit/context` installed) and demo: all site checks unchanged (189, polygon 189, area 126/189, draw 20/189, demo 10, prev/next). Demo markers had been missing because the harness let MapLibre 6.3 in; harness now pins 5.24.
+- **162** Search no longer cuts results at `maxMapPoints`: every result the index can place is drawn and listed (Quartz zoom 5: 300 → 1,779 markers in 0.82 s against 0.67 s, same heap); the key limits only `data()` fallbacks, and the count text says "Showing all N".
 
 ## Needs a person / not yet proven
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.
