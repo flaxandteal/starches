@@ -99,7 +99,7 @@ export class ResultList extends LitElement {
       ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: ${token('card.gap')}; }
       li { min-height: 6rem; }
       li[data-pending] { border: 1px solid ${token('card.border')}; }
-      li:not([data-pending]) { animation: fade-in 150ms ease-out; }
+      li:not([data-pending]) { animation: fade-in 400ms ease-out; }
       @keyframes fade-in { from { opacity: 0; } }
       @media (prefers-reduced-motion: reduce) { li { animation: none; } }
     `,
