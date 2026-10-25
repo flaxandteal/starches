@@ -109,27 +109,76 @@ describe('result-list', () => {
     await expectNoAxeViolations(el);
   });
 
-  it('keeps the nodes of cards in both result sets, drops the removed and fades in the new', async () => {
+  const abcd = ['a', 'b', 'c', 'd'];
+  const lis = (el: ResultList) => [...el.shadowRoot!.querySelectorAll<HTMLElement>('li:not([data-leaving])')];
+  const animationsOf = (li: HTMLElement) => li.getAnimations();
+  const transformOf = (animation: Animation) => String(((animation.effect as KeyframeEffect).getKeyframes()[0] as { transform?: string }).transform);
+  const cardCount = (el: ResultList) => el.shadowRoot!.querySelectorAll(`${brand.elementPrefix}-result-card`).length;
+
+  async function loaded(initial: string[]) {
     const { box: grower } = box('overflow: auto;');
-    const el = list(grower, loadFrom(), { ids: ['a', 'b', 'c'] });
-    const items = () => [...el.shadowRoot!.querySelectorAll<HTMLElement>('li')];
-    await vi.waitFor(() => expect(el.shadowRoot!.querySelectorAll(`${brand.elementPrefix}-result-card`)).toHaveLength(3));
-    const [a, b, c] = items();
+    const el = list(grower, loadFrom(), { ids: initial });
+    await vi.waitFor(() => expect(cardCount(el)).toBe(initial.length));
+    await Promise.all(document.getAnimations().map(a => a.finished));
+    return el;
+  }
 
-    el.ids = ['b', 'c', 'd'];
-    await vi.waitFor(() => expect(linkOf(el, 'd')).not.toBeNull());
+  it('slides kept cards, fades the new one in and the removed one out', async () => {
+    const el = await loaded(abcd);
+    const [a, b, c, d] = lis(el);
 
-    const after = items();
-    expect(after.map(li => li.dataset.id)).toEqual(['b', 'c', 'd']);
-    expect(after[0]).toBe(b);
-    expect(after[1]).toBe(c);
-    expect(a.isConnected).toBe(false);
-    expect(el.shadowRoot!.querySelectorAll(`${brand.elementPrefix}-result-card`)).toHaveLength(el.ids.length);
-    expect(getComputedStyle(after[2]).animationName).toBe('fade-in');
+    el.ids = ['c', 'd', 'e'];
+    await vi.waitFor(() => expect(linkOf(el, 'e')).not.toBeNull());
+
+    const after = lis(el);
+    expect(after.map(li => li.dataset.id)).toEqual(['c', 'd', 'e']);
+    expect([after[0], after[1]]).toEqual([c, d]);
+    for (const kept of [c, d]) {
+      const slide = animationsOf(kept).find(x => transformOf(x) !== 'undefined');
+      expect(slide?.playState).toBe('running');
+      expect(transformOf(slide!)).toMatch(/translate\(0px, [1-9]/);
+    }
+    const fade = animationsOf(after[2]).find(x => transformOf(x) === 'undefined');
+    expect(fade?.playState).toBe('running');
+
+    expect(el.shadowRoot!.querySelectorAll('li[data-leaving]')).toHaveLength(2);
+    expect(a.getAttribute('aria-hidden')).toBe('true');
+    expect(b.isConnected).toBe(true);
+    await vi.waitFor(() => expect(a.isConnected).toBe(false));
+    expect(b.isConnected).toBe(false);
   });
 
-  it('does not fade under prefers-reduced-motion', () => {
-    const css = (customElements.get(tag) as unknown as { styles: Array<{ cssText: string }> }).styles.map(s => s.cssText).join('');
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*li \{ animation: none; \}/);
+  it('plays no animation under prefers-reduced-motion', async () => {
+    const el = await loaded(abcd);
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+
+    el.ids = ['c', 'd', 'e'];
+    await vi.waitFor(() => expect(linkOf(el, 'e')).not.toBeNull());
+
+    expect(lis(el).map(li => li.dataset.id)).toEqual(['c', 'd', 'e']);
+    expect(el.shadowRoot!.querySelectorAll('li[data-leaving]')).toHaveLength(0);
+    expect(el.shadowRoot!.getAnimations()).toHaveLength(0);
+    vi.restoreAllMocks();
+  });
+
+  it('cancels running motion on a second change and ends with the cards in place', async () => {
+    const el = await loaded(abcd);
+    el.ids = ['c', 'd', 'e'];
+    await vi.waitFor(() => expect(linkOf(el, 'e')).not.toBeNull());
+    const first = el.shadowRoot!.getAnimations();
+    expect(first.length).toBeGreaterThan(0);
+
+    el.ids = ['e', 'c', 'd'];
+    await el.updateComplete;
+    expect(first.every(x => x.playState === 'idle')).toBe(true);
+    await vi.waitFor(() => expect(el.shadowRoot!.querySelectorAll('li[data-leaving]')).toHaveLength(0));
+    await vi.waitFor(() => expect(el.shadowRoot!.getAnimations()).toHaveLength(0));
+
+    const ol = el.shadowRoot!.querySelector('ol')!;
+    const tops = lis(el).map(li => li.getBoundingClientRect().top);
+    expect(lis(el).map(li => li.dataset.id)).toEqual(['e', 'c', 'd']);
+    expect(tops).toEqual([...tops].sort((x, y) => x - y));
+    expect(tops[0]).toBe(ol.getBoundingClientRect().top);
+    expect(el.shadowRoot!.querySelectorAll('li[data-leaving]')).toHaveLength(0);
   });
 });

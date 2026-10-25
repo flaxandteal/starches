@@ -33,7 +33,7 @@ A module is the folder and file stem under `assets/<npmScope>/` (the map element
 
 `<slug>-result-list` (module `components/result-list`) renders an ordered list of result cards and loads each card only when it scrolls into view. It takes three properties and reads no state of its own:
 
-- `ids: string[]`: the results in ranking order. Setting a new array cancels loads still pending from the old one; a late response is dropped. A card whose id is in both arrays keeps its element and its loaded data; removed cards go, and new cards fade in over 150 ms (opacity only, off under `prefers-reduced-motion`).
+- `ids: string[]`: the results in ranking order. Setting a new array cancels loads still pending from the old one; a late response is dropped. A card whose id is in both arrays keeps its element and its loaded data; removed cards go. Cards in or near view move with the change: kept cards slide to their new place, new cards fade in and removed cards fade out, each over 400 ms (Web Animations API). A change mid-motion cancels it and starts from where each card is. Off-screen cards move instantly, and under `prefers-reduced-motion` the update is instant.
 - `load: (id) => Promise<card data>`: called once per visible card, never for one out of view. `TextSearch.getById` fits.
 - `focusId`: scrolls that result into view, loads it, and moves keyboard focus to its title link (for returning from a detail page).
 
