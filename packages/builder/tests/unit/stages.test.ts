@@ -38,7 +38,7 @@ function fakeAsset(opts: { softDeleted?: boolean, modelClassName?: string, failD
       getValuesAtPath: (valuePath: string) => valuePath === REGISTRY_PATH
         ? [Promise.resolve({ getSlug: async () => "reg-a" }), Promise.resolve([{ getSlug: async () => "reg-a" }])]
         : [],
-      resource: { tiles: [{ tileid: "t1", data: {} }], resourceinstance: { name: "Old 1.2", descriptors: null } } },
+      resource: { tiles: [{ tileid: "t1", data: {} }], resourceinstance: { name: "", descriptors: null } } },
   };
   return { asset, setTileDataForNode };
 }

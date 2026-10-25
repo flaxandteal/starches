@@ -2,9 +2,11 @@ import type { RecordStage } from '../types';
 
 export const DESCRIPTOR_FAILED = 'descriptor recomputation failed';
 
-/** Replaces the resource's name and descriptors with ones recomputed from its tiles; false if the wasm call threw. */
+/** Recomputes the name and descriptors from the tiles when the export has no name; false if the wasm call threw. */
 export function applyDescriptors(resource: any, wasmWrapper: any): boolean {
   if (!wasmWrapper || typeof wasmWrapper.getDescriptors !== 'function') return true;
+  // Arches' stored name is what Arches shows; recomputing can pick a different name tile.
+  if (resource.resourceinstance?.descriptors?.name || resource.resourceinstance?.name) return true;
   try {
     const descriptors = wasmWrapper.getDescriptors(true);
     if (descriptors && Object.keys(descriptors).length > 0) {

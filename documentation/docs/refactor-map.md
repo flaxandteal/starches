@@ -215,7 +215,7 @@ Each row is a behaviour change. "Live" means the same bug is on live sites today
 | Prev/next on asset pages (**live**, likely Catalina) | Never worked → "Result 2 of 10" with working links | demo site; core tests | 090 |
 | Prev/next lost the slug (**live**) | "Bad slug" → matches by stable id | tests | 030 |
 | Dynamic filters (Quartz Category) (**live**) | 0 → 1,798 of 1,798 records categorised | Quartz test build | 075 |
-| Descriptor recompute (**live**) | Failed for every record → runs | Quartz test build; warning gone | 075 |
+| Descriptor recompute (**live**) | Failed for every record → only for records the export left unnamed; 0 of 1,798 Quartz names change | Quartz test build; warning gone | 075, 087 |
 | Malformed JSON in a search URL (**live**) | Search broke → that one param is dropped | tests | 032 |
 | Filter labels 404 on `/map/` (**live**) | Page-relative URL → manifest path; no request if no labels | network panel (P18) | 068 |
 | Config drift: map icons, collapsed nodes, mobile zoom, debug flag (**live**) | Ignored → applied | tests, review | 010 |
