@@ -40,6 +40,7 @@ nav:
       - Write a page template: howto-write-a-page-template.md
       - Define how a model is searched: howto-define-search.md
       - Add a basemap or overlay type: howto-add-a-basemap-or-overlay.md
+      - Customise from your site: howto-customise-from-your-site.md
       - Publish an accessibility statement: howto-publish-an-accessibility-statement.md
       - Deployment: deployment.md
       - Development: development.md
