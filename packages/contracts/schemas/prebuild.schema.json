@@ -73,6 +73,7 @@
           "description": "Field name to rule, such as \"name_value\" or \"monument_type, all, then ancestors.0\". Rules take the first tile's values unless they say all.",
           "additionalProperties": { "type": "string", "minLength": 1 }
         },
+        "search": { "type": "string", "minLength": 1, "description": "A search file under the project folder, such as pages/heritage_place.search.md: its ## Searchable list is the search text and its ## Card keys the card. Use it or text.index and card, not both." },
         "text": { "$ref": "#/$defs/text" },
         "card": { "type": "array", "description": "Fields written to each result's meta. The field excerpt is written to rawContent.", "items": { "$ref": "#/$defs/fieldName" } },
         "filters": { "type": "array", "description": "Fields used as search and map filters, under their own names.", "items": { "$ref": "#/$defs/fieldName" } },

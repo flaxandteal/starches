@@ -63,10 +63,10 @@ export const cardsEmitter: Indexer = {
         const { allMeta, modelGraphs } = sharedResult<GraphsResult>(ctx, "graphs", "the cards emitter");
         const cards: {[graphId: string]: CardField[]} = {};
         for (const [graphId, modelMeta] of Object.entries(allMeta.models)) {
-            const { card } = assetFunctions.graphConfig(graphId);
+            const { card, markdownCard } = assetFunctions.graphConfig(graphId);
             const graph = modelGraphs.map((g) => g.graph[0]).find((candidate) => candidate.graphid === graphId);
             if (!card || !graph) continue;
-            cards[graphId] = cardSchema(card, graph);
+            cards[graphId] = cardSchema(card, graph, markdownCard);
             const records = assetMetadata.filter((asset) => asset.meta.graphid === graphId).map((asset) => asset.meta);
             const mean = meanCardBytes(cards[graphId], records);
             if (mean > CARD_BUDGET_BYTES) {

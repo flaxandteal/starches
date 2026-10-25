@@ -1,15 +1,11 @@
 import fs from "fs";
 import path from "path";
+import { brand } from "@starches/contracts";
 
 const SAMPLE_PREBUILD_JSON = {
     "graphs": {
         "HeritageAsset": {
-            "fields": {
-                "names": "monument_name, all",
-                "excerpt": "description, all"
-            },
-            "text": { "index": ["names"] },
-            "card": ["excerpt"]
+            "search": "pages/heritage-asset.search.md"
         }
     },
     "customDatatypes": {
@@ -22,6 +18,15 @@ const SAMPLE_PREBUILD_JSON = {
         }
     ]
 };
+
+const SAMPLE_SEARCH = `## Searchable
+
+- monument_name, all
+
+## Card
+
+- excerpt: description, all
+`;
 
 const SAMPLE_GRAPHS_JSON = {
     "models": {
@@ -337,6 +342,10 @@ export async function init(targetDir: string = ".") {
         path.join(prebuildDir, ".gitignore"),
         SAMPLE_GITIGNORE
     );
+
+    const pagesDir = path.join(targetDir, brand.projectFolder, "pages");
+    await fs.promises.mkdir(pagesDir, { recursive: true });
+    await fs.promises.writeFile(path.join(pagesDir, "heritage-asset.search.md"), SAMPLE_SEARCH);
 
     // Write public templates (for full page rendering)
     console.log("Writing public templates...");

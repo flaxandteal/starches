@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { brand } from '@starches/contracts';
 import type { Adapter } from './adapter.js';
-import { scaffold, type ScaffoldGraph } from '@starches/templates';
+import { scaffold, scaffoldSearch, type ScaffoldGraph } from '@starches/templates';
 
 /** The builder's bin; the environment variable replaces it so tests can stub it (the real one loads a native module). */
 export function builderBin(): string {
@@ -91,6 +91,7 @@ export function init(siteDir: string, adapter: Adapter): InitResult {
     try {
       runBuilder(['init', '--dir', tmp]);
       copyMissing(join(tmp, 'prebuild'), join(siteDir, 'prebuild'));
+      if (existsSync(join(tmp, brand.projectFolder))) copyMissing(join(tmp, brand.projectFolder), join(siteDir, brand.projectFolder));
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
@@ -99,6 +100,11 @@ export function init(siteDir: string, adapter: Adapter): InitResult {
   const root = join(siteDir, brand.projectFolder);
   for (const { slug, graph } of siteGraphs(siteDir)) {
     writeIfMissing(result, join(root, 'pages', `${slug}.md`), scaffold(graph));
+    const search = join(root, 'pages', `${slug}.search.md`);
+    writeIfMissing(result, search, scaffoldSearch(graph));
+    if (result.created.includes(search)) {
+      result.notes.push(`To use ${search}, set graphs["${graphName(graph)}"].search to "pages/${slug}.search.md" in prebuild/prebuild.json.`);
+    }
   }
   writeIfMissing(result, join(root, 'components', 'README.md'), README);
   writeIfMissing(result, join(root, 'site.ts'), SITE_TS);

@@ -72,12 +72,14 @@ describe('pickAdapter', () => {
 describe('init', () => {
   it('creates the project folder from the fixture graphs', () => {
     const site = fixtureSite();
-    const { created } = init(site, pickAdapter(site));
-    for (const file of ['pages/place.md', 'pages/person.md', 'components/README.md']) {
+    const { created, notes } = init(site, pickAdapter(site));
+    for (const file of ['pages/place.md', 'pages/person.md', 'pages/place.search.md', 'pages/person.search.md', 'components/README.md']) {
       expect(existsSync(join(root(site), file)), file).toBe(true);
     }
     expect(existsSync(join(root(site), 'search'))).toBe(false);
-    expect(created).toHaveLength(6);
+    expect(created).toHaveLength(9);
+    expect(readFileSync(join(root(site), 'pages/place.search.md'), 'utf8')).toContain('## Searchable\n\n- name_value\n');
+    expect(notes).toContain(`To use ${join(root(site), 'pages/place.search.md')}, set graphs["Place"].search to "pages/place.search.md" in prebuild/prebuild.json.`);
     expect(readFileSync(join(root(site), 'site.ts'), 'utf8')).toContain("from '" + brand.npmScope + "/core'");
     expect(readFileSync(join(root(site), 'pages/place.md'), 'utf8')).toContain('model: Place');
   });
@@ -86,7 +88,7 @@ describe('init', () => {
     const site = fixtureSite();
     writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
     const { created } = init(site, pickAdapter(site));
-    expect(created).toHaveLength(10);
+    expect(created).toHaveLength(13);
     expect(readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8')).toContain(`partial "${brand.slug}/head.html"`);
     expect(readFileSync(join(site, 'layouts/_default/home.html'), 'utf8')).toContain(`partial "${brand.slug}/map.html"`);
     expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('includeSearch: true');

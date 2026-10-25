@@ -52,3 +52,14 @@ export function scaffold(input: ScaffoldGraph | { graph: ScaffoldGraph[] }): str
   write(null);
   return `${lines.join('\n')}\n`;
 }
+
+/** Writes a starter search file: every string node searchable, and an empty card. */
+export function scaffoldSearch(input: ScaffoldGraph | { graph: ScaffoldGraph[] }): string {
+  const graph = 'graph' in input ? input.graph[0] : input;
+  const lines = ['## Searchable', ''];
+  for (const node of graph.nodes) {
+    if (node.alias && node.datatype === 'string') lines.push(`- ${node.alias}`);
+  }
+  lines.push('', '## Card', '');
+  return `${lines.join('\n')}\n`;
+}

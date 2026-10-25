@@ -150,7 +150,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 20. **Place the search trail and pager inside the provider** (task 106). Replace `#search-breadcrumbs`, `#top-navigation`, `#position-counter-*` and the bottom `prev-asset-*`/`next-asset-*` markup with `<elementPrefix>-search-trail` and `<elementPrefix>-result-pager` (with `<a slot="back">`, `<a slot="prev">`, `<a slot="next">` carrying your own classes), and register `components/search-trail` and `components/result-pager` with `.Page.Store.Add`. Give a second pager a different `label`. QLD has no such markup today, so add it inside its `asset-page` element.
 
 
-21. **Replace the Handlebars index templates with field rules** (task 170). `text.template` stops the build and names `text.index` and `card`; the builder no longer reads `prebuild/indexTemplates/`. The search text is `text.index`; the excerpt is the `excerpt` field in `card`. A graph with neither indexes its title and has an empty excerpt (one warning per graph, so `graphs["*"]` no longer needs a template, and `_unknown-index-hb.md` can go). Take the part of the template before `$$$` into `text.index`, and the excerpt after it into one `excerpt` field: a field gives one value list, so a table or a mix of fields in the excerpt cannot be reproduced, and the search results show the field's text only. Quartz's `heritage-asset-index-hb.md`, line by line:
+21. **Replace the Handlebars index templates with field rules** (task 170). `text.template` stops the build and names `text.index` and `card`; the builder no longer reads `prebuild/indexTemplates/`. The search text is `text.index`; the excerpt is the `excerpt` field in `card`. A graph with neither indexes its title and has an empty excerpt (one warning per graph, so `graphs["*"]` no longer needs a template, and `_unknown-index-hb.md` can go). Take the part of the template before `$$$` into `text.index`, and the excerpt after it into the card. A `card` field in `prebuild.json` gives one value list, so write an excerpt that is a table, or mixes fields, as a `### excerpt` key of a search file (item 29). Quartz's `heritage-asset-index-hb.md`, line by line:
 
     | Template line | Rule |
     |---|---|
@@ -162,36 +162,18 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     | `lot`, `plan` as `{lot}{plan}`, `{lot}/{plan}`, `{lot} {plan}` | fields `lot: "lot"`, `plan: "plan"`; three index strings `"{lot}{plan}"`, `"{lot}/{plan}"`, `"{lot} {plan}"`, each filled once per lot-on-plan tile |
     | descriptions of type Notes or Summary | fields `notes: "description, where description_type is Notes, all"` and `summary: "description, where description_type is Summary, all"`; index `"notes"` and `"summary"`. Quartz's `permissions.json` withholds Notes and Summary descriptions from public builds, so these two entries and `excerpt` give nothing there (see below). `_x000D_` is no longer stripped, so clean it in the data if it matters |
     | `associated_actors` | field `actor: "actor, all"`, index `"actor"` |
-    | after `$$$`: the ID, LGA, classification and location table | not reproduced. `excerpt` as `"description, where description_type is Summary"` is empty in a public Quartz build (Summary is withheld), so point it at a field that is public, such as the description of type Description, or leave it out. Add the address, LGA and classification as card fields if the result card shows them |
+    | after `$$$`: the ID, LGA, classification and location table, with a row per associated actor | a `### excerpt` table in a search file, one label and field rule per row, the actor row as `actor, label from role_type` (item 29). It is not a single field: `description, where description_type is Summary` is empty in a public Quartz build (Summary is withheld), and a Description field gives none of the table |
 
-    Quartz after:
+    Quartz after, with the rules above in a search file (item 29) rather than inline:
 
     ```json
     "HeritagePlace": {
-      "fields": {
-        "id": "resourceid",
-        "street": "street_value",
-        "town": "town_or_city_value",
-        "postcode": "postcode_value",
-        "county": "county_value",
-        "type": "record_type",
-        "names": "monument_name, all",
-        "lot": "lot",
-        "plan": "plan",
-        "notes": "description, where description_type is Notes, all",
-        "summary": "description, where description_type is Summary, all",
-        "actor": "actor, all",
-        "excerpt": "description, where description_type is Description"
-      },
-      "text": {
-        "index": ["id", "{street}, {town}, {postcode}", "{county}", "type", "names",
-                  "{lot}{plan}", "{lot}/{plan}", "{lot} {plan}", "notes", "summary", "actor"],
-        "characters": 2000,
-        "warnOnly": true
-      },
-      "card": ["excerpt"]
+      "search": "pages/heritage_place.search.md",
+      "text": { "characters": 2000, "warnOnly": true }
     }
     ```
+
+    Inline, the same search text is `fields` holding each rule in the table under its field name, and `text.index` listing `"id"`, `"{street}, {town}, {postcode}"`, `"{county}"`, `"type"`, `"names"`, `"{lot}{plan}"`, `"{lot}/{plan}"`, `"{lot} {plan}"`, `"notes"`, `"summary"` and `"actor"`.
 
     The builder runs Alizarin on WASM, which applies tile filters and conditional permissions (task 176). With `ALIZARIN_BACKEND=napi` it prints a warning: NAPI ignores both, so each per-tile lookup returns every tile's values and withheld descriptions reach public search records. On the Quartz data, WASM gives a mean search text of 155 characters (maximum 718) and NAPI gave 281,496 (maximum 3,511,436). When one `text.index` entry alone gives over ten times `text.characters`, the build warns and names the entry.
 
@@ -221,3 +203,40 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     Anything else project-specific is `as <name>` with a `format:<name>` handler in `site.ts` (see `howto-customise-from-your-site.md`). The Handlebars `(feature_shape)` suffix after the coordinates and the "(untitled)" fallback for a person have no equivalent; add a `feature_shape` field or a handler if they are needed.
 
 29. **The map popup is the `map-popup` component** (task 180). `map-dialog-template.html` is no longer read, and `popupTemplate` is gone from the map host. A site restyles or replaces the popup with `<projectFolder>/components/map-popup.html` and `.css`, bound like `result-card.html` (`title`, `excerpt` as `data-markdown`, `url`, `location`, and any field `popupFields` adds), independently of the result card. For example, `<h3 data-field="title"></h3><div data-markdown="excerpt"></div><a data-field="url" data-attr="href">Open</a>`. The popup is a shadow-DOM element, so page CSS no longer reaches its markup; style it with the `.css` file, or with `::part(popup)`, `::part(title)`, `::part(excerpt)` and `::part(link)`. A Hugo theme that overrides `map.html` registers `components/map-popup` with `.Page.Store.Add` next to the result components; a site on the CLI route lists `map-popup` in `components` beside `map`. Remove `map-dialog-template.html` from `<slug>.templates.json` if you list it. `map-dialog.html` (the `<dialog>`) and the offcanvas container are unchanged.
+
+30. **Write a model's search text and card in one search file** (task 189). Instead of `text.index` and `card` in `prebuild.json`, set `graphs.<graph>.search` to a markdown file under the project folder; setting both stops the build. `## Searchable` lists the `text.index` entries as field rules or `{alias}` placeholder strings, and gives the same search text. `## Card` lists `- key: rule` plain values and `### key` markdown values, whose `| label | field rule |` table rows repeat once per tile. Every key lands in the card store. `location` is a reserved card name (the map pin), so Quartz's address goes under `address`. Quartz's `<projectFolder>/pages/heritage_place.search.md`, from `heritage-asset-index-hb.md`:
+
+    ```markdown
+    ## Searchable
+
+    - resourceid
+    - "{street_value}, {town_or_city_value}, {postcode_value}"
+    - "{county_value}"
+    - record_type
+    - monument_name, all
+    - "{lot}{plan}"
+    - "{lot}/{plan}"
+    - "{lot} {plan}"
+    - description, where description_type is Notes, all
+    - description, where description_type is Summary, all
+    - actor, all
+
+    ## Card
+
+    - id: resourceid
+    - lga: county_value, all
+    - classification: designation_name_use_type, all
+    - address: "{street_value}, {town_or_city_value}", all
+
+    ### excerpt
+
+    | | |
+    |---|---|
+    | **ID:** | resourceid |
+    | **LGA:** | county_value |
+    | **Classification:** | designation_name_use_type |
+    | **Location:** | "{street_value}, {town_or_city_value}" |
+    | **Associated actor:** | actor, label from role_type |
+    ```
+
+    On five Quartz records this gives the same search text as the inline `text.index` of item 21. The plain keys say `all` because on Quartz data the first address tile is often empty; the table rows already repeat per tile. Unlike the Handlebars table, a Location row is written when the street is empty but the town is not, and the actor rows are written once rather than once per address. `init` writes a starter `<model slug>.search.md` for each model and says which `search` key to set.

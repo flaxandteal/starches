@@ -172,7 +172,7 @@ export class MetadataExtractor {
     );
     meta.meta["registries"] = "[]";
 
-    const card = gc.card ? await cardValues(asset, gc.card) : undefined;
+    const card = gc.card ? await cardValues(asset, gc.card, gc.markdownCard) : undefined;
     if (!gc.text.index && !gc.card && !this.warnedGraphs.has(graphId)) {
       this.warnedGraphs.add(graphId);
       console.warn(`Graph ${graphId} (${modelType}) sets neither text.index nor card: its search text is the title and its excerpt is empty`);

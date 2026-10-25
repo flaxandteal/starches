@@ -38,6 +38,7 @@ A key under `graphs` is a model's name as `graphs.json` gives it (spaces and cas
 | Key | What it does |
 |---|---|
 | `fields` | Field name to rule. The other keys name these fields. |
+| `search` | A [search file](#a-search-file) that gives the search text and the card instead of `text.index` and `card`. |
 | `text` | What Pagefind indexes: see [Text](#text). |
 | `card` | Fields written to each result's metadata under their own names. The field `excerpt` is written to `rawContent`, where the result card reads its excerpt. |
 | `filters` | Fields used as search filters and map filters, under their own names. |
@@ -99,11 +100,85 @@ Handlebars index templates (`text.template`, `prebuild/indexTemplates/`) are no 
 
 A card field may not be named `resourceinstanceid`, `graphid`, `title`, `slug`, `designations`, `scopes`, `registries`, `geometry`, `location`, `thumbnailUrl` or `thumbnailAltText`.
 
+## A search file
+
+The search text and the card can instead be written in one markdown file per model, `<projectFolder>/pages/<model slug>.search.md`, which the graph points at:
+
+```json
+"Heritage Place": {
+  "search": "pages/heritage_place.search.md",
+  "text": { "characters": 2000, "warnOnly": true }
+}
+```
+
+The path is relative to the project folder. A graph that sets `search` and also `text.index` or `card` fails the build with an error naming the graph; the other keys (`fields`, `filters`, `text.characters` and the rest) work as before. `init` writes a starter file for each model, listing its string fields as searchable.
+
+The file has two sections. Rules are written as in a page template, against the graph's aliases, so it needs no `fields`.
+
+- **`## Searchable`** lists the entries of `text.index`, one per line: a field rule, or a string of `{alias}` placeholders filled in once per tile the fields share. A rule takes the first tile's values unless it says `all`, as in `prebuild.json`, so an entry gives the same text as the inline one it replaces.
+- **`## Card`** lists the card keys:
+    - `- key: rule` gives a plain value, as a `card` field does.
+    - A `### key` heading followed by markdown gives a markdown value. In a table, each row is `| label | field rule |` and is written once per tile of a repeating field, and left out when it has no value; `label from <field>` puts that tile's value in place of the label, and a quoted `"{alias}, {alias}"` rule joins fields of one tile. Anything else under the heading is kept as written. A key whose rows all come out empty is left out.
+
+Every key is written to the card store and the record's metadata under its own name (`excerpt` under `rawContent`), so a card template places it with `data-field="key"`, or `data-markdown="key"` for a markdown value. Markdown values are stored as markdown text, never HTML; `data-markdown` renders them through its sanitiser. Card keys follow the [reserved names](#reserved-card-names), so the address goes under a key such as `address`, not `location`.
+
+Quartz's search file, from its Handlebars index template:
+
+```markdown
+## Searchable
+
+- resourceid
+- "{street_value}, {town_or_city_value}, {postcode_value}"
+- "{county_value}"
+- record_type
+- monument_name, all
+- "{lot}{plan}"
+- "{lot}/{plan}"
+- "{lot} {plan}"
+- description, where description_type is Notes, all
+- description, where description_type is Summary, all
+- actor, all
+
+## Card
+
+- id: resourceid
+- lga: county_value, all
+- classification: designation_name_use_type, all
+- address: "{street_value}, {town_or_city_value}", all
+
+### excerpt
+
+| | |
+|---|---|
+| **ID:** | resourceid |
+| **LGA:** | county_value |
+| **Classification:** | designation_name_use_type |
+| **Location:** | "{street_value}, {town_or_city_value}" |
+| **Associated actor:** | actor, label from role_type |
+```
+
+Its excerpt for one Quartz record. A record with two addresses gets two LGA and two Location rows, and one row per associated actor labelled with its role:
+
+```markdown
+| | |
+|---|---|
+| **LGA:** | ROCKHAMPTON REGIONAL COUNCIL |
+| **Location:** | East Street, MOUNT MORGAN |
+```
+
+Errors in the file name the file and line:
+
+```
+<projectFolder>/pages/heritage_place.search.md:7: Unknown field "monument_nam". Did you mean monument_name?
+<projectFolder>/pages/heritage_place.search.md:29: A card table row is "| label | field rule |"
+prebuild.json: graphs.HeritagePlace sets both search and card; keep one
+```
+
 ## Card fields in the manifest
 
 The builder records each graph's card fields in the build manifest, under `models.<graphid>.card`, as a list of `{name, type, nullable}`:
 
-- `type` is the rule's `as` qualifier: `text` (the default), `date`, `link` or `markdown`. `excerpt` is always `markdown`, and a nodegroup is `object`.
+- `type` is the rule's `as` qualifier: `text` (the default), `date`, `link` or `markdown`. `excerpt` and a search file's `### key` values are always `markdown`, and a nodegroup is `object`.
 - `nullable` is `true` unless the field's node is required in the graph.
 
 Card values are stored in every search record, so keep them short. The builder warns when a model's card values average more than 2048 bytes (UTF-8) per record.
