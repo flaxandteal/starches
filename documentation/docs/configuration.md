@@ -135,18 +135,21 @@ Controls the ETL data pipeline. Located in `prebuild/prebuild.json`.
 {
     "graphs": {
         "*": {
-            "text": { "template": "_unknown-index-hb.md", "characters": 2000, "warnOnly": true }
+            "text": { "characters": 2000, "warnOnly": true }
         },
         "HeritageItem": {
             "fields": {
                 "geometry": "geospatial_coordinates",
                 "Category": "monument_type, all, then ancestors.0",
-                "images": "images"
+                "images": "images",
+                "names": "monument_name, all",
+                "excerpt": "description, where description_type is Summary"
             },
             "geometry": "geometry",
             "filters": ["Category"],
             "thumbnail": { "field": "images" },
-            "text": { "template": "heritage-asset-index-hb.md", "characters": 2000, "warnOnly": true }
+            "text": { "index": ["names"], "characters": 2000, "warnOnly": true },
+            "card": ["excerpt"]
         }
     },
     "indexes": { "map": { "join": "pagefind", "category": "Category" } },

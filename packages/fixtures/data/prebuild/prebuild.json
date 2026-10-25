@@ -1,18 +1,20 @@
 {
   "graphs": {
-    "*": {
-      "text": {
-        "template": "_unknown-index.md"
-      }
-    },
     "Place": {
       "fields": {
-        "geometry": "geometry_feature"
+        "geometry": "geometry_feature",
+        "names": "name_value, all",
+        "excerpt": "description, all"
       },
       "geometry": "geometry",
       "text": {
-        "template": "place-index.md"
-      }
+        "index": [
+          "names"
+        ]
+      },
+      "card": [
+        "excerpt"
+      ]
     }
   },
   "allowMissingIds": true,

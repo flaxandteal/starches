@@ -1,11 +1,8 @@
-import { Marked } from 'marked'
-import markedPlaintify from 'marked-plaintify'
 import type { PlannedRule } from '@starches/templates';
 import { resolveField, walkProperties } from '@starches/templates/runtime';
 import { Asset } from "./types";
 import type { PrebuildConfiguration } from "./types";
 import type { SlugGenerator } from "./slug-generator";
-import type { TemplateManager } from './templates';
 import type { WarningCollector } from './warning-collector';
 import { cardValues, firstTileId, indexText, type GraphConfig } from './search-definition';
 
@@ -58,14 +55,13 @@ async function filterValue(asset: any, rule: PlannedRule): Promise<string> {
 export class MetadataExtractor {
   config?: PrebuildConfiguration;
   slugGenerator: SlugGenerator;
-  templateManager: TemplateManager;
   private warningCollector?: WarningCollector;
+  private warnedGraphs = new Set<string>();
 
   private graphConfig: (graphId: string) => GraphConfig;
 
-  constructor(slugGenerator: SlugGenerator, templateManager: TemplateManager, graphConfig: (graphId: string) => GraphConfig) {
+  constructor(slugGenerator: SlugGenerator, graphConfig: (graphId: string) => GraphConfig) {
     this.slugGenerator = slugGenerator;
-    this.templateManager = templateManager;
     this.graphConfig = graphConfig;
   }
 
@@ -82,8 +78,7 @@ export class MetadataExtractor {
      * getMeta will use the staticAsset where possible, but that _can_ be dynamic (i.e. raw asset) if you have
      * not already serialized.
      *
-     * If displayAsset is provided, it will be used for template rendering (has display-friendly strings).
-     * Otherwise staticAsset is used for both data extraction and templates.
+     * displayAsset is no longer read; only the index templates used it.
      */
     const modelType = asset.__.wkrm.modelClassName;
     const graphId = asset.__.wkrm.graphId;
@@ -178,48 +173,25 @@ export class MetadataExtractor {
     meta.meta["registries"] = "[]";
 
     const card = gc.card ? await cardValues(asset, gc.card) : undefined;
-    let plaintext = gc.text.index ? await indexText(asset, gc.text.index) : undefined;
-    const excerpt = card?.rawContent;
-    let rawContent: string | undefined = excerpt;
-    if (!gc.text.index || !excerpt) {
-      const template = gc.text.template ? this.templateManager.getTemplate(gc.text.template) : undefined;
-      if (!template && !gc.text.index) {
-        throw Error(`No template found for graph ${graphId} (${modelType})`);
-      }
-      if (template) {
-        // Use displayAsset for templates if provided (has display-friendly strings),
-        // otherwise fall back to staticAsset
-        const templateData = displayAsset ?? staticAsset;
-
-        const md = await template({ type: modelType, title: meta.meta.title, ha: templateData }, {
-          allowProtoPropertiesByDefault: true,
-          allowProtoMethodsByDefault: true,
-        });
-        const [indexOnly, description] = md.split('$$$');
-        plaintext ??= (await new Marked({ gfm: true })
-          .use(markedPlaintify())
-          .parse(indexOnly))
-          .replace("\n", " ");
-        rawContent ||= description || md;
-      } else {
-        rawContent ||= "";
-      }
+    if (!gc.text.index && !gc.card && !this.warnedGraphs.has(graphId)) {
+      this.warnedGraphs.add(graphId);
+      console.warn(`Graph ${graphId} (${modelType}) sets neither text.index nor card: its search text is the title and its excerpt is empty`);
     }
+    const plaintext = gc.text.index ? await indexText(asset, gc.text.index) : displayName;
+    const rawContent = card?.rawContent ?? "";
     if (card) {
       const { rawContent: _excerpt, ...fields } = card;
       Object.assign(meta.meta, fields);
     }
     if (gc.text.warnOnly) {
-      if (plaintext!.length > gc.text.characters) {
-        console.warn(`${slug}: ${displayName} has > ${gc.text.characters} characters - length ${plaintext!.length}`);
+      if (plaintext.length > gc.text.characters) {
+        console.warn(`${slug}: ${displayName} has > ${gc.text.characters} characters - length ${plaintext.length}`);
       }
-      meta.content = plaintext!;
+      meta.content = plaintext;
     } else {
-      meta.content = plaintext!.substring(0, gc.text.characters);
+      meta.content = plaintext.substring(0, gc.text.characters);
     }
-    if (rawContent !== undefined) {
-      meta.meta.rawContent = rawContent;
-    }
+    meta.meta.rawContent = rawContent;
     meta.meta.resourceinstanceid = asset.$.resource.resourceinstance.resourceinstanceid;
 
     if (gc.designations) {

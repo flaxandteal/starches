@@ -82,7 +82,6 @@ quartz-starches/
 │   ├── reference_data/  # Controlled vocabularies
 │   ├── preindex/        # Pre-processed index data (generated)
 │   ├── fgb/             # FlatGeobuf spatial tiles (generated)
-│   ├── indexTemplates/  # Handlebars templates for indexing
 │   └── prebuild.json    # ETL configuration
 │
 ├── static/              # Static assets

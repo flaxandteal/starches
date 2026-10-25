@@ -13,7 +13,7 @@ import { normalizeGraphName } from "./templates";
 /** Keys prebuild.json no longer reads, each with what replaced it. */
 const REPLACED_KEYS: Record<string, string> = {
   graphSettings: "graphs.<graph>",
-  indexTemplates: "graphs.<graph>.text.template (graphs[\"*\"].text.template for _unknown)",
+  indexTemplates: "graphs.<graph>.text.index and graphs.<graph>.card",
   indexCharacters: "graphs.<graph>.text.characters",
   indexCharactersWarnOnly: "graphs.<graph>.text.warnOnly",
   paths: "graphs.<graph>.geometry and graphs.<graph>.location, each naming a field",
@@ -46,7 +46,7 @@ interface IndexEntry {
 
 /** One graph's entry of `graphs` in prebuild.json, with every rule planned against the graph. */
 export interface GraphConfig {
-  text: { template?: string; index?: IndexEntry[]; characters: number; warnOnly: boolean };
+  text: { index?: IndexEntry[]; characters: number; warnOnly: boolean };
   card?: Record<string, PlannedRule>;
   filters: Record<string, PlannedRule>;
   geometry?: PlannedRule;
@@ -74,7 +74,7 @@ function loopAliases(field: ResolvedField): string[] {
 }
 
 function textConfig(text: GraphIndexConfig["text"]): GraphConfig["text"] {
-  return { template: text?.template, characters: text?.characters ?? 300, warnOnly: text?.warnOnly ?? false };
+  return { characters: text?.characters ?? 300, warnOnly: text?.warnOnly ?? false };
 }
 
 function graphIdFor(key: string, models: {[graphId: string]: {name: string}}): string | undefined {
@@ -97,6 +97,11 @@ function shapeErrors(config: PrebuildConfig, siteDir: string): string[] {
   const errors: string[] = [];
   for (const [key, replacement] of Object.entries(REPLACED_KEYS)) {
     if (key in config) errors.push(`prebuild.json: "${key}" is no longer read; use ${replacement}. See MIGRATION-NOTES.md.`);
+  }
+  for (const [key, entry] of Object.entries(config.graphs ?? {})) {
+    if ((entry as GraphIndexConfig).text?.template !== undefined) {
+      errors.push(`prebuild.json: graphs.${key}.text.template is no longer read; use graphs.${key}.text.index for the search text and graphs.${key}.card for the excerpt. See MIGRATION-NOTES.md.`);
+    }
   }
   const searchDir = path.join(siteDir, brand.projectFolder, "search");
   if (fs.existsSync(searchDir)) {

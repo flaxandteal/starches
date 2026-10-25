@@ -1,6 +1,5 @@
 import * as path from 'path';
 import * as fs from "fs";
-import Handlebars from 'handlebars';
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { slugify } from 'alizarin/inline';
@@ -56,41 +55,4 @@ export function registriesToRegcode(registries: string[]) {
     }
     return acc;
   }, 0);
-}
-
-// Handlebars setup
-export function registerHandlebarsHelpers(): void {
-  Handlebars.registerHelper("replace", (base, fm, to) => base ? base.replaceAll(fm, to) : base);
-  Handlebars.registerHelper("nl", (base, nl) => base ? base.replaceAll("\n", nl) : base);
-  Handlebars.registerHelper("plus", (a, b) => a + b);
-  Handlebars.registerHelper("json", (a) => JSON.stringify(a));
-  Handlebars.registerHelper("default", (a, b) => a === undefined || a === null ? b : a);
-  Handlebars.registerHelper("defaulty", (a, b) => a != undefined && a != null && a != false ? a : b);
-  Handlebars.registerHelper("equal", (a, b) => a == b);
-  Handlebars.registerHelper("or", (a, b) => a || b);
-  Handlebars.registerHelper("join", (...args) => {
-    if (args.length == 3 && Array.isArray(args[0])) {
-      return args.join(args[1]);
-    }
-    return args.slice(0, args.length - 2).join(args[args.length - 2]);
-  });
-  Handlebars.registerHelper("and", (a, b) => a && b);
-  Handlebars.registerHelper("not", (a, b) => a != b);
-  Handlebars.registerHelper("in", (a, b) => Array.isArray(b) ? b.includes(a) : (a in b));
-  Handlebars.registerHelper("nospace", (a) => a.replaceAll(" ", "%20"));
-  Handlebars.registerHelper("escapeExpression", (a) => Handlebars.Utils.escapeExpression(a));
-  Handlebars.registerHelper("clean", (a) => {
-    // TODO
-    // if (a instanceof renderers.Cleanable) {
-    //   return a.__clean;
-    // }
-    return a;
-  });
-  Handlebars.registerHelper("concat", (...args) => args.slice(0, args.length - 1).join(""));
-  Handlebars.registerHelper("array", (...args) => args);
-  Handlebars.registerHelper("dialogLink", (options) => {
-    return new Handlebars.SafeString(
-      `<button class="govuk-button dialog-link" data-dialog-id="${options.hash.id}">Show</button>`
-    );
-  });
 }

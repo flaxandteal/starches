@@ -1380,7 +1380,7 @@ exports[`builder output over the fixtures (includePrivate: false) writes the pag
 [
   {
     "anchors": [],
-    "content": "Person: Ada Pellow",
+    "content": "Ada Pellow",
     "filters": {
       "designations": [],
       "tags": [],
@@ -1388,8 +1388,7 @@ exports[`builder output over the fixtures (includePrivate: false) writes the pag
     "meta": {
       "designations": "[]",
       "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
-      "rawContent": "# Person: Ada Pellow
-",
+      "rawContent": "",
       "registries": "[]",
       "resourceinstanceid": "e70cd433-d258-51bf-b593-d3545d6c785e",
       "scopes": "[]",
@@ -1397,7 +1396,7 @@ exports[`builder output over the fixtures (includePrivate: false) writes the pag
       "title": "Ada Pellow",
     },
     "url": "/asset/?slug=ada-pellow-e70cd4",
-    "word_count": 3,
+    "word_count": 2,
   },
   {
     "anchors": [],
@@ -1411,12 +1410,7 @@ exports[`builder output over the fixtures (includePrivate: false) writes the pag
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.848,54.502]",
-      "rawContent": "
-
-24 Quill Lane, Tarnside, ZZ6 3QA, Ravensfold
-
-A bridge recorded for the Ashby area.
-",
+      "rawContent": "A bridge recorded for the Ashby area.",
       "registries": "[]",
       "resourceinstanceid": "f5f19b77-893a-525d-9dcb-c1b73ab45ba5",
       "scopes": "[]",
@@ -1438,12 +1432,7 @@ A bridge recorded for the Ashby area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.828,54.512]",
-      "rawContent": "
-
-34 Quill Lane, Tarnside, ZZ7 6QA, Ravensfold
-
-A cairn recorded for the Ashby area.
-",
+      "rawContent": "A cairn recorded for the Ashby area.",
       "registries": "[]",
       "resourceinstanceid": "919fe876-d6d0-5542-98e8-13e8bcf07aa7",
       "scopes": "[]",
@@ -1465,12 +1454,7 @@ A cairn recorded for the Ashby area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.808,54.472]",
-      "rawContent": "
-
-4 Quill Lane, Tarnside, ZZ4 4QA, Ravensfold
-
-A mill recorded for the Ashby area.
-",
+      "rawContent": "A mill recorded for the Ashby area.",
       "registries": "[]",
       "resourceinstanceid": "0543e06b-af42-54c7-b015-8b780cb82bfb",
       "scopes": "[]",
@@ -1482,7 +1466,7 @@ A mill recorded for the Ashby area.
   },
   {
     "anchors": [],
-    "content": "Person: Bram Tolliver",
+    "content": "Bram Tolliver",
     "filters": {
       "designations": [],
       "tags": [],
@@ -1490,8 +1474,7 @@ A mill recorded for the Ashby area.
     "meta": {
       "designations": "[]",
       "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
-      "rawContent": "# Person: Bram Tolliver
-",
+      "rawContent": "",
       "registries": "[]",
       "resourceinstanceid": "69f7a031-8eee-52ea-abed-c0d5ae592c2c",
       "scopes": "[]",
@@ -1499,7 +1482,7 @@ A mill recorded for the Ashby area.
       "title": "Bram Tolliver",
     },
     "url": "/asset/?slug=bram-tolliver-69f7a0",
-    "word_count": 3,
+    "word_count": 2,
   },
   {
     "anchors": [],
@@ -1513,12 +1496,7 @@ A mill recorded for the Ashby area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.778,54.492]",
-      "rawContent": "
-
-23 Quill Lane, Tarnside, ZZ5 2QA, Ravensfold
-
-A bridge recorded for the Brindle area.
-",
+      "rawContent": "A bridge recorded for the Brindle area.",
       "registries": "[]",
       "resourceinstanceid": "f7dff12b-ce19-546e-b24e-77d086b87544",
       "scopes": "[]",
@@ -1540,12 +1518,7 @@ A bridge recorded for the Brindle area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.838,54.512]",
-      "rawContent": "
-
-33 Quill Lane, Tarnside, ZZ6 5QA, Ravensfold
-
-A cairn recorded for the Brindle area.
-",
+      "rawContent": "A cairn recorded for the Brindle area.",
       "registries": "[]",
       "resourceinstanceid": "1734589e-39b8-502e-8125-1e4868592ce1",
       "scopes": "[]",
@@ -1567,12 +1540,7 @@ A cairn recorded for the Brindle area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.818,54.472]",
-      "rawContent": "
-
-3 Quill Lane, Tarnside, ZZ3 3QA, Ravensfold
-
-A mill recorded for the Brindle area.
-",
+      "rawContent": "A mill recorded for the Brindle area.",
       "registries": "[]",
       "resourceinstanceid": "42d64359-0496-5475-86ad-84ef5db8de78",
       "scopes": "[]",
@@ -1584,7 +1552,7 @@ A mill recorded for the Brindle area.
   },
   {
     "anchors": [],
-    "content": "Person: Cora Veldt",
+    "content": "Cora Veldt",
     "filters": {
       "designations": [],
       "tags": [],
@@ -1592,8 +1560,7 @@ A mill recorded for the Brindle area.
     "meta": {
       "designations": "[]",
       "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
-      "rawContent": "# Person: Cora Veldt
-",
+      "rawContent": "",
       "registries": "[]",
       "resourceinstanceid": "b6ee601e-a12f-5258-93e9-d66bedf04194",
       "scopes": "[]",
@@ -1601,7 +1568,7 @@ A mill recorded for the Brindle area.
       "title": "Cora Veldt",
     },
     "url": "/asset/?slug=cora-veldt-b6ee60",
-    "word_count": 3,
+    "word_count": 2,
   },
   {
     "anchors": [],
@@ -1615,12 +1582,7 @@ A mill recorded for the Brindle area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.838,54.502]",
-      "rawContent": "
-
-25 Quill Lane, Tarnside, ZZ7 4QA, Ravensfold
-
-A bridge recorded for the Corvin area.
-",
+      "rawContent": "A bridge recorded for the Corvin area.",
       "registries": "[]",
       "resourceinstanceid": "7514946d-f9ef-5d81-a30b-bbdc9d29e547",
       "scopes": "[]",
@@ -1642,12 +1604,7 @@ A bridge recorded for the Corvin area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.818,54.512]",
-      "rawContent": "
-
-35 Quill Lane, Tarnside, ZZ8 0QA, Ravensfold
-
-A cairn recorded for the Corvin area.
-",
+      "rawContent": "A cairn recorded for the Corvin area.",
       "registries": "[]",
       "resourceinstanceid": "d455bedd-5d29-57a9-9b3a-3f3cc945b89b",
       "scopes": "[]",
@@ -1669,13 +1626,7 @@ A cairn recorded for the Corvin area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.798,54.472]",
-      "rawContent": "
-
-5 Quill Lane, Tarnside, ZZ5 5QA, Ravensfold
-45 Mere Road, Underby, ZZ5 9QB, Ravensfold
-
-A mill recorded for the Corvin area.
-",
+      "rawContent": "A mill recorded for the Corvin area.",
       "registries": "[]",
       "resourceinstanceid": "ce6b5a23-5dba-5bf9-aae3-2205f636a3b7",
       "scopes": "[]",
@@ -1687,7 +1638,7 @@ A mill recorded for the Corvin area.
   },
   {
     "anchors": [],
-    "content": "Person: Dov Ankerby",
+    "content": "Dov Ankerby",
     "filters": {
       "designations": [],
       "tags": [],
@@ -1695,8 +1646,7 @@ A mill recorded for the Corvin area.
     "meta": {
       "designations": "[]",
       "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
-      "rawContent": "# Person: Dov Ankerby
-",
+      "rawContent": "",
       "registries": "[]",
       "resourceinstanceid": "8f235e7f-1acc-5590-828d-504f9c9d9351",
       "scopes": "[]",
@@ -1704,7 +1654,7 @@ A mill recorded for the Corvin area.
       "title": "Dov Ankerby",
     },
     "url": "/asset/?slug=dov-ankerby-8f235e",
-    "word_count": 3,
+    "word_count": 2,
   },
   {
     "anchors": [],
@@ -1718,12 +1668,7 @@ A mill recorded for the Corvin area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.828,54.502]",
-      "rawContent": "
-
-26 Quill Lane, Tarnside, ZZ8 5QA, Ravensfold
-
-A bridge recorded for the Dunmere area.
-",
+      "rawContent": "A bridge recorded for the Dunmere area.",
       "registries": "[]",
       "resourceinstanceid": "2878ab7f-5c00-5df4-8fb8-48d97bb760c8",
       "scopes": "[]",
@@ -1745,12 +1690,7 @@ A bridge recorded for the Dunmere area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.808,54.512]",
-      "rawContent": "
-
-36 Quill Lane, Tarnside, ZZ0 1QA, Ravensfold
-
-A cairn recorded for the Dunmere area.
-",
+      "rawContent": "A cairn recorded for the Dunmere area.",
       "registries": "[]",
       "resourceinstanceid": "ab2fd24b-c421-5b44-a8cd-7050c231d193",
       "scopes": "[]",
@@ -1772,13 +1712,7 @@ A cairn recorded for the Dunmere area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.788,54.472]",
-      "rawContent": "
-
-6 Quill Lane, Tarnside, ZZ6 6QA, Ravensfold
-46 Mere Road, Underby, ZZ6 9QB, Ravensfold
-
-A mill recorded for the Dunmere area.
-",
+      "rawContent": "A mill recorded for the Dunmere area.",
       "registries": "[]",
       "resourceinstanceid": "6dc17b42-56b2-57db-8aa3-baf99fec929d",
       "scopes": "[]",
@@ -1800,12 +1734,7 @@ A mill recorded for the Dunmere area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.818,54.502]",
-      "rawContent": "
-
-27 Quill Lane, Tarnside, ZZ0 6QA, Ravensfold
-
-A bridge recorded for the Elder area.
-",
+      "rawContent": "A bridge recorded for the Elder area.",
       "registries": "[]",
       "resourceinstanceid": "0c4b5d4b-d6f5-59e8-8a5f-6786f1d51153",
       "scopes": "[]",
@@ -1827,12 +1756,7 @@ A bridge recorded for the Elder area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.798,54.512]",
-      "rawContent": "
-
-37 Quill Lane, Tarnside, ZZ1 2QA, Ravensfold
-
-A cairn recorded for the Elder area.
-",
+      "rawContent": "A cairn recorded for the Elder area.",
       "registries": "[]",
       "resourceinstanceid": "68c58f5a-ed8a-54ed-9e56-50e4b1d06e4f",
       "scopes": "[]",
@@ -1854,12 +1778,7 @@ A cairn recorded for the Elder area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.778,54.472]",
-      "rawContent": "
-
-7 Quill Lane, Tarnside, ZZ7 0QA, Ravensfold
-
-A mill recorded for the Elder area.
-",
+      "rawContent": "A mill recorded for the Elder area.",
       "registries": "[]",
       "resourceinstanceid": "a89c97b6-8426-5e4e-8236-bf575bce660b",
       "scopes": "[]",
@@ -1871,7 +1790,7 @@ A mill recorded for the Elder area.
   },
   {
     "anchors": [],
-    "content": "Person: Esme Rushworth",
+    "content": "Esme Rushworth",
     "filters": {
       "designations": [],
       "tags": [],
@@ -1879,8 +1798,7 @@ A mill recorded for the Elder area.
     "meta": {
       "designations": "[]",
       "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
-      "rawContent": "# Person: Esme Rushworth
-",
+      "rawContent": "",
       "registries": "[]",
       "resourceinstanceid": "0e6ce601-8a61-5b61-b399-073d66287744",
       "scopes": "[]",
@@ -1888,11 +1806,11 @@ A mill recorded for the Elder area.
       "title": "Esme Rushworth",
     },
     "url": "/asset/?slug=esme-rushworth-0e6ce6",
-    "word_count": 3,
+    "word_count": 2,
   },
   {
     "anchors": [],
-    "content": "Person: Fenn Calloway",
+    "content": "Fenn Calloway",
     "filters": {
       "designations": [],
       "tags": [],
@@ -1900,8 +1818,7 @@ A mill recorded for the Elder area.
     "meta": {
       "designations": "[]",
       "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
-      "rawContent": "# Person: Fenn Calloway
-",
+      "rawContent": "",
       "registries": "[]",
       "resourceinstanceid": "08cb3725-ad63-54c8-83a9-24d4ee45d846",
       "scopes": "[]",
@@ -1909,7 +1826,7 @@ A mill recorded for the Elder area.
       "title": "Fenn Calloway",
     },
     "url": "/asset/?slug=fenn-calloway-08cb37",
-    "word_count": 3,
+    "word_count": 2,
   },
   {
     "anchors": [],
@@ -1923,12 +1840,7 @@ A mill recorded for the Elder area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.808,54.502]",
-      "rawContent": "
-
-28 Quill Lane, Tarnside, ZZ1 0QA, Ravensfold
-
-A bridge recorded for the Fenwick area.
-",
+      "rawContent": "A bridge recorded for the Fenwick area.",
       "registries": "[]",
       "resourceinstanceid": "6d446276-6d99-5f6b-a966-b1dc24a5183a",
       "scopes": "[]",
@@ -1950,12 +1862,7 @@ A bridge recorded for the Fenwick area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.788,54.512]",
-      "rawContent": "
-
-38 Quill Lane, Tarnside, ZZ2 3QA, Ravensfold
-
-A cairn recorded for the Fenwick area.
-",
+      "rawContent": "A cairn recorded for the Fenwick area.",
       "registries": "[]",
       "resourceinstanceid": "02a11ad0-6d0d-58ff-8ab5-d7e0a78c0c32",
       "scopes": "[]",
@@ -1977,12 +1884,7 @@ A cairn recorded for the Fenwick area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.828,54.492]",
-      "rawContent": "
-
-18 Quill Lane, Tarnside, ZZ0 4QA, Ravensfold
-
-The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair.
-",
+      "rawContent": "The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair. The structure stands on a low rise above the tidal flats and was recorded in three surveys, each noting a different phase of repair.",
       "registries": "[]",
       "resourceinstanceid": "fdf195a2-b920-58cc-9eea-ecf98b31214a",
       "scopes": "[]",
@@ -2004,12 +1906,7 @@ The structure stands on a low rise above the tidal flats and was recorded in thr
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.848,54.482]",
-      "rawContent": "
-
-8 Quill Lane, Tarnside, ZZ8 1QA, Ravensfold
-
-A mill recorded for the Fenwick area.
-",
+      "rawContent": "A mill recorded for the Fenwick area.",
       "registries": "[]",
       "resourceinstanceid": "1235a89d-7255-520d-a082-85d4a2629754",
       "scopes": "[]",
@@ -2031,12 +1928,7 @@ A mill recorded for the Fenwick area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.798,54.502]",
-      "rawContent": "
-
-29 Quill Lane, Tarnside, ZZ2 1QA, Ravensfold
-
-A bridge recorded for the Gorse area.
-",
+      "rawContent": "A bridge recorded for the Gorse area.",
       "registries": "[]",
       "resourceinstanceid": "13255cba-7cc3-547e-b2d1-d9e66471fd57",
       "scopes": "[]",
@@ -2058,12 +1950,7 @@ A bridge recorded for the Gorse area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.778,54.512]",
-      "rawContent": "
-
-39 Quill Lane, Tarnside, ZZ3 4QA, Ravensfold
-
-A cairn recorded for the Gorse area.
-",
+      "rawContent": "A cairn recorded for the Gorse area.",
       "registries": "[]",
       "resourceinstanceid": "90b2cd6d-9975-546c-9b64-0b8ffd99e2a3",
       "scopes": "[]",
@@ -2085,12 +1972,7 @@ A cairn recorded for the Gorse area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.818,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.818,54.492]",
-      "rawContent": "
-
-19 Quill Lane, Tarnside, ZZ1 5QA, Ravensfold
-
-A chapel recorded for the Gorse area.
-",
+      "rawContent": "A chapel recorded for the Gorse area.",
       "registries": "[]",
       "resourceinstanceid": "a0b03411-f11f-500d-937d-733eecc1451c",
       "scopes": "[]",
@@ -2112,12 +1994,7 @@ A chapel recorded for the Gorse area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.838,54.482]",
-      "rawContent": "
-
-9 Quill Lane, Tarnside, ZZ0 2QA, Ravensfold
-
-A mill recorded for the Gorse area.
-",
+      "rawContent": "A mill recorded for the Gorse area.",
       "registries": "[]",
       "resourceinstanceid": "61c8a531-d07d-53cf-9db7-2167f25f780e",
       "scopes": "[]",
@@ -2129,7 +2006,7 @@ A mill recorded for the Gorse area.
   },
   {
     "anchors": [],
-    "content": "Person: Gwen Hartnoll",
+    "content": "Gwen Hartnoll",
     "filters": {
       "designations": [],
       "tags": [],
@@ -2137,8 +2014,7 @@ A mill recorded for the Gorse area.
     "meta": {
       "designations": "[]",
       "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
-      "rawContent": "# Person: Gwen Hartnoll
-",
+      "rawContent": "",
       "registries": "[]",
       "resourceinstanceid": "00855de7-c2b7-5f61-88ed-58c3ae672f80",
       "scopes": "[]",
@@ -2146,11 +2022,11 @@ A mill recorded for the Gorse area.
       "title": "Gwen Hartnoll",
     },
     "url": "/asset/?slug=gwen-hartnoll-00855d",
-    "word_count": 3,
+    "word_count": 2,
   },
   {
     "anchors": [],
-    "content": "Person: Hale Mortimer",
+    "content": "Hale Mortimer",
     "filters": {
       "designations": [],
       "tags": [],
@@ -2158,8 +2034,7 @@ A mill recorded for the Gorse area.
     "meta": {
       "designations": "[]",
       "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
-      "rawContent": "# Person: Hale Mortimer
-",
+      "rawContent": "",
       "registries": "[]",
       "resourceinstanceid": "ef2ee45d-e2a0-5efa-89f6-14f0d1f429d5",
       "scopes": "[]",
@@ -2167,7 +2042,7 @@ A mill recorded for the Gorse area.
       "title": "Hale Mortimer",
     },
     "url": "/asset/?slug=hale-mortimer-ef2ee4",
-    "word_count": 3,
+    "word_count": 2,
   },
   {
     "anchors": [],
@@ -2181,12 +2056,7 @@ A mill recorded for the Gorse area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.808,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.808,54.492]",
-      "rawContent": "
-
-20 Quill Lane, Tarnside, ZZ2 6QA, Ravensfold
-
-A bridge recorded for the Harrow area.
-",
+      "rawContent": "A bridge recorded for the Harrow area.",
       "registries": "[]",
       "resourceinstanceid": "55e87394-d9b6-53ef-b5de-197ddb26838b",
       "scopes": "[]",
@@ -2208,12 +2078,7 @@ A bridge recorded for the Harrow area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.788,54.502]",
-      "rawContent": "
-
-30 Quill Lane, Tarnside, ZZ3 2QA, Ravensfold
-
-A cairn recorded for the Harrow area.
-",
+      "rawContent": "A cairn recorded for the Harrow area.",
       "registries": "[]",
       "resourceinstanceid": "dbd4f289-0b9f-5840-a354-a8dfdd268da4",
       "scopes": "[]",
@@ -2235,12 +2100,7 @@ A cairn recorded for the Harrow area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.482],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.828,54.482]",
-      "rawContent": "
-
-10 Quill Lane, Tarnside, ZZ1 3QA, Ravensfold
-
-A chapel recorded for the Harrow area.
-",
+      "rawContent": "A chapel recorded for the Harrow area.",
       "registries": "[]",
       "resourceinstanceid": "24f714c3-72e1-5473-bd54-1ca0758f0108",
       "scopes": "[]",
@@ -2262,12 +2122,7 @@ A chapel recorded for the Harrow area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.522],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.848,54.522]",
-      "rawContent": "
-
-40 Quill Lane, Tarnside, ZZ4 5QA, Ravensfold
-
-A mill recorded for the Harrow area.
-",
+      "rawContent": "A mill recorded for the Harrow area.",
       "registries": "[]",
       "resourceinstanceid": "0cca4d3f-3c7c-5cf2-b16f-36f137919d4b",
       "scopes": "[]",
@@ -2279,7 +2134,7 @@ A mill recorded for the Harrow area.
   },
   {
     "anchors": [],
-    "content": "Person: Iris Dunmore",
+    "content": "Iris Dunmore",
     "filters": {
       "designations": [],
       "tags": [],
@@ -2287,8 +2142,7 @@ A mill recorded for the Harrow area.
     "meta": {
       "designations": "[]",
       "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
-      "rawContent": "# Person: Iris Dunmore
-",
+      "rawContent": "",
       "registries": "[]",
       "resourceinstanceid": "3b3d5597-d849-596f-8c35-db61545bfe96",
       "scopes": "[]",
@@ -2296,11 +2150,11 @@ A mill recorded for the Harrow area.
       "title": "Iris Dunmore",
     },
     "url": "/asset/?slug=iris-dunmore-3b3d55",
-    "word_count": 3,
+    "word_count": 2,
   },
   {
     "anchors": [],
-    "content": "Person: Joss Wrenfield",
+    "content": "Joss Wrenfield",
     "filters": {
       "designations": [],
       "tags": [],
@@ -2308,8 +2162,7 @@ A mill recorded for the Harrow area.
     "meta": {
       "designations": "[]",
       "graphid": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
-      "rawContent": "# Person: Joss Wrenfield
-",
+      "rawContent": "",
       "registries": "[]",
       "resourceinstanceid": "7d087e19-af7b-5558-9f9d-72827a37afec",
       "scopes": "[]",
@@ -2317,7 +2170,7 @@ A mill recorded for the Harrow area.
       "title": "Joss Wrenfield",
     },
     "url": "/asset/?slug=joss-wrenfield-7d087e",
-    "word_count": 3,
+    "word_count": 2,
   },
   {
     "anchors": [],
@@ -2331,12 +2184,7 @@ A mill recorded for the Harrow area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.798,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.798,54.492]",
-      "rawContent": "
-
-21 Quill Lane, Tarnside, ZZ3 0QA, Ravensfold
-
-A bridge recorded for the Quill area.
-",
+      "rawContent": "A bridge recorded for the Quill area.",
       "registries": "[]",
       "resourceinstanceid": "c2acf386-1932-5167-bfa5-868bbed287ec",
       "scopes": "[]",
@@ -2358,12 +2206,7 @@ A bridge recorded for the Quill area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.778,54.502],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.778,54.502]",
-      "rawContent": "
-
-31 Quill Lane, Tarnside, ZZ4 3QA, Ravensfold
-
-A cairn recorded for the Quill area.
-",
+      "rawContent": "A cairn recorded for the Quill area.",
       "registries": "[]",
       "resourceinstanceid": "69fbcd2c-2791-5191-8433-585bfa33cdda",
       "scopes": "[]",
@@ -2383,12 +2226,7 @@ A cairn recorded for the Quill area.
     "meta": {
       "designations": "[]",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "rawContent": "
-
-11 Quill Lane, Tarnside, ZZ2 4QA, Ravensfold
-
-A chapel recorded for the Quill area.
-",
+      "rawContent": "A chapel recorded for the Quill area.",
       "registries": "[]",
       "resourceinstanceid": "45c962ef-107a-596e-8b3c-c42772a57061",
       "scopes": "[]",
@@ -2410,12 +2248,7 @@ A chapel recorded for the Quill area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.838,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.838,54.472]",
-      "rawContent": "
-
-1 Quill Lane, Tarnside, ZZ1 1QA, Ravensfold
-
-A mill recorded for the Quill area.
-",
+      "rawContent": "A mill recorded for the Quill area.",
       "registries": "[]",
       "resourceinstanceid": "86bec9ce-dd34-558a-8550-de81692b7693",
       "scopes": "[]",
@@ -2437,12 +2270,7 @@ A mill recorded for the Quill area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.788,54.492],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.788,54.492]",
-      "rawContent": "
-
-22 Quill Lane, Tarnside, ZZ4 1QA, Ravensfold
-
-A bridge recorded for the Tarn area.
-",
+      "rawContent": "A bridge recorded for the Tarn area.",
       "registries": "[]",
       "resourceinstanceid": "57cbfd97-1573-53d3-b6af-7448eec68faf",
       "scopes": "[]",
@@ -2464,12 +2292,7 @@ A bridge recorded for the Tarn area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.848,54.512],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.848,54.512]",
-      "rawContent": "
-
-32 Quill Lane, Tarnside, ZZ5 4QA, Ravensfold
-
-A cairn recorded for the Tarn area.
-",
+      "rawContent": "A cairn recorded for the Tarn area.",
       "registries": "[]",
       "resourceinstanceid": "696ce9a8-8152-556c-a91c-a9c2adae8fd0",
       "scopes": "[]",
@@ -2489,12 +2312,7 @@ A cairn recorded for the Tarn area.
     "meta": {
       "designations": "[]",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
-      "rawContent": "
-
-12 Quill Lane, Tarnside, ZZ3 5QA, Ravensfold
-
-A chapel recorded for the Tarn area.
-",
+      "rawContent": "A chapel recorded for the Tarn area.",
       "registries": "[]",
       "resourceinstanceid": "f7395bae-6ae1-5d15-9ca4-11e4e1f92665",
       "scopes": "[]",
@@ -2516,12 +2334,7 @@ A chapel recorded for the Tarn area.
       "geometry": "{"features":[{"geometry":{"coordinates":[-6.828,54.472],"type":"Point"},"properties":{},"type":"Feature"}],"type":"FeatureCollection"}",
       "graphid": "1878a189-d21a-5c1a-8eb1-e609b97abe70",
       "location": "[-6.828,54.472]",
-      "rawContent": "
-
-2 Quill Lane, Tarnside, ZZ2 2QA, Ravensfold
-
-A mill recorded for the Tarn area.
-",
+      "rawContent": "A mill recorded for the Tarn area.",
       "registries": "[]",
       "resourceinstanceid": "ca5516e6-1d50-5bd4-a3b4-a0721cbcbfb6",
       "scopes": "[]",

@@ -19,7 +19,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     | `filters[]` with `graph`, `path`, `type`, `dynamic` | a field per filter, listed in that graph's `filters`; `a.*.b.*.ancestors.0` becomes `b, all, then ancestors.0` |
     | `thumbnail[]` with `graph`, `path`, `identifier` | `thumbnail: { field, identifier }` |
     | `files[]` with `graph` | `graphs.<graph>.files`, without `graph` |
-    | `indexTemplates.<graph>`, `indexTemplates._unknown` | `graphs.<graph>.text.template`, `graphs["*"].text.template` |
+    | `indexTemplates.<graph>`, `indexTemplates._unknown` | `graphs.<graph>.text.index` and `card` (item 20); `_unknown` has no replacement: those graphs index their title |
     | `indexCharacters`, `indexCharactersWarnOnly` | `text.characters`, `text.warnOnly`, set on every graph they applied to, `"*"` included |
     | `graphSettings.<id>.template`, `.slugPrefixes` | `graphs.<graph>.template`, `.slugPrefixes` |
     | `search/<model>.yaml` `index`, `card`, `filters`, `thumbnail`, `geometry`, `location` | `text.index`, `card`, `filters`, `thumbnail`, `geometry`, `location`, each naming fields; `weights` is gone (it was never applied) |
@@ -55,7 +55,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     ```json
     {
       "graphs": {
-        "*": { "text": { "template": "_unknown-index-hb.md", "characters": 2000, "warnOnly": true } },
+        "*": { "text": { "characters": 2000, "warnOnly": true } },
         "HeritagePlace": {
           "fields": {
             "geometry": "geospatial_coordinates",
@@ -65,7 +65,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
           "geometry": "geometry",
           "filters": ["Category"],
           "thumbnail": { "field": "images" },
-          "text": { "template": "heritage-asset-index-hb.md", "characters": 2000, "warnOnly": true },
+          "text": { "index": ["…"], "characters": 2000, "warnOnly": true },
           "files": [{ "node": ".images", "prefix": "https://…/media",
                       "matchUrlPrefix": "https://lhis-assets.canto.com/",
                       "variants": { "thumbnail": "resize", "preview": "resize/m800" } }]
@@ -148,3 +148,49 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 18. **Wrap the asset page in the provider and use the named areas** (task 114). Page furniture (PDF export, gallery, trail and pager, relations) reads the record from `<elementPrefix>-asset-page`, so a theme that overrides `asset.html` gets none of it until its page is inside that element. Wrap the page in `<elementPrefix>-asset-page`, move the markup into `data-area="header"`, `main`, `aside` and `actions` elements (every id unchanged), register `components/asset-page` with `.Page.Store.Add` and end with the components bundle partial, as the base `asset.html` does. The bottom navigation now sits in `actions`, after the record. Until a theme does this, QLD on `next` shows no furniture from these tasks. Optional: `asset.render: "components"` draws the record from the model's page plan.
 19. **The global feature file is slim by default** (task 168). With `indexes.map.join: "pagefind"`, each feature in `fgb/global-assets.fgb` now carries only its geometry, `hash`, `regcode`, `filters` and `category`; `url`, `content`, `language` and `meta` are gone, and the map and result cards load them from the record's Pagefind fragment. A site whose own code reads those properties from the FGB sets `"slimFgb": false` under `indexes.map` to keep them. Builds without the join are unchanged. The map page now reads the whole file once instead of by range per viewport, so a site that turned `slimFgb` off downloads the full file on its first map view.
 20. **Place the search trail and pager inside the provider** (task 106). Replace `#search-breadcrumbs`, `#top-navigation`, `#position-counter-*` and the bottom `prev-asset-*`/`next-asset-*` markup with `<elementPrefix>-search-trail` and `<elementPrefix>-result-pager` (with `<a slot="back">`, `<a slot="prev">`, `<a slot="next">` carrying your own classes), and register `components/search-trail` and `components/result-pager` with `.Page.Store.Add`. Give a second pager a different `label`. QLD has no such markup today, so add it inside its `asset-page` element.
+
+
+21. **Replace the Handlebars index templates with field rules** (task 170). `text.template` stops the build and names `text.index` and `card`; the builder no longer reads `prebuild/indexTemplates/`. The search text is `text.index`; the excerpt is the `excerpt` field in `card`. A graph with neither indexes its title and has an empty excerpt (one warning per graph, so `graphs["*"]` no longer needs a template, and `_unknown-index-hb.md` can go). Take the part of the template before `$$$` into `text.index`, and the excerpt after it into one `excerpt` field: a field gives one value list, so a table or a mix of fields in the excerpt cannot be reproduced, and the search results show the field's text only. Quartz's `heritage-asset-index-hb.md`, line by line:
+
+    | Template line | Rule |
+    |---|---|
+    | `ha.system_reference_numbers.uuid.resourceid` | field `id: "resourceid"`, index `"id"` |
+    | `street`, `town_or_city`, `postcode` on one line, then `county` | fields `street: "street_value"`, `town: "town_or_city_value"`, `postcode: "postcode_value"`, `county: "county_value"`; index `"{street}, {town}, {postcode}"` and `"{county}"`; each is filled once per address |
+    | `ha.record_type` | field `type: "record_type"`, index `"type"` |
+    | `title` | no rule: the title is a record property, not a field. Add the field the title comes from if it must be searched by text |
+    | `ha.monument_names` | field `names: "monument_name, all"`, index `"names"` |
+    | `lot`, `plan` as `{lot}{plan}`, `{lot}/{plan}`, `{lot} {plan}` | fields `lot: "lot"`, `plan: "plan"`; three index strings `"{lot}{plan}"`, `"{lot}/{plan}"`, `"{lot} {plan}"`, each filled once per lot-on-plan tile |
+    | descriptions of type Notes or Summary | fields `notes: "description, where description_type is Notes, all"` and `summary: "description, where description_type is Summary, all"`; index `"notes"` and `"summary"`. `_x000D_` is no longer stripped, so clean it in the data if it matters |
+    | `associated_actors` | field `actor: "actor, all"`, index `"actor"` |
+    | after `$$$`: the ID, LGA, classification and location table | not reproduced. Set `excerpt` to the summary: `"excerpt": "description, where description_type is Summary"`, and add the address, LGA and classification as card fields if the result card shows them |
+
+    Quartz after:
+
+    ```json
+    "HeritagePlace": {
+      "fields": {
+        "id": "resourceid",
+        "street": "street_value",
+        "town": "town_or_city_value",
+        "postcode": "postcode_value",
+        "county": "county_value",
+        "type": "record_type",
+        "names": "monument_name, all",
+        "lot": "lot",
+        "plan": "plan",
+        "notes": "description, where description_type is Notes, all",
+        "summary": "description, where description_type is Summary, all",
+        "actor": "actor, all",
+        "excerpt": "description, where description_type is Summary"
+      },
+      "text": {
+        "index": ["id", "{street}, {town}, {postcode}", "{county}", "type", "names",
+                  "{lot}{plan}", "{lot}/{plan}", "{lot} {plan}", "notes", "summary", "actor"],
+        "characters": 2000,
+        "warnOnly": true
+      },
+      "card": ["excerpt"]
+    }
+    ```
+
+    The search text of a graph already using `text.index` is unchanged. `handlebars` stays in the builder's dependencies until the browser templates go (171): `precompileTemplates` still uses it.

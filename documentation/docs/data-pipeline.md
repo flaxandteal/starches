@@ -20,8 +20,6 @@ prebuild/
 ├── reference_data/
 │   └── collections/         # Controlled vocabulary collections
 │
-├── indexTemplates/           # Handlebars templates for search indexing
-│
 ├── preindex/                # Generated: pre-processed index data
 ├── fgb/                     # Generated: FlatGeobuf spatial tiles
 │
@@ -51,7 +49,7 @@ npx starches-builder etl --file ./prebuild/business_data/data.json --prefix qld-
 This step:
 1. Loads the resource model graphs via Alizarin
 2. Reads the business data JSON files specified in `prebuild.json` sources
-3. Processes each resource through the Handlebars index template (defined in `prebuild.json` → `graphs.<graph>.text.template`)
+3. Builds each resource's search text and excerpt from the field rules in `prebuild.json` → `graphs.<graph>.text.index` and `card`
 4. Generates pre-processed data in `prebuild/preindex/`
 5. Generates FlatGeobuf spatial tiles in `prebuild/fgb/` using the geometry paths from `prebuild.json`
 
@@ -131,22 +129,24 @@ Each entry in `prebuild.json` → `sources` defines a data file to process:
 
 ## Graph Configuration
 
-`graphs` in `prebuild.json` says, for each graph, which fields hold the map geometry, the thumbnail and the search filters, and which index template gives its search text. Fields are page-template rules, so an alias such as `geospatial_coordinates` stands for its whole path:
+`graphs` in `prebuild.json` says, for each graph, which fields hold the map geometry, the thumbnail and the search filters, and which fields give its search text and excerpt. Fields are page-template rules, so an alias such as `geospatial_coordinates` stands for its whole path:
 
 ```json
 {
     "graphs": {
-        "*": { "text": { "template": "_unknown-index-hb.md" } },
         "HeritageItem": {
             "fields": {
                 "geometry": "geospatial_coordinates",
                 "Category": "monument_type, all, then ancestors.0",
-                "images": "images"
+                "images": "images",
+                "names": "monument_name, all",
+                "excerpt": "description, where description_type is Summary"
             },
             "geometry": "geometry",
             "filters": ["Category"],
             "thumbnail": { "field": "images" },
-            "text": { "template": "heritage-asset-index-hb.md" }
+            "text": { "index": ["names"] },
+            "card": ["excerpt"]
         }
     }
 }
@@ -154,7 +154,7 @@ Each entry in `prebuild.json` → `sources` defines a data file to process:
 
 A field takes the first tile's values unless its rule says `all`. `then` walks properties of each value, as the old dynamic filters did. Every key is described in [Define how a model is searched](howto-define-search.md).
 
-Index templates are Handlebars markdown files in `prebuild/indexTemplates/`. They use the same Alizarin syntax as asset page markdown templates (see [Templates](templates.md#markdown-templates)). `"*"` gives the template for graphs with no entry of their own.
+The search text is `text.index` and the excerpt is the `excerpt` card field. A graph with neither indexes its title and has an empty excerpt. `"*"` gives `text.characters` and `text.warnOnly` for graphs with no entry of their own.
 | `path` | Alizarin path to the filter value. Use `*` for cardinality-n traversal |
 
 **Path details:**

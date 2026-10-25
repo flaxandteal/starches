@@ -4,7 +4,7 @@ import type { IAssetFunctions, GraphConfiguration, PrebuildConfiguration } from 
 import { GraphManager } from 'alizarin/inline';
 import { safeJsonParseFile } from './safe-utils';
 import { PermissionManager } from './permissions';
-import { TemplateManager, normalizeGraphName } from './templates';
+import { normalizeGraphName } from './templates';
 import { SlugGenerator } from './slug-generator';
 import { MetadataExtractor } from './metadata-extractor';
 import { ResourceLoader } from './resource-loader';
@@ -25,16 +25,14 @@ class AssetFunctions implements IAssetFunctions {
 
   // Composed managers
   private permissionManager: PermissionManager;
-  private templateManager: TemplateManager;
   private slugGenerator: SlugGenerator;
   private metadataExtractor: MetadataExtractor;
   private resourceLoader: ResourceLoader;
 
   constructor() {
     this.permissionManager = new PermissionManager();
-    this.templateManager = new TemplateManager();
     this.slugGenerator = new SlugGenerator();
-    this.metadataExtractor = new MetadataExtractor(this.slugGenerator, this.templateManager, (graphId) => this.graphConfig(graphId));
+    this.metadataExtractor = new MetadataExtractor(this.slugGenerator, (graphId) => this.graphConfig(graphId));
     this.resourceLoader = new ResourceLoader(this.permissionManager);
   }
 
@@ -62,10 +60,6 @@ class AssetFunctions implements IAssetFunctions {
     this.graphConfigs = loadGraphConfigs(this.config, this.getModelFiles(), (name) => JSON.parse(
       fs.readFileSync(`prebuild/graphs/resource_models/${name}.json`, "utf8")
     ));
-    this.templateManager.initialize();
-    for (const graphConfig of [...this.graphConfigs.byGraphId.values(), this.graphConfigs.fallback]) {
-      if (graphConfig.text.template) this.templateManager.getTemplate(graphConfig.text.template);
-    }
     this.metadataExtractor.setConfig(this.config);
 
     // Validate that graph references in prebuild.json match known model names

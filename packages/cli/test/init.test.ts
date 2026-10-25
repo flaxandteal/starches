@@ -17,7 +17,7 @@ if (process.env.STUB_LOG) appendFileSync(process.env.STUB_LOG, args.join(' ') + 
 if (process.env.STUB_FAIL === args[0]) process.exit(3);
 if (args[0] === 'init') {
   const prebuild = join(args[2], 'prebuild');
-  mkdirSync(join(prebuild, 'indexTemplates'), { recursive: true });
+  mkdirSync(prebuild, { recursive: true });
   writeFileSync(join(prebuild, 'prebuild.json'), '{"sources":[]}');
   writeFileSync(join(prebuild, 'graphs.json'), '{}');
 }

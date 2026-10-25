@@ -53,10 +53,10 @@
       "additionalProperties": false,
       "description": "The text Pagefind indexes.",
       "properties": {
-        "template": { "type": "string", "description": "Handlebars file in prebuild/indexTemplates/. Text before $$$ is indexed; text after it is the excerpt." },
+        "template": { "type": "string", "description": "Retired: the build stops if this is set. Use index for the search text and the graph's card for the excerpt." },
         "index": {
           "type": "array",
-          "description": "Field names whose values are indexed instead of the template's, in order. A string with {name} placeholders is filled in once per tile the fields share.",
+          "description": "Field names whose values are indexed, in order. Without it the search text is the record's title. A string with {name} placeholders is filled in once per tile the fields share.",
           "items": { "type": "string", "minLength": 1 }
         },
         "characters": { "type": "integer", "minimum": 1, "default": 300, "description": "Indexed text is cut to this length." },

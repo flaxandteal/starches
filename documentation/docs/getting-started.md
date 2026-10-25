@@ -73,7 +73,6 @@ prebuild/
     collections/       # Controlled vocabulary collection JSON files
   preindex/            # (created automatically by the pipeline)
   fgb/                 # (created automatically by the pipeline)
-  indexTemplates/      # Handlebars templates for search indexing
   prebuild.json        # ETL configuration (see Configuration docs)
   graphs.json          # Graph definitions
   permissions.json     # Access control rules

@@ -29,15 +29,20 @@ describe("loading graphs", () => {
   });
 
   it("matches a graph by name, class name or id, and falls back to \"*\" for graphs with no entry", () => {
-    const configs = load({ graphs: { "*": { text: { template: "_unknown-index.md", characters: 50 } }, place: { text: { template: "place-index.md" } } } });
-    expect(configs.byGraphId.get(PLACE_ID)!.text).toEqual({ template: "place-index.md", characters: 300, warnOnly: false });
-    expect(configs.fallback.text).toEqual({ template: "_unknown-index.md", characters: 50, warnOnly: false });
+    const configs = load({ graphs: { "*": { text: { characters: 50 } }, place: { text: { warnOnly: true } } } });
+    expect(configs.byGraphId.get(PLACE_ID)!.text).toEqual({ characters: 300, warnOnly: true });
+    expect(configs.fallback.text).toEqual({ characters: 50, warnOnly: false });
     expect(load({ graphs: { [PLACE_ID]: {} } }).byGraphId.has(PLACE_ID)).toBe(true);
+  });
+
+  it.each(["Place", "*"])("stops on text.template for graphs.%s, naming text.index and card", (key) => {
+    const config = { graphs: { [key]: { text: { template: "place-index.md" } } } };
+    expect(() => load(config)).toThrow(`graphs.${key}.text.template is no longer read; use graphs.${key}.text.index for the search text and graphs.${key}.card for the excerpt`);
   });
 
   it.each([
     ["graphSettings", "graphs.<graph>"],
-    ["indexTemplates", "graphs.<graph>.text.template"],
+    ["indexTemplates", "graphs.<graph>.text.index and graphs.<graph>.card"],
     ["indexCharacters", "graphs.<graph>.text.characters"],
     ["paths", "graphs.<graph>.geometry and graphs.<graph>.location"],
     ["filters", "graphs.<graph>.filters"],
@@ -203,22 +208,20 @@ describe("per record", () => {
       geometry: "geometry",
       designations: "register",
       filters: ["register", "Category"],
-      text: { index: ["names"], template: "place-index.md" },
+      text: { index: ["names"] },
       card: ["excerpt"],
     };
 
     async function metaFor(description?: string[]) {
-      const template = jest.fn(async () => "index text$$$template excerpt");
       const config = place(entry);
-      const extractor = new MetadataExtractor({} as any, { getTemplate: () => template } as any, () => config);
+      const extractor = new MetadataExtractor({} as any, () => config);
       extractor.setConfig({ sources: [] } as any);
-      const meta = await extractor.getMeta(asset(description), { id: "r1" }, undefined, false, {});
-      return { meta, template };
+      return extractor.getMeta(asset(description), { id: "r1" }, undefined, false);
     }
 
     it("reads geometry from the first tile, filters and designations as JSON lists, and a then rule as the old dynamic filter did", async () => {
       asked.length = 0;
-      const { meta } = await metaFor();
+      const meta = await metaFor();
       expect(asked).toContainEqual(["geometry.geometry_feature", "t1"]);
       expect(JSON.parse(meta.meta.geometry!)).toEqual({ type: "Point", coordinates: [1, 0] });
       expect(meta.meta.location).toBe("[1,0]");
@@ -229,16 +232,24 @@ describe("per record", () => {
       expect(meta.meta.Category).toBe('["Religion and Worship","Residential","Residential"]');
     });
 
-    it("renders the index template for the excerpt when the excerpt field is empty", async () => {
-      const { meta, template } = await metaFor();
-      expect(template).toHaveBeenCalledTimes(1);
-      expect(meta.meta.rawContent).toBe("template excerpt");
+    it("takes the excerpt from the card, and leaves it empty when the field is empty", async () => {
+      expect((await metaFor(["A description"])).meta.rawContent).toBe("A description");
+      expect((await metaFor()).meta.rawContent).toBe("");
     });
 
-    it("does not render the template when the excerpt resolves", async () => {
-      const { meta, template } = await metaFor(["A description"]);
-      expect(template).not.toHaveBeenCalled();
-      expect(meta.meta.rawContent).toBe("A description");
+    it("indexes the title and warns once for a graph with neither text.index nor card", async () => {
+      const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+      const bare = { ...entry, text: {}, card: undefined };
+      const config = place(bare);
+      const extractor = new MetadataExtractor({} as any, () => config);
+      extractor.setConfig({ sources: [] } as any);
+      const first = await extractor.getMeta(asset(), { id: "r1" }, undefined, false);
+      await extractor.getMeta(asset(), { id: "r2" }, undefined, false);
+      expect(first.content).toBe(first.meta.title);
+      expect(first.content).not.toBe("");
+      expect(first.meta.rawContent).toBe("");
+      expect(warn.mock.calls.filter(([message]) => String(message).includes("neither text.index nor card"))).toHaveLength(1);
+      warn.mockRestore();
     });
   });
 });

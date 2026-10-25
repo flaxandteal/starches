@@ -8,7 +8,6 @@ import { MODELS, csvRow } from "../model/models.mjs";
 import { CASES, PEOPLE, PERSON_COLUMNS, PLACES, PLACE_COLUMNS, VIEW } from "../model/resources.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const modelDir = join(root, "model");
 const dataDir = join(root, "data");
 const RDM_NAMESPACE = "https://fixtures.example.org/rdm/";
 
@@ -142,11 +141,11 @@ async function generate(out) {
 
   json("prebuild/prebuild.json", {
     graphs: {
-      "*": { text: { template: "_unknown-index.md" } },
       [place.name]: {
-        fields: { geometry: "geometry_feature" },
+        fields: { geometry: "geometry_feature", names: "name_value, all", excerpt: "description, all" },
         geometry: "geometry",
-        text: { template: "place-index.md" },
+        text: { index: ["names"] },
+        card: ["excerpt"],
       },
     },
     allowMissingIds: true,
@@ -176,9 +175,6 @@ async function generate(out) {
 
   json("cases.json", cases);
   files["README.md"] = readme(cases);
-  for (const name of ["place-index.md", "_unknown-index.md"]) {
-    files[`prebuild/indexTemplates/${name}`] = readFileSync(join(modelDir, name), "utf8");
-  }
 
   rmSync(out, { recursive: true, force: true });
   for (const [path, content] of Object.entries(files)) {

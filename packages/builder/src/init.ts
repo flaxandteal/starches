@@ -3,8 +3,14 @@ import path from "path";
 
 const SAMPLE_PREBUILD_JSON = {
     "graphs": {
-        "*": { "text": { "template": "_unknown-index-hb.md" } },
-        "HeritageAsset": { "text": { "template": "heritage-asset-index-hb.md" } }
+        "HeritageAsset": {
+            "fields": {
+                "names": "monument_name, all",
+                "excerpt": "description, all"
+            },
+            "text": { "index": ["names"] },
+            "card": ["excerpt"]
+        }
     },
     "customDatatypes": {
         "example-custom-datatype": "non-localized-string"
@@ -43,39 +49,6 @@ business_data
 reference_data
 graphs
 fgb
-`;
-
-const SAMPLE_INDEX_TEMPLATE_HERITAGE = `{{#if ha.monument_names }}
-{{#each ha.monument_names }}
-- {{ monument_name }}
-{{/each}}
-{{/if }}
-
-{{#if ha.display_name }}
-{{ ha.display_name }}
-{{/if }}
-
-{{#if ha.heritage_asset_references.hb_number }}
-**HB No.**: {{ ha.heritage_asset_references.hb_number }}
-{{/if}}
-{{#if ha.heritage_asset_references.smr_number }}
-**SMR No.**: {{ ha.heritage_asset_references.smr_number }}
-{{/if}}
-
-$$$
-
-{{#each ha.location_data.addresses }}
-{{{ replace full_address "_x000D_" "" }}}
-{{/each}}
-
-{{#each ha.descriptions }}
-{{#if (in (toString description_type) (array "Notes" "Summary")) }}
-{{{ replace description "_x000D_" "" }}}
-{{/if}}
-{{/each}}
-`;
-
-const SAMPLE_INDEX_TEMPLATE_UNKNOWN = `# {{ type }}: {{ title }}
 `;
 
 const SAMPLE_PUBLIC_TEMPLATE_HERITAGE = `## Names
@@ -337,7 +310,6 @@ export async function init(targetDir: string = ".") {
 
     // Create directory structure
     console.log("Creating directory structure...");
-    await fs.promises.mkdir(path.join(prebuildDir, "indexTemplates"), { recursive: true });
     await fs.promises.mkdir(path.join(prebuildDir, "reference_data", "collections"), { recursive: true });
 
     // Create static/templates directory for Hugo templates
@@ -364,18 +336,6 @@ export async function init(targetDir: string = ".") {
     await fs.promises.writeFile(
         path.join(prebuildDir, ".gitignore"),
         SAMPLE_GITIGNORE
-    );
-
-    // Write index templates (for search indexing)
-    console.log("Writing index templates...");
-    await fs.promises.writeFile(
-        path.join(prebuildDir, "indexTemplates", "heritage-asset-index-hb.md"),
-        SAMPLE_INDEX_TEMPLATE_HERITAGE
-    );
-
-    await fs.promises.writeFile(
-        path.join(prebuildDir, "indexTemplates", "_unknown-index-hb.md"),
-        SAMPLE_INDEX_TEMPLATE_UNKNOWN
     );
 
     // Write public templates (for full page rendering)

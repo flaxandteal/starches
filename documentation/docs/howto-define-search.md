@@ -8,7 +8,7 @@ Each graph's search text, result card, filters, map geometry and thumbnail are s
 {
   "graphs": {
     "*": {
-      "text": { "template": "_unknown-index-hb.md" }
+      "text": { "characters": 300 }
     },
     "Heritage Place": {
       "fields": {
@@ -16,13 +16,14 @@ Each graph's search text, result card, filters, map geometry and thumbnail are s
         "Category": "monument_type, all, then ancestors.0",
         "images": "images",
         "excerpt": "description, where description_type is Summary",
-        "address": "addresses, all"
+        "address": "addresses, all",
+        "names": "monument_name, all"
       },
       "geometry": "geometry",
       "filters": ["Category"],
       "thumbnail": { "field": "images", "identifier": ["front"] },
       "card": ["excerpt", "address"],
-      "text": { "template": "heritage-asset-index-hb.md", "characters": 2000, "warnOnly": true },
+      "text": { "index": ["names", "address"], "characters": 2000, "warnOnly": true },
       "files": [{ "node": ".images", "prefix": "https://cdn.example.org/media" }]
     }
   },
@@ -84,14 +85,15 @@ prebuild.json: graphs.Place.filters: "address" names the nodegroup addresses, wh
 
 | Key | What it does |
 |---|---|
-| `template` | A Handlebars file in `prebuild/indexTemplates/`. Text before `$$$` is indexed; text after it is the excerpt. |
-| `index` | Field names whose values are indexed instead of the template's, in order. |
+| `index` | Field names whose values are indexed, in order. Without it the search text is the record's title. |
 | `characters` | The indexed text is cut to this many characters. Default 300. |
 | `warnOnly` | Warn about longer text instead of cutting it. |
 
 An `index` string with `{name}` placeholders is a variant. The placeholders are filled in once for each tile of the repeating node their fields share, and the lines are joined with spaces. `"{name}, {street}"` is an error when names and addresses repeat separately. A placeholder with no value in a tile is left empty, and a tile with no values at all is skipped.
 
-With an `index` and an `excerpt` card field, the template is not rendered. Without an `index`, or for a record whose excerpt is empty, the template is still rendered and supplies the text or excerpt that is missing.
+The excerpt is the `excerpt` card field and nothing else; a record whose field is empty has an empty excerpt. A graph with neither `index` nor `card` indexes its title, and the build warns once for it.
+
+Handlebars index templates (`text.template`, `prebuild/indexTemplates/`) are no longer read: the build stops and names `text.index` and `card`. `MIGRATION-NOTES.md` converts a template line by line.
 
 ### Reserved card names
 
@@ -117,4 +119,4 @@ prebuild.json: graphs.Place.indx: unknown key
 prebuild.json: "paths" is no longer read; use graphs.<graph>.geometry and graphs.<graph>.location, each naming a field. See MIGRATION-NOTES.md.
 ```
 
-The keys `graphSettings`, `indexTemplates`, `indexCharacters`, `indexCharactersWarnOnly`, `paths`, `filters`, `thumbnail` and `files`, and `search/<model>.yaml` files, are no longer read. `MIGRATION-NOTES.md` shows a config before and after.
+`text.template` and the keys `graphSettings`, `indexTemplates`, `indexCharacters`, `indexCharactersWarnOnly`, `paths`, `filters`, `thumbnail` and `files`, and `search/<model>.yaml` files, are no longer read. `MIGRATION-NOTES.md` shows a config before and after.
