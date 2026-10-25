@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { brand } from '@starches/contracts';
 import { build } from 'esbuild';
 import { writeTheme } from './theme.js';
-import { checkCardFields, componentModules, defaultComponents, findOverrides, templatesHtml, type FoundOverride } from './resolve-overrides.js';
+import { checkCardFields, componentModules, defaultComponents, findOverrides, siteProvided, templatesHtml, type FoundOverride } from './resolve-overrides.js';
 
 export interface BuildUiOptions {
   siteDir: string;
@@ -58,6 +58,7 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
         .map((entry) => [`${brand.npmScope}/${entry.name}`, join(packagesDir, entry.name, 'src')]),
     ),
     bundle: true,
+    external: siteProvided,
     format: 'esm',
     minify: true,
     target: 'es2022',

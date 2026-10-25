@@ -37,6 +37,13 @@ describe('buildUi', () => {
     console.log(`components bundle: ${code.length} bytes, ${gzipSync(code).length} gzip`);
   });
 
+  it('a site that lists the image gallery gets Swiper left out of the bundle', async () => {
+    const { file } = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['image-gallery'] });
+    const code = readFileSync(file, 'utf8');
+    expect(code).toContain('"swiper/bundle"');
+    expect(code).toContain('"image-gallery"');
+  });
+
   it('an unknown component name fails and names the available ones', async () => {
     await expect(buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['no-such'] })).rejects.toThrow(
       'Unknown component "no-such"; available: result-card, result-list, result-count, notice, credit, map, map-features',

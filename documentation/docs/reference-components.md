@@ -116,6 +116,12 @@ The template supplies the links it wants styled as slotted children: `<a slot="p
 
 Parts: pager `pager`, `prev`, `next`, `position`; trail `trail`, `back`, `list`. Tokens: `color.text.default`, `color.text.link`, `color.text.link-hover`, `color.text.link-visited`, `color.text.muted`, `space.sm`, `space.md`. Events: none. Page template names `search-trail` (bound to `term`, `filters` as `name` and `values`, `area`, `backHref`) and `result-pager` (`position`, `total`, `prevHref`, `nextHref`, `prevLabel`, `nextLabel`).
 
+## The image gallery
+
+`<slug>-image-gallery` (module `components/image-gallery`) shows the record's images in a Swiper carousel, with the page's `#image-modal` markup when `show-modal` is set. It reads the images from the asset page provider; outside one (the home banner) set its `images` property. It renders into the page, not a shadow root, so Swiper's stylesheet and the theme style `.swiper`, `.swiper-slide` and the classes you add on the element. With no images it hides itself.
+
+Attributes: `config` (`hero` by default, or `coverflow`), `show-modal`, `count` (show that many images, chosen at random). Swiper is provided by the site (like MapLibre's plugins, it is left out of the bundle and resolved from the site's `node_modules`); the repository installs it as a dev dependency for tests and type checks only. The element is not in the default component set: a site lists `image-gallery` in its components, and the Hugo asset template registers it for the asset page. Events: none.
+
 ## Bundle size
 
 `npm run verify` bundles the default component set the way `buildUi` does and checks it against the `components` entry of `bench/budgets.json`. A task that adds a component raises that entry to the measured size and says why.

@@ -10,8 +10,10 @@ import { readBrand } from "./name-patterns.mjs";
 const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "relations-entry", "csp-actions", "pagefind-wasm-fallback", "index", "search"];
 // Per page type, the component modules its template registers (folder and file stem under the scope).
 // asset lists record-content too, the opt-in, so its budget covers the largest bundle the template can build.
-export const PAGE_COMPONENTS = { map: ["map/map-element", "map/map-features", "components/result-card", "components/result-list"], asset: ["components/asset-page", "components/record-content", "components/search-trail", "components/result-pager"] };
-const SITE_PROVIDED = ["html-to-pdfmake", "@mapbox/mapbox-gl-draw", "swiper", "swiper/*", "@esri/maplibre-arcgis"];
+export const PAGE_COMPONENTS = { map: ["map/map-element", "map/map-features", "components/result-card", "components/result-list"], asset: ["components/asset-page", "components/record-content", "components/search-trail", "components/result-pager", "components/image-gallery"], index: ["components/image-gallery"] };
+// Read from the UI build so there is one list.
+const overridesSource = readFileSync("packages/ui-build/src/resolve-overrides.ts", "utf8");
+export const SITE_PROVIDED = [...overridesSource.match(/siteProvided\s*=\s*\[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
 
 const dir = mkdtempSync(join(tmpdir(), "verify-"));
 const paramsStub = join(dir, "params.js");
@@ -83,8 +85,7 @@ async function main() {
 
   // The default component set, as buildUi bundles it when a site lists none.
   try {
-    const source = readFileSync("packages/ui-build/src/resolve-overrides.ts", "utf8");
-    const list = source.match(/defaultComponents\s*=\s*\[([^\]]*)\]/)[1];
+    const list = overridesSource.match(/defaultComponents\s*=\s*\[([^\]]*)\]/)[1];
     const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
     const result = await build({ ...pageComponentsOptions("components", modules), outfile: join(dir, "components.js"), minify: true, target: "es2022" });
     const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);

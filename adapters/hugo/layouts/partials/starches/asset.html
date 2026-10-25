@@ -31,7 +31,7 @@
 {{- $tag := printf "%s-asset-page" site.Data.brand.elementPrefix -}}
 {{- $prefix := site.Data.brand.elementPrefix -}}
 {{- $config := merge (index site.Params $slug | default dict) (index .Params $slug | default dict) -}}
-{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/asset-page" "components/search-trail" "components/result-pager") -}}
+{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/asset-page" "components/search-trail" "components/result-pager" "components/image-gallery") -}}
 {{- $components := eq ((index $config "asset" | default dict).render | default "html") "components" -}}
 {{- if $components -}}
 {{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/record-content") -}}
@@ -65,6 +65,7 @@
 </div>
 
 <div data-area="main">
+{{ printf "<%s-image-gallery>" $prefix | safeHTML }}{{ printf "</%s-image-gallery>" $prefix | safeHTML }}
 <h1 id="asset-title"></h1>
 <h4 id="asset-model-name" class="asset-model-subtitle"></h4>
 

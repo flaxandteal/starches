@@ -117,3 +117,20 @@ describe("the asset page", () => {
     expect(litCopies([components, ...pages])).toBe(1);
   }, 60000);
 });
+
+describe("the image gallery", () => {
+  const inController = (path) => path.includes("packages/components/src/swiper-controller.ts");
+
+  it.each(["asset", "index"])("the %s bundle does not include it", async (entry) => {
+    const inputs = await inputsOf(entry);
+    expect(inputs).toContain(`assets/${entry}.ts`);
+    expect(inputs.filter(inController)).toEqual([]);
+  }, 60000);
+
+  it.each(["asset", "index"])("the %s components bundle includes it once", async (page) => {
+    const result = await build({ ...pageComponentsOptions(page, PAGE_COMPONENTS[page]), write: false });
+    const inputs = Object.keys(result.metafile.inputs);
+    expect(inputs.filter(inController)).toHaveLength(1);
+    expect(litCopies([inputs])).toBe(1);
+  }, 60000);
+});

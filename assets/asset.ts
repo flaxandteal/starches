@@ -25,7 +25,7 @@ import { createPagefindResolver } from '@starches/pagefind';
 import type { NavigationResolver } from '@starches/contracts/runtime';
 import { loadFragment } from './pagefind-fragment';
 import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
-import { initSwiper, ImageInput, ImageSet } from 'swiper';
+import type { ImageInput } from '@starches/components/context.js';
 import { markdownToPdf, PdfImage } from 'pdf-make';
 import './w3c-treegrid.js';
 import './relations-treegrid.js';
@@ -712,8 +712,6 @@ async function renderAssetForDebug(asset: Asset): Promise<Record<string, Dialog>
   };
   addAssetToMap(asset);
 
-  // Hide carousel in debug/full view — no image handling here
-  initSwiper([], 'media/images');
   provideRecord(asset, { markdown, nodes, images: [], publicView: false });
 
   return buildImageDialogs([], asset.meta.title);
@@ -878,8 +876,6 @@ async function renderAsset(asset: Asset, template: HandlebarsTemplateDelegate): 
 
   const assetImages = await extractImageList(imageArray);
 
-  initSwiper(assetImages, 'media/images')
-
   if (sections) injectSections(sections);
   provideRecord(asset, { markdown, nodes, images: assetImages, publicView: true, content });
 
@@ -947,7 +943,6 @@ async function renderAssetFromCards(asset: Asset): Promise<Record<string, Dialog
   }))).filter(a => a !== null).sort((a: Object, b: Object) => a[0]._file.index - b[0]._file.index);
 
   const assetImages = await extractImageList(imageArray);
-  initSwiper(assetImages, 'media/images');
   if (sections) injectSections(sections);
   provideRecord(asset, { markdown, nodes: nodesByAlias, images: assetImages, publicView: true, content });
 

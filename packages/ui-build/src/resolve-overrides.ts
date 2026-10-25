@@ -26,7 +26,11 @@ export const componentModules: Record<string, string> = {
   'record-content': 'components/record-content',
   'search-trail': 'components/search-trail',
   'result-pager': 'components/result-pager',
+  'image-gallery': 'components/image-gallery',
 };
+
+/** Libraries the site installs itself, so the components bundle leaves them out. */
+export const siteProvided = ['html-to-pdfmake', '@mapbox/mapbox-gl-draw', 'swiper', 'swiper/*', '@esri/maplibre-arcgis'];
 
 /** Components shipped when a site lists none; the map is left out because it brings MapLibre. */
 export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'nodegroup', 'field', 'asset-page', 'record-content', 'search-trail', 'result-pager'];
