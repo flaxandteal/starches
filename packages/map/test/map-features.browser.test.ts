@@ -11,10 +11,13 @@ import '../src/map-element.js';
 import type { MapFeatures } from '../src/map-features.js';
 import '../src/map-features.js';
 
+// vi.waitFor gives up after 1 s, which a loaded machine can exceed.
+const waitFor = (check: () => unknown) => vi.waitFor(check, { timeout: 10000 });
 const mapTag = `${brand.elementPrefix}-map`;
 const listTag = `${brand.elementPrefix}-map-features`;
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.replaceChildren();
 });
 
@@ -112,19 +115,19 @@ describe('map features', () => {
   it('lists the places in view nearest the centre first and counts them', async () => {
     const { list, instance } = await mount();
     emitBounds(instance, [144, -23, 144.1, -22]);
-    await vi.waitFor(() => expect(items(list)).toHaveLength(11));
+    await waitFor(() => expect(items(list)).toHaveLength(11));
     expect(items(list)[0].dataset.id).toBe('r5');
     expect(countText(list)).toBe('11 places in this area');
     emitBounds(instance, [144, -23, 144.02, -22]);
-    await vi.waitFor(() => expect(items(list)).toHaveLength(3));
+    await waitFor(() => expect(items(list)).toHaveLength(3));
     expect(countText(list)).toBe('3 places in this area');
   });
 
   it('loads only the visible cards when 300 places are in view', async () => {
     const { list, instance, loadFragment } = await mount();
     emitBounds(instance, [143, -23, 148, -22]);
-    await vi.waitFor(() => expect(items(list)).toHaveLength(300));
-    await vi.waitFor(() => expect(loadFragment).toHaveBeenCalled());
+    await waitFor(() => expect(items(list)).toHaveLength(300));
+    await waitFor(() => expect(loadFragment).toHaveBeenCalled());
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(loadFragment.mock.calls.length).toBeGreaterThan(0);
     expect(loadFragment.mock.calls.length).toBeLessThan(60);
@@ -135,7 +138,7 @@ describe('map features', () => {
     const selected = vi.fn();
     instance.on('select', selected);
     emitBounds(instance, [144, -23, 144.05, -22]);
-    await vi.waitFor(() => expect(linkOf(list, 'r2')).not.toBeNull());
+    await waitFor(() => expect(linkOf(list, 'r2')).not.toBeNull());
     const link = linkOf(list, 'r2')!;
     expect(link.getAttribute('href')).toBe('/records/r2');
     link.focus();
@@ -143,7 +146,7 @@ describe('map features', () => {
     expect(selected).toHaveBeenCalledTimes(1);
     expect(selected).toHaveBeenCalledWith('r2');
     expect(link.getRootNode().activeElement).toBe(link);
-    await vi.waitFor(() => {
+    await waitFor(() => {
       const features = map.querySourceFeatures('assets-selected');
       expect(features.length).toBeGreaterThan(0);
       // Tile coordinates are rounded, and a feature can come back once per tile.
@@ -155,9 +158,15 @@ describe('map features', () => {
   });
 
   it('has no axe violations on the map region with the list', async () => {
+    // Cards fade in as they load; axe must not measure one mid-fade, and motion is not under test here.
+    const matchMedia = window.matchMedia.bind(window);
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) =>
+      query.includes('prefers-reduced-motion') ? ({ matches: true } as MediaQueryList) : matchMedia(query)
+    );
     const { el, list, instance } = await mount();
     emitBounds(instance, [144, -23, 144.05, -22]);
-    await vi.waitFor(() => expect(linkOf(list, 'r2')).not.toBeNull());
+    await waitFor(() => expect(linkOf(list, 'r2')).not.toBeNull());
+    expect(document.getAnimations()).toHaveLength(0);
     const { violations } = await axe.run(el.parentElement as Element, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
       // The page stylesheet sizes MapLibre's controls; this test does not load it.

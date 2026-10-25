@@ -16,6 +16,8 @@ const tag = `${brand.elementPrefix}-map`;
 
 afterEach(() => {
   document.body.replaceChildren();
+  // A spatial index load that settles after the test ended still toggles this page element.
+  document.body.insertAdjacentHTML('beforeend', '<div id="filter-warning"></div>');
 });
 
 const style = document.createElement('style');

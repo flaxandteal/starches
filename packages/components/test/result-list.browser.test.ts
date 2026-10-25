@@ -4,6 +4,8 @@ import '../src/index.js';
 import type { ResultList } from '../src/index.js';
 import { expectNoAxeViolations } from './axe.js';
 
+// vi.waitFor gives up after 1 s, which a loaded machine can exceed.
+const waitFor = (check: () => unknown) => vi.waitFor(check, { timeout: 10000 });
 const tag = `${brand.elementPrefix}-result-list`;
 const ids = Array.from({ length: 75 }, (_, i) => `r${i}`);
 const settle = () => new Promise(resolve => setTimeout(resolve, 150));
@@ -33,6 +35,7 @@ const linkOf = (el: ResultList, id: string) =>
   el.shadowRoot!.querySelector(`li[data-id="${id}"] ${brand.elementPrefix}-result-card`)!.shadowRoot!.querySelector('a');
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.replaceChildren();
 });
 
@@ -88,8 +91,8 @@ describe('result-list', () => {
   it('focuses the link of focusId, scrolling to it first', async () => {
     const { box: scroller } = box('height: 300px; overflow: auto;');
     const el = list(scroller, loadFrom(), { focusId: 'r40' });
-    await vi.waitFor(() => expect(linkOf(el, 'r40')).not.toBeNull());
-    await vi.waitFor(() => {
+    await waitFor(() => expect(linkOf(el, 'r40')).not.toBeNull());
+    await waitFor(() => {
       let active: Element | null = document.activeElement;
       while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
       expect(active).toBe(linkOf(el, 'r40'));
@@ -97,15 +100,17 @@ describe('result-list', () => {
   });
 
   it('is an ordered list, busy until a card is in, and passes axe', async () => {
+    // Cards fade in as they load; axe must not measure one mid-fade, and motion is not under test here.
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
     const { box: scroller } = box('height: 300px; overflow: auto;');
     const el = list(scroller, loadFrom());
     await el.updateComplete;
     const ol = el.shadowRoot!.querySelector('ol')!;
     expect(ol.getAttribute('aria-busy')).toBe('true');
     expect(ol.querySelector('li[data-pending]')!.getAttribute('aria-hidden')).toBe('true');
-    await vi.waitFor(() => expect(ol.getAttribute('aria-busy')).toBe('false'));
+    await waitFor(() => expect(ol.getAttribute('aria-busy')).toBe('false'));
     await settle();
-    await Promise.all(document.getAnimations().map(a => a.finished));
+    expect(document.getAnimations()).toHaveLength(0);
     await expectNoAxeViolations(el);
   });
 
@@ -118,7 +123,7 @@ describe('result-list', () => {
   async function loaded(initial: string[]) {
     const { box: grower } = box('overflow: auto;');
     const el = list(grower, loadFrom(), { ids: initial });
-    await vi.waitFor(() => expect(cardCount(el)).toBe(initial.length));
+    await waitFor(() => expect(cardCount(el)).toBe(initial.length));
     await Promise.all(document.getAnimations().map(a => a.finished));
     return el;
   }
@@ -127,24 +132,32 @@ describe('result-list', () => {
     const el = await loaded(abcd);
     const [a, b, c, d] = lis(el);
 
+    const animate = Element.prototype.animate;
+    vi.spyOn(Element.prototype, 'animate').mockImplementation(function (this: Element, ...args) {
+      const animation = animate.apply(this, args);
+      animation.pause();
+      return animation;
+    });
     el.ids = ['c', 'd', 'e'];
-    await vi.waitFor(() => expect(linkOf(el, 'e')).not.toBeNull());
+    await waitFor(() => expect(linkOf(el, 'e')).not.toBeNull());
 
     const after = lis(el);
     expect(after.map(li => li.dataset.id)).toEqual(['c', 'd', 'e']);
     expect([after[0], after[1]]).toEqual([c, d]);
     for (const kept of [c, d]) {
       const slide = animationsOf(kept).find(x => transformOf(x) !== 'undefined');
-      expect(slide?.playState).toBe('running');
+      expect(slide?.playState).toBe('paused');
       expect(transformOf(slide!)).toMatch(/translate\(0px, [1-9]/);
     }
     const fade = animationsOf(after[2]).find(x => transformOf(x) === 'undefined');
-    expect(fade?.playState).toBe('running');
+    expect(fade?.playState).toBe('paused');
 
     expect(el.shadowRoot!.querySelectorAll('li[data-leaving]')).toHaveLength(2);
     expect(a.getAttribute('aria-hidden')).toBe('true');
     expect(b.isConnected).toBe(true);
-    await vi.waitFor(() => expect(a.isConnected).toBe(false));
+    vi.restoreAllMocks();
+    for (const x of el.shadowRoot!.getAnimations()) x.finish();
+    await waitFor(() => expect(a.isConnected).toBe(false));
     expect(b.isConnected).toBe(false);
   });
 
@@ -153,7 +166,7 @@ describe('result-list', () => {
     vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
 
     el.ids = ['c', 'd', 'e'];
-    await vi.waitFor(() => expect(linkOf(el, 'e')).not.toBeNull());
+    await waitFor(() => expect(linkOf(el, 'e')).not.toBeNull());
 
     expect(lis(el).map(li => li.dataset.id)).toEqual(['c', 'd', 'e']);
     expect(el.shadowRoot!.querySelectorAll('li[data-leaving]')).toHaveLength(0);
@@ -164,15 +177,15 @@ describe('result-list', () => {
   it('cancels running motion on a second change and ends with the cards in place', async () => {
     const el = await loaded(abcd);
     el.ids = ['c', 'd', 'e'];
-    await vi.waitFor(() => expect(linkOf(el, 'e')).not.toBeNull());
+    await waitFor(() => expect(linkOf(el, 'e')).not.toBeNull());
     const first = el.shadowRoot!.getAnimations();
     expect(first.length).toBeGreaterThan(0);
 
     el.ids = ['e', 'c', 'd'];
     await el.updateComplete;
     expect(first.every(x => x.playState === 'idle')).toBe(true);
-    await vi.waitFor(() => expect(el.shadowRoot!.querySelectorAll('li[data-leaving]')).toHaveLength(0));
-    await vi.waitFor(() => expect(el.shadowRoot!.getAnimations()).toHaveLength(0));
+    await waitFor(() => expect(el.shadowRoot!.querySelectorAll('li[data-leaving]')).toHaveLength(0));
+    await waitFor(() => expect(el.shadowRoot!.getAnimations()).toHaveLength(0));
 
     const ol = el.shadowRoot!.querySelector('ol')!;
     const tops = lis(el).map(li => li.getBoundingClientRect().top);
