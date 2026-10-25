@@ -1,17 +1,64 @@
-import type { Indexer } from "@starches/contracts";
+import fs from "fs";
+import path from "path";
+import type { BuildManifest, Indexer } from "@starches/contracts";
+import { pagefindResult } from "@starches/pagefind/indexer/emitter";
 
 import { assetFunctions } from "../assets";
 import { CARD_BUDGET_BYTES, cardSchema, meanCardBytes, type CardField } from "../search-definition";
 import { sharedResult, type GraphsResult } from "./graphs";
+import type { Asset } from "../types";
 import { preindexResult } from "../preindex-loader";
 
-/** Works out the card schema per model, warns when its cards are heavy, and leaves the schemas in `ctx.shared.cards`. */
+const DEFAULT_SHARD_SIZE = 200;
+
+type CardRecord = {[field: string]: string};
+
+/** A record's card: the values its Pagefind meta holds, minus the geometry. */
+function cardRecord(asset: Asset, fields: CardField[]): CardRecord {
+    const { meta } = asset;
+    const card: CardRecord = { title: meta.title, url: `/asset/?slug=${meta.slug}`, slug: meta.slug };
+    const names = ["location", "thumbnailUrl", "thumbnailAltText", ...fields.map(({ name }) => name === "excerpt" ? "rawContent" : name)];
+    for (const name of names) {
+        if (meta[name]) card[name] = meta[name];
+    }
+    return card;
+}
+
+/** Writes the cards under `cards/`, as one file or shards plus an index from hash to shard; returns the manifest entry. */
+async function writeCardStore(outDir: string, cards: {[hash: string]: CardRecord}, store: string, shardSize: number): Promise<NonNullable<BuildManifest["outputs"]["cards"]>> {
+    const dir = path.join(outDir, "cards");
+    await fs.promises.mkdir(dir, { recursive: true });
+    if (store === "single") {
+        await fs.promises.writeFile(path.join(dir, "cards.json"), JSON.stringify(cards));
+        return { store, path: "cards/cards.json" };
+    }
+    const hashes = Object.keys(cards);
+    const shardOf: {[hash: string]: number} = {};
+    for (let first = 0; first < hashes.length; first += shardSize) {
+        const shard = first / shardSize;
+        const members = hashes.slice(first, first + shardSize);
+        members.forEach((hash) => { shardOf[hash] = shard; });
+        await fs.promises.writeFile(path.join(dir, `${shard}.json`), JSON.stringify(Object.fromEntries(members.map((hash) => [hash, cards[hash]]))));
+    }
+    await fs.promises.writeFile(path.join(dir, "index.json"), JSON.stringify(shardOf));
+    return { store, path: "cards/{shard}.json", index: "cards/index.json", shardSize };
+}
+
+/** Works out the card schema per model, warns when its cards are heavy, leaves the schemas in `ctx.shared.cards`, and writes the card store keyed by Pagefind hash. */
 export const cardsEmitter: Indexer = {
     name: "cards",
     formatVersion: 1,
-    configSchema: {},
-    requires: [],
+    configSchema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+            store: { enum: ["single", "sharded"] },
+            shardSize: { type: "integer", minimum: 1 },
+        },
+    },
+    requires: ["pagefind"],
     async build(_entries, ctx) {
+        const { store = "single", shardSize = DEFAULT_SHARD_SIZE } = ctx.config as { store?: string, shardSize?: number };
         const { assetMetadata } = preindexResult(ctx, "the cards emitter");
         const { allMeta, modelGraphs } = sharedResult<GraphsResult>(ctx, "graphs", "the cards emitter");
         const cards: {[graphId: string]: CardField[]} = {};
@@ -27,6 +74,14 @@ export const cardsEmitter: Indexer = {
             }
         }
         ctx.shared.cards = cards;
-        return {};
+
+        const { hashes } = pagefindResult(ctx, "the cards emitter");
+        const byHash: {[hash: string]: CardRecord} = {};
+        for (const asset of assetMetadata) {
+            const hash = hashes[asset.slug];
+            if (hash) byHash[hash] = cardRecord(asset, cards[asset.meta.graphid] ?? []);
+        }
+        const entry = await writeCardStore(ctx.outDir, byHash, store, shardSize);
+        return { outputs: { cards: entry }, files: { cards: entry.index ?? entry.path } };
     },
 };

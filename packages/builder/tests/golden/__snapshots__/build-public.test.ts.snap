@@ -2349,6 +2349,10 @@ exports[`builder output over the fixtures (includePrivate: false) writes the pag
 
 exports[`snapshots the manifest outputs the build wrote 1`] = `
 {
+  "cards": {
+    "path": "cards/cards.json",
+    "store": "single",
+  },
   "features": {
     "path": "fgb/global-assets.fgb",
   },

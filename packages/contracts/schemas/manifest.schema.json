@@ -55,6 +55,19 @@
         },
         "reference": { "$ref": "#/$defs/output" },
         "filterLabels": { "$ref": "#/$defs/output" },
+        "cards": {
+          "type": "object",
+          "required": ["store", "path"],
+          "additionalProperties": false,
+          "description": "The card store: each record's card data keyed by Pagefind hash (valid within this build only).",
+          "properties": {
+            "store": { "enum": ["single", "sharded"] },
+            "path": { "type": "string", "description": "The one file, or for sharded a path with a {shard} placeholder." },
+            "index": { "type": "string", "description": "Sharded only: maps each hash to its shard number." },
+            "shardSize": { "type": "integer", "description": "Sharded only: records per shard." },
+            "formatVersion": { "type": "integer" }
+          }
+        },
         "pagePlans": {
           "type": "object",
           "required": ["path"],

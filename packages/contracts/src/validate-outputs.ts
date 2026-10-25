@@ -220,6 +220,40 @@ async function checkFeatures(dir: string, file: string, report: Report) {
   }
 }
 
+function fragmentHashes(dir: string, textPath: string): string[] {
+  const fragments = join(dir, textPath, 'fragment');
+  if (!existsSync(fragments)) return [];
+  return readdirSync(fragments).filter((n) => n.endsWith('.pf_fragment')).map((n) => n.slice(0, -'.pf_fragment'.length));
+}
+
+/** Checks that every Pagefind hash has a card, and for a sharded store that the index and shards agree. */
+function checkCardStore(dir: string, manifest: BuildManifest, report: Report) {
+  const cards = manifest.outputs.cards;
+  if (!cards) return;
+  const store: Record<string, unknown> = {};
+  if (cards.store === 'single') {
+    Object.assign(store, readJson(dir, cards.path, report));
+  } else if (cards.index) {
+    const index = readJson(dir, cards.index, report) as Record<string, number> | undefined;
+    for (const shard of new Set(Object.values(index ?? {}))) {
+      const file = cards.path.replace('{shard}', String(shard));
+      if (!existsSync(join(dir, file))) {
+        report.errors.push({ file, message: 'listed by the card index but missing on disk' });
+      } else {
+        Object.assign(store, readJson(dir, file, report));
+      }
+    }
+    for (const hash of Object.keys(index ?? {})) {
+      if (!(hash in store)) report.errors.push({ file: cards.index, message: `hash ${hash} is not in its shard` });
+    }
+  } else {
+    report.errors.push({ file: brand.manifestFile, message: 'a sharded card store needs an index' });
+  }
+  for (const hash of fragmentHashes(dir, manifest.outputs.text.path)) {
+    if (!(hash in store)) report.errors.push({ file: cards.path, message: `Pagefind hash ${hash} has no card` });
+  }
+}
+
 /** Checks a build directory against the manifest (or today's layout without one); returns errors and warnings, each naming a file. */
 export async function validateOutputs(dir: string): Promise<Report> {
   const report: Report = { errors: [], warnings: [] };
@@ -261,6 +295,7 @@ export async function validateOutputs(dir: string): Promise<Report> {
   }
 
   checkFragments(dir, outputs.text.path, report);
+  if (manifest) checkCardStore(dir, manifest, report);
 
   const flatbushFile = outputs.spatial?.ids;
   let flatbush: unknown;

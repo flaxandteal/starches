@@ -107,7 +107,7 @@ describe("emitter lists", () => {
 
   it("an emitter that needs the graphs fails with a message when they have not run", async () => {
     const withPreindex = { ...ctx(), shared: { preindex: { assetMetadata: [], registriesSet: new Set() } } };
-    await expect(runEmitters(noEntries(), planned(cardsEmitter), withPreindex))
+    await expect(runEmitters(noEntries(), planned(stub("pagefind", {}), cardsEmitter), withPreindex))
       .rejects.toThrow("needs the graphs emitter to run first");
   });
 });
@@ -139,6 +139,6 @@ describe("a build with FOR_ARCHES", () => {
   it("writes no map layers, and the manifest lists none", () => {
     expect(fs.existsSync(path.join(siteDir, "fgb"))).toBe(false);
     const manifest = JSON.parse(fs.readFileSync(path.join(siteDir, brand.manifestFile), "utf8"));
-    expect(Object.keys(manifest.outputs).sort()).toEqual(["graphs", "recordIndex", "records", "reference", "text"]);
+    expect(Object.keys(manifest.outputs).sort()).toEqual(["cards", "graphs", "recordIndex", "records", "reference", "text"]);
   });
 });

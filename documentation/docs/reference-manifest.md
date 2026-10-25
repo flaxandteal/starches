@@ -19,6 +19,7 @@ Each output has a `path` relative to the build directory, and optionally a `type
 | `graphs` | `definitions/graphs/resource_models/{name}.json`, with `index`: `definitions/graphs/_all.json` | Resource model graphs. |
 | `reference` | `definitions/reference_data/collections/{id}.json` | Reference collections. |
 | `filterLabels` | `pagefind/filter-labels.json` | Display labels for filters. |
+| `cards` | `store`: `single` with `path` `cards/cards.json`, or `sharded` with `path` `cards/{shard}.json`, `index` `cards/index.json` and `shardSize` | The card store, keyed by Pagefind hash; see [How card data reaches the front end](data-pipeline.md#how-card-data-reaches-the-front-end). |
 | `pagePlans` | `page-plans/{graphid}.json`, with `formatVersion` 1 | One compiled [page template](reference-page-templates.md) per model that has one. Present only when a plan was written. |
 
 Pagefind hashes are valid within one build only. Do not store them; store `resourceinstanceid`.

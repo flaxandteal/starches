@@ -87,7 +87,7 @@ This clears existing indexes, pre-processes each business data file, then runs t
 | `resource-indexes` | `definitions/business_data/_{graphid}.json`, a name and id list per model |
 | `filter-labels` | `pagefind/filter-labels.json`, readable names for the registers |
 | `page-plans` | `page-plans/{graphid}.json`, compiled page templates |
-| `cards` | nothing: each model's card schema goes in the manifest |
+| `cards` | the card store under `cards/`; each model's card schema goes in the manifest |
 
 The `spatial` emitter keys its rows (and the record's feature in `global-assets.fgb`) on the record's `resourceinstanceid`, so the map works without Pagefind. To join them on Pagefind hashes, so search results and the map match without loading fragments, set this in `prebuild/prebuild.json`:
 
@@ -102,6 +102,23 @@ Joined, `global-assets.fgb` is slim by default: each feature carries its geometr
 `indexes.map.category` names the filter whose first value becomes each map point's `category`, as `"Category"` did when it was built in. Without it, points have no category.
 
 With `FOR_ARCHES=true` the build is for importing back into Arches: `spatial` is left out, and `arches-business-data` is added to write the resources in chunks per model.
+
+## How card data reaches the front end
+
+A result card needs a title, link, location, thumbnail and the model's card fields. The builder writes those for every record to a **card store**, keyed by the record's Pagefind hash, so the front end reads small files it already knows the path of (from the manifest) rather than one Pagefind fragment per card. Each card holds `title`, `url`, `slug`, `location`, `thumbnailUrl`, `thumbnailAltText` and the card fields (the excerpt is `rawContent`, as in Pagefind `meta`), without the geometry. Empty values are left out.
+
+`indexes.cards` chooses the layout:
+
+```json
+"indexes": { "cards": { "store": "sharded", "shardSize": 200 } }
+```
+
+| `store` | Files | Use |
+|---------|-------|-----|
+| `"single"` (default) | `cards/cards.json`, a map from hash to card | Small and mid-size sites. Quartz, 1,798 records, is about 161 KB gzip without the long excerpt. |
+| `"sharded"` | `cards/<n>.json` with `shardSize` records each (default 200), and `cards/index.json` mapping each hash to its shard number | Sites where one file is too large to load at once. |
+
+The manifest's `outputs.cards` records the mode and paths. Hashes change on every build, so the store belongs to one build, as the rest of the hash-keyed data does. `validateOutputs` reports a Pagefind hash with no card, and a shard the index lists that is missing. Pagefind `meta` still holds the same values for now.
 
 ## Source Configuration
 

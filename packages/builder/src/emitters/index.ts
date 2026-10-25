@@ -46,7 +46,7 @@ async function toolIndexers({ indexes, siteDir, forArches }: EmitterOptions): Pr
   const planned: PlannedIndexer[] = [];
   const entries: IndexesConfig = { pagefind: {}, map: {}, ...indexes };
   for (const [key, entry] of Object.entries(entries)) {
-    if (!entry) continue;
+    if (!entry || key === "cards") continue;
     const { use = key, ...config } = entry;
     if (forArches && use === "map") continue;
     const builtIn = BUILT_IN_INDEXERS[use];
@@ -82,7 +82,7 @@ export async function plannedIndexers(options: EmitterOptions): Promise<PlannedI
   const core = [...graphEmitters(options), ...(options.forArches ? [archesBusinessDataEmitter] : [])];
   return [
     ...await toolIndexers(options),
-    ...core.map((indexer) => ({ key: indexer.name, indexer, config: {} })),
+    ...core.map((indexer) => ({ key: indexer.name, indexer, config: indexer === cardsEmitter ? { ...options.indexes?.cards } : {} })),
   ];
 }
 

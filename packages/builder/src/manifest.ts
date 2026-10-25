@@ -40,6 +40,7 @@ export function buildManifest({ models, labels, graphs, emitted, pagePlans = [],
   if (emitted.spatial) outputs.spatial = emitted.spatial;
   if (emitted.features) outputs.features = emitted.features;
   if (emitted.registerFeatures) outputs.registerFeatures = emitted.registerFeatures;
+  if (emitted.cards) outputs.cards = emitted.cards;
 
   if (pagePlans.length > 0) {
     outputs.pagePlans = { path: "page-plans/{graphid}.json", formatVersion: 1 };
