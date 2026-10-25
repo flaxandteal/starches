@@ -81,8 +81,8 @@ export class FlatbushManager {
                     filters: re.properties?.filters,
                     data: async () => {
                         if (slim) {
-                            const fragment = await this.host.loadFragment(hash);
-                            return { ...fragment, excerpt: fragment.content || '' };
+                            const card = await this.host.cards.get(hash);
+                            return { url: card.url, meta: card, excerpt: card.rawContent || '' };
                         }
                         const data: Record<string, any> = {};
                         Object.assign(data, re.properties);

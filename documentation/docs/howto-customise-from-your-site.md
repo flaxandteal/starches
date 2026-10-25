@@ -40,9 +40,9 @@ site.provide('popupFields', async (host, props) => ({
   heritageId: props.registerId,
 }));
 
-site.provide('cardData', async (result, searchQuery) => ({
-  ...(await defaultCardData(result, searchQuery)),
-  heritageId: (await result.data()).meta.registerId,
+site.provide('cardData', async (card, searchQuery) => ({
+  ...(await defaultCardData(card, searchQuery)),
+  heritageId: card.registerId,
 }));
 ```
 
@@ -53,7 +53,7 @@ A `result-card.html` that binds a name core does not know produces a build warni
 | Point | Called with | Returns | Default |
 |---|---|---|---|
 | `popupFields` | `(host, props)`: the map host and the marker's properties | `{ title, description, url, ...extra }` for the popup and the map's list of places | `defaultPopupFields` from `@<scope>/map` |
-| `cardData` | `(result, searchQuery)`: the Pagefind result and the function that adds search context to a link | the fields the result card binds | `defaultCardData` from `@<scope>/pagefind` |
+| `cardData` | `(card, searchQuery)`: the record's card from the card store (its fields are the model's `card` fields) and the function that adds search context to a link | the fields the result card binds | `defaultCardData` from `@<scope>/pagefind` |
 
 ## Format a value with your own handler
 

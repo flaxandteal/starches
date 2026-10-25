@@ -11,7 +11,7 @@ beforeEach(() => {
 it('shows markup in a swapped card title as text', async () => {
   const evil = '<img src=x onerror=alert(1)>';
   siteInstance().provide('cardData', async () => ({ title: evil, extra: evil }));
-  const card = await loadCard({ data: async () => ({}) }, async (p) => p);
+  const card = await loadCard('h1', { get: async () => ({}) }, async (p) => p);
   const root = document.createElement('div');
   root.innerHTML = '<h3 data-field="title"></h3><p data-field="extra"></p>';
   bind(root, card);

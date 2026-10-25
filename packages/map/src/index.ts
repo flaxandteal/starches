@@ -2,7 +2,7 @@ export { loadSpatial, createSpatial } from './spatial.js';
 export type { Spatial, FeatureRecord, Bbox, SpatialRow, PointInfo } from './spatial.js';
 export { createViewport, clipToPolygon } from './viewport.js';
 export type { Viewport } from './viewport.js';
-export { filterByPolygon } from './polygon-filter.js';
+export { createPolygonFilter } from './polygon-filter.js';
 export type { MapDrawService, SelectionPolygonService } from './draw.js';
 export { runFeatures } from './features.js';
 export { createRegistry, mapRegistry } from './registry.js';
@@ -28,6 +28,6 @@ export { getBasemapLoader, registerBasemapLoader, registerBuiltInBasemaps } from
 export { arcgisTransformRequest } from './basemaps/arcgis-request.js';
 export { loadOverlay, registerBuiltInOverlays } from './overlays.js';
 export { FlatbushManager } from './flatbush-manager.js';
-export type { MapHost, Fragment } from './host.js';
+export type { MapHost, Card } from './host.js';
 export { defaultPopupFields } from './popup.js';
 export type { PopupFields } from './popup.js';

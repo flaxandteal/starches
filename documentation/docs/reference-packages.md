@@ -63,12 +63,12 @@ The map page's configuration code lives here too:
 The spatial indexer (Node only) is in `src/indexer/`: `locations.ts`, `flatbush.ts` and `spatial.ts` (the `Indexer`, which requires `pagefind`). `flatbush.ts` writes FlatGeobuf through the builder's `native-reindex`.
 
 ```ts
-import { loadSpatial, createViewport, clipToPolygon, filterByPolygon } from '@<scope>/map';
+import { loadSpatial, createViewport, clipToPolygon, createPolygonFilter } from '@<scope>/map';
 ```
 
 - `loadSpatial` and `createSpatial` read the Flatbush index and FlatGeobuf features; `nearest` uses Turf.
 - `createViewport` holds the area the search is limited to and emits `bounds`; `clipToPolygon` cuts a bbox to the selection polygon.
-- `filterByPolygon` keeps the results inside the selection polygon. The map bundle provides it on the site instance as `polygonFilter`, and `assets/search.ts` reads it when a search runs; `createSearch` takes it as the optional `filterPolygon`. Without it a polygon is ignored and a warning is logged.
+- `createPolygonFilter(cards)` keeps the results inside the selection polygon. The map bundle provides it on the site instance as `polygonFilter`, and `assets/search.ts` reads it when a search runs; `createSearch` takes it as the optional `filterPolygon`. Without it a polygon is ignored and a warning is logged.
 
 ## Relations provider (`ros-madair`)
 

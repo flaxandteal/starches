@@ -8,6 +8,7 @@ import { debug, debugWarn, debugError } from './debug';
 import { buildPagefind, slugOfResult } from './pagefind';
 import { loadManifest } from './manifest';
 import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager, getNavigationContext, getSiteInstance } from './managers';
+import { cards } from './card-store';
 import { buildMarkers } from '@starches/map/markers.js';
 
 /** Shows the "search to begin" text while there are no results, and hides it once there are. */
@@ -33,7 +34,7 @@ async function handleResults(fg: FeatureCollection, results): Promise<FeatureCol
   } else {
       resultCount.innerHTML = "";
   }
-  return buildMarkers(fg, results.results || [], await getFlatbushManager(), config.maxMapPoints, makeSearchQuery, debugError);
+  return buildMarkers(fg, results.results || [], await getFlatbushManager(), config.maxMapPoints, cards, makeSearchQuery, debugError);
 }
 
 class SearchManager {

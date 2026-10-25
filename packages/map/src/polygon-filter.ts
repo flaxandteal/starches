@@ -1,15 +1,16 @@
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import type { PolygonFilter } from '@starches/contracts/runtime';
+import type { MapHost } from './host.js';
 
-/** Keeps the results whose point is inside the polygon; points come from the index, and only a result it cannot place calls data(). */
-export const filterByPolygon: PolygonFilter = async (results, polygon, pointOf) => {
+/** Keeps the results whose point is inside the polygon; points come from the index, and only a result it cannot place reads its card. */
+export const createPolygonFilter = (cards: MapHost['cards']): PolygonFilter => async (results, polygon, pointOf) => {
   const inside = await Promise.all(results.map(async (r) => {
     try {
       let coordinates = pointOf(r.id);
       if (!coordinates) {
-        const data = await r.data!();
-        if (!data.meta?.location) return false;
-        const loc = JSON.parse(data.meta.location);
+        const card = await cards.get(r.id);
+        if (!card.location) return false;
+        const loc = JSON.parse(card.location);
         coordinates = [loc[0], loc[1]];
       }
       return booleanPointInPolygon({ type: 'Point', coordinates }, polygon);

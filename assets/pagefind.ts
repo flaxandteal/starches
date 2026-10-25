@@ -2,6 +2,7 @@ import * as PagefindModularUI from "@pagefind/modular-ui";
 import { customFilterPills } from "filterPills";
 
 import { loadCard } from "@starches/pagefind";
+import { cards } from "./card-store";
 import { makeSearchQuery, readLastViewed, updateSearchParams } from "./searchContext";
 import { getConfig, getNavigationContext } from './managers';
 import { brand } from './generated/brand';
@@ -114,7 +115,7 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
 
     let current = new Map<string, any>();
     list.load = async (id) => {
-        const card = await loadCard(current.get(id), makeSearchQuery);
+        const card = await loadCard(id, cards, makeSearchQuery);
         slugs.set(id, String(card.slug ?? ''));
         return card;
     };

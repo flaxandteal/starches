@@ -1,15 +1,14 @@
 import { bench, vi } from "vitest";
 import Flatbush from "flatbush";
 import { buildMarkers } from "@starches/map/markers.js";
-import { FlatbushManager, createSpatial, filterByPolygon } from "@starches/map";
+import { FlatbushManager, createSpatial, createPolygonFilter } from "@starches/map";
 import { createSearch } from "@starches/pagefind";
 import { gzipSync } from "node:zlib";
 import { serialize, deserialize } from "flatgeobuf/lib/mjs/geojson.js";
-import { decodeFragment } from "../assets/pagefind-fragment";
 import { BBOX, fatFeatures, fragmentBytes, slimFeatures, syntheticPoints } from "./synthetic";
 
 const makeSearchQuery = async (url: string) => url;
-const host = { searchQuery: makeSearchQuery, loadFragment: async () => ({ url: "", meta: {} }), outputUrl: async (_key: string, fallback: string) => fallback, debugWarn: () => {}, debugError: () => {} };
+const host = { searchQuery: makeSearchQuery, cards: { get: async () => ({ url: "" }) }, outputUrl: async (_key: string, fallback: string) => fallback, debugWarn: () => {}, debugError: () => {} };
 globalThis.fetch = (() => Promise.reject(new Error("no network in bench"))) as typeof fetch;
 document.body.innerHTML = '<div id="filter-warning"></div>';
 
@@ -109,41 +108,32 @@ bench("card: fat props", () => {
   Object.assign(data, fatProps);
 });
 
-bench("card: slim fragment decode", async () => {
-  await decodeFragment(fragments[0]);
-});
-
-bench("viewport markers: slim fragment decodes", async () => {
-  await Promise.all(fragments.map(decodeFragment));
-});
-
-const markerResults = (spy: ReturnType<typeof vi.fn>) =>
-  inside.slice(0, MAX_MAP_POINTS).map((p) => ({ id: p.hash, data: spy }));
-const oldSpy = vi.fn(async () => ({ url: "/asset/", meta: { location: "[0,0]", slug: "s", title: "t", rawContent: "d" } }));
-const newSpy = vi.fn();
-await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(oldSpy), undefined, MAX_MAP_POINTS, makeSearchQuery, () => {});
-await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(newSpy), fb, MAX_MAP_POINTS, makeSearchQuery, () => {});
+const markerResults = inside.slice(0, MAX_MAP_POINTS).map((p) => ({ id: p.hash }));
+const cardSpy = (card: object) => ({ get: vi.fn(async () => card) });
+const oldSpy = cardSpy({ url: "/asset/", location: "[0,0]", slug: "s", title: "t", rawContent: "d" });
+const newSpy = cardSpy({});
+await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults, undefined, MAX_MAP_POINTS, oldSpy, makeSearchQuery, () => {});
+await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults, fb, MAX_MAP_POINTS, newSpy, makeSearchQuery, () => {});
 console.table({
-  "fragment requests per search (300 results)": { old: oldSpy.mock.calls.length, new: newSpy.mock.calls.length },
+  "card requests per search (300 results)": { old: oldSpy.get.mock.calls.length, new: newSpy.get.mock.calls.length },
 });
 
 bench("markers: 300 results from the index", async () => {
-  await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults(newSpy), fb, MAX_MAP_POINTS, makeSearchQuery, () => {});
+  await buildMarkers({ type: "FeatureCollection", features: [] }, markerResults, fb, MAX_MAP_POINTS, newSpy, makeSearchQuery, () => {});
 });
 
 const polygon = { type: "Polygon", coordinates: [[[region[0], region[1]], [region[2], region[1]], [region[2], region[3]], [region[0], region[3]], [region[0], region[1]]]] };
-const polygonResults = (spy: ReturnType<typeof vi.fn>) => results.map((r) => ({ id: r.id, data: spy }));
-const polyOldSpy = vi.fn(async () => ({ meta: { location: "[-6,54.6]" } }));
-const polyNewSpy = vi.fn();
+const polyOldSpy = cardSpy({ location: "[-6,54.6]" });
+const polyNewSpy = cardSpy({});
 const pointOf = (hash: string) => fb.pointOf(hash)?.point;
-await filterByPolygon(polygonResults(polyOldSpy), polygon, () => undefined);
-await filterByPolygon(polygonResults(polyNewSpy), polygon, pointOf);
+await createPolygonFilter(polyOldSpy)(results, polygon, () => undefined);
+await createPolygonFilter(polyNewSpy)(results, polygon, pointOf);
 console.table({
-  "fragment requests per polygon search (1000 results)": { old: polyOldSpy.mock.calls.length, new: polyNewSpy.mock.calls.length },
+  "card requests per polygon search (1000 results)": { old: polyOldSpy.get.mock.calls.length, new: polyNewSpy.get.mock.calls.length },
 });
 
 bench("polygon filter: 1000 results from the index", async () => {
-  await filterByPolygon(polygonResults(polyNewSpy), polygon, pointOf);
+  await createPolygonFilter(polyNewSpy)(results, polygon, pointOf);
 });
 
 const textSearch = createSearch({

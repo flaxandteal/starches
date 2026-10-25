@@ -53,10 +53,10 @@ async function mount() {
     maxMapPoints: 1000,
     map: { basemaps: [{ id: 'blank', label: 'Blank', config: { type: 'raster', tiles: `${location.origin}/no-tiles/{z}/{x}/{y}.png`, attribution: 'None' } }], features: {} },
   });
-  const loadFragment = vi.fn(async (hash: string) => ({ url: `/records/${hash}`, meta: { title: `Place ${hash}`, rawContent: `About ${hash}` } }));
+  const cardGet = vi.fn(async (hash: string) => ({ url: `/records/${hash}`, title: `Place ${hash}`, rawContent: `About ${hash}` }));
   instance.provide('mapHost', {
     searchQuery: async (path: string | null) => path ?? '',
-    loadFragment,
+    cards: { get: cardGet },
     outputUrl: async (_key: string, fallback: string) => fallback,
     debugWarn: () => {},
     debugError: () => {},
@@ -79,7 +79,7 @@ async function mount() {
   provideInstance(wrapper, instance);
   wrapper.append(el, scroller);
   const map = await instance.get<MLMap>('map');
-  return { instance, el, list, map, loadFragment };
+  return { instance, el, list, map, cardGet };
 }
 
 const listRoot = (list: MapFeatures) => list.shadowRoot!.querySelector(`${brand.elementPrefix}-result-list`)!.shadowRoot!;
@@ -123,13 +123,13 @@ describe('map features', () => {
   });
 
   it('loads only the visible cards when 300 places are in view', async () => {
-    const { list, instance, loadFragment } = await mount();
+    const { list, instance, cardGet } = await mount();
     emitBounds(instance, [143, -23, 148, -22]);
     await waitFor(() => expect(items(list)).toHaveLength(300));
-    await waitFor(() => expect(loadFragment).toHaveBeenCalled());
+    await waitFor(() => expect(cardGet).toHaveBeenCalled());
     await new Promise((resolve) => setTimeout(resolve, 300));
-    expect(loadFragment.mock.calls.length).toBeGreaterThan(0);
-    expect(loadFragment.mock.calls.length).toBeLessThan(60);
+    expect(cardGet.mock.calls.length).toBeGreaterThan(0);
+    expect(cardGet.mock.calls.length).toBeLessThan(60);
   });
 
   it('selects the entry on Enter without moving focus, then follows the link on a second Enter', async () => {

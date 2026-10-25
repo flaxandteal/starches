@@ -1,13 +1,10 @@
-export interface Fragment {
-  url: string;
-  content?: string;
-  meta: Record<string, any>;
-}
+/** A record's card from the card store. */
+export type Card = Record<string, any>;
 
-/** What the map's helper modules need from the page: search links, fragments, build outputs and logging. */
+/** What the map's helper modules need from the page: search links, cards, build outputs and logging. */
 export interface MapHost {
   searchQuery(path: string | null): Promise<string>;
-  loadFragment(hash: string): Promise<Fragment>;
+  cards: { get(hash: string): Promise<Card> };
   outputUrl(key: string, fallback: string, values?: Record<string, string>): Promise<string>;
   debugWarn(...args: unknown[]): void;
   debugError(...args: unknown[]): void;

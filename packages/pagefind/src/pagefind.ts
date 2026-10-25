@@ -2,7 +2,6 @@ import type { SearchResult, SearchSettings } from './search.js';
 
 const PAGEFIND_BINARY_RE = /\.(pf_meta|pf_fragment|pf_index|pf_filter|pagefind)$/;
 const WRAPPED = Symbol.for('text-fallback-fetch');
-const HEADER = 'pagefind_dcd';
 
 type Fetch = typeof fetch;
 
@@ -36,37 +35,6 @@ export function wrapFetchWithTextFallback(original: Fetch): Fetch {
   };
   (wrapped as any)[WRAPPED] = true;
   return wrapped as Fetch;
-}
-
-async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
-  const stream = new Response(bytes).body!.pipeThrough(new DecompressionStream('gzip'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
-/** Parsed JSON of a Pagefind fragment's bytes, gzipped or already decompressed. */
-export async function decodeFragment(bytes: Uint8Array): Promise<any> {
-  const isPlain = new TextDecoder().decode(bytes.subarray(0, HEADER.length)) === HEADER;
-  const plain = isPlain ? bytes : await gunzip(bytes);
-  return JSON.parse(new TextDecoder().decode(plain.subarray(HEADER.length)));
-}
-
-/** Returns `getById(hash)`: card data fetched once per hash per page; hashes are build-scoped, so nothing is persisted. */
-export function createFragmentLoader(options: { baseUrl: () => Promise<string>; fetch?: Fetch }) {
-  const fragments = new Map<string, Promise<any>>();
-  async function fetchFragment(hash: string): Promise<any> {
-    const base = (await options.baseUrl()).replace(/\/$/, '');
-    const response = await (options.fetch ?? fetch)(`${base}/fragment/${hash}.pf_fragment`);
-    if (!response.ok) throw new Error(`Fragment ${hash} returned ${response.status}`);
-    return decodeFragment(new Uint8Array(await response.arrayBuffer()));
-  }
-  return (hash: string): Promise<any> => {
-    let fragment = fragments.get(hash);
-    if (!fragment) {
-      fragment = fetchFragment(hash);
-      fragments.set(hash, fragment);
-    }
-    return fragment;
-  };
 }
 
 export interface PagefindApi {

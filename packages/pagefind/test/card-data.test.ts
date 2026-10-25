@@ -1,23 +1,19 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { brand } from '@starches/contracts/runtime';
 import { siteInstance } from '@starches/core';
 import { defaultCardData, loadCard } from '../src/card-data.js';
 
-const result = {
-  data: async () => ({
-    url: '/asset/?slug=a_1',
-    meta: { title: 'A chapel', slug: 'a_1', rawContent: ' By the quay ', location: '{"lat":1}', registerId: 'R7' },
-  }),
-};
+const record = { title: 'A chapel', url: '/asset/?slug=a_1', slug: 'a_1', rawContent: ' By the quay ', location: '{"lat":1}', registerId: 'R7' };
+const cards = { get: vi.fn(async (_hash: string) => record) };
 const searchQuery = async (path: string) => `/search${path}`;
-const card = () => loadCard(result, searchQuery);
+const card = () => loadCard('h1', cards, searchQuery);
 
 beforeEach(() => {
   delete (globalThis as any)[Symbol.for(`${brand.slug}:instance`)];
 });
 
 describe('defaultCardData', () => {
-  it('builds the card fields from the result', async () => {
+  it('builds the card fields from the stored card, fetched by hash', async () => {
     expect(await card()).toMatchObject({
       title: 'A chapel',
       url: '/search/asset/?slug=a_1',
@@ -25,14 +21,15 @@ describe('defaultCardData', () => {
       location: { lat: 1 },
       slug: 'a_1',
     });
+    expect(cards.get).toHaveBeenCalledWith('h1');
   });
 });
 
 describe('cardData swap', () => {
   it('lets a site wrap the default and add a field', async () => {
-    siteInstance().provide('cardData', async (r: typeof result, q: typeof searchQuery) => ({
-      ...(await defaultCardData(r, q)),
-      heritageId: (await r.data()).meta.registerId,
+    siteInstance().provide('cardData', async (c: typeof record, q: typeof searchQuery) => ({
+      ...(await defaultCardData(c, q)),
+      heritageId: c.registerId,
     }));
     expect(await card()).toMatchObject({ title: 'A chapel', heritageId: 'R7' });
   });

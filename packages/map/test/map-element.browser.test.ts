@@ -48,7 +48,7 @@ async function mount({ features = {}, fb, register, instance = createSiteInstanc
   });
   instance.provide('mapHost', {
     searchQuery: async (path: string | null) => path ?? '',
-    loadFragment: async () => ({ url: '', meta: {} }),
+    cards: { get: async () => ({ url: '' }) },
     outputUrl: async (_key: string, fallback: string) => fallback,
     debugWarn: () => {},
     debugError: () => {},
@@ -87,7 +87,7 @@ describe('map element', () => {
       b: { point: [145, -23], category: null },
     };
     const fb = { pointOf: (id: string) => located[id] };
-    const fg = await buildMarkers({ type: 'FeatureCollection', features: [] }, [{ id: 'a' }, { id: 'b' }], fb as any, 300, async (p) => p, () => {});
+    const fg = await buildMarkers({ type: 'FeatureCollection', features: [] }, [{ id: 'a' }, { id: 'b' }], fb as any, 300, { get: async () => ({}) }, async (p) => p, () => {});
     (map.getSource('assets') as any).setData(fg);
     await vi.waitFor(() => {
       const hashes = map.querySourceFeatures('assets').map((f) => f.properties.hash);

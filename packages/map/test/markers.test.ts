@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildMarkers as build } from '../src/markers.js';
 
-const buildMarkers = (fg: any, results: any[], fb: any, max: number) => build(fg, results, fb, max, async (url) => `/q${url}`, () => {});
+const cards = { get: vi.fn() };
+const buildMarkers = (fg: any, results: any[], fb: any, max: number) => build(fg, results, fb, max, cards, async (url) => `/q${url}`, () => {});
+beforeEach(() => cards.get.mockReset());
 
 const emptyFg = () => ({ type: 'FeatureCollection' as const, features: [] as any[] });
 const located = (n: number) => ({
@@ -11,10 +13,10 @@ const located = (n: number) => ({
     return i < n ? { point: [i, i + 0.5] as [number, number], category: `cat${i}` } : undefined;
   },
 }) as any;
-const result = (hash: string) => ({ id: hash, data: vi.fn() });
+const result = (hash: string) => ({ id: hash });
 
 describe('buildMarkers', () => {
-  it('draws located results without calling data()', async () => {
+  it('draws located results without reading cards', async () => {
     const results = Array.from({ length: 300 }, (_, i) => result(`h${i}`));
     const fg = await buildMarkers(emptyFg(), results, located(300), 500);
     expect(fg.features).toHaveLength(300);
@@ -23,19 +25,16 @@ describe('buildMarkers', () => {
       geometry: { type: 'Point', coordinates: [7, 7.5] },
       properties: { hash: 'h7', category: 'cat7' },
     });
-    for (const r of results) expect(r.data).not.toHaveBeenCalled();
+    expect(cards.get).not.toHaveBeenCalled();
   });
 
-  it('falls back to data() only for results with no point', async () => {
+  it('falls back to the card only for results with no point', async () => {
     const mapOnly = result('h5');
-    mapOnly.data.mockResolvedValue({
-      url: '/asset/x',
-      meta: { location: '[1.5,2.5]', slug: 'mapped', title: 'T', rawContent: 'D', Category: '["Hall"]' },
-    });
+    cards.get.mockResolvedValue({ url: '/asset/x', location: '[1.5,2.5]', slug: 'mapped', title: 'T', rawContent: 'D', Category: '["Hall"]' });
     const first = result('h0');
     const fg = await buildMarkers(emptyFg(), [first, mapOnly], located(1), 10);
-    expect(first.data).not.toHaveBeenCalled();
-    expect(mapOnly.data).toHaveBeenCalledTimes(1);
+    expect(cards.get).toHaveBeenCalledTimes(1);
+    expect(cards.get).toHaveBeenCalledWith('h5');
     expect(fg.features.map(f => f.properties.hash ?? f.properties.slug)).toEqual(['h0', 'mapped']);
     expect(fg.features[1].properties).toEqual({ slug: 'mapped', title: 'T', description: 'D', url: '/q/asset/x', category: 'Hall' });
   });
@@ -47,18 +46,18 @@ describe('buildMarkers', () => {
     expect(fg.features.map(f => f.properties.hash).sort()).toEqual(['h1', 'h2']);
   });
 
-  it('draws every located result past maxMapPoints without calling data()', async () => {
+  it('draws every located result past maxMapPoints without reading cards', async () => {
     const results = Array.from({ length: 1000 }, (_, i) => result(`h${i}`));
     const fg = await buildMarkers(emptyFg(), results, located(1000), 300);
     expect(fg.features).toHaveLength(1000);
-    for (const r of results) expect(r.data).not.toHaveBeenCalled();
+    expect(cards.get).not.toHaveBeenCalled();
   });
 
   it('fetches at most maxMapPoints results the index cannot place', async () => {
     const results = Array.from({ length: 400 }, (_, i) => result(`h${i}`));
-    for (const r of results) r.data.mockResolvedValue({ url: '/a', meta: { location: '[1,2]', slug: r.id } });
+    cards.get.mockImplementation(async (hash: string) => ({ url: '/a', location: '[1,2]', slug: hash }));
     const fg = await buildMarkers(emptyFg(), results, located(0), 300);
-    expect(results.filter(r => r.data.mock.calls.length).length).toBe(300);
+    expect(cards.get).toHaveBeenCalledTimes(300);
     expect(fg.features).toHaveLength(300);
   });
 });

@@ -102,7 +102,7 @@ The table in core-justification ("What remains in `assets/`") gives line counts 
 | `result-list.ts` | Loads a result card only when it scrolls into view. | 076 |
 | `asset-config.ts` | The asset page's config reads, pulled out so they can be tested. | 061 |
 | `asset-url.ts` | Keeps the search params when the asset page rewrites its URL. | 090 |
-| `pagefind-fragment.ts` | `loadFragment`: core's fragment loader with the manifest's base URL. | 044 |
+| `card-store.ts` | `cards`: the page's card store (`createCardStore` over the manifest), shared through the site instance. Replaced `pagefind-fragment.ts`. | 187 |
 | `generated/brand.ts`, `generated/config-runtime.js`, `generated/basemap-presets.js` | Generated from contracts, so the browser bundles do not import Node-only code. | 015, 017, 060 |
 
 ### Layouts, styles and Hugo config

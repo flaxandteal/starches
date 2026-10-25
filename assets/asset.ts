@@ -20,7 +20,7 @@ import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig, getNa
 import { resolveNeighbours } from '@starches/core';
 import { createPagefindResolver } from '@starches/pagefind';
 import type { NavigationResolver } from '@starches/contracts/runtime';
-import { loadFragment } from './pagefind-fragment';
+import { cards } from './card-store';
 import type { ImageInput } from '@starches/components/context.js';
 import './w3c-treegrid.js';
 import './relations-treegrid.js';
@@ -603,7 +603,7 @@ class AssetManager implements IAssetManager {
   }
 }
 
-getSiteInstance().provide('navigation:pagefind', createPagefindResolver(loadFragment));
+getSiteInstance().provide('navigation:pagefind', createPagefindResolver(cards));
 
 function resolverFor(source: string): Promise<NavigationResolver | undefined> {
   const name = `navigation:${source}`;

@@ -1,5 +1,5 @@
 import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
-import { filterByPolygon, mapRegistry } from '@starches/map';
+import { createPolygonFilter, mapRegistry } from '@starches/map';
 import type { MapPageHost } from '@starches/map/map-controller.js';
 import type { SelectionPolygonService } from '@starches/map';
 import { drawFeature } from '@starches/map/draw.js';
@@ -8,19 +8,19 @@ import { provideInstance } from '@starches/components/context.js';
 import { getSiteInstance, getSearchManager } from './managers';
 import { debugWarn, debugError } from './debug';
 import { loadManifest, outputUrl } from './manifest';
-import { loadFragment } from './pagefind-fragment';
+import { cards } from './card-store';
 
 // The map element (components bundle) reads all of this from the site instance when it connects.
 const instance = getSiteInstance();
 provideInstance(document.body, instance);
 // Search reads this when it runs, so a page without the map bundle never loads the polygon filter.
-instance.provide('polygonFilter', filterByPolygon);
+instance.provide('polygonFilter', createPolygonFilter(cards));
 registerArcgisBasemaps(instance);
 mapRegistry(instance).extend('map-feature', drawFeature);
 
 const host: MapPageHost = {
   searchQuery: makeSearchQuery,
-  loadFragment,
+  cards,
   outputUrl: async (key, fallback, values) => outputUrl(await loadManifest(), key, fallback, values),
   debugWarn,
   debugError,

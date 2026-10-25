@@ -1,8 +1,9 @@
 import type { FeatureCollection } from 'geojson';
 import type { FlatbushManager } from './flatbush-manager.js';
+import type { MapHost } from './host.js';
 
-/** Fills fg with a marker per located result; only results the index cannot place call data(). */
-export async function buildMarkers(fg: FeatureCollection, results: any[], fb: FlatbushManager | undefined, maxMapPoints: number, makeSearchQuery: (path: string) => Promise<string>, debugError: (...args: unknown[]) => void): Promise<FeatureCollection> {
+/** Fills fg with a marker per located result; only results the index cannot place read their card. */
+export async function buildMarkers(fg: FeatureCollection, results: any[], fb: FlatbushManager | undefined, maxMapPoints: number, cards: MapHost['cards'], makeSearchQuery: (path: string) => Promise<string>, debugError: (...args: unknown[]) => void): Promise<FeatureCollection> {
   const keyOf = (marker: { properties: any }) => marker.properties.hash ?? marker.properties.slug;
   const visibleIds = new Set(fg.features.map(keyOf).filter(key => key));
   let fetches = 0;
@@ -22,20 +23,20 @@ export async function buildMarkers(fg: FeatureCollection, results: any[], fb: Fl
       }
       if (fetches >= maxMapPoints) return true;
       fetches++;
-      const re = await r.data();
-      if (re.meta.location) {
-        const loc = JSON.parse(re.meta.location);
-        const slug = re.meta.slug;
+      const card = await cards.get(r.id);
+      if (card.location) {
+        const loc = JSON.parse(card.location);
+        const slug = card.slug;
         if (loc && !visibleIds.has(slug)) {
           fg.features.push({
             type: 'Feature',
             geometry: { type: 'Point', coordinates: [loc[0], loc[1]] },
             properties: {
               slug,
-              title: re.meta.title,
-              description: re.meta.rawContent,
-              url: await makeSearchQuery(re.url),
-              category: JSON.parse(re.meta.Category || "[]")[0] || null,
+              title: card.title,
+              description: card.rawContent,
+              url: await makeSearchQuery(card.url),
+              category: JSON.parse(card.Category || "[]")[0] || null,
             },
           });
         }

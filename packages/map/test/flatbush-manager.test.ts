@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const features: any[] = [];
-const loadFragment = vi.fn();
+const cardGet = vi.fn();
 
 vi.mock('flatgeobuf/lib/mjs/geojson.js', () => ({
   deserialize: async function* () { yield* features; },
@@ -14,7 +14,7 @@ const { createSpatial } = await import('../src/spatial.js');
 
 const host = {
   searchQuery: async (path: string | null) => path ?? '',
-  loadFragment,
+  cards: { get: cardGet },
   outputUrl: async (_key: string, fallback: string) => fallback,
   debugWarn: () => {},
   debugError: () => {},
@@ -37,20 +37,20 @@ async function filtered() {
 
 beforeEach(() => {
   features.length = 0;
-  loadFragment.mockReset();
+  cardGet.mockReset();
   vi.stubGlobal('fetch', vi.fn());
 });
 
 describe('getFiltered(true)', () => {
-  it('slim feature: id is the hash and data() loads the fragment', async () => {
+  it('slim feature: id is the hash and data() reads its card', async () => {
     features.push({ geometry, properties: { hash: 'en_abc', regcode: 3, filters: { tags: ['t'] } } });
-    loadFragment.mockResolvedValue({ content: 'A chapel', meta: { title: 'A chapel' } });
+    cardGet.mockResolvedValue({ title: 'A chapel', url: '/asset/?slug=a', rawContent: 'A chapel' });
     const [result] = await filtered();
     expect(result.id).toBe('en_abc');
     expect(result.filters).toEqual({ tags: ['t'] });
-    expect(loadFragment).not.toHaveBeenCalled();
-    expect(await result.data()).toEqual({ content: 'A chapel', meta: { title: 'A chapel' }, excerpt: 'A chapel' });
-    expect(loadFragment).toHaveBeenCalledWith('en_abc');
+    expect(cardGet).not.toHaveBeenCalled();
+    expect(await result.data()).toEqual({ url: '/asset/?slug=a', meta: { title: 'A chapel', url: '/asset/?slug=a', rawContent: 'A chapel' }, excerpt: 'A chapel' });
+    expect(cardGet).toHaveBeenCalledWith('en_abc');
   });
 
   it('record-keyed feature: id is the record id from the properties and data() needs no fetch', async () => {
@@ -59,7 +59,7 @@ describe('getFiltered(true)', () => {
     const [result] = await filtered();
     expect(result.id).toBe('11111111-aaaa');
     expect(await result.data()).toEqual({ ...properties, excerpt: 'A chapel' });
-    expect(loadFragment).not.toHaveBeenCalled();
+    expect(cardGet).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -69,7 +69,7 @@ describe('getFiltered(true)', () => {
     const [result] = await filtered();
     expect(result.id).toBe('en_fat');
     expect(await result.data()).toEqual({ ...properties, excerpt: 'A chapel' });
-    expect(loadFragment).not.toHaveBeenCalled();
+    expect(cardGet).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
   });
 });

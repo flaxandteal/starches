@@ -70,14 +70,14 @@ async function openPopup(map: MLMap, coordinates: [number, number], content: Pop
 
 export type PopupFields = { title: string; description: string; url: string; [extra: string]: unknown };
 
-/** Popup text for a marker; markers drawn from the index carry no title, so it loads from the fragment on open. */
+/** Popup text for a marker; markers drawn from the index carry no title, so it loads from its card on open. */
 export async function defaultPopupFields(host: MapHost, props: Record<string, any>): Promise<PopupFields> {
   if (props.title || !props.hash) return { title: props.title, description: props.description || '', url: props.url || '#' };
-  const fragment = await host.loadFragment(props.hash);
+  const card = await host.cards.get(props.hash);
   return {
-    title: fragment.meta.title,
-    description: fragment.meta.rawContent ?? '',
-    url: (await host.searchQuery(fragment.url)) || '#',
+    title: card.title,
+    description: card.rawContent ?? '',
+    url: (await host.searchQuery(card.url)) || '#',
   };
 }
 
