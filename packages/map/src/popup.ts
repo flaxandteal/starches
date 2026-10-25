@@ -64,7 +64,7 @@ function openPopup(map: MLMap, coordinates: [number, number], html: string) {
 }
 
 /** Popup text for a marker; markers drawn from the index carry no title, so it loads from the fragment on open. */
-async function popupFields(host: MapHost, props: Record<string, any>): Promise<{ title: string; description: string; url: string }> {
+export async function popupFields(host: MapHost, props: Record<string, any>): Promise<{ title: string; description: string; url: string }> {
   if (props.title || !props.hash) return { title: props.title, description: props.description || '', url: props.url || '#' };
   const fragment = await host.loadFragment(props.hash);
   return {

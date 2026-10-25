@@ -194,3 +194,5 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     ```
 
     The search text of a graph already using `text.index` is unchanged. `handlebars` stays in the builder's dependencies until the browser templates go (171): `precompileTemplates` still uses it.
+
+22. **Opt in to the map feature list** (task 113). Set `map.featureList: true` (or `map_config: {featureList: true}`) to get `<elementPrefix>-map-features` after the map: the places in view as links with a polite count, plus a "skip the map" link before the map. With the key unset the page is unchanged. A theme that overrides `map.html` adds the list itself: `{{ partial (printf "%s/map-features.html" site.Data.brand.slug) . }}` after its map element, and `{{ .Page.Store.Set "map-feature-list" true }}` before the map element partial so the skip link is placed. QLD gets no list until it does this. Enter on an entry selects it on the map and keeps focus; a second Enter on the same entry follows its link, and a click always does.

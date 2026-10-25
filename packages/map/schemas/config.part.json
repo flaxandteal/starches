@@ -34,6 +34,10 @@
           "type": "number",
           "description": "While the map moves, the search runs at most this often (milliseconds), and once more when the move ends. 150 when unset."
         },
+        "featureList": {
+          "type": "boolean",
+          "description": "Places an accessible list of the records in view next to the map, with a link that skips to it. Off when unset."
+        },
         "apiKeys": {
           "type": "object",
           "additionalProperties": {

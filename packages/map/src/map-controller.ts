@@ -26,7 +26,7 @@ import { addMarkerImage } from './marker-image.js';
 import { loadOverlay, registerBuiltInOverlays } from './overlays.js';
 import { readPaint } from './paint.js';
 import type { MapPaint } from './paint.js';
-import { SELECTED_LAYER, SELECTED_SOURCE, resultFunction, selectFeatureAtCoordinates, showFeaturePopup } from './popup.js';
+import { SELECTED_LAYER, SELECTED_SOURCE, resultFunction, selectFeature, selectFeatureAtCoordinates, showFeaturePopup } from './popup.js';
 import { mapRegistry } from './registry.js';
 import { ResetViewControl } from './reset-control.js';
 import type { TargetingMap } from './reset-control.js';
@@ -300,6 +300,7 @@ export class MapController implements ReactiveController {
   private instance: ReturnType<typeof consumeInstance>;
   private run = 0;
   private teardown?: () => void;
+  private stopSelect?: () => void;
 
   constructor(private host: MapElement) {
     this.instance = consumeInstance(host);
@@ -315,6 +316,8 @@ export class MapController implements ReactiveController {
     this.run++;
     this.teardown?.();
     this.teardown = undefined;
+    this.stopSelect?.();
+    this.stopSelect = undefined;
     this.map?.remove();
     this.map = undefined;
   }
@@ -454,6 +457,13 @@ export class MapController implements ReactiveController {
     });
     map.on('mouseleave', 'assets', () => {
       map.getCanvas().style.cursor = '';
+    });
+
+    // A chosen id (from the feature list) is highlighted and centred without moving focus.
+    this.stopSelect = instance.on('select', (id) => {
+      const found = id === null ? undefined : fb?.pointOf(id);
+      selectFeature(map, found && { type: 'Feature', geometry: { type: 'Point', coordinates: found.point }, properties: { category: found.category } });
+      if (found) map.easeTo({ center: found.point });
     });
 
     const primaryOnPage = document.querySelector(`${this.host.localName}[primary]`);

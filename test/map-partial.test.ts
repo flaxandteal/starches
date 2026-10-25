@@ -20,8 +20,15 @@ const brand = JSON.parse(readFileSync(path.join(root, 'data/brand.json'), 'utf8'
 // The page bundles are stubbed: this checks the markup and script order, not the page code.
 const gated = ['map', 'search', 'csp-actions', 'pagefind-wasm-fallback'];
 
-let html = '';
-let scripts: { src: string; text: string }[] = [];
+interface Built {
+  html: string;
+  scripts: { src: string; text: string }[];
+}
+
+interface Built {
+  html: string;
+  scripts: { src: string; text: string }[];
+}
 
 // The files esbuild bundled, from the inline source map of a development build.
 function sourcesOf(script: string): string[] {
@@ -29,34 +36,47 @@ function sourcesOf(script: string): string[] {
   return encoded ? JSON.parse(Buffer.from(encoded, 'base64').toString()).sources : [];
 }
 
-// Builds a one-page site from the adapter's layouts whose home page is the map partial.
-beforeAll(() => {
-  if (!hasHugo) return;
-  cpSync(path.join(root, 'adapters/hugo/layouts'), path.join(work, 'layouts'), { recursive: true });
-  cpSync(path.join(root, 'adapters/hugo/i18n'), path.join(work, 'i18n'), { recursive: true });
-  mkdirSync(path.join(work, 'data'), { recursive: true });
-  cpSync(path.join(root, 'data/brand.json'), path.join(work, 'data/brand.json'));
-  mkdirSync(path.join(work, 'assets'), { recursive: true });
-  for (const name of gated) writeFileSync(path.join(work, `assets/${name}.ts`), `console.log("${name.toUpperCase()}-STUB");\n`);
-  writeFileSync(path.join(work, 'layouts/index.html'), `{{ partial "${brand.projectFolder}/map.html" . }}`);
-  mkdirSync(path.join(work, 'content'), { recursive: true });
-  writeFileSync(path.join(work, 'content/_index.md'), '---\ncenter: "[144, -22.5]"\nzoom: 4.5\nmobileZoom: 3\n---\n');
+// Builds a one-page site from the adapter's layouts whose home page is the map partial; `extraFrontMatter` is added to the page.
+function build(name: string, extraFrontMatter = ''): Built {
+  const site = path.join(work, name);
+  cpSync(path.join(root, 'adapters/hugo/layouts'), path.join(site, 'layouts'), { recursive: true });
+  cpSync(path.join(root, 'adapters/hugo/i18n'), path.join(site, 'i18n'), { recursive: true });
+  mkdirSync(path.join(site, 'data'), { recursive: true });
+  cpSync(path.join(root, 'data/brand.json'), path.join(site, 'data/brand.json'));
+  mkdirSync(path.join(site, 'assets'), { recursive: true });
+  for (const stub of gated) writeFileSync(path.join(site, `assets/${stub}.ts`), `console.log("${stub.toUpperCase()}-STUB");\n`);
+  writeFileSync(path.join(site, 'layouts/index.html'), `{{ partial "${brand.projectFolder}/map.html" . }}`);
+  mkdirSync(path.join(site, 'content'), { recursive: true });
+  writeFileSync(path.join(site, 'content/_index.md'), `---\ncenter: "[144, -22.5]"\nzoom: 4.5\nmobileZoom: 3\n${extraFrontMatter}---\n`);
   // The components bundle imports maplibre and lit from node_modules, which Hugo looks for beside the site.
-  symlinkSync(path.join(root, 'node_modules'), path.join(work, 'node_modules'));
-  links.push(path.join(work, 'node_modules'));
+  symlinkSync(path.join(root, 'node_modules'), path.join(site, 'node_modules'));
+  links.push(path.join(site, 'node_modules'));
   const mount = (folder: string) =>
     `  - source: ${path.join(root, 'packages', folder, 'src')}\n    target: assets/${brand.npmScope}/${folder}\n`;
   writeFileSync(
-    path.join(work, 'hugo.yaml'),
+    path.join(site, 'hugo.yaml'),
     `baseURL: http://localhost/\ndisableKinds: [taxonomy, term, RSS, sitemap, robotsTXT, 404]\nmodule:\n  mounts:\n` +
       ['layouts', 'data', 'assets', 'i18n', 'content'].map((f) => `  - source: ${f}\n    target: ${f}\n`).join('') +
       ['map', 'components', 'contracts'].map(mount).join('')
   );
-  const out = path.join(work, 'public');
-  execFileSync('hugo', ['--source', work, '--destination', out, '--quiet', '--environment', 'development']);
-  html = readFileSync(path.join(out, 'index.html'), 'utf8');
-  scripts = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map((m) => ({ src: m[1], text: readFileSync(path.join(out, m[1]), 'utf8') }));
-}, 120000);
+  const out = path.join(site, 'public');
+  execFileSync('hugo', ['--source', site, '--destination', out, '--quiet', '--environment', 'development']);
+  const html = readFileSync(path.join(out, 'index.html'), 'utf8');
+  const scripts = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map((m) => ({ src: m[1], text: readFileSync(path.join(out, m[1]), 'utf8') }));
+  return { html, scripts };
+}
+
+let plain: Built;
+let listed: Built;
+let html = '';
+let scripts: Built['scripts'] = [];
+
+beforeAll(() => {
+  if (!hasHugo) return;
+  plain = build('plain');
+  ({ html, scripts } = plain);
+  listed = build('listed', 'map_config:\n  featureList: true\n');
+}, 240000);
 
 describe.skipIf(!hasHugo)('map partial', () => {
   it('places one map element with the front-matter attributes and the toolbar label', () => {
@@ -81,5 +101,27 @@ describe.skipIf(!hasHugo)('map partial', () => {
     }
     const litCopies = scripts.flatMap(({ text }) => sourcesOf(text)).filter((s) => s.endsWith('node_modules/lit-html/src/lit-html.ts'));
     expect(litCopies).toHaveLength(1);
+  });
+
+  it('leaves the page without a list or skip link when featureList is unset', () => {
+    const tag = `${brand.elementPrefix}-map-features`;
+    expect(html).not.toContain(tag);
+    expect(html).not.toContain('skip-label');
+    expect(html).toContain(`toolbar-label="Map controls"></${brand.elementPrefix}-map>\n\n        </div>\n    </div>\n</div>`);
+    expect(scripts.some(({ text }) => new RegExp(`define\\d*\\("map-features"`).test(text))).toBe(false);
+  });
+
+  it('places the list after the map with its labels and one components bundle that defines it', () => {
+    const tag = `${brand.elementPrefix}-map-features`;
+    const mapAt = listed.html.indexOf(`</${brand.elementPrefix}-map>`);
+    const listAt = listed.html.indexOf(`<${tag}`);
+    expect(mapAt).toBeGreaterThan(0);
+    expect(listAt).toBeGreaterThan(mapAt);
+    expect([...listed.html.matchAll(new RegExp(`<${tag}[\\s>]`, 'g'))]).toHaveLength(1);
+    expect(listed.html).toContain('skip-label="Skip the map to the list of places"');
+    expect(listed.html).toContain('label-all="{shown} places in this area"');
+    const bundles = listed.scripts.filter(({ text }) => /define\d*\("map-features"/.test(text));
+    expect(bundles).toHaveLength(1);
+    expect(/define\d*\("map"/.test(bundles[0].text)).toBe(true);
   });
 });

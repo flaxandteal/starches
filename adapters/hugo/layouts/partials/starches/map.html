@@ -26,6 +26,12 @@
 {{ end }}
 {{- .Page.Store.Set "notice-style-loaded-flag" true -}}
 {{- end -}}
+{{- $slug := site.Data.brand.slug -}}
+{{- $featureList := false -}}
+{{- range slice (.Params.map_config | default dict) (index (index site.Params $slug | default dict) "map" | default dict) (index (index .Params $slug | default dict) "map" | default dict) -}}
+{{- if isset . "featurelist" }}{{ $featureList = index . "featurelist" }}{{ end -}}
+{{- end -}}
+{{- if $featureList }}{{ .Page.Store.Set "map-feature-list" true }}{{ end -}}
 <div id="map-row">
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 {{ if .Params.includeSearch }}
@@ -64,6 +70,9 @@
             </div>
 {{ end }}
             {{ partial (printf "%s/map-element.html" site.Data.brand.slug) . }}
+{{- if $featureList }}
+            {{ partial (printf "%s/map-features.html" site.Data.brand.slug) . }}
+{{- end }}
         </div>
     </div>
 </div>

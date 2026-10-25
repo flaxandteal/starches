@@ -18,6 +18,7 @@ export const componentModules: Record<string, string> = {
   notice: 'components/notice',
   credit: 'components/credit',
   map: 'map/map-element',
+  'map-features': 'map/map-features',
   section: 'components/section',
   nodegroup: 'components/nodegroup',
   field: 'components/field',

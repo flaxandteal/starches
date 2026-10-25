@@ -14,6 +14,14 @@ starches_filter_reset:
   other: "Filtering geographically, <a href=\"#\" data-action=\"reset-view\">reset</a> view to see all results"
 starches_map_toolbar:
   other: "Map controls"
+map_skip:
+  other: "Skip the map to the list of places"
+map_features_heading:
+  other: "Places on the map"
+map_features_count:
+  other: "{shown} places in this area"
+map_features_capped:
+  other: "First {shown} of {total} places in this area"
 starches_map_instructions:
   other: "Search by typing 4+ characters into the <strong>searchbox</strong>, or by choosing a record type and <strong>zooming</strong> in to a small area - pinch the map or tap a grey dot to zoom."
 

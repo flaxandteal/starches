@@ -136,3 +136,12 @@ The element renders a `.map` container in its light DOM, so MapLibre's styleshee
 It provides `map` (the primary map), `mapManager` (`setMapCover`, `getLayerManager`), `flatbushManager` and `mapLoad` on the site instance, and sets `window.map`, `window.resetView`, `window.selectFeatureAtCoordinates` and `window.showFeaturePopup` for the page scripts that still read them.
 
 The zoom, compass and reset buttons form one toolbar (`role="toolbar"`); the arrow keys and Home/End move between its buttons, and only one of them is in the tab order. A feature adds its own buttons there with `addButton({ label, icon, pressed, onClick })`: `label` names the button, `icon` is its CSS class list, `pressed` makes it a toggle (`aria-pressed`), and the returned object has `setPressed` and `remove`. A marker popup takes focus when it opens; Escape closes it and returns focus to where it was.
+
+## The map feature list
+
+`<slug>-map-features` (module `map/map-features`, from `packages/map/src/map-features.ts`) lists the records in the map's current view as links, so a person who cannot use the map gets the same information and actions. It is a separate element placed after the map; the Hugo partial `<slug>/map-features.html` outputs it, and `map.html` includes it only when `map.featureList` is `true`. With the key unset the page is byte-identical to before.
+
+- Records are the ids the spatial index places in each `bounds` event, nearest the map centre first, cut to `maxMapPoints`. The count uses `<slug>-result-count` ("n places in this area", or "First n of m places" when cut) and the entries are a `<slug>-result-list`, so only entries scrolled into view load their card. A card's title, link and excerpt come from the same fragment the map popup reads.
+- Enter on an entry emits `select` with its record id and keeps focus; the map highlights the place and centres on it without taking focus. A second Enter on that entry follows its link, and a click on the link always does.
+- `<slug>-map` shows a "skip the map" link before the canvas when the page has a list. It moves focus to the list's heading, so the next Tab reaches the first entry.
+- Attributes: `heading`, `label-all` and `label-first-of` (the Hugo partial fills them from the `map_features_*` strings; `{shown}` and `{total}` are replaced). `skip-label` on the map element carries the skip link text.

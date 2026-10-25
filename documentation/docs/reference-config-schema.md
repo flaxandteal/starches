@@ -89,6 +89,7 @@ Map settings.
 | `overlays` | `overlayDefinition`[] |  | Optional layers drawn over the basemap. |
 | `pitch` | `number` |  | Initial map pitch in degrees. |
 | `moveSearchMs` | `number` |  | While the map moves, the search runs at most this often (milliseconds), and once more when the move ends. 150 when unset. |
+| `featureList` | `boolean` |  | Places an accessible list of the records in view next to the map, with a link that skips to it. Off when unset. |
 | `apiKeys` | `object` |  | Values for {name} placeholders in basemap and overlay URLs. Names are kept as written. |
 | `icons` | `object` |  | Marker icons. |
 | `icons.categories` | `object` |  | Icon for each heritage category, keyed by category. Keys are kept as written. |

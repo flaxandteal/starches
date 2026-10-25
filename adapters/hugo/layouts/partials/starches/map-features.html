@@ -1,0 +1,3 @@
+{{- .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "map/map-features") -}}
+{{- $tag := printf "%s-map-features" site.Data.brand.elementPrefix -}}
+{{ printf "<%s" $tag | safeHTML }} heading="{{ i18n "map_features_heading" }}" label-all="{{ i18n "map_features_count" }}" label-first-of="{{ i18n "map_features_capped" }}">{{ printf "</%s>" $tag | safeHTML }}

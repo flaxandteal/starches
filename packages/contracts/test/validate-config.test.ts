@@ -58,6 +58,11 @@ describe('validateConfig', () => {
     expect(validateConfig({ map: { features: { geolocate: { zoom: 8 } } } }).errors).toEqual(['map.features.geolocate.zoom: unknown key']);
   });
 
+  it('accepts map.featureList as a boolean and rejects a string', () => {
+    expect(validateConfig({ map: { featureList: true } }).errors).toEqual([]);
+    expect(validateConfig({ map: { featureList: 'yes' } }).errors).not.toEqual([]);
+  });
+
   it('rejects draw options that are not an empty object', () => {
     expect(validateConfig({ map: { features: { draw: true } } }).errors).toEqual(['map.features.draw: must be object']);
     expect(validateConfig({ map: { features: { draw: { x: 1 } } } }).errors).toEqual(['map.features.draw.x: unknown key']);
