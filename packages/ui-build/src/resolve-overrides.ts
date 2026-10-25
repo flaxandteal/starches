@@ -29,6 +29,7 @@ export const componentModules: Record<string, string> = {
   'image-gallery': 'components/image-gallery',
   relations: 'components/relations',
   'pdf-export': 'components/pdf-export',
+  'map-popup': 'components/map-popup',
 };
 
 /** Libraries the site installs itself, so the components bundle leaves them out. */
@@ -51,7 +52,7 @@ export function findOverrides(siteDir: string): FoundOverride[] {
     if (!VALID_NAME.test(name)) {
       throw new Error(`${join(dir, file)}: "${name}" is not a valid component name (use lowercase letters, digits and hyphens, starting with a letter)`);
     }
-    const found = byName.get(name) ?? { name, isNew: !defaultComponents.includes(name) };
+    const found = byName.get(name) ?? { name, isNew: !defaultComponents.includes(name) && name !== 'map-popup' };
     found[ext === '.html' ? 'html' : 'css'] = readFileSync(join(dir, file), 'utf8');
     byName.set(name, found);
   }

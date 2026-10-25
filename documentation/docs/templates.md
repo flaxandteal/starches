@@ -27,7 +27,6 @@ These can be used as-is or overridden by placing a file at the same path in your
 |----------|---------|
 | `result-card-template.html` | Individual search result card layout |
 | `asset-nodegroup-template.html` | Node group display on asset pages |
-| `map-dialog-template.html` | Map popup when clicking a marker |
 | `filter-list-template.html` | Individual filter pill entry |
 | `heritage-asset-public-hb.md` | Markdown template defining asset page content and sections |
 
@@ -180,18 +179,9 @@ On the Hugo route the map page's results render through `<slug>-result-list` and
 
 ---
 
-## Map Dialog Template (`map-dialog-template.html`)
+## Map Popup (`components/map-popup.html`)
 
-Controls the popup that appears when clicking a marker on the map.
-
-On the Hugo route the map page's results render through `<slug>-result-list` and `<slug>-result-card`, so this Handlebars template is no longer used there; to change a card, override the component's `result-card.html` (see the migration notes). Available variables:
-
-| Variable | Description |
-|----------|-------------|
-| `url` | URL to the asset detail page |
-| `title` | Resource title or display name |
-| `excerpt` | Text generated during indexing |
-| `location` | Coordinates of the resource |
+The popup that appears when clicking a marker is the `<slug>-map-popup` component, not a Handlebars template. Override it with `components/map-popup.html` and `.css` under your project folder (see the migration notes). Available fields: `title`, `excerpt` (markdown, bind with `data-markdown`), `url`, `location`, and any field your `popupFields` adds.
 
 ---
 

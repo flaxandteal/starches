@@ -6,7 +6,6 @@ import { drawFeature } from '@starches/map/draw.js';
 import { registerArcgisBasemaps } from '@starches/map/basemaps/arcgis.js';
 import { provideInstance } from '@starches/components/context.js';
 import { getSiteInstance, getSearchManager } from './managers';
-import { loadTemplate } from './handlebar-utils';
 import { debugWarn, debugError } from './debug';
 import { loadManifest, outputUrl } from './manifest';
 import { loadFragment } from './pagefind-fragment';
@@ -23,7 +22,6 @@ const host: MapPageHost = {
   searchQuery: makeSearchQuery,
   loadFragment,
   outputUrl: async (key, fallback, values) => outputUrl(await loadManifest(), key, fallback, values),
-  popupTemplate: loadTemplate('/templates/map-dialog-template.html'),
   debugWarn,
   debugError,
   geoBounds: getGeoBounds,

@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 const names = [
   'result-card-template',
   'filter-list-template',
-  'map-dialog-template',
   'asset-nodegroup-template',
 ];
 
@@ -52,15 +51,6 @@ describe('default handlebars templates', () => {
     expect(pill?.innerHTML).toContain('{{value}}');
     expect(pill?.innerHTML).toContain('{{count}}');
     expect(pill?.querySelector('input')).not.toBeNull();
-  });
-
-  it('map dialog shows title, excerpt and link', () => {
-    const html = render('map-dialog-template', {
-      title: 'Old Mill', excerpt: '<p>A mill</p>', location: [1, 2], url: '/asset/mill',
-    });
-    expect(html).toContain('Old Mill');
-    expect(html).toContain('A mill');
-    expect(html).toContain('href="/asset/mill"');
   });
 
   it('nodegroup renders fields, id and open state', () => {

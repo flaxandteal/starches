@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Handlebars from 'handlebars';
 import { brand } from '@starches/contracts/runtime';
 import { siteInstance } from '@starches/core';
+import { MapPopup } from '@starches/components/map-popup.js';
+void MapPopup; // registers the element
 import { showFeaturePopup } from '../src/popup.js';
 import { defaultPopupFields } from '../src/index.js';
 
-const template = Handlebars.compile('<h3>{{title}}</h3><div class="body">{{{excerpt}}}</div><p id="heritage">{{heritageId}}</p>');
-const host = { popupTemplate: Promise.resolve(template) } as any;
+const host = {} as any;
 const feature = {
   type: 'Feature',
   geometry: { type: 'Point', coordinates: [1, 2] },
@@ -14,6 +14,7 @@ const feature = {
 } as GeoJSON.Feature;
 
 let content: HTMLElement;
+const root = () => content.querySelector(`${brand.elementPrefix}-map-popup`)!.shadowRoot!;
 
 beforeEach(() => {
   delete (globalThis as any)[Symbol.for(`${brand.slug}:instance`)];
@@ -33,22 +34,23 @@ afterEach(() => {
 
 describe('popupFields swap', () => {
   it('shows a field a site adds when its template binds it', async () => {
+    document.body.insertAdjacentHTML('beforeend', `<template data-${brand.slug}="map-popup"><h3 data-field="title"></h3><p id="heritage" data-field="heritageId"></p></template>`);
     siteInstance().provide('popupFields', async (h: any, props: any) => ({
       ...(await defaultPopupFields(h, props)),
       heritageId: props.registerId,
     }));
     await showFeaturePopup(host, feature);
-    expect(content.querySelector('h3')!.textContent).toBe('A chapel');
-    expect(content.querySelector('#heritage')!.textContent).toBe('R7');
+    await vi.waitFor(() => expect(root().querySelector('h3')!.textContent).toBe('A chapel'));
+    expect(root().querySelector('#heritage')!.textContent).toBe('R7');
   });
 
   it('shows markup in a swapped title as text and strips handlers from the description', async () => {
     const evil = '<img src=x onerror=alert(1)>';
     siteInstance().provide('popupFields', async () => ({ title: evil, description: evil, url: '/a' }));
     await showFeaturePopup(host, feature);
-    expect(content.querySelector('h3')!.textContent).toBe(evil);
-    expect(content.querySelector('.body img')).not.toBeNull();
-    expect(content.querySelector('[onerror]')).toBeNull();
+    await vi.waitFor(() => expect(root().querySelector('h3')!.textContent).toBe(evil));
+    expect(root().querySelector('[part=excerpt] img')).not.toBeNull();
+    expect(root().querySelector('[onerror]')).toBeNull();
   });
 
   it('falls back to the default and emits error when the swap throws', async () => {
@@ -56,7 +58,7 @@ describe('popupFields swap', () => {
     siteInstance().on('error', errors);
     siteInstance().provide('popupFields', async () => { throw new Error('boom'); });
     await showFeaturePopup(host, feature);
-    expect(content.querySelector('h3')!.textContent).toBe('A chapel');
+    await vi.waitFor(() => expect(root().querySelector('h3')!.textContent).toBe('A chapel'));
     expect(errors).toHaveBeenCalledTimes(1);
   });
 });

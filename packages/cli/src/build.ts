@@ -6,7 +6,7 @@ import { brand } from '@starches/contracts';
 import type { Adapter } from './adapter.js';
 import { runBuilder } from './init.js';
 
-const TEMPLATES = ['result-card-template.html', 'filter-list-template.html', 'asset-nodegroup-template.html', 'map-dialog-template.html'];
+const TEMPLATES = ['result-card-template.html', 'filter-list-template.html', 'asset-nodegroup-template.html'];
 
 /** The root package's own `static/templates`, or undefined if the site has not installed it. */
 function packageTemplates(siteDir: string): string | undefined {

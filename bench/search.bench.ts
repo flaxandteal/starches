@@ -9,7 +9,7 @@ import { decodeFragment } from "../assets/pagefind-fragment";
 import { BBOX, fatFeatures, fragmentBytes, slimFeatures, syntheticPoints } from "./synthetic";
 
 const makeSearchQuery = async (url: string) => url;
-const host = { searchQuery: makeSearchQuery, loadFragment: async () => ({ url: "", meta: {} }), outputUrl: async (_key: string, fallback: string) => fallback, popupTemplate: Promise.resolve(null), debugWarn: () => {}, debugError: () => {} };
+const host = { searchQuery: makeSearchQuery, loadFragment: async () => ({ url: "", meta: {} }), outputUrl: async (_key: string, fallback: string) => fallback, debugWarn: () => {}, debugError: () => {} };
 globalThis.fetch = (() => Promise.reject(new Error("no network in bench"))) as typeof fetch;
 document.body.innerHTML = '<div id="filter-warning"></div>';
 

@@ -214,6 +214,8 @@ Check first, on the Quartz test copy: delete `ids.json` and count `.pf_fragment`
 
 - **185** Page plans can say what Quartz's Handlebars asset page said: `"{lot}/{plan}"` joins fields of one tile (the same placeholders as `text.index`), `as coordinates` shows a point as `lat, lng` like `pointToCoords`, `label from role_type` labels each value from its tile, and `as <name>` calls the site's `format:<name>` from `site.ts` (text only; a missing or throwing handler shows the raw value and emits `error`). The builder warns once per page for each handler that is not built in. Existing plans compile and render unchanged.
 
+- **180** The map marker popup is the `<prefix>-map-popup` component instead of the Handlebars `map-dialog-template.html`; `host.popupTemplate` and the template are gone, so the map page no longer loads Handlebars: `map` bundle 134,301 -> 26,406 B, map-components +297 B. Same content (title, sanitised excerpt, Open link). Measure: map page, click a marker. See MIGRATION-NOTES 27.
+
 ## Needs a person / not yet proven
 - The map page check (`test/map-page.e2e.test.ts`, run by hand against the Quartz copy and the demo; see `TESTING.md`) is not in CI because it needs a served site. Its expected counts were taken from the sites as they stand (Quartz "house" 189, polygon 152, box 130; demo "Quill" 4), not the 126 / 35 in the task spec, so check they match what you expect.
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.

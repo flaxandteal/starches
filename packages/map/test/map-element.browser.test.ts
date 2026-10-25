@@ -1,6 +1,8 @@
 import { brand, type CoreApi } from '@starches/contracts';
 import { createSiteInstance, siteInstance } from '@starches/core';
 import { provideInstance } from '@starches/components/context.js';
+import { MapPopup } from '@starches/components/map-popup.js';
+void MapPopup; // registers the element
 import { userEvent } from '@vitest/browser/context';
 import type { Map as MLMap } from 'maplibre-gl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -48,7 +50,6 @@ async function mount({ features = {}, fb, register, instance = createSiteInstanc
     searchQuery: async (path: string | null) => path ?? '',
     loadFragment: async () => ({ url: '', meta: {} }),
     outputUrl: async (_key: string, fallback: string) => fallback,
-    popupTemplate: Promise.resolve(({ title, url }: { title: string; url: string }) => `<h3>${title}</h3><a href="${url}">Open record</a>`),
     debugWarn: () => {},
     debugError: () => {},
     geoBounds: async () => undefined,
@@ -206,7 +207,7 @@ describe('map element', () => {
     // @ts-expect-error No showFeaturePopup on window
     await window.showFeaturePopup({ type: 'Feature', geometry: { type: 'Point', coordinates: [144, -22.5] }, properties: { title: 'Sample place', url: '/sample/' } });
     const popup = el.querySelector<HTMLElement>('.maplibregl-popup')!;
-    expect(popup.textContent).toContain('Sample place');
+    await vi.waitFor(() => expect(popup.querySelector(`${brand.elementPrefix}-map-popup`)!.shadowRoot!.textContent).toContain('Sample place'));
     expect(popup.contains(document.activeElement)).toBe(true);
     // MapLibre's close button is sized by the page stylesheet (map.css), which this test does not load.
     expect(await axeViolations({ include: [popup], exclude: ['.maplibregl-popup-close-button'] })).toEqual([]);

@@ -31,13 +31,12 @@ your-site/layouts/partials/starches/map.html
 
 ## Handlebars Template Customization
 
-To customize dynamic content (search results, asset node groups, map popups), create or modify the Handlebars templates in `static/templates/`:
+To customize dynamic content (search results, asset node groups), create or modify the Handlebars templates in `static/templates/`:
 
 | Template | Purpose |
 |----------|---------|
 | `result-card-template.html` | Search result card layout and styling |
 | `asset-nodegroup-template.html` | Node group display on asset detail pages |
-| `map-dialog-template.html` | Map marker popup content |
 | `filter-list-template.html` | Individual filter option (e.g. radio button + label) |
 | `heritage-asset-public-hb.md` | Asset page content structure (sections and node blocks) |
 

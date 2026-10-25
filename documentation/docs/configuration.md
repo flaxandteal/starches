@@ -212,8 +212,7 @@ Controls which Handlebars templates are precompiled for the frontend. Located in
       "htmlTemplates": [
         "result-card-template.html",
         "filter-list-template.html",
-        "asset-nodegroup-template.html",
-        "map-dialog-template.html"
+        "asset-nodegroup-template.html"
       ]
     },
     {

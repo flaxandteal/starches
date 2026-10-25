@@ -58,7 +58,6 @@ async function mount() {
     searchQuery: async (path: string | null) => path ?? '',
     loadFragment,
     outputUrl: async (_key: string, fallback: string) => fallback,
-    popupTemplate: Promise.resolve(() => ''),
     debugWarn: () => {},
     debugError: () => {},
     geoBounds: async () => undefined,

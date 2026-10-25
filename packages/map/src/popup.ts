@@ -1,8 +1,7 @@
 import { Popup } from 'maplibre-gl';
 import type { Map as MLMap, MapMouseEvent } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
+import { brand } from '@starches/contracts';
 import { callSwappable } from '@starches/core';
 import type { MapHost } from './host.js';
 import type { TargetingMap } from './reset-control.js';
@@ -54,15 +53,19 @@ export function selectFeatureAtCoordinates(map: MLMap, lng: number, lat: number)
   return null;
 }
 
-/** Adds a popup; MapLibre moves focus into it, and Escape closes it and puts focus back where it was. */
-function openPopup(map: MLMap, coordinates: [number, number], html: string) {
+type PopupElement = HTMLElement & { data: Record<string, unknown>; updateComplete?: Promise<unknown> };
+
+/** Adds a popup; focus moves into it, and Escape closes it and puts focus back where it was. */
+async function openPopup(map: MLMap, coordinates: [number, number], content: PopupElement) {
   const opener = document.activeElement;
-  const popup = new Popup({ maxWidth: '320px' }).setLngLat(coordinates).setHTML(html).addTo(map);
+  const popup = new Popup({ maxWidth: '320px' }).setLngLat(coordinates).setDOMContent(content).addTo(map);
   popup.getElement().addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     popup.remove();
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
   });
+  await content.updateComplete;
+  content.focus();
 }
 
 export type PopupFields = { title: string; description: string; url: string; [extra: string]: unknown };
@@ -83,8 +86,18 @@ export function popupFields(host: MapHost, props: Record<string, any>): Promise<
   return callSwappable('popupFields', defaultPopupFields, host, props);
 }
 
-async function excerptOf(description: string): Promise<string> {
-  return DOMPurify.sanitize(await marked.parse(description.trim()));
+/** The popup element for a marker; the description goes in as `excerpt`, which the component renders as sanitised markdown. */
+async function popupElement(host: MapHost, props: Record<string, any>, location: number[]): Promise<PopupElement> {
+  const { description, ...fields } = await popupFields(host, props);
+  const el = document.createElement(`${brand.elementPrefix}-map-popup`) as PopupElement;
+  el.data = { ...fields, excerpt: description, location };
+  return el;
+}
+
+function showInOffcanvas(content: PopupElement) {
+  document.getElementById('map-offcanvas__content')?.replaceChildren(content);
+  const offcanvasEl = document.getElementById('map-offcanvas');
+  if (offcanvasEl) bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl).show();
 }
 
 /**
@@ -96,27 +109,10 @@ export async function showFeaturePopup(host: MapHost, feature: GeoJSON.Feature |
   if (!feature || feature.geometry.type !== 'Point') return;
   const coordinates = (feature.geometry as GeoJSON.Point).coordinates.slice() as [number, number];
   const props = (feature.properties || {}) as Record<string, unknown>;
-  const { description, ...fields } = await popupFields(host, props);
-  const excerpt = await excerptOf(description);
+  const content = await popupElement(host, props, coordinates);
 
-  const mapDialogTemplate = await host.popupTemplate;
-  if (typeof mapDialogTemplate !== 'function') {
-    console.error('Map dialog template failed to load');
-    return;
-  }
-  const renderedHtml = mapDialogTemplate({ ...fields, excerpt, location: coordinates });
-
-  if (isTouch()) {
-    const offcanvasContent = document.getElementById("map-offcanvas__content");
-    if (offcanvasContent) offcanvasContent.innerHTML = renderedHtml;
-    const offcanvasEl = document.getElementById("map-offcanvas");
-    if (offcanvasEl) {
-      const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
-      offcanvas.show();
-    }
-  } else {
-    openPopup(window.map, coordinates, renderedHtml);
-  }
+  if (isTouch()) showInOffcanvas(content);
+  else await openPopup(window.map, coordinates, content);
 }
 
 export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMouseEvent & { features?: any[] }) {
@@ -127,33 +123,16 @@ export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMou
 
   const feature = e.features[0];
   selectFeature(map, feature);
-  const { description, ...fields } = await popupFields(host, feature.properties);
-  const excerpt = await excerptOf(description);
   const coordinates: number[] = feature.geometry.coordinates.slice();
   const lngLat = e.lngLat;
+  const content = await popupElement(host, feature.properties, coordinates);
 
   map.stop();
   map.targeting = coordinates;
   const touch = isTouch();
 
-  const mapDialogTemplate = await host.popupTemplate;
-  if (typeof mapDialogTemplate !== 'function') {
-    console.error('Map dialog template failed to load');
-    return;
-  }
-  const renderedHtml = mapDialogTemplate({ ...fields, excerpt, location: coordinates });
-
   if (touch) {
-    const offcanvasContent = document.getElementById("map-offcanvas__content");
-    if (offcanvasContent) {
-      offcanvasContent.innerHTML = renderedHtml;
-    }
-
-    const offcanvasEl = document.getElementById("map-offcanvas");
-    if (offcanvasEl) {
-      const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
-      offcanvas.show();
-    }
+    showInOffcanvas(content);
   } else {
     // (maplibre)
     // Ensure that if the map is zoomed out such that multiple
@@ -163,6 +142,6 @@ export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMou
       coordinates[0] += lngLat.lng > coordinates[0] ? 360 : -360;
     }
 
-    openPopup(window.map, coordinates as [number, number], renderedHtml);
+    await openPopup(window.map, coordinates as [number, number], content);
   }
 }

@@ -10,6 +10,7 @@ Drop plain files into your site. The build (or the Hugo partial) puts them in th
     components/
       result-card.html     replaces the card's markup
       result-card.css      its styles, scoped to the card
+      map-popup.html       replaces the map marker popup (and map-popup.css)
       opening-hours.html   a new component (optional .css beside it)
 ```
 
