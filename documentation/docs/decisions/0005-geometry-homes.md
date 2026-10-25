@@ -45,7 +45,7 @@ Adopt the slim feature file, but not yet as the default.
 - **So the condition is:** slim becomes the default when the map draws markers from the feature file (tasks 041 and 042), which needs only the point and `category`. Cards then load by hash on click, which costs one 328-byte-or-larger request.
 
 ## Consequences for later tasks
-- **041 and 042** (spatial provider, viewport) draw markers from the feature file, which removes the 300 fetches. They then flip `slimFgb` on by default.
+- **041 and 042** (spatial provider, viewport) draw markers from the feature file, which removes the 300 fetches. They then flip `slimFgb` on by default. Done in 168: markers come from the Flatbush index (065), and the map reads the feature file once and keeps it.
 - **044** (Pagefind provider) owns card-by-hash. It should absorb `assets/pagefind-fragment.ts`, which already caches by hash and decodes both fragment forms.
 - `SearchManager.getDocByHash` called `loadChunk`, which Pagefind's module does not export and which loads index chunks, not fragments. It now uses the fragment loader.
 - `nearest()` and the clicked-feature handler still read `regcode`, so slim keeps it.

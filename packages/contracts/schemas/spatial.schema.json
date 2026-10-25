@@ -25,6 +25,7 @@
       "required": ["regcode"],
       "properties": {
         "id": { "type": "string", "description": "The resourceinstanceid; present when the map is not joined to Pagefind." },
+        "hash": { "type": "string", "description": "The Pagefind hash; present in a slim feature (joined to Pagefind and `slimFgb` on, the default), which has no `url`, `content`, `language` or `meta`." },
         "url": { "type": "string" },
         "content": { "type": ["string", "null"] },
         "language": { "type": "string" },

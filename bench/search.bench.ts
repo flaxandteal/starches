@@ -84,6 +84,18 @@ async function drain(bytes: Uint8Array) {
   return count;
 }
 
+// The features file is read once; after that a pan is ten in-memory viewport queries.
+const panSpatial = createSpatial(index, points.map((p) => [p.hash, p.regcode, "Church"]), "/fgb/global-assets.fgb",
+  (async () => new Response(slimAll)) as unknown as typeof fetch);
+await panSpatial.inBounds(BBOX);
+
+bench("map pan: 10 viewport queries", async () => {
+  for (let i = 0; i < 10; i++) {
+    const dx = i * 0.05;
+    await panSpatial.inBounds([region[0] + dx, region[1], region[2] + dx, region[3]]);
+  }
+});
+
 bench("fgb deserialize: fat", async () => {
   await drain(fatRegion);
 });

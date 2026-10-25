@@ -97,7 +97,9 @@ The `spatial` emitter keys its rows (and the record's feature in `global-assets.
 "indexes": { "map": { "join": "pagefind" } }
 ```
 
-The manifest's `outputs.spatial.key` says which (`record` or `pagefind`). Joined, `pagefind` runs first and `flatbush.json` is keyed on hashes. With record keys the map list resolves each record from its feature, with no fragment, and search results do not match the map's rows: use `join: pagefind` when both are on the page. `indexes.map.slimFgb` applies only when joined.
+The manifest's `outputs.spatial.key` says which (`record` or `pagefind`). Joined, `pagefind` runs first and `flatbush.json` is keyed on hashes. With record keys the map list resolves each record from its feature, with no fragment, and search results do not match the map's rows: use `join: pagefind` when both are on the page.
+
+Joined, `global-assets.fgb` is slim by default: each feature carries its geometry, `hash`, `regcode`, `filters` and `category`, and cards load from the record's Pagefind fragment. Set `indexes.map.slimFgb: false` to write the full card into every feature instead. With record keys the file is always full. The map page reads the whole file once, the first time it needs it, and answers every later viewport and nearest-feature query from memory.
 
 `indexes.map.category` names the filter whose first value becomes each map point's `category`, as `"Category"` did when it was built in. Without it, points have no category.
 

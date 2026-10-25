@@ -38,7 +38,7 @@ export interface EmitterOptions {
 
 const BUILT_IN_INDEXERS: Record<string, (options: Record<string, unknown>) => Indexer> = {
   pagefind: () => pagefindEmitter(),
-  map: (options) => spatialEmitter(options as MapIndexConfig),
+  map: (options) => spatialEmitter({ slimFgb: true, ...options } as MapIndexConfig),
 };
 
 /** The indexers `indexes` names, after pagefind and map, which run unless set to false. */

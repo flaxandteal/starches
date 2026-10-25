@@ -29,7 +29,8 @@ async function filtered() {
   const index = new Flatbush(1);
   index.add(0, 0, 0, 0);
   index.finish();
-  fb.spatial = createSpatial(index, [['near', 1]], '/fgb/global-assets.fgb');
+  const readFeatures = (async () => new Response(new Uint8Array(0))) as unknown as typeof fetch;
+  fb.spatial = createSpatial(index, [['near', 1]], '/fgb/global-assets.fgb', readFeatures);
   document.body.innerHTML = '<div id="filter-warning"></div>';
   fb.filter([-1, -1, 1, 1]);
   return (await fb.getFiltered(true)) as any[];
@@ -102,7 +103,7 @@ describe('pointOf', () => {
 
 describe('initialize with a failed index load', () => {
   it('returns false but nearest still reads the FGB', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 404 })));
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response('', { status: url.endsWith('.fgb') ? 200 : 404 })));
     features.push({ geometry, properties: { regcode: 3 }, type: 'Feature' });
     document.body.innerHTML = '<div id="filter-warning"></div>';
     const fb = newManager();

@@ -259,7 +259,7 @@ These are the removal candidates for the tidy pass. "Q" numbers are core-justifi
 | Compiled page plans (`page-plans/<graphid>.json`) | builder `emitters/page-plans.ts` | Written and listed in the manifest; no page reads them | 056 |
 | Components bundle, result card, `component-templates.html` partial | `packages/components`, `ui-build`, `layouts/` | Built by `build`; no page or package layout loads them (P11) | 022, 077 |
 | `ids.json` and `assets/ids.ts` | builder `ids.ts`, `assets/ids.ts` | In use, but the direction (2026-10-21) is to retire them | 019, 030 |
-| Slim FGB option | builder `locations.ts` | Off by default (P9) | 016 |
+| Slim FGB option | builder `locations.ts` | On by default when joined (P9) | 016, 168 |
 
 Not new code, but with a removal point to set: the FGB-only fallback in `packages/map/src/spatial.ts` (Q10).
 

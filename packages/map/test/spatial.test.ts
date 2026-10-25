@@ -142,6 +142,65 @@ describe('FlatGeobuf reads', () => {
   });
 });
 
+describe('features read once', () => {
+  function countingFetch() {
+    const calls: string[] = [];
+    const fetchFeatures = (async (url: string) => {
+      calls.push(url);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return new Response(fgb);
+    }) as unknown as typeof fetch;
+    return { calls, fetchFeatures };
+  }
+
+  it('answers 20 more viewport queries without fetching again', async () => {
+    const { calls, fetchFeatures } = countingFetch();
+    const spatial = createSpatial(buildIndex(), rows, 'f.fgb', fetchFeatures);
+    expect((await spatial.inBounds([0, 0, 10, 10])).length).toBe(5);
+    for (let i = 0; i < 20; i++) {
+      const records = await spatial.inBounds([0, 0, 3.5 + i, 4.5 + i]);
+      expect(records.length).toBeGreaterThanOrEqual(3);
+    }
+    expect(await spatial.inBounds([0, 0, 3.5, 4.5]).then((r) => r.map((re) => re.hash))).toEqual(['a', 'b', 'd']);
+    expect(await spatial.nearest([1.002, 2.002]).then((f) => f.properties.hash)).toBe('a');
+    expect(calls).toEqual(['f.fgb']);
+  });
+
+  it('shares one fetch between concurrent first calls', async () => {
+    const { calls, fetchFeatures } = countingFetch();
+    const spatial = createSpatial(buildIndex(), rows, 'f.fgb', fetchFeatures);
+    const counts: number[] = [];
+    const [first, second, near] = await Promise.all([
+      spatial.inBounds([0, 0, 10, 10], (h) => counts.push(h.featuresCount)),
+      spatial.inBounds([0, 0, 3.5, 4.5], (h) => counts.push(h.featuresCount)),
+      spatial.nearest([5, 6]),
+    ]);
+    expect(first.length).toBe(5);
+    expect(second.length).toBe(3);
+    expect(near.properties.hash).toBe('c');
+    expect(counts).toEqual([5, 5]);
+    expect(calls).toEqual(['f.fgb']);
+  });
+
+  it('finds a polygon by its bounding box', async () => {
+    const polygon = serialize({ type: 'FeatureCollection', features: [{
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [[[10, 10], [12, 10], [12, 12], [10, 12], [10, 10]]] },
+      properties: { hash: 'p', regcode: 7 },
+    }] } as never);
+    const spatial = createSpatial(null, [], 'f.fgb', (async () => new Response(polygon)) as unknown as typeof fetch);
+    expect((await spatial.inBounds([11.5, 11.5, 13, 13])).map((r) => r.hash)).toEqual(['p']);
+    expect(await spatial.inBounds([12.5, 12.5, 13, 13])).toEqual([]);
+  });
+
+  it('tries again after a failed read', async () => {
+    const responses = [new Response('', { status: 503 }), new Response(fgb)];
+    const spatial = createSpatial(buildIndex(), rows, 'f.fgb', (async () => responses.shift()) as unknown as typeof fetch);
+    expect(await spatial.inBounds([0, 0, 10, 10])).toEqual([]);
+    expect((await spatial.inBounds([0, 0, 10, 10])).length).toBe(5);
+  });
+});
+
 describe('loadSpatial', () => {
   it('returns null when a file is missing', async () => {
     const spatial = await loadSpatial({

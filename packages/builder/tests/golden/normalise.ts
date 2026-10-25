@@ -32,17 +32,21 @@ export function pagefindRecords(siteDir: string): any[] {
   return [...pagefindFragments(siteDir).values()].sort((a, b) => a.url.localeCompare(b.url));
 }
 
-/** Features of every .fgb, without the positional id, sorted by url. */
+/** Features of every .fgb, without the positional id, with a slim feature's hash replaced by its record url, sorted by url. */
 export async function fgbFeatures(siteDir: string): Promise<Record<string, any[]>> {
+  const fragments = pagefindFragments(siteDir);
   const dir = path.join(siteDir, "fgb");
   const result: Record<string, any[]> = {};
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".fgb")).sort()) {
     const features: any[] = [];
     for await (const feature of deserialize(new Uint8Array(fs.readFileSync(path.join(dir, file))))) {
       delete (feature as any).id;
+      const properties = (feature as any).properties;
+      if (properties.hash) properties.hash = fragments.get(properties.hash)?.url ?? `UNKNOWN ${properties.hash}`;
       features.push(feature);
     }
-    features.sort((a, b) => String(a.properties.url).localeCompare(String(b.properties.url)));
+    const url = (feature: any) => String(feature.properties.url ?? feature.properties.hash);
+    features.sort((a, b) => url(a).localeCompare(url(b)));
     result[file] = features;
   }
   return result;

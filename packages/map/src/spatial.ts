@@ -37,16 +37,25 @@ export async function loadSpatial(urls: {
     const rowsResponse = await urls.fetch(urls.rowsUrl);
     if (!rowsResponse.ok) throw new Error(`${urls.rowsUrl}: ${rowsResponse.status}`);
     const rows = (await rowsResponse.json()) as SpatialRow[];
-    return createSpatial(index, rows, urls.featuresUrl);
+    return createSpatial(index, rows, urls.featuresUrl, urls.fetch);
   } catch (e) {
     console.warn(`Could not load Flatbush: ${e}`);
     return null;
   }
 }
 
-/** The lookups over an already-built index (null: FlatGeobuf reads only); pure apart from those range reads. */
-export function createSpatial(index: Flatbush | null, rows: SpatialRow[], featuresUrl: string): Spatial {
+/** The lookups over an already-built index (null: FlatGeobuf reads only); the features file is fetched once, on first use, and kept. */
+export function createSpatial(index: Flatbush | null, rows: SpatialRow[], featuresUrl: string, fetchFeatures: typeof fetch = fetch): Spatial {
   let points: Map<string, PointInfo> | null = null;
+  let features: Promise<Features> | null = null;
+
+  function allFeatures() {
+    features ??= readFeatures(featuresUrl, fetchFeatures).catch((e) => {
+      features = null;
+      throw e;
+    });
+    return features;
+  }
 
   return {
     idsInBounds(bbox) {
@@ -69,31 +78,70 @@ export function createSpatial(index: Flatbush | null, rows: SpatialRow[], featur
     },
 
     async inBounds(bbox, onHeader) {
-      const records: FeatureRecord[] = [];
-      const rect = { minX: bbox[0], minY: bbox[1], maxX: bbox[2], maxY: bbox[3] };
       try {
-        for await (const re of fgbDeserialize(featuresUrl, { rect, headerMetaFn: onHeader }) as AsyncIterable<any>) {
-          if (!re || !re.geometry) continue;
-          records.push({ id: re.id, hash: re.properties?.hash, geometry: re.geometry, properties: re.properties });
-        }
+        const all = await allFeatures();
+        onHeader?.({ featuresCount: all.count });
+        return inRect(all, bbox).map((i) => all.records[i]);
       } catch (e) {
         console.warn('Error deserializing FGB features:', e);
+        return [];
       }
-      return records;
     },
 
     async nearest(loc, regcode) {
-      const features: any[] = [];
-      const rect = {
-        minX: loc[0] - NEAREST_RADIUS,
-        minY: loc[1] - NEAREST_RADIUS,
-        maxX: loc[0] + NEAREST_RADIUS,
-        maxY: loc[1] + NEAREST_RADIUS,
-      };
-      for await (const re of fgbDeserialize(featuresUrl, { rect }) as AsyncIterable<any>) {
-        if (!regcode || re.properties.regcode === regcode) features.push(re);
-      }
-      if (features.length) return nearestPoint(loc, { type: 'FeatureCollection', features } as any);
+      const all = await allFeatures();
+      const rect: Bbox = [loc[0] - NEAREST_RADIUS, loc[1] - NEAREST_RADIUS, loc[0] + NEAREST_RADIUS, loc[1] + NEAREST_RADIUS];
+      const near = inRect(all, rect)
+        .map((i) => all.features[i])
+        .filter((re) => !regcode || re.properties.regcode === regcode);
+      if (near.length) return nearestPoint(loc, { type: 'FeatureCollection', features: near } as any);
     },
   };
+}
+
+interface Features {
+  count: number;
+  features: any[];
+  records: FeatureRecord[];
+  /** Over each feature's bbox, the same boxes the file's own R-tree holds. */
+  index: Flatbush | null;
+}
+
+async function readFeatures(url: string, fetchFeatures: typeof fetch): Promise<Features> {
+  const response = await fetchFeatures(url);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  let count = 0;
+  const features: any[] = [];
+  const headerMetaFn = (header: { featuresCount: number }) => { count = header.featuresCount; };
+  for await (const re of fgbDeserialize(bytes, { headerMetaFn }) as AsyncIterable<any>) {
+    if (re?.geometry) features.push(re);
+  }
+  const records = features.map((re) => ({ id: re.id, hash: re.properties?.hash, geometry: re.geometry, properties: re.properties }));
+  if (!features.length) return { count, features, records, index: null };
+  const index = new Flatbush(features.length);
+  for (const re of features) index.add(...geometryBbox(re.geometry));
+  index.finish();
+  return { count, features, records, index };
+}
+
+/** Feature positions in file order, which is the order a ranged read returns them in. */
+function inRect({ index }: Features, bbox: Bbox): number[] {
+  return index ? index.search(...bbox).sort((a, b) => a - b) : [];
+}
+
+function geometryBbox(geometry: any): Bbox {
+  const box: Bbox = [Infinity, Infinity, -Infinity, -Infinity];
+  const extend = (coords: any) => {
+    if (typeof coords[0] !== 'number') {
+      for (const inner of coords) extend(inner);
+      return;
+    }
+    box[0] = Math.min(box[0], coords[0]);
+    box[1] = Math.min(box[1], coords[1]);
+    box[2] = Math.max(box[2], coords[0]);
+    box[3] = Math.max(box[3], coords[1]);
+  };
+  for (const part of geometry.geometries ?? [geometry]) extend(part.coordinates);
+  return box;
 }

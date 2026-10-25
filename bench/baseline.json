@@ -6,6 +6,7 @@
     "viewport filter: region": 0.09047,
     "viewport filter: all": 0.5526,
     "map pan: 10 refilters": 0.04368,
+    "map pan: 10 viewport queries": 2.74,
     "search join: 1000 results": 0.02348,
     "search context: 3 reads, 300 stored refs": 0.004996,
     "search context: 10 map moves": 0.01816
