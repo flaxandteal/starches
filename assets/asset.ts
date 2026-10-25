@@ -25,7 +25,6 @@ import type { NavigationResolver } from '@starches/contracts/runtime';
 import { loadFragment } from './pagefind-fragment';
 import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
 import type { ImageInput } from '@starches/components/context.js';
-import { markdownToPdf, PdfImage } from 'pdf-make';
 import './w3c-treegrid.js';
 import './relations-treegrid.js';
 import { FileItemViewModel } from '@alizarin/filelist';
@@ -721,58 +720,6 @@ interface ImageRef {
   index: number;
 }
 
-async function fetchImageAsDataUrl(url: string): Promise<string> {
-  const response = await fetch(url);
-  const blob = await response.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-}
-
-function loadScript(src: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (document.querySelector(`script[src="${src}"]`)) {
-      resolve();
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error(`Failed to load ${src}`));
-    document.head.appendChild(script);
-  });
-}
-
-async function ensurePdfMake(): Promise<typeof import('pdfmake/build/pdfmake')['default']> {
-  if (!(window as any).pdfMake) {
-    await loadScript('/js/pdfmake.min.js');
-    await loadScript('/js/vfs_fonts.js');
-  }
-  return (window as any).pdfMake;
-}
-
-async function renderPDFAsset(markdown: string, nodes: Map<string, any>, title: string, assetImages: ImageInput[]) {
-  const [pdfMake, pdfImages] = await Promise.all([
-    ensurePdfMake(),
-    Promise.all(
-      assetImages.map(async (img) => {
-        try {
-          const dataUrl = await fetchImageAsDataUrl(img.previewUrl || img.originalUrl);
-          return { dataUrl, alt: img.alt, name: img.name } as PdfImage;
-        } catch {
-          return null;
-        }
-      })
-    ).then(imgs => imgs.filter((img): img is PdfImage => img !== null)),
-  ]);
-
-  const pdf = await markdownToPdf(markdown, nodes, title, pdfImages);
-  pdfMake.createPdf(pdf).download(`${title}.pdf`);
-}
-
 async function extractImageList(imageList: any[]): Promise<ImageInput[]> {
   const images: ImageInput[] = [];
   if (!imageList || imageList.length === 0) return [];
@@ -878,28 +825,6 @@ async function renderAsset(asset: Asset, template: HandlebarsTemplateDelegate): 
   if (sections) injectSections(sections);
   provideRecord(asset, { markdown, nodes, images: assetImages, publicView: true, content });
 
-  const downloadPdfButton = document.getElementById('asset-download');
-  if (downloadPdfButton) {
-    downloadPdfButton.addEventListener('click', (e) => {
-      e.preventDefault();
-      const link = downloadPdfButton as HTMLAnchorElement;
-      const spinner = document.getElementById('asset-download-spinner');
-
-      // Disable link and hide its children
-      link.classList.add('disabled');
-      link.setAttribute('aria-disabled', 'true');
-      link.querySelectorAll<HTMLSpanElement>('span').forEach(s => s.hidden = true);
-      spinner?.removeAttribute('hidden');
-
-      renderPDFAsset(markdown, nodes, asset.meta.title, assetImages).finally(() => {
-        // Re-enable link and restore children
-        link.classList.remove('disabled');
-        link.removeAttribute('aria-disabled');
-        link.querySelectorAll<HTMLSpanElement>('span').forEach(s => s.hidden = false);
-        spinner?.setAttribute('hidden', 'true');
-      });
-    });
-  }
   addAssetToMap(asset);
   setupDialogLinks();
   
@@ -944,27 +869,6 @@ async function renderAssetFromCards(asset: Asset): Promise<Record<string, Dialog
   const assetImages = await extractImageList(imageArray);
   if (sections) injectSections(sections);
   provideRecord(asset, { markdown, nodes: nodesByAlias, images: assetImages, publicView: true, content });
-
-  const downloadPdfButton = document.getElementById('asset-download');
-  if (downloadPdfButton) {
-    downloadPdfButton.addEventListener('click', (e) => {
-      e.preventDefault();
-      const link = downloadPdfButton as HTMLAnchorElement;
-      const spinner = document.getElementById('asset-download-spinner');
-
-      link.classList.add('disabled');
-      link.setAttribute('aria-disabled', 'true');
-      link.querySelectorAll<HTMLSpanElement>('span').forEach(s => s.hidden = true);
-      spinner?.removeAttribute('hidden');
-
-      renderPDFAsset(markdown, nodesByAlias, asset.meta.title, assetImages).finally(() => {
-        link.classList.remove('disabled');
-        link.removeAttribute('aria-disabled');
-        link.querySelectorAll<HTMLSpanElement>('span').forEach(s => s.hidden = false);
-        spinner?.setAttribute('hidden', 'true');
-      });
-    });
-  }
 
   addAssetToMap(asset);
   setupDialogLinks();

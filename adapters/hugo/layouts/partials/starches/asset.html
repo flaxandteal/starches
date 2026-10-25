@@ -31,7 +31,7 @@
 {{- $tag := printf "%s-asset-page" site.Data.brand.elementPrefix -}}
 {{- $prefix := site.Data.brand.elementPrefix -}}
 {{- $config := merge (index site.Params $slug | default dict) (index .Params $slug | default dict) -}}
-{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/asset-page" "components/search-trail" "components/result-pager" "components/image-gallery") -}}
+{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/asset-page" "components/search-trail" "components/result-pager" "components/image-gallery" "components/pdf-export") -}}
 {{- $components := eq ((index $config "asset" | default dict).render | default "html") "components" -}}
 {{- if $components -}}
 {{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/record-content") -}}
@@ -85,6 +85,9 @@
 </div>
 
 <div data-area="actions">
+{{ printf "<%s-pdf-export busy-label=\"%s\" error-label=\"%s\">" $prefix (i18n "pdf_busy") (i18n "pdf_error") | safeHTML }}
+  <button type="button" class="govuk-button govuk-button--secondary">{{ i18n "pdf_download" }}</button>
+{{ printf "</%s-pdf-export>" $prefix | safeHTML }}
 <div class="modern-navigation" id="bottom-nav-container">
   <div class="nav-back">
     <a href="{{ site.BaseURL }}" class="govuk-back-link back-link">{{ i18n "starches_return_to_search" }}</a>

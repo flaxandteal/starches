@@ -10,7 +10,7 @@ import { readBrand } from "./name-patterns.mjs";
 const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "relations-entry", "csp-actions", "pagefind-wasm-fallback", "index", "search"];
 // Per page type, the component modules its template registers (folder and file stem under the scope).
 // asset lists record-content too, the opt-in, so its budget covers the largest bundle the template can build.
-export const PAGE_COMPONENTS = { map: ["map/map-element",  "map/map-features",  "components/result-card",  "components/result-list"], asset: ["components/asset-page",  "components/record-content",  "components/search-trail",  "components/result-pager",  "components/image-gallery",  "components/relations"], index: ["components/image-gallery"] };
+export const PAGE_COMPONENTS = { map: ["map/map-element", "map/map-features", "components/result-card", "components/result-list"], asset: ["components/asset-page", "components/record-content", "components/search-trail", "components/result-pager", "components/image-gallery", "components/relations", "components/pdf-export"], index: ["components/image-gallery"] };
 // Read from the UI build so there is one list.
 const overridesSource = readFileSync("packages/ui-build/src/resolve-overrides.ts", "utf8");
 export const SITE_PROVIDED = [...overridesSource.match(/siteProvided\s*=\s*\[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);

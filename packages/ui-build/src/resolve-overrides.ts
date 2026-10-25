@@ -28,6 +28,7 @@ export const componentModules: Record<string, string> = {
   'result-pager': 'components/result-pager',
   'image-gallery': 'components/image-gallery',
   relations: 'components/relations',
+  'pdf-export': 'components/pdf-export',
 };
 
 /** Libraries the site installs itself, so the components bundle leaves them out. */

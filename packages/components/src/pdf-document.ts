@@ -1,5 +1,8 @@
-import { StyleDictionary, TDocumentDefinitions } from "pdfmake/interfaces";
+// @ts-expect-error site-provided and not installed here, so it has no types
+import type { StyleDictionary, TDocumentDefinitions } from "pdfmake/interfaces";
+// @ts-expect-error site-provided and not installed here, so it has no types
 import htmlToPdfmake from "html-to-pdfmake";
+import type { AssetRecord, ImageInput } from "./context.js";
 
 export interface PdfImage {
     dataUrl: string;
@@ -275,4 +278,58 @@ export async function markdownToPdf(markdown: string, nodes: Map<string, any>, t
     };
 
     return { content, styles };
+}
+
+async function fetchImageAsDataUrl(url: string): Promise<string> {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+    });
+}
+
+function loadScript(src: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+            resolve();
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error(`Failed to load ${src}`));
+        document.head.appendChild(script);
+    });
+}
+
+async function ensurePdfMake(): Promise<any> {
+    if (!(window as any).pdfMake) {
+        await loadScript('/js/pdfmake.min.js');
+        await loadScript('/js/vfs_fonts.js');
+    }
+    return (window as any).pdfMake;
+}
+
+async function loadPdfImages(assetImages: ImageInput[]): Promise<PdfImage[]> {
+    const images = await Promise.all(
+        assetImages.map(async (img) => {
+            try {
+                const dataUrl = await fetchImageAsDataUrl((img.previewUrl || img.originalUrl)!);
+                return { dataUrl, alt: img.alt, name: img.name } as PdfImage;
+            } catch {
+                return null;
+            }
+        })
+    );
+    return images.filter((img): img is PdfImage => img !== null);
+}
+
+/** Builds the record's PDF and downloads it; pdfmake itself loads from /js on the first call. */
+export async function downloadRecordPdf(record: AssetRecord): Promise<void> {
+    const [pdfMake, pdfImages] = await Promise.all([ensurePdfMake(), loadPdfImages(record.images)]);
+    const pdf = await markdownToPdf(record.markdown, record.nodes as Map<string, any>, record.title, pdfImages);
+    pdfMake.createPdf(pdf).download(`${record.title}.pdf`);
 }

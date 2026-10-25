@@ -9,7 +9,6 @@ const SITE_PROVIDED = ["html-to-pdfmake", "@mapbox/mapbox-gl-draw", "swiper", "@
 
 // Imported by assets/ but declared nowhere. This list may only shrink.
 const KNOWN_UNDECLARED = {
-  pdfmake: "assets/pdf-make.ts and a dynamic import in the asset page; pdf export is the plugin work in task 052",
   "@params": "Hugo's js.Build alias for the site's params, not an npm package",
 };
 

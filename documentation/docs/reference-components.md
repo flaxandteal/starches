@@ -126,6 +126,12 @@ Parts: pager `pager`, `prev`, `next`, `position`; trail `trail`, `back`, `list`.
 
 Attributes: `config` (`hero` by default, or `coverflow`), `show-modal`, `count` (show that many images, chosen at random). Swiper is provided by the site (like MapLibre's plugins, it is left out of the bundle and resolved from the site's `node_modules`); the repository installs it as a dev dependency for tests and type checks only. The element is not in the default component set: a site lists `image-gallery` in its components, and the Hugo asset template registers it for the asset page. Events: none.
 
+## PDF export
+
+`<slug>-pdf-export` (module `components/pdf-export`) downloads the provided record as a PDF. Place it in the `actions` area with your own button as its child (`<button type="button" class="…">`); with no child a default button renders. A click builds the document from `record.markdown`, `nodes`, `title` and `images` (`pdf-document.ts`) and loads `/js/pdfmake.min.js` and `/js/vfs_fonts.js` on the first click only. While it runs the button is `disabled` with `aria-busy="true"` and a polite status shows `busy-label`; a failure shows `error-label` as an alert and enables the button again. It renders nothing until the record has markdown.
+
+Attributes: `label` (default button text, "Download PDF"), `busy-label`, `error-label`. Parts: `button`, `status`, `error`. Events: none. `html-to-pdfmake` is site-provided, like the other optional libraries.
+
 ## Bundle size
 
 `npm run verify` bundles the default component set the way `buildUi` does and checks it against the `components` entry of `bench/budgets.json`. A task that adds a component raises that entry to the measured size and says why.

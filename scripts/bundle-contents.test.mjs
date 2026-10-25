@@ -146,6 +146,24 @@ describe("the image gallery", () => {
     expect(litCopies([inputs])).toBe(1);
 describe("the default components bundle", () => {
   it("holds neither the relations element nor @lit/task", async () => {
+describe("the PDF export", () => {
+  it("the asset bundle holds none of the PDF code", async () => {
+    const result = await build({ ...bundleOptions("asset"), write: false });
+    const inputs = Object.keys(result.metafile.inputs);
+    expect(inputs).toContain("assets/asset.ts");
+    expect(inputs.filter((path) => path.includes("pdf-document"))).toEqual([]);
+    const text = result.outputFiles?.map((f) => f.text).join("") ?? "";
+    expect(text).not.toContain("html-to-pdfmake");
+  }, 60000);
+
+  it("the asset components bundle holds it, with html-to-pdfmake left to the site", async () => {
+    const result = await build({ ...pageComponentsOptions("asset", PAGE_COMPONENTS.asset), write: false });
+    expect(Object.keys(result.metafile.inputs)).toContain("packages/components/src/pdf-document.ts");
+    const text = result.outputFiles?.map((f) => f.text).join("") ?? "";
+    expect(text).toContain("html-to-pdfmake");
+  }, 60000);
+
+  it("the default components bundle holds neither the PDF code nor html-to-pdfmake", async () => {
     const source = readFileSync("packages/ui-build/src/resolve-overrides.ts", "utf8");
     const list = source.match(/defaultComponents\s*=\s*\[([^\]]*)\]/)[1];
     const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
@@ -153,5 +171,9 @@ describe("the default components bundle", () => {
     const inputs = Object.keys(result.metafile.inputs);
     expect(inputs.filter((path) => path.includes("packages/components/src/result-card.ts"))).toHaveLength(1);
     expect(inputs.filter((path) => path.includes("components/src/relations.ts") || path.includes("node_modules/@lit/task/"))).toEqual([]);
+    expect(inputs).toContain("packages/components/src/asset-page.ts");
+    expect(inputs.filter((path) => path.includes("pdf-document"))).toEqual([]);
+    const text = result.outputFiles?.map((f) => f.text).join("") ?? "";
+    expect(text).not.toContain("html-to-pdfmake");
   }, 60000);
 });

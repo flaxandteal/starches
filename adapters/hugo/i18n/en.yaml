@@ -42,6 +42,12 @@ starches_previous:
   other: "Previous"
 starches_next:
   other: "Next"
+pdf_download:
+  other: "Download PDF"
+pdf_busy:
+  other: "Preparing PDF"
+pdf_error:
+  other: "The PDF could not be made. Try again."
 starches_cancel:
   other: "Cancel"
 starches_close:
