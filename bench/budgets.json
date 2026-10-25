@@ -1,14 +1,14 @@
 {
-  "asset": 1734996,
+  "asset": 1733324,
   "asset-list": 492335,
-  "map": 134322,
+  "map": 133418,
   "graph-detail": 538303,
   "relations-entry": 9228,
   "csp-actions": 411,
   "pagefind-wasm-fallback": 708,
   "index": 4149,
-  "search": 40302,
+  "search": 39398,
   "map-components": 1271907,
-  "components": 105188,
-  "asset-components": 97003
+  "components": 109026,
+  "asset-components": 100837
 }

@@ -106,6 +106,16 @@ The base `asset.html` puts the page in four plain areas, `data-area="header"`, `
 | --- | --- | --- |
 | `asset.render` | `html` (default), `components` | Where the record content comes from. |
 
+## The search trail and the result pager
+
+`<slug>-search-trail` (module `components/search-trail`) lists the search that led to the record (term, filters, map area) and links back to it. `<slug>-result-pager` (module `components/result-pager`) shows Previous, "Result n of m" and Next. Both read `record.navigation` from the asset page provider and place nothing themselves from page code. Text is bound through Lit, so a term containing markup shows as text. The page script fills `navigation` from the saved search context; the elements never read search state.
+
+Each is a `<nav>` with its own accessible name (`label`, default "Search trail" and "Search results"), so a page with two pagers should give the second a different `label`. The pager shows nothing while `navigation.total` is unset; the trail then shows only the back link. A missing neighbour is plain text, never a dead link.
+
+The template supplies the links it wants styled as slotted children: `<a slot="prev">` and `<a slot="next">` in the pager, `<a slot="back">` in the trail. The component sets their `href` (and `rel` on the pager's); with none, plain default links render. Attributes: pager `label`, `prev-label`, `next-label`, `result-label`, `of-label`; trail `label`, `back-label`, `search-label`, `area-label`.
+
+Parts: pager `pager`, `prev`, `next`, `position`; trail `trail`, `back`, `list`. Tokens: `color.text.default`, `color.text.link`, `color.text.link-hover`, `color.text.link-visited`, `color.text.muted`, `space.sm`, `space.md`. Events: none. Page template names `search-trail` (bound to `term`, `filters` as `name` and `values`, `area`, `backHref`) and `result-pager` (`position`, `total`, `prevHref`, `nextHref`, `prevLabel`, `nextLabel`).
+
 ## Bundle size
 
 `npm run verify` bundles the default component set the way `buildUi` does and checks it against the `components` entry of `bench/budgets.json`. A task that adds a component raises that entry to the measured size and says why.

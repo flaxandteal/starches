@@ -29,8 +29,9 @@
 
 {{- $slug := site.Data.brand.slug -}}
 {{- $tag := printf "%s-asset-page" site.Data.brand.elementPrefix -}}
+{{- $prefix := site.Data.brand.elementPrefix -}}
 {{- $config := merge (index site.Params $slug | default dict) (index .Params $slug | default dict) -}}
-{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/asset-page") -}}
+{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/asset-page" "components/search-trail" "components/result-pager") -}}
 {{- $components := eq ((index $config "asset" | default dict).render | default "html") "components" -}}
 {{- if $components -}}
 {{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/record-content") -}}
@@ -46,27 +47,19 @@
 
 <div class="navigation-container">
   <div class="nav-back">
-    <a href="{{ site.BaseURL }}" class="govuk-button govuk-button--secondary back-link">{{ i18n "starches_return_to_search" }}</a>
     <button class="govuk-button govuk-button--secondary" data-module="govuk-button" data-action="copy-link" title="{{ i18n "starches_tooltip_copy_link" }}">
       {{ i18n "starches_copy_link" }}
     </button>
   </div>
-  <div class="asset-breadcrumbs" id="search-breadcrumbs">
-    <span id="breadcrumb-search-term"></span>
-    <span id="breadcrumb-filters"></span>
-    <span id="breadcrumb-geo"></span>
-  </div>
+  {{ printf "<%s-search-trail class=\"asset-breadcrumbs\">" $prefix | safeHTML }}
+    <a slot="back" href="{{ site.BaseURL }}" class="govuk-button govuk-button--secondary back-link">{{ i18n "starches_return_to_search" }}</a>
+  {{ printf "</%s-search-trail>" $prefix | safeHTML }}
 </div>
 
-<div class="modern-navigation" id="top-nav-container">
-  <div class="nav-position" id="position-counter-top">
-    {{/* Populated by JavaScript */}}
-  </div>
-  <div class="nav-buttons" id="top-navigation">
-    <a href="#" class="govuk-button govuk-button--secondary" id="prev-asset-top" style="display: none;">{{ i18n "starches_previous" }}</a>
-    <a href="#" class="govuk-button govuk-button--secondary" id="next-asset-top" style="display: none;">{{ i18n "starches_next" }}</a>
-  </div>
-</div>
+{{ printf "<%s-result-pager class=\"modern-navigation\">" $prefix | safeHTML }}
+  <a slot="prev" href="#" class="govuk-button govuk-button--secondary">{{ i18n "starches_previous" }}</a>
+  <a slot="next" href="#" class="govuk-button govuk-button--secondary">{{ i18n "starches_next" }}</a>
+{{ printf "</%s-result-pager>" $prefix | safeHTML }}
 
 <div id="map" class="maplibregl-map"></div>
 </div>
@@ -103,13 +96,10 @@
   <div class="nav-back">
     <a href="{{ site.BaseURL }}" class="govuk-back-link back-link">{{ i18n "starches_return_to_search" }}</a>
   </div>
-  <div class="nav-position" id="position-counter-bottom">
-    {{/* Populated by JavaScript */}}
-  </div>
-  <div class="nav-buttons" id="bottom-navigation">
-    <a href="#" class="govuk-button govuk-button--secondary" id="prev-asset-bottom" style="display: none;">{{ i18n "starches_previous" }}</a>
-    <a href="#" class="govuk-button govuk-button--secondary" id="next-asset-bottom" style="display: none;">{{ i18n "starches_next" }}</a>
-  </div>
+  {{ printf "<%s-result-pager label=\"Search results, end of page\">" $prefix | safeHTML }}
+    <a slot="prev" href="#" class="govuk-button govuk-button--secondary">{{ i18n "starches_previous" }}</a>
+    <a slot="next" href="#" class="govuk-button govuk-button--secondary">{{ i18n "starches_next" }}</a>
+  {{ printf "</%s-result-pager>" $prefix | safeHTML }}
 </div>
 
 </div>

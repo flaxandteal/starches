@@ -8,7 +8,6 @@ import {
   getAssetUrlWithContext,
   writeLastViewed,
   getSearchParams as getSearchContextParams,
-  updateBreadcrumbs,
   makeSearchQuery
 } from './searchContext';
 import { debug, debugError } from './debug';
@@ -1239,7 +1238,6 @@ async function setupAssetNavigation(current: AssetRef): Promise<void> {
   debug("Setting up asset navigation for:", current);
 
   const searchParams = await getSearchContextParams();
-  updateBreadcrumbs(searchParams);
 
   const navigation = await getNavigationContext();
   const context = navigation.load();
@@ -1259,7 +1257,6 @@ async function setupAssetNavigation(current: AssetRef): Promise<void> {
   if (!context || !neighbours) {
     debug("No navigation context available");
     setNavigation({ trail });
-    hideNavigationCounters();
     return;
   }
 
@@ -1273,52 +1270,12 @@ async function setupAssetNavigation(current: AssetRef): Promise<void> {
     trail,
   });
 
-  const sections = [
-    { location: 'top', prevId: 'prev-asset-top', nextId: 'next-asset-top', counterId: 'position-counter-top' },
-    { location: 'bottom', prevId: 'prev-asset-bottom', nextId: 'next-asset-bottom', counterId: 'position-counter-bottom' }
-  ];
-
-  for (const section of sections) {
-    const prevButton = document.getElementById(section.prevId) as HTMLAnchorElement | null;
-    const nextButton = document.getElementById(section.nextId) as HTMLAnchorElement | null;
-    const counter = document.getElementById(section.counterId);
-
-    if (counter) {
-      if (position && total) {
-        counter.innerHTML = `Result ${position} of ${total}`;
-        counter.classList.remove('js-hidden');
-      } else {
-        counter.classList.add('js-hidden');
-      }
-    }
-
-    if (prevButton) {
-      if (prev) {
-        prevButton.href = await getAssetUrlWithContext(prev);
-        prevButton.addEventListener('click', () => navigation.save({ ...context, position: context.position - 1, slug: prev.slug }));
-        prevButton.classList.remove('js-hidden');
-      } else {
-        prevButton.classList.add('js-hidden');
-      }
-    }
-
-    if (nextButton) {
-      if (next) {
-        nextButton.href = await getAssetUrlWithContext(next);
-        nextButton.addEventListener('click', () => navigation.save({ ...context, position: context.position + 1, slug: next.slug }));
-        nextButton.classList.remove('js-hidden');
-      } else {
-        nextButton.classList.add('js-hidden');
-      }
-    }
-  }
-}
-
-function hideNavigationCounters(): void {
-  const topCounter = document.getElementById('position-counter-top');
-  const bottomCounter = document.getElementById('position-counter-bottom');
-  if (topCounter) topCounter.classList.add('js-hidden');
-  if (bottomCounter) bottomCounter.classList.add('js-hidden');
+  // The pager's links carry the hrefs; saving the new position here keeps the next page's neighbours resolvable.
+  document.addEventListener('click', (event) => {
+    const link = event.composedPath().find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
+    if (link?.rel === 'prev' && prev) navigation.save({ ...context, position: context.position - 1, slug: prev.slug });
+    if (link?.rel === 'next' && next) navigation.save({ ...context, position: context.position + 1, slug: next.slug });
+  });
 }
 
 // UI setup functions

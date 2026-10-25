@@ -64,7 +64,6 @@ export async function updateSearchParams(searchParams: SearchParams): Promise<vo
     } else {
       history.pushState(flattenedSearchParams, "", url);
     }
-    updateBreadcrumbs(searchParams);
   }
 }
 
@@ -98,60 +97,6 @@ export function readLastViewed(): AssetRef | null {
     // not JSON: a legacy plain slug
   }
   return { id: null, slug: stored };
-}
-
-/**
- * Update breadcrumb display in the DOM based on provided search parameters
- * 
- * @param searchTerm Optional search term
- * @param filters Optional array of filter tags
- * @param geoBounds Optional geographical bounds
- */
-export function updateBreadcrumbs(searchParams: SearchParams): void {
-  const searchTermEl = document.getElementById('breadcrumb-search-term');
-  const filtersEl = document.getElementById('breadcrumb-filters');
-  const geoEl = document.getElementById('breadcrumb-geo');
-  
-  // Clear existing breadcrumbs
-  if (searchTermEl) searchTermEl.innerHTML = '';
-  if (filtersEl) filtersEl.innerHTML = '';
-  if (geoEl) geoEl.innerHTML = '';
-  
-  // Set search term if available
-  if (searchParams.searchTerm && searchTermEl) {
-    searchTermEl.innerHTML = `
-      <span class="breadcrumb-item">
-        <span class="breadcrumb-label">Search:</span>
-        ${searchParams.searchTerm}
-      </span>
-    `;
-  }
-  
-  // Set filters if available
-  if (searchParams.searchFilters && Object.keys(searchParams.searchFilters).length > 0 && filtersEl) {
-    let html = `
-      <span class="breadcrumb-item">
-    `;
-    for (const [filter, values] of Object.entries(searchParams.searchFilters)) {
-      console.log(filter, values);
-      html += `
-          <span class="breadcrumb-label">${filter.charAt(0).toUpperCase() + filter.substr(1)}:</span>
-          ${values.join(', ')}
-        </span>
-      `;
-    }
-    filtersEl.innerHTML = html;
-  }
-  
-  // Set geo bounds if available (simplified display)
-  if (searchParams.geoBounds && geoEl) {
-    geoEl.innerHTML = `
-      <span class="breadcrumb-item">
-        <span class="breadcrumb-label">Area:</span>
-        Map selection applied
-      </span>
-    `;
-  }
 }
 
 /** The search params in the URL, parsed once per distinct query string. */
