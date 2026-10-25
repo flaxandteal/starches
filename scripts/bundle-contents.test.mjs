@@ -144,8 +144,21 @@ describe("the image gallery", () => {
     const inputs = Object.keys(result.metafile.inputs);
     expect(inputs.filter(inController)).toHaveLength(1);
     expect(litCopies([inputs])).toBe(1);
+  }, 60000);
+});
+
 describe("the default components bundle", () => {
   it("holds neither the relations element nor @lit/task", async () => {
+    const source = readFileSync("packages/ui-build/src/resolve-overrides.ts", "utf8");
+    const list = source.match(/defaultComponents\s*=\s*\[([^\]]*)\]/)[1];
+    const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
+    const result = await build({ ...pageComponentsOptions("components", modules), write: false });
+    const inputs = Object.keys(result.metafile.inputs);
+    expect(inputs.filter((path) => path.includes("packages/components/src/result-card.ts"))).toHaveLength(1);
+    expect(inputs.filter((path) => path.includes("components/src/relations.ts") || path.includes("node_modules/@lit/task/"))).toEqual([]);
+  }, 60000);
+});
+
 describe("the PDF export", () => {
   it("the asset bundle holds none of the PDF code", async () => {
     const result = await build({ ...bundleOptions("asset"), write: false });
@@ -169,8 +182,6 @@ describe("the PDF export", () => {
     const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
     const result = await build({ ...pageComponentsOptions("components", modules), write: false });
     const inputs = Object.keys(result.metafile.inputs);
-    expect(inputs.filter((path) => path.includes("packages/components/src/result-card.ts"))).toHaveLength(1);
-    expect(inputs.filter((path) => path.includes("components/src/relations.ts") || path.includes("node_modules/@lit/task/"))).toEqual([]);
     expect(inputs).toContain("packages/components/src/asset-page.ts");
     expect(inputs.filter((path) => path.includes("pdf-document"))).toEqual([]);
     const text = result.outputFiles?.map((f) => f.text).join("") ?? "";
