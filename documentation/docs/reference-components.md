@@ -96,15 +96,19 @@ Parts: `section`, `title` (section and group), `icon`, `row`, `text`, `field`, `
 
 ## The asset page
 
-`<slug>-asset-page` (module `components/asset-page`) wraps an asset page and hands its record to the elements below it through `@lit/context`. It has no styling (`display: contents`) and renders a `<slot>`. The page script sets its `record` property (an `AssetRecord`: `id`, `graphId`, `title`, `publicView`, `markdown`, `nodes`, `images`, `navigation`, `content`); a record set before the element is defined is kept. Furniture reads it with a `ContextConsumer` on `recordContext` from `components/context`. Define `asset-page` before the furniture that reads it: a consumer that connects before any provider exists is never told about one added later.
+`<slug>-asset-page` (module `components/asset-page`) wraps an asset page and hands its record to the elements below it through `@lit/context`. It has no styling (`display: contents`) and renders a `<slot>`. The page script sets its `record` property (an `AssetRecord`: `id`, `graphId`, `title`, `publicView`, `markdown` (the full view only), `nodes`, `images`, `navigation`, `content`); a record set before the element is defined is kept. Furniture reads it with a `ContextConsumer` on `recordContext` from `components/context`. Define `asset-page` before the furniture that reads it: a consumer that connects before any provider exists is never told about one added later.
 
 The base `asset.html` puts the page in four plain areas, `data-area="header"`, `main`, `aside` and `actions`; the theme lays them out.
 
-`<slug>-record-content` (module `components/record-content`) draws `record.content`, the page plan rendered by `renderPlan`, as one `<slug>-section` per section; it renders nothing while `content` is unset. The base template places it in `main` only when `asset.render` is `"components"`; with no plan for the model the page falls back to the HTML render.
+The record content comes only from `record.content`, the model's page plan rendered by `renderPlan`. `asset.render` and `asset.useCardRendering` are retired, and setting either is a config error saying so.
 
-| Config | Values | Effect |
-| --- | --- | --- |
-| `asset.render` | `html` (default), `components` | Where the record content comes from. |
+`<slug>-record-tabs` (module `components/record-tabs`) shows each section of the plan as a tab, following the WAI-ARIA tabs pattern: the selected tab is the only tab stop, the arrow keys move between tabs and wrap at the ends, Home and End go to the first and last, and a click selects. Each panel holds a `<slug>-record-section` for its section. The base `asset.html` places it in `main`. Attributes: `label` names the tab list, and `empty-label` is the text of the `<slug>-notice` shown when the model has no page plan. Parts: `tablist`, `tab`, `panel`.
+
+`<slug>-record-section name="<section-slug>"` (module `components/record-section`) draws one section of the plan as a `<slug>-section`, so a template can place a section outside the tabs. The name is the section's title in lowercase with words joined by hyphens: `## Asset Location` is `asset-location`. It draws nothing while the record has no section of that name.
+
+`<slug>-record-content` (module `components/record-content`) draws every section one after another, with no tabs; it renders nothing while `content` is unset.
+
+`<slug>-pdf-export` builds its document from `record.content`: the title, then each section heading, then each group as a header with its fields as label and value rows.
 
 ## Related records
 

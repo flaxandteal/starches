@@ -42,14 +42,6 @@ export function setupSwapLink(slug: string, publicView: boolean, config: Config)
   }
 }
 
-export function isInitiallyCollapsed(config: Config, id: string): boolean | undefined {
-  return config.asset?.collapsedNodes?.includes(id);
-}
-
-export function usesCardRendering(config: Config): boolean | undefined {
-  return config.asset?.useCardRendering;
-}
-
 export function relationsOptions(config: Config) {
   if (!config.relations) return undefined;
   const { wasmModule, indexBaseUrl, rdfBaseUri } = config.relations;

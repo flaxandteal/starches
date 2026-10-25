@@ -59,7 +59,7 @@ describe('normaliseHugoConfig', () => {
 
   it('accepts the site block keys that carry the slug prefix implicitly', () => {
     const { config, unknownKeys } = normaliseHugoConfig({ use_card_rendering: true, filter_labels: { Type: 'Kind' } });
-    expect(unknownKeys).toEqual([]);
+    expect(unknownKeys).toEqual(['asset.useCardRendering']);
     expect(config).toMatchObject({ asset: { useCardRendering: true }, search: { filterLabels: { Type: 'Kind' } } });
   });
 
@@ -121,7 +121,7 @@ describe('Hugo config through validateConfig', () => {
 
   it('maps every legacy key to its canonical key', () => {
     const { config, errors } = validateConfig(normaliseHugoConfig(cases.everyLegacyKey).config);
-    expect(errors).toEqual([]);
+    expect(errors).toEqual(['asset.useCardRendering: removed, the asset page always renders from the page plan']);
     expect(config).toMatchObject({
       maxMapPoints: 99,
       isProduction: false,

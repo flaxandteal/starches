@@ -121,10 +121,11 @@ describe('validateConfig', () => {
     expect(config.map?.apiKeys).toEqual({ MyKey: 'a', other_key: 'b' });
   });
 
-  it('asset.render accepts html and components only', () => {
-    expect(validateConfig({ asset: { render: 'html' } }).errors).toEqual([]);
-    expect(validateConfig({ asset: { render: 'components' } }).errors).toEqual([]);
-    expect(validateConfig({ asset: { render: 'other' } }).errors[0]).toContain('asset.render');
+  it('says page plans are always used for the retired asset keys', () => {
+    expect(validateConfig({ asset: { render: 'components', useCardRendering: true } }).errors).toEqual([
+      'asset.render: removed, the asset page always renders from the page plan',
+      'asset.useCardRendering: removed, the asset page always renders from the page plan',
+    ]);
   });
 
   it('generated validator has no imports', () => {

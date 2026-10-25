@@ -2,19 +2,16 @@
 import type { StyleDictionary, TDocumentDefinitions } from "pdfmake/interfaces";
 // @ts-expect-error site-provided and not installed here, so it has no types
 import htmlToPdfmake from "html-to-pdfmake";
+import type { Html } from "@starches/templates/ast.js";
+import type { RenderedGroup, RenderedPage, Value } from "@starches/templates/runtime/render-plan.js";
+import { markdownToSafeHtml } from "./bind.js";
 import type { AssetRecord, ImageInput } from "./context.js";
+import { formatValues } from "./field.js";
 
 export interface PdfImage {
     dataUrl: string;
     alt: string;
     name: string;
-}
-
-function formatNodeLabel(keyString: string, nodes: Map<string, any>): string {
-    const isNodeAlias = keyString.startsWith('@');
-    const alias = isNodeAlias ? keyString.substring(1) : null;
-    const resolvedNode = alias ? nodes.get(alias) : null;
-    return resolvedNode && typeof resolvedNode.name === 'string' ? resolvedNode.name : keyString;
 }
 
 // Column count for grouped fields (fields with repeated labels).
@@ -60,155 +57,128 @@ function getImageDimensions(dataUrl: string): Promise<{ width: number; height: n
     });
 }
 
-export async function markdownToPdf(markdown: string, nodes: Map<string, any>, title: string, images?: PdfImage[]): Promise<TDocumentDefinitions> {
+function blockToContent(block: Html): any[] {
+    const converted = htmlToContent(block.html);
+    return Array.isArray(converted) ? converted : [converted];
+}
+
+function valueToContent(value: Value): any {
+    if (value.kind !== 'markdown') return { text: value.text };
+    const converted = htmlToContent(markdownToSafeHtml(value.text));
+    return Array.isArray(converted) ? { stack: converted } : converted;
+}
+
+// One group as the asset page shows it: a header, then its text and HTML, then its fields as label: value rows.
+async function groupToContent(group: RenderedGroup): Promise<any[]> {
+    const fields: { label: string; value: any }[] = [];
+    const plainTextParts: any[] = [];
+    for (const row of group.rows) {
+        for (const item of row) {
+            if (item.type === 'html') {
+                plainTextParts.push(...blockToContent(item));
+                continue;
+            }
+            const { values } = await formatValues(item);
+            if (item.type === 'text') {
+                plainTextParts.push(...values.map(valueToContent));
+                continue;
+            }
+            for (const value of values) fields.push({ label: item.label, value: valueToContent(value) });
+        }
+    }
+    if (fields.length === 0 && plainTextParts.length === 0) return [];
+
     const content: any[] = [];
-    const seenSections = new Set<string>();
+    content.push({
+        table: {
+            widths: ['*'],
+            body: [[{ text: group.title, style: 'sectionHeader', fillColor: '#f5f5f5' }]]
+        },
+        layout: {
+            hLineWidth: (i: number, node: any) => (i === node.table.body.length) ? 1 : 0,
+            vLineWidth: () => 0,
+            hLineColor: () => '#dddddd',
+            paddingTop: () => 10,
+            paddingBottom: () => 10,
+            paddingLeft: () => 12,
+            paddingRight: () => 12
+        },
+        margin: [0, 15, 0, 10]
+    });
+
+    // Section content (no labels)
+    for (const item of plainTextParts) {
+        content.push(item);
+    }
+
+    // Group consecutive fields with the same label
+    const groupedFields: { label: string; values: any[] }[] = [];
+    for (const field of fields) {
+        const last = groupedFields[groupedFields.length - 1];
+        if (last && last.label === field.label) {
+            last.values.push(field.value);
+        } else {
+            groupedFields.push({ label: field.label, values: [field.value] });
+        }
+    }
+
+    // Field content (label: value pairs)
+    for (const group of groupedFields) {
+        if (group.values.length > 1 && group.label in groupedFieldColumns) {
+            // Multi-value group: one label, values in columns
+            const cols = groupedFieldColumns[group.label];
+            const rows: any[][] = [];
+            for (let i = 0; i < group.values.length; i += cols) {
+                const row = [];
+                for (let j = 0; j < cols; j++) {
+                    const val = group.values[i + j];
+                    row.push(val ? { ...val, style: 'fieldValue' } : { text: '' });
+                }
+                rows.push(row);
+            }
+            content.push({
+                columns: [
+                    { text: group.label + ':', width: 140, style: 'fieldLabel' },
+                    {
+                        table: {
+                            widths: Array(cols).fill('*'),
+                            body: rows
+                        },
+                        layout: 'noBorders'
+                    }
+                ],
+                margin: [12, 8, 12, 0]
+            });
+        } else {
+            for (const val of group.values) {
+                content.push({
+                    columns: [
+                        { text: group.label + ':', width: 140, style: 'fieldLabel' },
+                        { ...val, style: 'fieldValue' }
+                    ],
+                    margin: [12, 8, 12, 0]
+                });
+            }
+        }
+    }
+    return content;
+}
+
+/** The record's rendered page plan as a pdfmake document: the title, then each section and its groups, then the images. */
+export async function contentToPdf(page: RenderedPage, title: string, images?: PdfImage[]): Promise<TDocumentDefinitions> {
+    const content: any[] = [];
 
     // Document title
     content.push({ text: title, style: 'documentTitle' });
 
-    // Match nodeBlocks: ::Title{icon}::\n...content...\n::end::
-    const nodeBlockPattern = /^::([^:{]*)(?:\{([^}]+)\})?::\n([\s\S]*?)::end::/gm;
-    let blockMatch: RegExpExecArray | null;
-
-    while ((blockMatch = nodeBlockPattern.exec(markdown)) !== null) {
-        const sectionTitle = blockMatch[1].trim();
-
-        // Skip duplicate sections
-        if (sectionTitle && seenSections.has(sectionTitle)) continue;
-        if (sectionTitle) seenSections.add(sectionTitle);
-
-        const body = blockMatch[3].trim();
-
-        // Parse fields: [Label] value (only at start of line)
-        const fields: { label: string; value: any }[] = [];
-        const plainTextParts: any[] = [];
-        const fieldPattern = /(?:^|\n)\[([^\]]+)\]\s+([\s\S]*?)(?=\n\[|$)/g;
-        let fieldMatch: RegExpExecArray | null;
-        let lastIndex = 0;
-
-        while ((fieldMatch = fieldPattern.exec(body)) !== null) {
-            // Capture plain text before this field
-            const textBefore = body.slice(lastIndex, fieldMatch.index).trim();
-            if (textBefore) {
-                const converted = htmlToContent(textBefore);
-                if (Array.isArray(converted)) {
-                    plainTextParts.push(...converted);
-                } else if (converted) {
-                    plainTextParts.push(converted);
-                }
-            }
-            lastIndex = fieldMatch.index + fieldMatch[0].length;
-
-            const label = fieldMatch[1].trim();
-            const rawValue = fieldMatch[2].trim();
-            const value = htmlToContent(rawValue);
-
-            if (rawValue && (!Array.isArray(value) || value.length > 0)) {
-                fields.push({
-                    label: formatNodeLabel(label, nodes),
-                    value: Array.isArray(value) ? { stack: value } : value
-                });
-            }
+    for (const section of page.sections) {
+        const blocks: any[] = [];
+        for (const block of section.blocks) {
+            blocks.push(...(block.type === 'group' ? await groupToContent(block) : blockToContent(block)));
         }
-
-        // Capture remaining text after last field
-        const remainingText = body.slice(lastIndex).trim();
-        if (remainingText) {
-            const converted = htmlToContent(remainingText);
-            if (Array.isArray(converted)) {
-                plainTextParts.push(...converted);
-            } else if (converted) {
-                plainTextParts.push(converted);
-            }
-        }
-
-        // If no fields found, treat entire body as content
-        if (fields.length === 0 && plainTextParts.length === 0) {
-            const converted = htmlToContent(body);
-            if (Array.isArray(converted)) {
-                plainTextParts.push(...converted);
-            } else if (converted) {
-                plainTextParts.push(converted);
-            }
-        }
-
-        // Only add section if it has content
-        if (fields.length > 0 || plainTextParts.length > 0) {
-            // Section header
-            content.push({
-                table: {
-                    widths: ['*'],
-                    body: [[{ text: sectionTitle, style: 'sectionHeader', fillColor: '#f5f5f5' }]]
-                },
-                layout: {
-                    hLineWidth: (i: number, node: any) => (i === node.table.body.length) ? 1 : 0,
-                    vLineWidth: () => 0,
-                    hLineColor: () => '#dddddd',
-                    paddingTop: () => 10,
-                    paddingBottom: () => 10,
-                    paddingLeft: () => 12,
-                    paddingRight: () => 12
-                },
-                margin: [0, 15, 0, 10]
-            });
-
-            // Section content (no labels)
-            for (const item of plainTextParts) {
-                content.push(item);
-            }
-
-            // Group consecutive fields with the same label
-            const groupedFields: { label: string; values: any[] }[] = [];
-            for (const field of fields) {
-                const last = groupedFields[groupedFields.length - 1];
-                if (last && last.label === field.label) {
-                    last.values.push(field.value);
-                } else {
-                    groupedFields.push({ label: field.label, values: [field.value] });
-                }
-            }
-
-            // Field content (label: value pairs)
-            for (const group of groupedFields) {
-                if (group.values.length > 1 && group.label in groupedFieldColumns) {
-                    // Multi-value group: one label, values in columns
-                    const cols = groupedFieldColumns[group.label];
-                    const rows: any[][] = [];
-                    for (let i = 0; i < group.values.length; i += cols) {
-                        const row = [];
-                        for (let j = 0; j < cols; j++) {
-                            const val = group.values[i + j];
-                            row.push(val ? { ...val, style: 'fieldValue' } : { text: '' });
-                        }
-                        rows.push(row);
-                    }
-                    content.push({
-                        columns: [
-                            { text: group.label + ':', width: 140, style: 'fieldLabel' },
-                            {
-                                table: {
-                                    widths: Array(cols).fill('*'),
-                                    body: rows
-                                },
-                                layout: 'noBorders'
-                            }
-                        ],
-                        margin: [12, 8, 12, 0]
-                    });
-                } else {
-                    for (const val of group.values) {
-                        content.push({
-                            columns: [
-                                { text: group.label + ':', width: 140, style: 'fieldLabel' },
-                                { ...val, style: 'fieldValue' }
-                            ],
-                            margin: [12, 8, 12, 0]
-                        });
-                    }
-                }
-            }
-        }
+        if (blocks.length === 0) continue;
+        content.push({ text: section.title, style: 'pageSection', margin: [0, 20, 0, 0] });
+        content.push(...blocks);
     }
 
     // Image sections at the end of the document
@@ -255,6 +225,11 @@ export async function markdownToPdf(markdown: string, nodes: Map<string, any>, t
             bold: true,
             color: '#19315a',
             margin: [0, 0, 0, 8]
+        },
+        pageSection: {
+            fontSize: 16,
+            bold: true,
+            color: '#19315a'
         },
         sectionHeader: {
             fontSize: 14,
@@ -330,6 +305,6 @@ async function loadPdfImages(assetImages: ImageInput[]): Promise<PdfImage[]> {
 /** Builds the record's PDF and downloads it; pdfmake itself loads from /js on the first call. */
 export async function downloadRecordPdf(record: AssetRecord): Promise<void> {
     const [pdfMake, pdfImages] = await Promise.all([ensurePdfMake(), loadPdfImages(record.images)]);
-    const pdf = await markdownToPdf(record.markdown, record.nodes as Map<string, any>, record.title, pdfImages);
+    const pdf = await contentToPdf(record.content!, record.title, pdfImages);
     pdfMake.createPdf(pdf).download(`${record.title}.pdf`);
 }

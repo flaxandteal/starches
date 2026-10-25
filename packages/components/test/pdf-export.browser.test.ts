@@ -16,8 +16,10 @@ const exportTag = `${brand.elementPrefix}-pdf-export`;
 const sheet = new CSSStyleSheet();
 const download = vi.mocked(downloadRecordPdf);
 
-function record(markdown = '::A::\n[x] y\n::end::'): AssetRecord {
-  return { id: 'r', graphId: 'g', title: 'Mill', publicView: true, markdown, nodes: new Map(), images: [] };
+const content = { title: [], intro: [], sections: [{ title: 'A', blocks: [] }] };
+
+function record(withContent = true): AssetRecord {
+  return { id: 'r', graphId: 'g', title: 'Mill', publicView: true, nodes: new Map(), images: [], content: withContent ? content : undefined };
 }
 
 async function mount(rec: AssetRecord | undefined, inner = ''): Promise<PdfExport> {
@@ -48,11 +50,11 @@ afterEach(() => {
 });
 
 describe('pdf-export', () => {
-  it('renders nothing without a record, or while the record has no markdown', async () => {
+  it('renders nothing without a record, or while the record has no page plan', async () => {
     const without = await mount(undefined);
     expect(without.shadowRoot!.querySelector('slot')).toBeNull();
     expect(without.shadowRoot!.querySelector('button')).toBeNull();
-    const empty = await mount(record(''));
+    const empty = await mount(record(false));
     expect(empty.shadowRoot!.querySelector('slot')).toBeNull();
   });
 

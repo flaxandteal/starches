@@ -40,9 +40,20 @@ describe("compilePagePlans", () => {
     expect(plan.sections[0].blocks[0].items[0].rule.field.path).toBe("addresses.street");
   });
 
-  it("no pages folder writes nothing", async () => {
-    expect(await compile()).toEqual({ written: [], warnings: [] });
+  it("no pages folder writes nothing and warns, naming each model", async () => {
+    const { written, warnings } = await compile();
+    expect(written).toEqual([]);
+    expect(warnings).toEqual([expect.stringMatching(/^Place: no page template at .*place\.md, so its asset pages show only the title and a notice$/)]);
     expect(fs.existsSync(path.join(outputDir, "page-plans"))).toBe(false);
+  });
+
+  it("does not warn for a model whose graph id another graph file gave a page", async () => {
+    const renamed = JSON.parse(JSON.stringify(place));
+    renamed.graph[0].slug = "other_place";
+    writePage("place.md", TEMPLATE);
+    const { written, warnings } = await compilePagePlans({ graphs: [renamed, place], outputDir, siteDir });
+    expect(written).toEqual([PLACE_ID]);
+    expect(warnings).toEqual([]);
   });
 
   it("an unknown alias fails with file and line", async () => {

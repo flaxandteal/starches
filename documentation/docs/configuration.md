@@ -108,7 +108,7 @@ The page bundles (`asset`, `asset-list`, `map`, `graph-detail`, `pagefind`) no l
 |-------------------|---------------|
 | `default_show_full_asset` | `asset.defaultShowFull` |
 | `node_config.collapsednodes` | `asset.collapsedNodes` |
-| `{slug}.use_card_rendering` | `asset.useCardRendering` |
+| `{slug}.use_card_rendering` | `asset.useCardRendering`, retired: the asset page always renders from the page plan |
 | `map_config` | `map` |
 | `map_api_keys` | `map.apiKeys` |
 | `map_icons` | `map.icons` |
@@ -211,8 +211,7 @@ Controls which Handlebars templates are precompiled for the frontend. Located in
       "dir": "static/templates",
       "htmlTemplates": [
         "result-card-template.html",
-        "filter-list-template.html",
-        "asset-nodegroup-template.html"
+        "filter-list-template.html"
       ]
     },
     {

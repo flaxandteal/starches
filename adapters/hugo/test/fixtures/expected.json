@@ -65,7 +65,9 @@
       "maxMapPoints": 300,
       "minSearchLength": 4
     },
-    "unknownKeys": []
+    "unknownKeys": [
+      "asset.useCardRendering"
+    ]
   },
   "siteBlockNamed": {
     "config": {
@@ -86,6 +88,7 @@
       "minSearchLength": 4
     },
     "unknownKeys": [
+      "asset.useCardRendering",
       "{slug}"
     ]
   },
@@ -128,7 +131,9 @@
       "minSearchZoom": 10,
       "minSearchLength": 4
     },
-    "unknownKeys": []
+    "unknownKeys": [
+      "asset.useCardRendering"
+    ]
   },
   "showFullFalse": {
     "config": {

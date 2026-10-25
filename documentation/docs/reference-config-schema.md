@@ -67,8 +67,6 @@ Asset detail page settings.
 |---|---|---|---|
 | `defaultShowFull` | `boolean` |  | Open the full view of an asset by default instead of the public view. |
 | `collapsedNodes` | `string`[] |  | Ids of the sections that start collapsed. |
-| `useCardRendering` | `boolean` |  | Render the public view from cards. |
-| `render` | `"html" or "components"` |  | How the record content is drawn; unset is "html", which keeps the current render; "components" renders the model's page plan with the section, nodegroup and field components. |
 
 ## `theme`
 

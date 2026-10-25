@@ -240,3 +240,12 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     ```
 
     On five Quartz records this gives the same search text as the inline `text.index` of item 21. The plain keys say `all` because on Quartz data the first address tile is often empty; the table rows already repeat per tile. Unlike the Handlebars table, a Location row is written when the street is empty but the town is not, and the actor rows are written once rather than once per address. `init` writes a starter `<model slug>.search.md` for each model and says which `search` key to set.
+
+31. **The asset page renders only from page plans; drop your `asset.html` override** (task 181). The Handlebars asset templates (`*-hb.md`), `asset-nodegroup-template.html`, `asset.render` and `asset.useCardRendering` are gone. For each model:
+    1. convert its `*-hb.md` with `npx <cliName> template convert <file> --model "<model name>"`, save it as `<projectFolder>/pages/<graph slug>.md` and resolve each `<!-- TODO -->`;
+    2. rewrite the four Handlebars-only blocks as in note 28;
+    3. remove the theme's `layouts/partials/<projectFolder>/asset.html` override: the base template places `<elementPrefix>-record-tabs`, one tab per `## Section`, and `<elementPrefix>-record-section name="<section-slug>"` places one section on its own;
+    4. remove `asset.render` and `use_card_rendering` from the config (either is now an error), and `asset-nodegroup-template.html` from `<slug>.templates.json`.
+
+    A model with no page template shows its title and a notice, and the build warns naming it. The PDF is built from the page plan. Sites need `@lit/task` installed, as the base template registers the PDF button. `asset.collapsedNodes` is no longer read.
+

@@ -29,8 +29,10 @@ function valueAt(data: unknown, instancePath: string): unknown {
 }
 
 const retiredKeys: Record<string, string> = {
-  showGeolocateControl: 'map.features.geolocate',
-  changeMapLayerOnZoom: 'map.features.layerOnZoom',
+  showGeolocateControl: 'removed, use map.features.geolocate: {} instead',
+  changeMapLayerOnZoom: 'removed, use map.features.layerOnZoom: {} instead',
+  'asset.render': 'removed, the asset page always renders from the page plan',
+  'asset.useCardRendering': 'removed, the asset page always renders from the page plan',
 };
 
 /** The MapLibre options the page sets itself, and where each one comes from instead of `map.options`. */
@@ -65,9 +67,8 @@ function formatErrors(config: unknown): string[] {
     if (error.keyword === 'required') out.push(`${at(error.params.missingProperty)}: required`);
     else if (error.keyword === 'additionalProperties') {
       const key = error.params.additionalProperty;
-      const moved = path === '' ? retiredKeys[key] : undefined;
       if (path === 'map.options') out.push(unknownMapOption(key));
-      else out.push(moved ? `${key}: removed, use ${moved}: {} instead` : `${at(key)}: unknown key`);
+      else out.push(`${at(key)}: ${retiredKeys[at(key)] ?? 'unknown key'}`);
     }
     else if (error.keyword === 'enum') out.push(`${path}: ${JSON.stringify(valueAt(config, error.instancePath))} is not one of ${error.params.allowedValues.join(', ')}`);
     else out.push(`${path || '(root)'}: ${error.message}`);

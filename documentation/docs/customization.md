@@ -36,9 +36,7 @@ To customize dynamic content (search results, asset node groups), create or modi
 | Template | Purpose |
 |----------|---------|
 | `result-card-template.html` | Search result card layout and styling |
-| `asset-nodegroup-template.html` | Node group display on asset detail pages |
 | `filter-list-template.html` | Individual filter option (e.g. radio button + label) |
-| `heritage-asset-public-hb.md` | Asset page content structure (sections and node blocks) |
 
 If your theme module provides these templates, you can override them by placing versions in your own `static/templates/` directory and updating `starches.templates.json` accordingly.
 
@@ -164,12 +162,5 @@ Additional Handlebars helpers can be defined in `static/js/handlebars-helpers.js
 
 ## Asset Page Content Structure
 
-The content displayed on asset detail pages is controlled by the markdown template (e.g. `heritage-asset-public-hb.md`). To customize which data appears and how it's organized:
-
-1. Edit the markdown template in `static/templates/`
-2. Use sections (`<!--section:name-->`) to organize content into page areas
-3. Use node blocks (`::Title::` ... `::end::`) to define field groups
-4. Use Alizarin paths (`{{ ha.node.chain }}`) to extract data
-
-See [Templates — Markdown Templates](templates.md#markdown-templates) for the full syntax reference.
+The content displayed on asset detail pages comes from the model's page template, `<projectFolder>/pages/<graph slug>.md`. Each `## Section` becomes a tab and each `### Group` a block of fields. See [Write a page template](howto-write-a-page-template.md).
 {% endraw %}

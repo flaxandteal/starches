@@ -1,33 +1,51 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { markdownToPdf } from '../src/pdf-document.js';
+import type { RenderedPage } from '@starches/templates/runtime/render-plan.js';
+import { contentToPdf } from '../src/pdf-document.js';
 
-const nodes = new Map([['site_name', { name: 'Site Name' }]]);
-const markdown = [
-  '::Description::',
-  '[@site_name] Old Mill',
-  '[Lot on Plan] 12',
-  '::end::',
-  '',
-  '::History::',
-  'Built in 1820.',
-  '::end::',
-  '',
-  '::Description::',
-  '[Other] repeated',
-  '::end::',
-].join('\n');
+const page: RenderedPage = {
+  title: [],
+  intro: [],
+  sections: [
+    {
+      title: 'Overview',
+      blocks: [
+        {
+          type: 'group',
+          title: 'Description',
+          rows: [[
+            { type: 'field', label: 'Site Name', values: [{ text: 'Old Mill', kind: 'text' }] },
+            { type: 'field', label: 'Lot on Plan', values: [{ text: '12/RP1', kind: 'text' }, { text: '13/RP1', kind: 'text' }] },
+          ]],
+        },
+        { type: 'group', title: 'History', rows: [[{ type: 'text', values: [{ text: 'Built in **1820**.', kind: 'markdown' }] }]] },
+        { type: 'group', title: 'Empty', rows: [[{ type: 'field', label: 'None', values: [] }]] },
+      ],
+    },
+    { title: 'Location', blocks: [{ type: 'group', title: 'Address', rows: [[{ type: 'field', label: 'Suburb', values: [{ text: 'Millton', kind: 'text' }] }]] }] },
+    { title: 'Nothing here', blocks: [] },
+  ],
+};
 
-describe('markdownToPdf', () => {
-  it('starts with the title, then each section header and its labelled fields', async () => {
-    const { content } = await markdownToPdf(markdown, nodes, 'Old Mill');
+describe('contentToPdf', () => {
+  it('starts with the title, then each section heading, its group headers and their labelled fields', async () => {
+    const { content } = await contentToPdf(page, 'Old Mill');
     expect(content[0]).toEqual({ text: 'Old Mill', style: 'documentTitle' });
 
+    const sections = content.filter((item: any) => item.style === 'pageSection').map((item: any) => item.text);
+    expect(sections).toEqual(['Overview', 'Location']);
+
     const headers = content.filter((item: any) => item.table).map((item: any) => item.table.body[0][0].text);
-    expect(headers).toEqual(['Description', 'History']);
+    expect(headers).toEqual(['Description', 'History', 'Address']);
 
     const labels = content.filter((item: any) => item.columns).map((item: any) => item.columns[0].text);
-    expect(labels).toEqual(['Site Name:', 'Lot on Plan:']);
-    expect(content.some((item: any) => item.text === 'Built in 1820.')).toBe(true);
+    expect(labels).toEqual(['Site Name:', 'Lot on Plan:', 'Suburb:']);
+  });
+
+  it('puts a multi-value Lot on Plan in columns and renders markdown text', async () => {
+    const { content } = await contentToPdf(page, 'Old Mill');
+    const lot = content.find((item: any) => item.columns?.[0].text === 'Lot on Plan:');
+    expect(lot.columns[1].table.body[0].map((cell: any) => cell.text)).toEqual(['12/RP1', '13/RP1', '']);
+    expect(JSON.stringify(content)).toContain('1820');
   });
 });

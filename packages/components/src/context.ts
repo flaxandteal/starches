@@ -43,13 +43,13 @@ export interface AssetNavigation {
   trail: { term?: string; filters: Record<string, string[]>; area: boolean; backHref: string };
 }
 
-/** The record an asset page shows; `content` is its rendered page plan when the site opts in. */
+/** The record an asset page shows; `content` is its rendered page plan, unset when the model has none, and `markdown` is the full view's. */
 export interface AssetRecord {
   id: string;
   graphId: string;
   title: string;
   publicView: boolean;
-  markdown: string;
+  markdown?: string;
   nodes: Map<string, unknown>;
   images: ImageInput[];
   navigation?: AssetNavigation;

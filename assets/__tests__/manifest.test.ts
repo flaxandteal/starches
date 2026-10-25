@@ -100,7 +100,6 @@ describe('manifest', () => {
     const { m, manifest } = await load({}, 404);
     expect(manifest).toBeNull();
     expect(paths(m, manifest)).toEqual(TODAY_STRINGS);
-    expect(m.templateForGraph(manifest, GRAPH, '/t.md')).toBe('/t.md');
   });
 
   it("today's-layout manifest gives today's exact strings", async () => {
@@ -149,13 +148,6 @@ describe('manifest', () => {
     expect(m.graphIdForSlug(manifest, 'HER1')).toBeNull();
     expect(m.graphIdForSlug(null, 'MAR123')).toBeNull();
     expect(m.hasSlugPrefixes(null)).toBe(false);
-  });
-
-  it('templateForGraph prefers the manifest template, else the fallback', async () => {
-    const { m, manifest } = await load(MOVED_MANIFEST);
-    expect(m.templateForGraph(manifest, GRAPH, '/old.md')).toBe('/templates/vessel.md');
-    expect(m.templateForGraph(manifest, 'other', '/old.md')).toBe('/old.md');
-    expect(m.templateForGraph(manifest, 'other')).toBeUndefined();
   });
 
   it('two bundles on one page share one manifest request', async () => {

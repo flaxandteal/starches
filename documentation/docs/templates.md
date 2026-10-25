@@ -26,11 +26,9 @@ These can be used as-is or overridden by placing a file at the same path in your
 | Template | Purpose |
 |----------|---------|
 | `result-card-template.html` | Individual search result card layout |
-| `asset-nodegroup-template.html` | Node group display on asset pages |
 | `filter-list-template.html` | Individual filter pill entry |
-| `heritage-asset-public-hb.md` | Markdown template defining asset page content and sections |
 
-{{ product }} ships plain defaults for the first four in its own `static/templates/`, so a site with no theme works out of the box. To override one, place a file at the same path in your site's `static/templates/`; the site's file wins. The defaults use no framework classes and no inline handlers, and the "View on map" link is an `a.view-button` with a `data-location` attribute that the search script handles.
+{{ product }} ships plain defaults for these three in its own `static/templates/`, so a site with no theme works out of the box. To override one, place a file at the same path in your site's `static/templates/`; the site's file wins. The defaults use no framework classes and no inline handlers, and the "View on map" link is an `a.view-button` with a `data-location` attribute that the search script handles.
 
 ---
 
@@ -126,39 +124,7 @@ Content below front matter appears on the page (e.g. cultural advice notices).
 
 ## Asset Page (`asset.html`)
 
-The asset page displays detailed information about a single heritage resource. Content is organized into **sections**, each containing **node groups** with field data.
-
-### Sections
-
-Each section attaches to a `<div>` on the page. The section name maps to an element ID with the `asset-` prefix:
-
-```html
-<div id="asset-overview"></div>
-<div id="asset-details"></div>
-<div id="asset-history"></div>
-```
-
-The content for each section is defined in the markdown template (see [Markdown Templates](#markdown-templates) below).
-
-### Node Group Template (`asset-nodegroup-template.html`)
-
-This Handlebars template controls how each group of related fields is displayed within a section. Available variables:
-
-| Variable | Description |
-|----------|-------------|
-| `title` | Title of the group (set in the markdown template) |
-| `id` | Identifier for the group |
-| `icon` | Icon class string (if set in the markdown title) |
-| `slug` | Identifier for additional resources |
-| `fields` | Array of field data (see below) |
-| `body` | If `fields` is not set, contains the raw value text |
-
-**Fields array entries:**
-
-| Variable | Description |
-|----------|-------------|
-| `labels` | The node name (from graph) or a custom label |
-| `value` | The output value of the node |
+The asset page draws a record from its model's page template, `<projectFolder>/pages/<graph slug>.md`, compiled into a page plan at build time (see [Write a page template](howto-write-a-page-template.md)). Each `## Section` of the template becomes a tab of `<slug>-record-tabs`, and a template can place one section on its own with `<slug>-record-section name="<section-slug>">` (see [Components](reference-components.md#the-asset-page)). A model with no page template shows its title and a notice, and the build warns naming the model.
 
 ---
 
@@ -193,68 +159,7 @@ Controls the layout of individual filter entries (e.g. a radio button and label 
 
 ## Markdown Templates
 
-Markdown templates (e.g. `heritage-asset-public-hb.md`) define the content structure for asset pages. They are parsed by Alizarin and Marked to extract data from heritage resources and convert it to HTML.
-
-These templates are stored in `static/templates/` and listed in `starches.templates.json` under `mdTemplates`.
-
-### Sections
-
-Sections split the template content into named groups that attach to elements on the page:
-
-```html
-<!--section:asset-overview-->
-```
-
-Everything below this marker is added to the `asset-overview` section (rendered into the `<div id="asset-overview">` element).
-
-Define multiple sections to organize content across the page:
-
-```html
-<!--section:asset-overview-->
-... overview content ...
-
-<!--section:asset-details-->
-... details content ...
-```
-
-### Node Blocks
-
-Node blocks define a group of fields to display together. They use Alizarin to extract values from the resource graph.
-
-#### Basic syntax
-
-```
-::Title::
-[@node] {{ ha.monument_names.monument_name }}
-[Custom Label] {{ ha.node_semantic.node }}
-::end::
-```
-
-- **`::Title::`** — Defines the group title. Optionally add an icon: `::Title{icon-class}::`
-- **`[@node]`** — Label pulled from the graph node name (the `@` prefix means "use the node name")
-- **`[Custom Label]`** — A manually defined label
-- **`{{ ha.node_semantic.node }}`** — Alizarin expression to extract the node value. Starts at `ha` (the resource) and chains through the node hierarchy.
-- **`::end::`** — Closes the node block
-
-#### Handling cardinality-n nodes
-
-When a node has multiple values (cardinality n), you cannot chain directly through it. Use `#each` to loop:
-
-```
-::Item Type::
-{{#each ha.construction_phases}}
-{{#if phase_classification.monument_type }}
-{{#each phase_classification.monument_type}}
-[Place Type] {{{ . }}}
-{{/each}}
-{{/if}}
-{{/each}}
-::end::
-```
-
-- **`{{#each ha.construction_phases}}`** — Loop through all construction phases
-- **`{{#if ...}}`** — Conditional check for the existence of a value
-- **`{{{ . }}}`** — Output the current loop value (triple braces for unescaped HTML)
+The asset page no longer reads Handlebars markdown templates such as `heritage-asset-public-hb.md`. Convert each one with the CLI's `template convert` command and finish the `<!-- TODO -->` comments it leaves (see [Write a page template](howto-write-a-page-template.md)).
 
 ---
 

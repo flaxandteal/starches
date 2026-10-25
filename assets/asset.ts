@@ -1,7 +1,5 @@
-import { marked, Token, Tokens } from 'marked';
-import * as Handlebars from 'handlebars';
 import { Map as MLMap } from 'maplibre-gl';
-import { AlizarinModel, client, RDM, graphManager, staticStore, staticTypes, viewModels, renderers, wasmReady, slugify } from './alizarin-loader';
+import { AlizarinModel, client, RDM, graphManager, staticStore, staticTypes, viewModels, renderers, wasmReady } from './alizarin-loader';
 import { createRecords } from '@starches/core/alizarin';
 import { addMarkerImage } from '@starches/map/marker-image.js';
 import {
@@ -12,23 +10,21 @@ import {
 } from './searchContext';
 import { debug, debugError } from './debug';
 import type { AssetRef } from '@starches/contracts/runtime';
-import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, loadPagePlan, templateForGraph } from './manifest';
+import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, loadPagePlan } from './manifest';
 import { renderPlan, type RenderedPage } from '@starches/templates/runtime/render-plan.js';
 import type { AssetNavigation, AssetRecord } from '@starches/components/context.js';
 import { brand } from './generated/brand';
 import type { DiscoveredMeta } from '@starches/ros-madair';
-import { parseAssetUrlParams, setupSwapLink, isInitiallyCollapsed, usesCardRendering, relationsOptions } from './asset-config';
+import { parseAssetUrlParams, setupSwapLink, relationsOptions } from './asset-config';
 import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig, getNavigationContext, getSiteInstance } from './managers';
 import { resolveNeighbours } from '@starches/core';
 import { createPagefindResolver } from '@starches/pagefind';
 import type { NavigationResolver } from '@starches/contracts/runtime';
 import { loadFragment } from './pagefind-fragment';
-import { loadTemplate, getPrecompiledTemplate } from 'handlebar-utils';
 import type { ImageInput } from '@starches/components/context.js';
 import './w3c-treegrid.js';
 import './relations-treegrid.js';
 import { FileItemViewModel } from '@alizarin/filelist';
-import { CardRenderer } from './card-renderer';
 import { withFullParam } from './asset-url';
 
 // Types and interfaces
@@ -42,37 +38,6 @@ interface Dialog {
   body: string;
 }
 
-interface ModelFileConfig {
-  graph: string;
-  template?: string;
-}
-
-// Configuration
-const MODEL_FILES: Record<string, ModelFileConfig> = {
-  "076f9381-7b00-11e9-8d6b-80000b44d1d9": {
-    graph: "Heritage Asset.json",
-    template: '/templates/heritage-asset-public-hb.md'
-  },
-  "8d41e49e-a250-11e9-9eab-00224800b26d": {
-    graph: "Consultation.json",
-    template: '/templates/heritage-asset-public-hb.md'
-  },
-  "b9e0701e-5463-11e9-b5f5-000d3ab1e588": {
-    graph: "Activity.json",
-    template: '/templates/activity.md'
-  },
-  "49bac32e-5464-11e9-a6e2-000d3ab1e588": {
-    graph: "Maritime Vessel.json",
-    template: '/templates/maritime-vessel-public-hb.md'
-  },
-  "22477f01-1a44-11e9-b0a9-000d3ab1e588": {
-    graph: "Person.json",
-  },
-  "3a6ce8b9-0357-4a72-b9a9-d8fdced04360": {
-    graph: "Registry.json",
-  }
-};
-
 interface TreeGridElement extends HTMLElement {
   data: { listItems: string | string[]; nodeObjectsByAlias: Map<string, any>; nodeSkeleton?: Record<string, any> };
 }
@@ -85,21 +50,6 @@ declare global {
     archesUrl?: string;
     alizarinAsset?: Asset;
     showDialog?: (dialogId: string) => void;
-  }
-}
-
-async function fetchTemplate(asset: AlizarinModel<any>): Promise<HandlebarsTemplateDelegate | undefined> {
-  const graphId = asset.__.wkrm.graphId;
-  const template = templateForGraph(await loadManifest(), graphId, MODEL_FILES[graphId]?.template);
-  if (template) {
-    // Use precompiled template if available
-    try {
-      return getPrecompiledTemplate(template);
-    } catch (e) {
-      console.warn(`Precompiled template not found for ${template}, falling back to runtime compilation`);
-      const response = await fetch(template);
-      return Handlebars.compile(await response.text());
-    }
   }
 }
 
@@ -270,347 +220,6 @@ function setupGeojsonModal(): void {
   });
 }
 
-// Create GOV.UK-styled marked renderer
-// Note: Using explicit `this` typing for table method to access parser
-function createGovukMarkedRenderer(
-  nodes: Map<string, any>,
-  options: { showNodeDetails?: boolean } = {}
-) {
-  return {
-    link(token: { href?: string; title?: string; text: string }) {
-      if (token.href?.startsWith("@")) {
-        const alias = token.href.substring(1);
-        const node = nodes.get(alias);
-
-        if (!node) {
-          debugError(`${alias} not found in nodes`);
-          return `<span>${token.text}</span>`;
-        }
-
-        const detailsContent = options.showNodeDetails
-          ? `<strong>Alias: ${node.alias}</strong><br/>
-             <strong>Type: ${node.datatype}</strong><br/>
-             <p>Description: ${node.description}</p>`
-          : `<p>${node.description || node.name}</p>`;
-
-        return `
-          <details class="govuk-details">
-            <summary class="govuk-details__summary">
-              <span class="govuk-details__summary-text">${token.text}</span>
-            </summary>
-            <div class="govuk-details__text${options.showNodeDetails ? ' node-description' : ''}">
-              ${detailsContent}
-            </div>
-          </details>
-        `;
-      }
-      return `<a title="${token.title || ''}" href="${token.href}">${token.text}</a>`;
-    },
-
-    hr() {
-      return '<hr class="govuk-section-break govuk-section-break--visible">';
-    },
-
-    table(this: { parser: { parseInline: (tokens: any[]) => string } }, token: { header: any[]; rows: any[][] }) {
-      const headers = token.header
-        .map((header: { tokens: any[] }) =>
-          `<th scope="col" class="govuk-table__header">${this.parser.parseInline(header.tokens)}</th>`
-        )
-        .join('\n');
-
-      const rows = token.rows
-        .map((row: { tokens: any[] }[]) => {
-          const cells = row
-            .map((col: { tokens: any[] }) =>
-              `<td class="govuk-table__cell">${this.parser.parseInline(col.tokens)}</td>`
-            )
-            .join('\n');
-          return `<tr class="govuk-table__row">${cells}</tr>`;
-        })
-        .join('\n');
-
-      return `
-        <table class="govuk-table">
-          <thead class="govuk-table__head">
-            <tr class="govuk-table__row">${headers}</tr>
-          </thead>
-          <tbody class="govuk-table__body">${rows}</tbody>
-        </table>
-      `;
-    }
-  };
-}
-
-// Return type for sectioned HTML output
-interface SectionedHtml {
-  [sectionId: string]: string;
-}
-
-async function renderToHtml(markdown: string, nodes: Map<string, any>, showNodeDetails = false): Promise<SectionedHtml> {
-  const config = await getConfig();
-  const nodeTemplate = await loadTemplate('/templates/asset-nodegroup-template.html', true) as HandlebarsTemplateDelegate;
-
-  // Custom token type for nodeBlock
-  interface NodeBlockField {
-    alias: string;      // The node alias (from @alias)
-    label: string;      // Display label
-    value: string;      // The value after the colon
-    slug?: string;      // The url slug for the related resource
-    node?: any;         // Looked up node data
-  }
-
-  interface WidgetMeta {
-    name: string;
-    description: string;
-  }
-
-  interface NodeBlockToken {
-    type: 'nodeBlock';
-    raw: string;
-    title: string;
-    description?: string;
-    widgets?: WidgetMeta[];
-    body: string;
-    fields: NodeBlockField[];
-    fieldGroups?: NodeBlockField[][];
-    tokens: Token[];
-    initiallyCollapsed: boolean;
-    sectionId?: string;
-  }
-
-  interface SectionToken {
-    type: 'section';
-    raw: string;
-    sectionId: string;
-    tokens: Token[];
-  }
-
-  // Track sections and their content
-  const sections: SectionedHtml = {};
-  let currentSectionId: string = 'default';
-  sections[currentSectionId] = '';
-
-  // Register extensions for sections and nodeBlocks
-  marked.use({
-    extensions: [
-      {
-        name: 'section',
-        level: 'block',
-        start(src: string) {
-          return src.match(/^<!--section:/)?.index;
-        },
-        tokenizer(this: any, src: string): SectionToken | undefined {
-          // Match <!--section:id--> followed by content until next section or end
-          const match = src.match(/^<!--section:([\w-]+)-->\n?([\s\S]*?)(?=<!--section:|\s*$)/);
-          if (match) {
-            const sectionId = match[1];
-            const content = match[2];
-
-            currentSectionId = sectionId;
-
-            const token: SectionToken = {
-              type: 'section',
-              raw: match[0],
-              sectionId: sectionId,
-              tokens: []
-            };
-
-            // Tokenize the inner content
-            this.lexer.blockTokens(content, token.tokens);
-
-            return token;
-          }
-        },
-        renderer(this: any, token: SectionToken) {
-          const innerHtml = this.parser.parse(token.tokens);
-          // Store in sections map and return with marker for later extraction
-          return `<!--section:${token.sectionId}-->${innerHtml}`;
-        }
-      },
-      // NodeBlock extension
-      {
-        name: 'nodeBlock',
-        level: 'block',
-        start(src: string) {
-          return src.match(/^::/)?.index;
-        },
-        tokenizer(src: string): NodeBlockToken | undefined {
-          // Match ::Title{description}::\n...content...\n::end:: (description is optional)
-          // Optional <!--widgets:alias=Label;;alias2=Label2--> comment after header
-          // Uses balanced-pair matching to handle nested blocks.
-          const headerMatch = src.match(/^::([^:{]+)(?:\{([^}]+)\})?::\n/);
-          if (!headerMatch) return undefined;
-          // Find the balanced ::end:: by counting nested openers
-          const afterHeader = src.slice(headerMatch[0].length);
-          let depth = 1;
-          let pos = 0;
-          const openerRe = /::[^:{]+(?:\{[^}]+\})?::\n/g;
-          const closerStr = '::end::';
-          while (depth > 0 && pos < afterHeader.length) {
-            const nextCloser = afterHeader.indexOf(closerStr, pos);
-            if (nextCloser === -1) break;
-            // Count any openers between pos and nextCloser
-            openerRe.lastIndex = pos;
-            let m: RegExpExecArray | null;
-            while ((m = openerRe.exec(afterHeader)) !== null && m.index < nextCloser) {
-              depth++;
-            }
-            depth--; // for the closer we found
-            if (depth === 0) {
-              const bodyStr = afterHeader.slice(0, nextCloser);
-              const rawEnd = headerMatch[0].length + nextCloser + closerStr.length;
-              const match = [src.slice(0, rawEnd), headerMatch[1], headerMatch[2], bodyStr] as RegExpMatchArray;
-              match.index = 0;
-              match.input = src;
-
-              const title = match[1].trim();
-              const description = match[2]?.trim();
-              let body = match[3].trim();
-
-            // Parse widget metadata comment if present
-            let widgetsMeta: WidgetMeta[] | undefined;
-            const widgetsMatch = body.match(/^<!--widgets:(.+?)-->\n?/);
-            if (widgetsMatch) {
-              body = body.slice(widgetsMatch[0].length).trim();
-              widgetsMeta = widgetsMatch[1].split(';;').map(entry => {
-                const [alias, label] = entry.split('=', 2);
-                const node = nodes.get(alias);
-                return {
-                  name: label || node?.name || alias,
-                  description: node?.description || ''
-                };
-              });
-            }
-            const id = `${slugify(title)}-${currentSectionId}`;
-            let initiallyCollapsed = isInitiallyCollapsed(config, id);
-
-            // Split body by --- separators (cardinality-n instances)
-            const bodyChunks = body.split(/\n---\n/);
-
-            // Parse fields from each chunk
-            function parseFields(chunk: string): NodeBlockField[] {
-              const chunkFields: NodeBlockField[] = [];
-              const fieldPattern = /(?:^|\n)\[([^\]]+)\]\s+([\s\S]*?)(?=\n\[|\n::\w|\s*$)/g;
-              let fieldMatch: RegExpExecArray | null;
-
-              while ((fieldMatch = fieldPattern.exec(chunk)) !== null) {
-                const label = fieldMatch[1].trim();
-                const value = fieldMatch[2].trim();
-
-                const isNodeRef = label.startsWith('@');
-                const alias = isNodeRef ? label.substring(1) : null;
-                const node = alias ? nodes.get(alias) : null;
-
-                const dataIdMatch = value.match(/data-id=['"]([^'"]+)['"]/);
-                const resourceId = dataIdMatch ? dataIdMatch[1] : null;
-                const slug = resourceId ? `?slug=${resourceId}` : null
-
-                // Humanize alias: replace underscores with spaces and title-case
-                const humanize = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-
-                chunkFields.push({
-                  alias: alias || '',
-                  label: isNodeRef ? humanize(node?.name || alias || '') : label,
-                  value,
-                  slug,
-                  node
-                });
-              }
-              return chunkFields;
-            }
-
-            // All fields flat (for backwards compat / single-instance blocks)
-            const fields = parseFields(body.replace(/\n---\n/g, '\n'));
-
-            // Field groups (one per instance, for alternating row shading)
-            const fieldGroups = bodyChunks.length > 1
-              ? bodyChunks.map(chunk => parseFields(chunk.trim()))
-              : undefined;
-
-            if (!body) {
-              body = '<p><strong>No data available</strong></p>';
-            }
-
-            const token: NodeBlockToken = {
-              type: 'nodeBlock',
-              raw: match[0],
-              title,
-              description,
-              widgets: widgetsMeta,
-              body,
-              fields,
-              fieldGroups,
-              tokens: [],
-              initiallyCollapsed,
-              sectionId: currentSectionId
-            };
-
-            return token;
-            }
-            pos = nextCloser + closerStr.length;
-          }
-        },
-        renderer(token) {
-          const nodeToken = token as NodeBlockToken;
-          const titleId = slugify(nodeToken.title);
-          const sectionId = nodeToken.sectionId || 'default';
-          const id = `${titleId}-${sectionId}`;
-
-          return nodeTemplate({
-            title: nodeToken.title,
-            description: nodeToken.description,
-            widgets: nodeToken.widgets,
-            fields: nodeToken.fields,
-            fieldGroups: nodeToken.fieldGroups,
-            body: nodeToken.body,
-            id: id,
-            initiallyExpanded: !nodeToken.initiallyCollapsed,
-            sectionId: sectionId
-          });
-        }
-      }
-    ]
-  });
-
-  const renderer = createGovukMarkedRenderer(nodes, { showNodeDetails }) as Parameters<typeof marked.use>[0]['renderer'];
-  marked.use({ renderer });
-
-  const parsed = await marked.parse(markdown);
-
-  // Split the parsed output by section markers and collect into sections object
-  const sectionPattern = /<!--section:([\w-]+)-->/g;
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-  let activeSectionId = 'default';
-
-  while ((match = sectionPattern.exec(parsed)) !== null) {
-    // Add content before this marker to the active section
-    const content = parsed.slice(lastIndex, match.index);
-    if (content.trim()) {
-      sections[activeSectionId] = (sections[activeSectionId] || '') + content;
-    }
-    // Switch to new section
-    activeSectionId = match[1];
-    if (!sections[activeSectionId]) {
-      sections[activeSectionId] = '';
-    }
-    lastIndex = match.index + match[0].length;
-  }
-
-  // Add remaining content to the last active section
-  const remainingContent = parsed.slice(lastIndex);
-  if (remainingContent.trim()) {
-    sections[activeSectionId] = (sections[activeSectionId] || '') + remainingContent;
-  }
-
-  // Remove empty default section if other sections exist
-  if (sections['default']?.trim() === '' && Object.keys(sections).length > 1) {
-    delete sections['default'];
-  }
-
-  return sections;
-}
-
 // The record the asset page provider hands to page furniture; null until the first render.
 let currentRecord: AssetRecord | null = null;
 
@@ -624,7 +233,7 @@ function setNavigation(navigation: AssetNavigation): void {
   if (currentRecord) setRecord({ ...currentRecord, navigation });
 }
 
-// The model's page plan drawn for this record; undefined when the build wrote no plan, so the HTML render runs instead.
+// The model's page plan drawn for this record; undefined when the build wrote no plan, so the page shows the title and a notice.
 async function renderPagePlan(asset: Asset): Promise<RenderedPage | undefined> {
   const plan = await loadPagePlan(await loadManifest(), asset.asset.__.wkrm.graphId);
   return plan ? renderPlan(asset.asset, plan) : undefined;
@@ -632,22 +241,6 @@ async function renderPagePlan(asset: Asset): Promise<RenderedPage | undefined> {
 
 function provideRecord(asset: Asset, parts: Pick<AssetRecord, 'markdown' | 'nodes' | 'images' | 'publicView' | 'content'>): void {
   setRecord({ id: asset.meta.resourceinstanceid, graphId: asset.asset.__.wkrm.graphId, title: asset.meta.title, ...parts });
-}
-
-// Helper to inject sectioned HTML into the DOM
-function injectSections(sections: SectionedHtml): void {
-  for (const [sectionId, html] of Object.entries(sections)) {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.innerHTML = html;
-    } else {
-      // Fallback: if no matching element, append to 'asset' element
-      const assetElement = document.getElementById('asset');
-      if (assetElement) {
-        assetElement.innerHTML += html;
-      }
-    }
-  }
 }
 
 // Build a nested skeleton of the graph definition so the tree-grid
@@ -779,36 +372,9 @@ async function extractImageList(imageList: any[]): Promise<ImageInput[]> {
   return images;
 }
 
-async function renderAsset(asset: Asset, template: HandlebarsTemplateDelegate): Promise<Record<string, Dialog>> {
-  // Template path: disable geojsonToUrl so GeoJSON stays as raw objects
-  // (the pointToCoords helper needs features[0].geometry.coordinates).
-  const alizarinRenderer = new renderers.MarkdownRenderer({
-    ...RENDERER_OPTIONS,
-    geojsonToUrl: undefined,
-  });
-  const nonstaticAsset = await alizarinRenderer.render(asset.asset);
-  debug('Rendered non-static asset');
-  const { images, files, otherEcrs } = categorizeExternalReferences(nonstaticAsset);
-  const markdown = template(
-    {
-      meta: asset.meta,
-      title: asset.meta.title,
-      ha: nonstaticAsset,
-      js: JSON.stringify(nonstaticAsset, null, 2),
-      images,
-      files,
-      ecrs: otherEcrs
-    },
-    {
-      allowProtoPropertiesByDefault: true,
-      allowProtoMethodsByDefault: true
-    }
-  );
-
+async function renderPublic(asset: Asset): Promise<Record<string, Dialog>> {
   const nodes = asset.asset.__.getNodeObjectsByAlias();
-
-  const content = (await getConfig()).asset?.render === 'components' ? await renderPagePlan(asset) : undefined;
-  const sections = content ? null : await renderToHtml(markdown, nodes, false);
+  const content = await renderPagePlan(asset);
 
   const hasImages = await asset.asset.__has('images');
   let imageArray = (await Promise.all(((hasImages ? await asset.asset.images : null) || []).map(async (i) => {
@@ -821,89 +387,12 @@ async function renderAsset(asset: Asset, template: HandlebarsTemplateDelegate): 
   }))).filter(a => a !== null).sort((a: Object, b: Object) => a[0]._file.index - b[0]._file.index);
 
   const assetImages = await extractImageList(imageArray);
-
-  if (sections) injectSections(sections);
-  provideRecord(asset, { markdown, nodes, images: assetImages, publicView: true, content });
-
-  addAssetToMap(asset);
-  setupDialogLinks();
-  
-  return buildImageDialogs(images, asset.meta.title);
-}
-
-/**
- * Render asset using card-directed traversal.
- *
- * Instead of a hand-written Handlebars template, uses the card/widget hierarchy
- * from the resource model graph to determine structure. Reuses the same
- * MarkdownRenderer visitor dispatch for value formatting, and feeds the result
- * into the existing renderToHtml() pipeline.
- */
-async function renderAssetFromCards(asset: Asset): Promise<Record<string, Dialog>> {
-  const cardRenderer = new CardRenderer(RENDERER_OPTIONS);
-  const model = asset.asset.__;
-  const graph = model.graph;
-
-  // Build node/nodegroup indices from the model
-  const nodesById = model.getNodeObjects();
-  const nodegroups = model.getNodegroupObjects();
-  const nodesByAlias = model.getNodeObjectsByAlias();
-
-  // Card-directed render: visitor pattern for values, card tree for structure
-  const { markdown, rendered: nonstaticAsset } = await cardRenderer.render(asset.asset, graph, nodesById, nodegroups);
-
-  const content = (await getConfig()).asset?.render === 'components' ? await renderPagePlan(asset) : undefined;
-  const sections = content ? null : await renderToHtml(markdown, nodesByAlias, false);
-
-  // Image handling (same as template path)
-  const hasImages = await asset.asset.__has('images');
-  let imageArray = (await Promise.all(((hasImages ? await asset.asset.images : null) || []).map(async (i) => {
-    if (!i || !i[0] || !(await i[0])) {
-      return null;
-    }
-    const isPublic = (await i._.visibility).includes("Public");
-    const webOrder = await i[0]._file && Number.isInteger(await i[0]._file.index);
-    return isPublic && webOrder ? i : null;
-  }))).filter(a => a !== null).sort((a: Object, b: Object) => a[0]._file.index - b[0]._file.index);
-
-  const assetImages = await extractImageList(imageArray);
-  if (sections) injectSections(sections);
-  provideRecord(asset, { markdown, nodes: nodesByAlias, images: assetImages, publicView: true, content });
+  provideRecord(asset, { nodes, images: assetImages, publicView: true, content });
 
   addAssetToMap(asset);
   setupDialogLinks();
 
-  const { images } = categorizeExternalReferences(nonstaticAsset);
-  return buildImageDialogs(images, asset.meta.title);
-}
-
-function categorizeExternalReferences(nonstaticAsset: any): {
-  images: ImageRef[];
-  files: any[];
-  otherEcrs: any[];
-} {
-  const images: ImageRef[] = [];
-  const files: any[] = [];
-  const otherEcrs: any[] = [];
-
-  const ecrs = nonstaticAsset.external_cross_references;
-  if (!ecrs?.length) {
-    return { images, files, otherEcrs };
-  }
-
-  ecrs.forEach((ecr: any, index: number) => {
-    const type = ecr.external_cross_reference_notes?.external_cross_reference_description?.toLowerCase();
-
-    if (ecr.url && type === 'image') {
-      images.push({ image: ecr, index });
-    } else if (ecr.url && ['pdf', 'doc', 'docx'].includes(type)) {
-      files.push(ecr);
-    } else {
-      otherEcrs.push(ecr);
-    }
-  });
-
-  return { images, files, otherEcrs };
+  return {};
 }
 
 function setupDialogLinks(): void {
@@ -1082,16 +571,7 @@ class AssetManager implements IAssetManager {
       throw new Error("No asset loaded");
     }
 
-    if (!publicView) {
-      this.dialogs = await renderAssetForDebug(this.asset);
-    } else if (usesCardRendering(await getConfig())) {
-      this.dialogs = await renderAssetFromCards(this.asset);
-    } else {
-      const template = await fetchTemplate(this.asset.asset);
-      this.dialogs = template
-        ? await renderAsset(this.asset, template)
-        : await renderAssetFromCards(this.asset);
-    }
+    this.dialogs = publicView ? await renderPublic(this.asset) : await renderAssetForDebug(this.asset);
 
     this.setupShowDialog();
     debug("Dialogs configured:", Object.keys(this.dialogs));

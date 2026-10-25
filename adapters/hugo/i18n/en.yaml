@@ -48,6 +48,10 @@ pdf_busy:
   other: "Preparing PDF"
 pdf_error:
   other: "The PDF could not be made. Try again."
+record_sections:
+  other: "Record sections"
+record_no_page:
+  other: "This record has no page set up yet."
 starches_cancel:
   other: "Cancel"
 starches_close:

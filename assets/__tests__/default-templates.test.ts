@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 const names = [
   'result-card-template',
   'filter-list-template',
-  'asset-nodegroup-template',
 ];
 
 const source = (name: string) =>
@@ -51,24 +50,5 @@ describe('default handlebars templates', () => {
     expect(pill?.innerHTML).toContain('{{value}}');
     expect(pill?.innerHTML).toContain('{{count}}');
     expect(pill?.querySelector('input')).not.toBeNull();
-  });
-
-  it('nodegroup renders fields, id and open state', () => {
-    const data = { title: 'Names', id: 'names-default', sectionId: 'default', fields: [{ label: 'Alias', value: '<b>Mill</b>' }] };
-    const open = new DOMParser().parseFromString(
-      render('asset-nodegroup-template', { ...data, initiallyExpanded: true }), 'text/html');
-    const details = open.querySelector('details#names-default');
-    expect(details?.hasAttribute('open')).toBe(true);
-    expect(details?.getAttribute('data-section')).toBe('default');
-    expect(open.querySelector('dt')?.textContent).toBe('Alias');
-    expect(open.querySelector('dd b')?.textContent).toBe('Mill');
-    const closed = new DOMParser().parseFromString(
-      render('asset-nodegroup-template', { ...data, initiallyExpanded: false }), 'text/html');
-    expect(closed.querySelector('details')?.hasAttribute('open')).toBe(false);
-  });
-
-  it('nodegroup falls back to body when there are no fields', () => {
-    const html = render('asset-nodegroup-template', { title: 'T', id: 'i', body: '<p>raw body</p>' });
-    expect(html).toContain('raw body');
   });
 });

@@ -3,14 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../alizarin-loader', () => ({ slugify: (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-') }));
 
-import { brand } from '../generated/brand';
 import { normaliseConfig } from '../generated/config-runtime.js';
 import {
-  isInitiallyCollapsed,
   parseAssetUrlParams,
   relationsOptions,
   setupSwapLink,
-  usesCardRendering,
 } from '../asset-config';
 
 const configFrom = (raw: object) => normaliseConfig(raw).config as Parameters<typeof parseAssetUrlParams>[0];
@@ -77,17 +74,6 @@ describe('asset page view choice', () => {
 });
 
 describe('canonical config reads from Hugo shapes', () => {
-  it('reads collapsed nodes', () => {
-    const config = configFrom({ node_config: { collapsednodes: ['a-b'] } });
-    expect(isInitiallyCollapsed(config, 'a-b')).toBe(true);
-    expect(isInitiallyCollapsed(config, 'x')).toBe(false);
-  });
-
-  it('reads useCardRendering from the product-slug key', () => {
-    expect(usesCardRendering(configFrom({ [brand.slug]: { use_card_rendering: true } }))).toBe(true);
-    expect(usesCardRendering(configFrom({}))).toBeFalsy();
-  });
-
   it('reads relations options, and undefined when unset', () => {
     const config = configFrom({ ros_madair: { wasmmodule: 'w.js', indexbaseurl: '/idx', rdfbaseuri: 'urn:x' } });
     expect(relationsOptions(config)).toEqual({ wasmModule: 'w.js', indexBaseUrl: '/idx', rdfBaseUri: 'urn:x' });

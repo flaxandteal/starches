@@ -7,7 +7,7 @@ import { define } from './define.js';
 import { downloadRecordPdf } from './pdf-document.js';
 import { structure, token } from './styles.js';
 
-/** A button that downloads the record as a PDF; slot your own `<button>`, or the default one shows. Nothing until the record has markdown. */
+/** A button that downloads the record as a PDF; slot your own `<button>`, or the default one shows. Nothing until the record has its rendered page plan. */
 export class PdfExport extends LitElement {
   static properties = {
     label: {},
@@ -54,7 +54,7 @@ export class PdfExport extends LitElement {
   }
 
   render() {
-    if (!this.record.value?.markdown) return nothing;
+    if (!this.record.value?.content) return nothing;
     const pending = this.download.status === TaskStatus.PENDING;
 
     return html`<slot @click=${this.run}>

@@ -75,7 +75,7 @@ for await (const _ of staticStore.loadAll(PLACE_GRAPH)) {
   // loadAll fills the store as it iterates
 }
 
-// The template-path options from asset.ts renderAsset, without the URL helpers that need a browser.
+// The options the asset page used to render the whole record for its Handlebars template, without the URL helpers that need a browser.
 const renderer = new renderers.MarkdownRenderer({
   conceptValueToUrl: async () => null,
   domainValueToUrl: async () => null,

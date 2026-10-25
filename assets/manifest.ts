@@ -92,10 +92,6 @@ export function recordIndexPath(manifest: Manifest | null, graphId: string): str
   return fill(outputPath(manifest, 'recordIndex') ?? 'definitions/business_data/_{graphid}.json', { graphid: graphId });
 }
 
-export function templateForGraph(manifest: Manifest | null, graphId: string, fallback?: string): string | undefined {
-  return manifest?.models?.[graphId]?.template ?? fallback;
-}
-
 export function hasSlugPrefixes(manifest: Manifest | null): boolean {
   return Object.values(manifest?.models ?? {}).some((model) => model.slugPrefixes?.length);
 }

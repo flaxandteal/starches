@@ -30,12 +30,7 @@
 {{- $slug := site.Data.brand.slug -}}
 {{- $tag := printf "%s-asset-page" site.Data.brand.elementPrefix -}}
 {{- $prefix := site.Data.brand.elementPrefix -}}
-{{- $config := merge (index site.Params $slug | default dict) (index .Params $slug | default dict) -}}
-{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/asset-page" "components/search-trail" "components/result-pager" "components/image-gallery" "components/pdf-export") -}}
-{{- $components := eq ((index $config "asset" | default dict).render | default "html") "components" -}}
-{{- if $components -}}
-{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/record-content") -}}
-{{- end -}}
+{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/asset-page" "components/record-tabs" "components/search-trail" "components/result-pager" "components/image-gallery" "components/pdf-export") -}}
 {{ printf "<%s>" $tag | safeHTML }}
 <div data-area="header">
 <div id="demo-warning">
@@ -72,9 +67,7 @@
 <div id="asset">
 </div>
 
-{{- if $components }}
-{{ printf "<%s-record-content>" site.Data.brand.elementPrefix | safeHTML }}{{ printf "</%s-record-content>" site.Data.brand.elementPrefix | safeHTML }}
-{{ end -}}
+{{ printf "<%s-record-tabs label=\"%s\" empty-label=\"%s\">" $prefix (i18n "record_sections" | htmlEscape) (i18n "record_no_page" | htmlEscape) | safeHTML }}{{ printf "</%s-record-tabs>" $prefix | safeHTML }}
 </div>
 
 <div data-area="aside">

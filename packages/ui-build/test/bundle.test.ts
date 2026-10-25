@@ -27,7 +27,7 @@ describe('buildUi', () => {
   });
 
   it('a list naming every default and an empty list both define result-card and result-list, and page-components is left out', async () => {
-    const listed = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'nodegroup', 'field', 'asset-page', 'record-content', 'search-trail', 'result-pager'] });
+    const listed = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'nodegroup', 'field', 'asset-page', 'record-content', 'record-tabs', 'record-section', 'search-trail', 'result-pager'] });
     const all = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: [] });
     const code = readFileSync(listed.file, 'utf8');
     expect(code).toContain('"result-card"');

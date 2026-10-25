@@ -20,7 +20,7 @@ if (args[0] === 'init') {
 }
 `;
 
-const TEMPLATE_NAMES = ['result-card-template.html', 'filter-list-template.html', 'asset-nodegroup-template.html'];
+const TEMPLATE_NAMES = ['result-card-template.html', 'filter-list-template.html'];
 
 // Stands in for the builder bin, which loads a native module; it records its arguments and init writes a sample prebuild/.
 const tempDir = () => mkdtempSync(join(tmpdir(), 'cli-test-'));
