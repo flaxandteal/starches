@@ -36,7 +36,16 @@ const packagesDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Imported after the components, and dynamically so a plugin that throws as it loads leaves the map working; the Hugo partial writes the same line.
 const pluginImport = (path: string, plugin: string) => `import(${JSON.stringify(path)}).catch((error) => console.warn(${JSON.stringify(`map plugin ${plugin} failed to load:`)}, error));`;
 
-/** Bundles the components and the site's map plugins to `<outDir>/<slug>-components.js`, writes the site's component files as `<outDir>/<slug>-templates.html`, and the theme as `<outDir>/<slug>-theme.css`. */
+// With a site.ts the entry loads it first and awaits it, so what it provides is in place before the components start; a throw is emitted as `error`. The Hugo partial writes the same entry.
+function siteEntry(sitePath: string, componentPaths: string[]): string {
+  return [
+    `import { siteInstance } from ${JSON.stringify(`${brand.npmScope}/core`)};`,
+    `try { await import(${JSON.stringify(sitePath)}); } catch (error) { siteInstance().emit('error', error instanceof Error ? error : new Error(String(error))); }`,
+    ...componentPaths.map((path) => `await import(${JSON.stringify(path)});`),
+  ].join('\n');
+}
+
+/** Bundles the components, the site's `site.ts` if it has one, and its map plugins to `<outDir>/<slug>-components.js`, writes the site's component files as `<outDir>/<slug>-templates.html`, and the theme as `<outDir>/<slug>-theme.css`. */
 export async function buildUi({ siteDir, outDir, manifest, components = [], theme, plugins = [] }: BuildUiOptions): Promise<BuildUiResult> {
   const overrides = findOverrides(siteDir);
   if (manifest) checkCardFields(siteDir, overrides, manifest);
@@ -57,9 +66,12 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
     return pluginImport(path, plugin);
   });
   const file = join(outDir, `${brand.slug}-components.js`);
+  const sitePath = join(siteDir, brand.projectFolder, 'site.ts');
+  const staticImports = imports.map((path) => `import ${JSON.stringify(path)};`).join('\n');
+  const entry = existsSync(sitePath) ? siteEntry(sitePath, imports) : staticImports;
   await build({
     stdin: {
-      contents: [...imports.map((path) => `import ${JSON.stringify(path)};`), ...pluginImports].join('\n'),
+      contents: [entry, ...pluginImports].join('\n'),
       resolveDir: packagesDir,
     },
     // An explicit alias, because esbuild ignores tsconfig `paths` for files under a site's `node_modules`.

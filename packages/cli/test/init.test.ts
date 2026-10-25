@@ -77,7 +77,8 @@ describe('init', () => {
       expect(existsSync(join(root(site), file)), file).toBe(true);
     }
     expect(existsSync(join(root(site), 'search'))).toBe(false);
-    expect(created).toHaveLength(5);
+    expect(created).toHaveLength(6);
+    expect(readFileSync(join(root(site), 'site.ts'), 'utf8')).toContain("from '" + brand.npmScope + "/core'");
     expect(readFileSync(join(root(site), 'pages/place.md'), 'utf8')).toContain('model: Place');
   });
 
@@ -85,7 +86,7 @@ describe('init', () => {
     const site = fixtureSite();
     writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
     const { created } = init(site, pickAdapter(site));
-    expect(created).toHaveLength(9);
+    expect(created).toHaveLength(10);
     expect(readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8')).toContain(`partial "${brand.slug}/head.html"`);
     expect(readFileSync(join(site, 'layouts/_default/home.html'), 'utf8')).toContain(`partial "${brand.slug}/map.html"`);
     expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('includeSearch: true');

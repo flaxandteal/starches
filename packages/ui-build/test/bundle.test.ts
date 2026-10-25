@@ -70,6 +70,18 @@ describe('buildUi', () => {
     expect(code).not.toContain(siteDir);
   });
 
+  it('bundles site.ts first, ahead of the components, and the bundle without one is unchanged', async () => {
+    const siteDir = siteFrom();
+    const plain = readFileSync((await buildUi({ siteDir, outDir: outDir(), components: ['result-card'] })).file, 'utf8');
+    expect(plain).not.toContain('SITE-TS-MARKER');
+    mkdirSync(join(siteDir, brand.projectFolder), { recursive: true });
+    writeFileSync(join(siteDir, brand.projectFolder, 'site.ts'), "console.log('SITE-TS-MARKER');");
+    const code = readFileSync((await buildUi({ siteDir, outDir: outDir(), components: ['result-card'] })).file, 'utf8');
+    expect(code.indexOf('SITE-TS-MARKER')).toBeGreaterThan(-1);
+    expect(code.indexOf('SITE-TS-MARKER')).toBeLessThan(code.indexOf('"result-card"'));
+    expect(code).toContain('"error"');
+  });
+
   it('fails the build naming a plugin that is not there', async () => {
     await expect(buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['map'], plugins: ['map/missing.ts'] })).rejects.toThrow('map/missing.ts');
   });

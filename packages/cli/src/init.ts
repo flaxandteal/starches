@@ -60,6 +60,18 @@ export type InitResult = WriteResult;
 
 const README = `Put component overrides here. To ship only some of the default components, list them as "components": ["result-card"] in site config (site.json, or params.<slug>.components in a Hugo config); an empty list ships them all. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
 
+const SITE_TS = `// Your own code, bundled into every page before the components start. Use only the public API:
+//   siteInstance(), provide, get, on, emit, from '${brand.npmScope}/core'
+//   the map registry, from '${brand.npmScope}/map'
+// Nothing is registered until you uncomment something. An error thrown here is emitted as an 'error' event and the page keeps working.
+import { siteInstance } from '${brand.npmScope}/core';
+
+const site = siteInstance();
+
+// site.on('select', (detail) => console.log('selected', detail));
+void site;
+`;
+
 /** Copies the files under `from` that `to` does not have, leaving existing ones alone. */
 function copyMissing(from: string, to: string): void {
   mkdirSync(to, { recursive: true });
@@ -89,6 +101,7 @@ export function init(siteDir: string, adapter: Adapter): InitResult {
     writeIfMissing(result, join(root, 'pages', `${slug}.md`), scaffold(graph));
   }
   writeIfMissing(result, join(root, 'components', 'README.md'), README);
+  writeIfMissing(result, join(root, 'site.ts'), SITE_TS);
   adapter.init?.(siteDir, result);
   return result;
 }

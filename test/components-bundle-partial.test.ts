@@ -20,7 +20,7 @@ const brand = JSON.parse(readFileSync(path.join(root, 'data/brand.json'), 'utf8'
 const modulesKey = `${brand.slug}-modules`;
 
 // Builds a one-page site whose page template is `page`, and returns the built page and its script files.
-function render(name: string, page: string): { html: string; scripts: string[] } {
+function render(name: string, page: string, siteTs?: string, bundlePartial?: string): { html: string; scripts: string[] } {
   const site = path.join(work, name);
   const partials = path.join(site, `layouts/partials/${brand.projectFolder}`);
   mkdirSync(partials, { recursive: true });
@@ -31,6 +31,8 @@ function render(name: string, page: string): { html: string; scripts: string[] }
   }
   mkdirSync(path.join(site, brand.projectFolder, 'components'), { recursive: true });
   writeFileSync(path.join(site, brand.projectFolder, 'components/result-card.html'), '<p data-field="title">OVERRIDE-MARKER</p>');
+  if (bundlePartial) writeFileSync(path.join(partials, 'components-bundle.html'), bundlePartial);
+  if (siteTs) writeFileSync(path.join(site, brand.projectFolder, 'site.ts'), siteTs);
   writeFileSync(path.join(site, "layouts/index.html"), `<p>page</p>${page}`);
   // The scripts import lit from node_modules, which Hugo looks for beside the site.
   symlinkSync(path.join(root, 'node_modules'), path.join(site, 'node_modules'));
@@ -42,7 +44,9 @@ function render(name: string, page: string): { html: string; scripts: string[] }
     `baseURL: http://localhost/\ndisableKinds: [taxonomy, term, RSS, sitemap, robotsTXT, 404]\nmodule:\n  mounts:\n` +
       ['layouts', 'data', 'assets'].map((f) => `  - source: ${f}\n    target: ${f}\n`).join('') +
       mount('components') +
-      mount('contracts')
+      mount('contracts') +
+      mount('core') +
+      `  - source: ${brand.projectFolder}\n    target: assets/${brand.projectFolder}\n`
   );
   const out = path.join(site, 'public');
   execFileSync('hugo', ['--source', site, '--destination', out, '--quiet', '--environment', 'development']);
@@ -91,5 +95,22 @@ describe.skipIf(!hasHugo)('components bundle partial', () => {
   it('outputs nothing from a second call on the same page', () => {
     const { html } = render('twice', `${register('components/result-card')}${partial}${partial}`);
     expect(html.match(/<script/g)).toHaveLength(1);
+  });
+
+  it('imports site.ts first when the site has one, catching a throw as an error event', () => {
+    const { scripts } = render('site-ts', `${register('components/result-card')}${partial}`, "throw new Error('SITE-TS-MARKER');");
+    expect(scripts).toHaveLength(1);
+    const code = scripts[0];
+    expect(code).toContain('SITE-TS-MARKER');
+    expect(code).toContain("emit(\"error\"");
+    expect(code.indexOf('SITE-TS-MARKER')).toBeLessThan(code.indexOf('define("result-card"'));
+  });
+
+  it('builds the same bundle as the partial before site.ts support when there is no site.ts', () => {
+    const page = `${register('components/result-card')}${partial}`;
+    const before = execFileSync('git', ['show', `5deb7dc:adapters/hugo/layouts/partials/${brand.projectFolder}/components-bundle.html`], { cwd: root, encoding: 'utf8' });
+    const now = render('no-site-ts', page).scripts[0];
+    expect(now).toContain('define("result-card"');
+    expect(render('old-partial', page, undefined, before).scripts[0]).toBe(now);
   });
 });

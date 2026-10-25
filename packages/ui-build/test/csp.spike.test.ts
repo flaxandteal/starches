@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createServer, type Server } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, firefox, webkit, type BrowserType } from 'playwright';
@@ -28,6 +29,12 @@ beforeAll(async () => {
   document.body.append(el);
 }`;
   const js = 'text/javascript';
+  const siteDir = siteFrom('overrides');
+  mkdirSync(join(siteDir, brand.projectFolder), { recursive: true });
+  writeFileSync(join(siteDir, brand.projectFolder, 'site.ts'), "document.documentElement.dataset.siteRan = 'yes'; throw new Error('site.ts failed');");
+  const withSite = await buildUi({ siteDir, outDir: outDir() });
+  files.set('/site-components.js', { type: js, body: read(withSite.file) });
+
   files.set('/components.js', { type: js, body: read(built.file) });
   files.set('/create.js', { type: js, body: create });
   const html = 'text/html';
@@ -37,6 +44,7 @@ beforeAll(async () => {
     type: html,
     body: page(read(built.templates) + inert, ['/components.js', '/create.js']),
   });
+  files.set('/site.html', { type: html, body: page(read(withSite.templates), ['/site-components.js', '/create.js']) });
   files.set('/inline.html', { type: html, body: page('<script>window.inlineRan = true;</script>', []) });
 
   server = createServer((req, res) => {
@@ -102,6 +110,12 @@ describe.each(engines)('strict CSP in %s', (_name, type) => {
       const inline = await open('/inline.html');
       expect(await inline.evaluate(() => 'inlineRan' in window)).toBe(false);
       expect(await violations(inline)).toContain('script-src-elem');
+
+      // A site.ts that throws leaves the components working, and its bundle runs under the same policy.
+      const site = await open('/site.html');
+      await site.waitForFunction((t) => document.querySelector(t)?.shadowRoot?.querySelector('p'), card);
+      expect(await site.evaluate(() => document.documentElement.dataset.siteRan)).toBe('yes');
+      expect(await violations(site)).toEqual([]);
     } finally {
       await browser.close();
     }
