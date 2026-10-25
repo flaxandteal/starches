@@ -347,7 +347,7 @@ export class MapController implements ReactiveController {
       style: fallbackStyle,
       pitch,
       bearing: 0,
-      fadeDuration: 600,
+      fadeDuration: 0,
       container: this.host.querySelector<HTMLElement>('.map')!,
       center,
       zoom: defaultZoom,
