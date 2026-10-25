@@ -1,10 +1,47 @@
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { renderers } from 'alizarin';
 import { parse, plan, type Plan, type PlannedGroup, type PlannedRule } from '../src/index.js';
 import { renderPlan, resolveField, resolveGroup, type RenderedField, type RenderedGroup, type RenderedPage } from '../src/runtime/index.js';
 import { caseIds, loadFixtures, placeGraphJson, publicIds } from './load-fixtures.js';
+
+// Taken from the retired template helper's output on these fixtures.
+const COORDINATES: Record<string, string[]> = {
+  '86bec9ce-dd34-558a-8550-de81692b7693': ['54.47200000, -6.83800000'],
+  'ca5516e6-1d50-5bd4-a3b4-a0721cbcbfb6': ['54.47200000, -6.82800000'],
+  '42d64359-0496-5475-86ad-84ef5db8de78': ['54.47200000, -6.81800000'],
+  '0543e06b-af42-54c7-b015-8b780cb82bfb': ['54.47200000, -6.80800000'],
+  'ce6b5a23-5dba-5bf9-aae3-2205f636a3b7': ['54.47200000, -6.79800000'],
+  '6dc17b42-56b2-57db-8aa3-baf99fec929d': ['54.47200000, -6.78800000'],
+  'a89c97b6-8426-5e4e-8236-bf575bce660b': ['54.47200000, -6.77800000'],
+  '1235a89d-7255-520d-a082-85d4a2629754': ['54.48200000, -6.84800000'],
+  '61c8a531-d07d-53cf-9db7-2167f25f780e': ['54.48200000, -6.83800000'],
+  '24f714c3-72e1-5473-bd54-1ca0758f0108': ['54.48200000, -6.82800000'],
+  '45c962ef-107a-596e-8b3c-c42772a57061': [],
+  'f7395bae-6ae1-5d15-9ca4-11e4e1f92665': [],
+  'fdf195a2-b920-58cc-9eea-ecf98b31214a': ['54.49200000, -6.82800000'],
+  'a0b03411-f11f-500d-937d-733eecc1451c': ['54.49200000, -6.81800000'],
+  '55e87394-d9b6-53ef-b5de-197ddb26838b': ['54.49200000, -6.80800000'],
+  'c2acf386-1932-5167-bfa5-868bbed287ec': ['54.49200000, -6.79800000'],
+  '57cbfd97-1573-53d3-b6af-7448eec68faf': ['54.49200000, -6.78800000'],
+  'f7dff12b-ce19-546e-b24e-77d086b87544': ['54.49200000, -6.77800000'],
+  'f5f19b77-893a-525d-9dcb-c1b73ab45ba5': ['54.50200000, -6.84800000'],
+  '7514946d-f9ef-5d81-a30b-bbdc9d29e547': ['54.50200000, -6.83800000'],
+  '2878ab7f-5c00-5df4-8fb8-48d97bb760c8': ['54.50200000, -6.82800000'],
+  '0c4b5d4b-d6f5-59e8-8a5f-6786f1d51153': ['54.50200000, -6.81800000'],
+  '6d446276-6d99-5f6b-a966-b1dc24a5183a': ['54.50200000, -6.80800000'],
+  '13255cba-7cc3-547e-b2d1-d9e66471fd57': ['54.50200000, -6.79800000'],
+  'dbd4f289-0b9f-5840-a354-a8dfdd268da4': ['54.50200000, -6.78800000'],
+  '69fbcd2c-2791-5191-8433-585bfa33cdda': ['54.50200000, -6.77800000'],
+  '696ce9a8-8152-556c-a91c-a9c2adae8fd0': ['54.51200000, -6.84800000'],
+  '1734589e-39b8-502e-8125-1e4868592ce1': ['54.51200000, -6.83800000'],
+  '919fe876-d6d0-5542-98e8-13e8bcf07aa7': ['54.51200000, -6.82800000'],
+  'd455bedd-5d29-57a9-9b3a-3f3cc945b89b': ['54.51200000, -6.81800000'],
+  'ab2fd24b-c421-5b44-a8cd-7050c231d193': ['54.51200000, -6.80800000'],
+  '68c58f5a-ed8a-54ed-9e56-50e4b1d06e4f': ['54.51200000, -6.79800000'],
+  '02a11ad0-6d0d-58ff-8ab5-d7e0a78c0c32': ['54.51200000, -6.78800000'],
+  '90b2cd6d-9975-546c-9b64-0b8ffd99e2a3': ['54.51200000, -6.77800000'],
+  '0cca4d3f-3c7c-5cf2-b16f-36f137919d4b': ['54.52200000, -6.84800000'],
+};
 
 const compile = (body: string, front = ''): Plan => {
   const { page, errors } = parse(`---\nmodel: Place\n${front}---\n## S\n${body}\n`);
@@ -183,22 +220,13 @@ describe('renderPlan', () => {
     expect(texts(list)).toEqual([['5 Quill Lane, Tarnside', '45 Mere Road, Underby']]);
   });
 
-  it('as coordinates matches the Handlebars pointToCoords helper on every Place fixture', async () => {
-    const helpers: Record<string, (point: unknown) => string> = {};
-    const Handlebars = { helpers: {}, registerHelper: (name: string, fn: (point: unknown) => string) => (helpers[name] = fn) };
-    const source = readFileSync(new URL('../../../adapters/hugo/static/js/handlebars-helpers.js', import.meta.url), 'utf8');
-    runInNewContext(source, { Handlebars, console: { log() {}, error() {} } });
-
+  it('as coordinates gives lat, lng to 8 places on every Place fixture', async () => {
     const planned = compile('### Map\n- Coordinates: geometry_feature, as coordinates', 'repeats: list\nhide-empty: false\n');
-    const geometry = (planned.sections[0].blocks[0] as PlannedGroup).items[0] as { rule: PlannedRule };
     const found: string[] = [];
     for (const id of publicIds) {
       const resource: any = (resources[id] ??= await (await loadFixtures()).getResource(id, false));
-      const points = [...resource.$.getValuesAtPath(geometry.rule.field.path)];
-      const expected: string[] = [];
-      for (const point of points) expected.push(helpers.pointToCoords(await (await point)?.forJson()));
       const actual = flat(await renderPlan(resource, planned));
-      expect(actual, id).toEqual(expected.filter(Boolean));
+      expect(actual, id).toEqual(COORDINATES[id]);
       found.push(...actual);
     }
     expect(found.length).toBeGreaterThan(10);

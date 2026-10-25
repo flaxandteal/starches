@@ -29,18 +29,11 @@ your-site/layouts/partials/starches/map.html
 | Map dialog | `layouts/partials/starches/map-dialog.html` | The `<dialog>` the asset page opens; the touch popup sheet is `map.bottomSheet` |
 | Map filters | `layouts/partials/starches/map-filters.html` | Filter controls layout |
 
-## Handlebars Template Customization
+## Template Customization
 
-To customize dynamic content (search results, asset node groups), create or modify the Handlebars templates in `static/templates/`:
+Search result cards, the map popup and the asset page are components. Override one with an HTML file under `components/` in your project folder, or write a page template for the asset page. The one plain template is `static/templates/filter-list-template.html` (one filter option); place your own at the same path in your site to replace it.
 
-| Template | Purpose |
-|----------|---------|
-| `result-card-template.html` | Search result card layout and styling |
-| `filter-list-template.html` | Individual filter option (e.g. radio button + label) |
-
-If your theme module provides these templates, you can override them by placing versions in your own `static/templates/` directory and updating `starches.templates.json` accordingly.
-
-See [Templates](templates.md) for the full variable reference for each template.
+See [Templates](templates.md) for the variables each template gets.
 
 ## Adding Content Pages
 
@@ -155,10 +148,6 @@ breadcrumbs:
 ```
 
 Set `active: 'true'` on the current page's breadcrumb entry.
-
-## Custom Handlebars Helpers
-
-Additional Handlebars helpers can be defined in `static/js/handlebars-helpers.js`. These are available in all Handlebars templates.
 
 ## Asset Page Content Structure
 

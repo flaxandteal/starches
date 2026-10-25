@@ -125,7 +125,7 @@ async function toValues(item: any, field: ResolvedField, as: Rule['as']): Promis
   return [{ text, kind: as === 'date' || field.datatype === 'date' ? 'date' : 'text' }];
 }
 
-/** A GeoJSON point as `lat, lng` to 8 places, as the Handlebars `pointToCoords` helper gave; anything else is empty. */
+/** A GeoJSON point as `lat, lng` to 8 places; anything else is empty. */
 function pointToCoords(point: any): string {
   if (point?.features?.[0]?.geometry?.coordinates) {
     const coords = point.features[0].geometry.coordinates;

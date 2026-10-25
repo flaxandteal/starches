@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -20,8 +20,6 @@ if (args[0] === 'init') {
 }
 `;
 
-const TEMPLATE_NAMES = ['result-card-template.html', 'filter-list-template.html'];
-
 // Stands in for the builder bin, which loads a native module; it records its arguments and init writes a sample prebuild/.
 const tempDir = () => mkdtempSync(join(tmpdir(), 'cli-test-'));
 const binEnv = `${brand.slug.toUpperCase()}_BUILDER_BIN`;
@@ -39,16 +37,6 @@ function fixtureSite(): string {
   return site;
 }
 
-/** Installs a fake root package holding every default template into `site`, and returns its templates folder. */
-function installPackageTemplates(site: string): string {
-  const root = join(site, 'node_modules', brand.slug);
-  const templates = join(root, 'static', 'templates');
-  mkdirSync(templates, { recursive: true });
-  writeFileSync(join(root, 'package.json'), '{"name":"x"}');
-  for (const name of TEMPLATE_NAMES) writeFileSync(join(templates, name), 'package');
-  return templates;
-}
-
 let log: string;
 beforeEach(() => {
   useStub();
@@ -64,23 +52,22 @@ afterEach(() => {
 describe('build', () => {
   it('runs etl per source, then index, then the UI bundle, in order', async () => {
     const site = fixtureSite();
-    installPackageTemplates(site);
     const out = join(tempDir(), 'out');
     mkdirSync(out);
     await build({ siteDir: site, out, adapter: pickAdapter(site) });
     const calls = readFileSync(log, 'utf8').trim().split('\n');
-    expect(calls.map((call) => call.split(' ')[0])).toEqual(['etl', 'etl', 'etl', 'index', 'precompileTemplates']);
+    expect(calls.map((call) => call.split(' ')[0])).toEqual(['etl', 'etl', 'etl', 'index']);
     expect(calls[0]).toContain('place-public.json');
     expect(calls[0]).toContain(`--prefix PL_ --site ${out}`);
     expect(calls[3]).toContain(`--site ${out}`);
     expect(existsSync(join(out, `${brand.slug}-components.js`))).toBe(true);
     expect(existsSync(join(out, `${brand.slug}-templates.html`))).toBe(true);
+    expect(existsSync(join(out, 'js', 'precompiled-templates.js'))).toBe(false);
     expect(readFileSync(join(out, `${brand.slug}-theme.css`), 'utf8')).toContain(`${brand.cssPrefix}-color-text-default:`);
   });
 
   it('builds the theme site.json names, and fails on an unknown one', async () => {
     const site = fixtureSite();
-    installPackageTemplates(site);
     mkdirSync(join(site, brand.projectFolder));
     const siteJson = join(site, brand.projectFolder, 'site.json');
     const out = join(tempDir(), 'out');
@@ -95,38 +82,8 @@ describe('build', () => {
     await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/ui bundle failed.*did you mean "public-sector"/);
   });
 
-  it('precompiles each template from the site if it has one, else from the package', async () => {
-    const site = fixtureSite();
-    const out = join(tempDir(), 'out');
-    const packageTemplates = installPackageTemplates(site);
-    mkdirSync(join(site, 'static', 'templates'), { recursive: true });
-    writeFileSync(join(site, 'static', 'templates', 'result-card-template.html'), 'site');
-    await build({ siteDir: site, out, adapter: pickAdapter(site) });
-    const call = readFileSync(log, 'utf8').trim().split('\n').find((line) => line.startsWith('precompileTemplates'))!.split(' ');
-    expect(call[call.indexOf('--out-file') + 1]).toBe(join(out, 'js', 'precompiled-templates.js'));
-    const { templateSources } = JSON.parse(readFileSync(call[call.indexOf('--config') + 1], 'utf8'));
-    expect(templateSources).toEqual([
-      { dir: join(site, 'static', 'templates'), htmlTemplates: ['result-card-template.html'] },
-      { dir: packageTemplates, htmlTemplates: TEMPLATE_NAMES.slice(1) },
-    ]);
-  });
-
-  it("passes the site's own templates config through", async () => {
-    const site = fixtureSite();
-    writeFileSync(join(site, `${brand.slug}.templates.json`), '{}');
-    await build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) });
-    const call = readFileSync(log, 'utf8').trim().split('\n').find((line) => line.startsWith('precompileTemplates'))!;
-    expect(call).toContain(`--config ${join(site, `${brand.slug}.templates.json`)}`);
-  });
-
-  it('fails the templates step naming a template that neither the site nor the package has', async () => {
-    const site = fixtureSite();
-    await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/^templates failed: result-card-template\.html/);
-  });
-
   it('bundles only the components site.json lists, and rejects a bad site.json', async () => {
     const site = fixtureSite();
-    installPackageTemplates(site);
     mkdirSync(join(site, brand.projectFolder));
     const siteJson = join(site, brand.projectFolder, 'site.json');
     writeFileSync(siteJson, '{"components":["no-such-component"]}');
@@ -137,7 +94,6 @@ describe('build', () => {
 
   it("bundles the map plugins site.json lists from the site's project folder", async () => {
     const site = fixtureSite();
-    installPackageTemplates(site);
     cpSync(new URL('../../map/test/fixtures/plugin-site', import.meta.url).pathname, join(site, brand.projectFolder), { recursive: true });
     writeFileSync(join(site, brand.projectFolder, 'site.json'), '{"components":["map"],"map":{"plugins":["map/centre-marker.ts"]}}');
     const out = join(tempDir(), 'out');
@@ -147,7 +103,6 @@ describe('build', () => {
 
   it('reads the Hugo map plugins from the params Hugo resolves', async () => {
     const site = fixtureSite();
-    installPackageTemplates(site);
     const bin = tempDir();
     writeFileSync(join(bin, 'hugo'), `#!/bin/sh\necho '{"params":{"${brand.slug}":{"map":{"plugins":["map/no-such-plugin.ts"]}}}}'\n`, { mode: 0o755 });
     const path = process.env.PATH;
@@ -161,7 +116,6 @@ describe('build', () => {
 
   it('reads the Hugo adapter list from the params Hugo resolves', async () => {
     const site = fixtureSite();
-    installPackageTemplates(site);
     const bin = tempDir();
     writeFileSync(join(bin, 'hugo'), `#!/bin/sh\necho '{"params":{"${brand.slug}":{"components":["no-such-component"]}}}'\n`, { mode: 0o755 });
     const path = process.env.PATH;

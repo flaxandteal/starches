@@ -199,55 +199,6 @@ Each entry in the `sources` array defines a data file to process:
 | `searchFor` | Array of specific resource model UUIDs to process from this file |
 | `dependencies` | Array of additional data files needed for related resources |
 
-## Template Precompilation (`starches.templates.json`)
-
-Controls which Handlebars templates are precompiled for the frontend. Located in the project root.
-
-```json
-{
-  "templateSources": [
-    {
-      "module": "github.com/flaxandteal/hugo-theme-qld-design-system",
-      "dir": "static/templates",
-      "htmlTemplates": [
-        "result-card-template.html",
-        "filter-list-template.html"
-      ]
-    },
-    {
-      "dir": "static/templates",
-      "mdTemplates": [
-        "heritage-asset-public-hb.md",
-        "activity.md"
-      ]
-    }
-  ],
-  "cdnBase": "https://cdn.jsdelivr.net/npm/@qld-gov-au/qgds-bootstrap5@2.0.9/dist/...",
-  "components": [
-    {
-      "name": "header",
-      "partials": ["headerBrand"]
-    }
-  ],
-  "outputDir": "static/js",
-  "outputFile": "precompiled-templates.js"
-}
-```
-
-### Field Reference
-
-| Field | Description |
-|-------|-------------|
-| `templateSources[].module` | Hugo module path that contains the templates (for module-installed themes) |
-| `templateSources[].dir` | Directory within the module (or project) containing the templates |
-| `templateSources[].localpath` | Alternative to `module` — local filesystem path for the theme |
-| `templateSources[].htmlTemplates` | List of HTML Handlebars templates to precompile |
-| `templateSources[].mdTemplates` | List of Markdown Handlebars templates to precompile |
-| `cdnBase` | CDN URL for components that need to be fetched and compiled |
-| `components` | CDN components and their partials to include |
-| `outputDir` | Output directory for compiled templates (keep as `static/js`) |
-| `outputFile` | Output filename (keep as `precompiled-templates.js`) |
-
 ## Content Front Matter
 
 Hugo content pages use YAML front matter to configure each page. See [Templates](templates.md) for the full front matter reference for map and asset pages.

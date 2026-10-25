@@ -91,9 +91,6 @@ And site parameters in `config/_default/params.yaml`.
 Once your data is in place, process it into search indexes and map tiles:
 
 ```bash
-# Precompile Handlebars templates
-npm run precompile:templates
-
 # Process business data into Pagefind indexes and FlatGeobuf tiles
 npm run reindex
 ```
@@ -120,6 +117,5 @@ Open [http://localhost:1313](http://localhost:1313) to view your site.
 - [ ] Content pages available in `content/`
 - [ ] Site params configured in `config/_default/params.yaml`
 - [ ] `prebuild.json` configured with data sources
-- [ ] Templates precompiled (`npm run precompile:templates`)
 - [ ] Data processed (`npm run reindex`)
 - [ ] Dev server running (`npm start`)

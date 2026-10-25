@@ -7,7 +7,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 3. **Collapsed nodes:** Quartz's `nodeConfig` isn't read until task 069 lands. Until then, use `<slug>_config.asset.collapsedNodes`.
 4. **Themes that override product partials (QLD)** must include the config partial at the top of their `map.html`, `asset.html` and `asset-list.html`: `{{ partial (printf "%s/config.html" site.Data.brand.slug) . }}`. Their js.Build `params` (`blob_base_url`, `search_config`, `node_config`) are no longer read and can go.
 5. **Alizarin version comes from the site's `node_modules` first.** Hugo js.Build resolves `alizarin` from the site before the product package, so a site pinned to an old Alizarin silently builds the frontend with it. Install the version `next` uses (2.0.0-alpha.130, with `@alizarin/clm` and `@alizarin/filelist`). Note: `next`'s builder still uses alpha.120 while its frontend uses alpha.130.
-6. **Regenerate precompiled templates** with `next`'s builder (`precompileTemplates`).
+6. **Do not precompile templates.** Nothing renders through Handlebars any more (see note 34).
 7. **Data:** run `next`'s builder ETL + index (the manifest, `ids.json` and output validation come with it). Quartz's local `prebuild/graphs.json` names "Heritage Place" while the local blob graph files are "Heritage Item"/"Heritage Asset" — the local prebuild is stale against blob storage.
 8. **Theme gaps on QLD:** no prev/next, related-resources or search-breadcrumb markup in its asset partial, so those features don't show on Quartz yet.
 9. **Move `components` out of `prebuild/prebuild.json`** (task 147). Hugo sites list it as `params.<slug>.components` in the Hugo config; sites without a generator use `<projectFolder>/site.json`. `prebuild.json` now only describes the data build, and `init` no longer adds `components` to it.
@@ -177,7 +177,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 
     The builder runs Alizarin on WASM, which applies tile filters and conditional permissions (task 176). With `ALIZARIN_BACKEND=napi` it prints a warning: NAPI ignores both, so each per-tile lookup returns every tile's values and withheld descriptions reach public search records. On the Quartz data, WASM gives a mean search text of 155 characters (maximum 718) and NAPI gave 281,496 (maximum 3,511,436). When one `text.index` entry alone gives over ten times `text.characters`, the build warns and names the entry.
 
-    The search text of a graph already using `text.index` is unchanged. `handlebars` stays in the builder's dependencies until the browser templates go (171): `precompileTemplates` still uses it.
+    The search text of a graph already using `text.index` is unchanged.
 
 22. **Opt in to the map feature list** (task 113). Set `map.featureList: true` (or `map_config: {featureList: true}`) to get `<elementPrefix>-map-features` after the map: the places in view as links with a polite count, plus a "skip the map" link before the map. With the key unset the page is unchanged. A theme that overrides `map.html` adds the list itself: `{{ partial (printf "%s/map-features.html" site.Data.brand.slug) . }}` after its map element, and `{{ .Page.Store.Set "map-feature-list" true }}` before the map element partial so the skip link is placed. QLD gets no list until it does this. Enter on an entry selects it on the map and keeps focus; a second Enter on the same entry follows its link, and a click always does.
 
@@ -260,3 +260,10 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     6. in the theme's CSS, give `#map-row` the `padding-block: 64px` and `.search-column` the side padding the Bootstrap classes `py-64` and `px-md-24` used to add, and include `banner.html` and the return link in the theme's own `_default/asset-list.html` if it wants them on that page.
 
     The popup on a marker now shows its title, text and link (with the override it was empty, as the override never registered `map-popup`).
+
+34. **Remove Handlebars from the site** (task 182). Nothing loads or compiles it now:
+    1. in the site's `head.html` (Quartz loads it from a CDN), delete the `handlebars` script lines and any `handlebars-helpers.js` or `precompiled-templates.js` script lines;
+    2. delete the `head-pre-helpers.html` override if there is one: the partial and the translations object it set on `window` are gone, and nothing read them;
+    3. remove the `precompileTemplates` step from your build scripts (Quartz's `run.sh`) and any `<slug>.templates.json`. The builder's `precompileTemplates` command now stops with a message saying it is retired, and `<cli> build` no longer writes `js/precompiled-templates.js`;
+    4. `result-card-template.html` is gone from the package; `filter-list-template.html` stays as plain HTML that the search script fetches from `/templates/`;
+    5. `handlebars` and `handlebars-async-helpers-ts` are no longer dependencies. Only `template convert` migrates old `*-hb.md` templates, and it needs no library.

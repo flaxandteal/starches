@@ -1,14 +1,15 @@
 # Template System
 
-{{ product }} uses a combination of Hugo layouts and Handlebars templates to render pages. Hugo handles the overall page structure, while Handlebars templates control the dynamic content (search results, asset data, map dialogs).
+{{ product }} renders pages from Hugo layouts and web components. Hugo handles the overall page structure; the components (result cards, the asset page, the map popup) draw the dynamic content in the browser.
 
 ## Overview
 
-There are two categories of templates:
+There are three kinds of template:
 
 1. **Hugo layouts** — HTML page structures in `layouts/`. {{ product }} provides defaults; your site can override them.
 {% raw %}
-2. **Handlebars templates** — Dynamic content templates in `static/templates/`. These are precompiled into JavaScript and rendered client-side.
+2. **Component templates** — optional HTML overrides for a component, under `components/` in your project folder.
+3. **Page templates** — Markdown files that list the fields of an asset page (see [Write a page template](howto-write-a-page-template.md)).
 
 ### Provided Hugo Layouts
 
@@ -21,14 +22,9 @@ There are two categories of templates:
 
 These can be used as-is or overridden by placing a file at the same path in your project's `layouts/` directory.
 
-### Handlebars Templates
+### Filter list template
 
-| Template | Purpose |
-|----------|---------|
-| `result-card-template.html` | Individual search result card layout |
-| `filter-list-template.html` | Individual filter pill entry |
-
-{{ product }} ships plain defaults for these three in its own `static/templates/`, so a site with no theme works out of the box. To override one, place a file at the same path in your site's `static/templates/`; the site's file wins. The defaults use no framework classes and no inline handlers, and the "View on map" link is an `a.view-button` with a `data-location` attribute that the search script handles.
+`filter-list-template.html` in `static/templates/` is plain HTML for one filter pill. The search script fetches it from `/templates/filter-list-template.html` and fills it in, so a site overrides it by placing its own file at that path.
 
 ---
 
@@ -128,11 +124,9 @@ The asset page draws a record from its model's page template, `<projectFolder>/p
 
 ---
 
-## Result Card Template (`result-card-template.html`)
+## Result Card
 
-Controls the layout and styling of individual search result cards displayed in the results list.
-
-On the Hugo route the map page's results render through `<slug>-result-list` and `<slug>-result-card`, so this Handlebars template is no longer used there; to change a card, override the component's `result-card.html` (see the migration notes). Available variables:
+The map page's results render through `<slug>-result-list` and `<slug>-result-card`. To change a card, override the component's `result-card.html` (see the migration notes). Available variables:
 
 | Variable | Description |
 |----------|-------------|
@@ -147,29 +141,12 @@ On the Hugo route the map page's results render through `<slug>-result-list` and
 
 ## Map Popup (`components/map-popup.html`)
 
-The popup that appears when clicking a marker is the `<slug>-map-popup` component, not a Handlebars template. Override it with `components/map-popup.html` and `.css` under your project folder (see the migration notes). Available fields: `title`, `excerpt` (markdown, bind with `data-markdown`), `url`, `location`, and any field your `popupFields` adds.
-
----
-
-## Filter List Template (`filter-list-template.html`)
-
-Controls the layout of individual filter entries (e.g. a radio button and label for each filter option). Stored in `static/templates/`.
+The popup that appears when clicking a marker is the `<slug>-map-popup` component, a component. Override it with `components/map-popup.html` and `.css` under your project folder (see the migration notes). Available fields: `title`, `excerpt` (markdown, bind with `data-markdown`), `url`, `location`, and any field your `popupFields` adds.
 
 ---
 
 ## Markdown Templates
 
-The asset page no longer reads Handlebars markdown templates such as `heritage-asset-public-hb.md`. Convert each one with the CLI's `template convert` command and finish the `<!-- TODO -->` comments it leaves (see [Write a page template](howto-write-a-page-template.md)).
+The asset page reads only page templates. To bring over an old Handlebars markdown template such as `heritage-asset-public-hb.md`, convert it with the CLI's `template convert` command and finish the `<!-- TODO -->` comments it leaves (see [Write a page template](howto-write-a-page-template.md)).
 
----
-
-## Template Precompilation
-
-All Handlebars templates must be precompiled before Hugo builds the site. This is controlled by `starches.templates.json` (see [Configuration](configuration.md)) and run with:
-
-```bash
-npm run precompile:templates
-```
-
-This compiles all listed HTML and Markdown templates into a single `static/js/precompiled-templates.js` file that is loaded by the frontend.
 {% endraw %}

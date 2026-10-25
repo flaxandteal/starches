@@ -47,14 +47,12 @@ module:
 
 ## `{{ cli }} build`
 
-Runs the builder's `etl` for each source in `prebuild/prebuild.json`, then `index`, then precompiles the Handlebars templates to `<out>/js/precompiled-templates.js`, then, with the `plain` adapter, bundles the components with your overrides.
+Runs the builder's `etl` for each source in `prebuild/prebuild.json`, then `index`, then, with the `plain` adapter, bundles the components with your overrides.
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--out <dir>` | `public` | Output directory. Holds everything, including each resource's business data under `definitions/`. |
 | `--include-private` | off | Passed to `etl` and `index`. |
-
-The two templates (`result-card-template.html`, `filter-list-template.html`) each come from the site's `static/templates/` if it has that file, and otherwise from the installed package's own `static/templates/`. If neither has one, the `templates` step fails and names the file. To control this yourself, put a `<slug>.templates.json` in the site folder (the builder's `precompileTemplates --config` format) and `build` uses it instead.
 
 Each source's slugs start with its `slugPrefix` from `prebuild.json`. A failing step stops the build and the error names it.
 
@@ -66,6 +64,6 @@ Writes `pages/<model>.md` from the model's graph unless it exists.
 
 ## `{{ cli }} template convert <file> [--model <name>]`
 
-Converts a Handlebars template. The result is written beside the input as `<name>.md` (a trailing `-hb` is dropped), and the report is printed. See [Write a page template](howto-write-a-page-template.md).
+Converts an old Handlebars template to the page format. The result is written beside the input as `<name>.md` (a trailing `-hb` is dropped), and the report is printed. See [Write a page template](howto-write-a-page-template.md).
 
 An unknown command prints the usage and exits 1.

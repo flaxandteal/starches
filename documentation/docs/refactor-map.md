@@ -189,7 +189,7 @@ New feature files: `ids.ts` (019), `manifest.ts` (014), `page-plans.ts` (056), `
 | `packages/core` | Logic from `assets/searchContext.ts`, `search.ts`, `managers.ts`, `fbwrapper.ts`, `pagefind.ts`, `asset.ts` | Headless (no DOM) and tested in Node; shared by every bundle | `assets/` (10 files), bench | 034-050, 088-090 |
 | `packages/map` | Spatial index, viewport and polygon filter from `packages/core` | Keeps flatbush, flatgeobuf and Turf out of the search bundle (tested) | `search.ts`, bench (`fbwrapper.ts` moved here and deleted) | 133 |
 | `packages/ros-madair` | `assets/relations.ts` data half | Keeps the relations engine out of the map, search, asset and graph-detail bundles (tested); only `relations-entry` includes it | `relations-entry.ts` | 047, 048, 135 |
-| `packages/templates` | Nothing yet. Handlebars stays in use; a converter exists | The Markdown page-template format (ADR 0008): parser, planner, scaffold, converter, renderer | builder (page plans, search definitions), cli | 023-026 |
+| `packages/templates` | Nothing yet. A converter from the old Handlebars templates exists | The Markdown page-template format (ADR 0008): parser, planner, scaffold, converter, renderer | builder (page plans, search definitions), cli | 023-026 |
 | `packages/components` | Nothing yet on any page | Lit web components and the plain-HTML binding; only the result card so far | ui-build | 022, 077 |
 | `packages/ui-build` | Nothing | Bundles the components and a site's overrides, and checks overrides against the card fields | cli `build` | 057, 058, 077 |
 | `packages/cli` | Hand-run builder commands and hand-made Hugo set-up | `init`, `build`, `template init/convert` | sites | 028, 080, 082, 083 |

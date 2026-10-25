@@ -12,8 +12,7 @@ npm run build:full
 
 This runs the complete build pipeline:
 1. Fetches all data from blob storage
-2. Precompiles Handlebars templates
-3. Builds the static site with Hugo (`hugo --minify`)
+2. Builds the static site with Hugo (`hugo --minify`)
 
 The output is written to `docs/`.
 
@@ -29,10 +28,7 @@ npm run fetch:content
 # 2. Process data
 npm run reindex
 
-# 3. Precompile templates
-npm run precompile:templates
-
-# 4. Build the static site
+# 3. Build the static site
 hugo --minify
 ```
 
@@ -47,8 +43,7 @@ The project includes a multi-stage Dockerfile:
 2. Installs Go 1.23.4 and Hugo Extended 0.152.2
 3. Runs `starches-builder etl` to process business data
 4. Runs `starches-builder index` to generate Pagefind indexes
-5. Precompiles Handlebars templates
-6. Builds the site with `hugo mod get && hugo`
+5. Builds the site with `hugo mod get && hugo`
 
 **Stage 2: Serve** (Nginx Alpine unprivileged)
 1. Copies the built `docs/` directory to Nginx's web root

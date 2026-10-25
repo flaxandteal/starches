@@ -14,7 +14,7 @@ Commands:
                                 run the builder, then bundle the UI
   template init <model>         write ${brand.projectFolder}/pages/<model>.md
   template convert <file> [--model <name>]
-                                convert a Handlebars template to Markdown
+                                convert an old template to Markdown
 
 Options:
   --dir <dir>                   the site directory (default: .)

@@ -9,7 +9,7 @@
 | [Getting Started](getting-started.md) | Prerequisites, installation, and running your first instance |
 | [Architecture](architecture.md) | System architecture, data flow, and project structure |
 | [Configuration](configuration.md) | Hugo config, environment variables, prebuild config, and template config |
-| [Templates](templates.md) | Handlebars and Hugo template system for map, asset, and search pages |
+| [Templates](templates.md) | Hugo layouts and template system for map, asset, and search pages |
 | [Data Pipeline](data-pipeline.md) | Data setup, ETL processing, indexing, and filter configuration |
 | [Customization](customization.md) | Overriding layouts, theming, map configuration, and adding pages |
 | [Development](development.md) | Development workflow, testing, and debugging |
@@ -27,9 +27,6 @@ npm run fetch:content
 
 # Process data into search indexes
 npm run reindex
-
-# Precompile Handlebars templates
-npm run precompile:templates
 
 # Start development server (port 1313)
 npm start

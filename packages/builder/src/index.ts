@@ -2,7 +2,6 @@
 
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
-import { precompileTemplates } from './precompile-templates.ts';
 import { cli_index, cli_etl, cli_build_ros_madair } from './cli/index.ts';
 import { init } from './init.ts';
 import { createRequire } from 'module';
@@ -177,18 +176,8 @@ yargs(hideBin(process.argv))
   }, async (argv) => {
     await cli_build_ros_madair(argv.prebuildDir as string, argv.output as string, argv.bin as string, argv.baseUri as string);
   })
-  .command("precompileTemplates", "precompile Handlebars templates for faster client-side rendering", function (yargs) {
-    return yargs
-      .option("config", {
-        description: "template config file",
-        type: "string"
-      })
-      .option("out-file", {
-        description: "file to write, instead of the config's outputDir and outputFile",
-        type: "string"
-      })
-  }, async (argv) => {
-    await precompileTemplates({ config: argv.config as string | undefined, outFile: argv.outFile as string | undefined });
+  .command("precompileTemplates", false, {}, () => {
+    throw new Error("precompileTemplates is retired: templates are no longer precompiled. Remove the step from your build.");
   })
   .help()
   .fail((msg, err, yargs) => {

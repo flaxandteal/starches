@@ -35,7 +35,7 @@ Hugo + Vite (render static site)
 
 1. **Arches JSON exports** — Raw resource data exported from an Arches instance is placed in `prebuild/business_data/`.
 2. **Alizarin ORM** — Parses the Arches graph-based data models. `GraphManager` loads resource model graphs and provides typed access to heritage data. Performance-critical graph operations run in Rust via WASM.
-3. **starches-builder ETL** — The CLI tool runs extract-transform-load on the raw data. It generates Pagefind search indexes (for full-text search) and FlatGeobuf spatial tiles (for map rendering). Handlebars markdown templates control what data goes into each search index entry.
+3. **starches-builder ETL** — The CLI tool runs extract-transform-load on the raw data. It generates Pagefind search indexes (for full-text search) and FlatGeobuf spatial tiles (for map rendering). Field rules in the search definition (`text.index` and `card`) control what data goes into each search index entry.
 4. **Hugo + Vite** — Hugo renders the static HTML pages. Vite bundles the TypeScript frontend assets. The result is a fully static site with search, maps, and asset detail pages.
 
 ## Hugo Module System
@@ -86,8 +86,8 @@ quartz-starches/
 │
 ├── static/              # Static assets
 │   ├── css/             # Stylesheets
-│   ├── js/              # JavaScript (including precompiled templates)
-│   ├── templates/       # Handlebars source templates (.md files)
+│   ├── js/              # JavaScript
+│   ├── templates/       # Plain HTML templates (filter list)
 │   └── img/             # Images
 │
 ├── utils/               # Build-time TypeScript scripts
@@ -110,7 +110,7 @@ Each TypeScript file in `assets/` is a standalone entry point for a page type, b
 
 | Entry Point | Purpose |
 |-------------|---------|
-| `asset.ts` | Asset detail pages — renders resource data using alizarin and Handlebars templates |
+| `asset.ts` | Asset detail pages — renders resource data using alizarin and the model's page plan |
 | `map.ts` | Adapter glue for the map element (the map itself is in `packages/map`) |
 | `search.ts` | Pagefind-based full-text search |
 | `searchContext.ts` | Preserves navigation state across search → detail → back |
@@ -125,6 +125,5 @@ Each TypeScript file in `assets/` is a standalone entry point for a page type, b
 | MapLibre GL | 5.x | Interactive vector maps |
 | Pagefind | 1.3.x | Static full-text search |
 | FlatGeobuf | 4.x | Geospatial data encoding for map tiles |
-| Handlebars | 4.x | Template rendering (result cards, asset pages, map dialogs) |
 | Marked | 17.x | Markdown-to-HTML conversion with custom extensions |
 | Alizarin | 0.2.x | Arches graph data ORM (TypeScript + Rust/WASM) |

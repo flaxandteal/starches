@@ -64,16 +64,6 @@ For active development on starches and its dependencies:
 
 ## Rebuilding After Changes
 
-### Template Changes
-
-If you modify Handlebars templates in `static/templates/`, recompile:
-
-```bash
-npm run precompile:templates
-```
-
-Then restart the Hugo server.
-
 ### Data Changes
 
 If you modify business data or `prebuild.json`, re-run the data pipeline:

@@ -181,4 +181,4 @@ The builder runs Alizarin on WASM, so tile filters and conditional permissions a
 - Use `ancestors.0` to group by the parent concept in the hierarchy
 - The path determines what values appear as filter options
 
-The frontend rendering of each filter option is controlled by the `filter-list-template.html` Handlebars template (see [Templates](templates.md)).
+The frontend rendering of each filter option is controlled by the plain-HTML `filter-list-template.html` (see [Templates](templates.md)).
