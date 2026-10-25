@@ -211,3 +211,9 @@ Check first, on the Quartz test copy: delete `ids.json` and count `.pf_fragment`
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.
 - CI-only checks (benchmark workflow; Firefox/WebKit CSP checks) run once `next` is pushed.
 - 020/021 (Pagefind 1.5 fork release and upstream PR) are held for approval.
+
+### Known upstream issues (noted, not fixed in the refactor)
+
+- **Alizarin picks a random name tile when it computes a descriptor** (found by 087, 2026-10-25). `compute_descriptors_internal` / `build_descriptors` in `crates/alizarin-wasm/src/instance_wrapper.rs` (Alizarin repo) walk tiles from a Rust `HashMap`, so for a graph whose name rule is `<Monument Name>` the chosen tile varies between runs. Arches reads `sortorder = 0` (the Primary name) first. Starches is unaffected while the export carries names: `applyDescriptors` (`packages/builder/src/stages/descriptors.ts`) keeps the exported name and only recomputes when there is none. Fix upstream: prefer `sortorder = 0` tiles, as Arches does.
+- **Alizarin's NAPI backend ignores tile filters and conditional permissions** (found by 173). `getValuesAtPath` drops the tile id passed by `valuesIn` (`packages/templates/src/runtime/render-plan.ts`). The builder now defaults to WASM (176); `ALIZARIN_BACKEND=napi` warns. Fix upstream in `@alizarin/napi`.
+- **Search ranking shifted after moving search text to field rules** (170/176): same result counts, top-10 overlap 6-7 of 10 on Quartz. Candidate for the later optimisation pass (Pagefind weights).
