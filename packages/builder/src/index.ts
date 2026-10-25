@@ -6,7 +6,7 @@ import { precompileTemplates } from './precompile-templates.ts';
 import { cli_index, cli_etl, cli_build_ros_madair } from './cli/index.ts';
 import { init } from './init.ts';
 import { createRequire } from 'module';
-import { version as alizarinVersion, autoDetectBackend, setBackend, setNapiModule, getBackend } from 'alizarin/inline';
+import { version as alizarinVersion, setBackend, setNapiModule, getBackend } from 'alizarin/inline';
 
 // Version injected at build time by tsup
 declare const __STARCHES_BUILDER_VERSION__: string;
@@ -25,19 +25,16 @@ process.on('unhandledRejection', (reason, _promise) => {
   process.exit(1);
 });
 
-// Pre-load the NAPI module so alizarin can find it (require() inside alizarin's
-// bundled dist may not resolve @alizarin/napi from the consumer's node_modules).
-try {
-  const require_ = createRequire(import.meta.url);
-  setNapiModule(require_('@alizarin/napi'));
-} catch {
-  // NAPI not available — autoDetectBackend will fall back to WASM
+// WASM is the default: NAPI ignores tile filters and conditional permissions.
+// ALIZARIN_BACKEND=napi still selects it (the module is loaded here because
+// alizarin's bundled dist may not resolve @alizarin/napi from this package).
+if (process.env.ALIZARIN_BACKEND?.toLowerCase() === 'napi') {
+  console.warn('Warning: the NAPI backend ignores tile filters and conditional permissions, so search text can be far too long and withheld values can reach public records. Use the default WASM backend.');
+  setNapiModule(createRequire(import.meta.url)('@alizarin/napi'));
+  setBackend('napi');
+} else {
+  setBackend('wasm');
 }
-
-// Auto-detect best backend (NAPI in Node.js when available, WASM fallback).
-// Can be overridden with ALIZARIN_BACKEND=wasm|napi env var.
-const detectedBackend = autoDetectBackend();
-setBackend(detectedBackend);
 
 yargs(hideBin(process.argv))
   .middleware(() => {

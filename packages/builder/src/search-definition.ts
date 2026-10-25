@@ -39,6 +39,10 @@ export interface FileConfig {
 
 /** One index string: literal text and rules. A plain field name is a single part; `{name}` placeholders make a variant. */
 interface IndexEntry {
+  /** The string as written in `text.index`. */
+  source: string;
+  /** The graph's `text.characters`, for the oversize warning. */
+  characters: number;
   parts: (string | PlannedRule)[];
   /** The deepest repeating node every placeholder shares, so a variant is filled in once per tile of it. */
   sharedLoop?: string;
@@ -178,7 +182,7 @@ function planGraph(key: string, entry: GraphIndexConfig, graph: GraphJson | unde
   };
 
   const resolved: GraphConfig = { text: textConfig(entry.text), filters: named("filters", entry.filters), files: (entry.files ?? []) as FileConfig[] };
-  if (entry.text?.index) resolved.text.index = indexEntries(entry.text.index, (name) => field("text.index", name), `${where}.text.index`, errors);
+  if (entry.text?.index) resolved.text.index = indexEntries(entry.text.index, (name) => field("text.index", name), `${where}.text.index`, errors, resolved.text.characters);
   if (entry.card) {
     const reserved = entry.card.find((name) => RESERVED_CARD_KEYS.includes(name));
     if (reserved) errors.push(`${where}.card: "${reserved}" is reserved. Reserved names: ${RESERVED_CARD_KEYS.join(", ")}`);
@@ -197,7 +201,7 @@ function planGraph(key: string, entry: GraphIndexConfig, graph: GraphJson | unde
   return resolved;
 }
 
-function indexEntries(index: string[], rule: (name: string) => PlannedRule | undefined, where: string, errors: string[]): IndexEntry[] {
+function indexEntries(index: string[], rule: (name: string) => PlannedRule | undefined, where: string, errors: string[], characters: number): IndexEntry[] {
   return index.map((entry) => {
     // split keeps the captured placeholders at the odd positions
     const pieces = entry.includes("{") ? entry.split(/\{([^}]*)\}/) : ["", entry];
@@ -209,7 +213,7 @@ function indexEntries(index: string[], rule: (name: string) => PlannedRule | und
       const names = looping.map((r) => `${r.field.alias} (in ${loopAliases(r.field).at(-1)})`).join(" and ");
       errors.push(`${where}: "${entry}" mixes fields from unrelated repeating branches: ${names}`);
     }
-    return { parts, sharedLoop: shared.at(-1) };
+    return { source: entry, characters, parts, sharedLoop: shared.at(-1) };
   });
 }
 
@@ -287,10 +291,18 @@ async function indexLines(resource: PlanResource, entry: IndexEntry): Promise<st
   return lines;
 }
 
-/** The indexed text from `text.index`, joined with spaces. */
+/** The indexed text from `text.index`, joined with spaces. Warns when one entry alone is over 10x `characters`. */
 export async function indexText(resource: PlanResource, index: IndexEntry[]): Promise<string> {
   const lines: string[] = [];
-  for (const entry of index) lines.push(...(await indexLines(resource, entry)));
+  for (const entry of index) {
+    const entryLines = await indexLines(resource, entry);
+    const length = entryLines.join(" ").length;
+    if (length > entry.characters * 10) {
+      const id = resource.$.resource.resourceinstance.resourceinstanceid;
+      console.warn(`${id}: text.index entry "${entry.source}" gives ${length} characters, over 10x the ${entry.characters} allowed`);
+    }
+    lines.push(...entryLines);
+  }
   return lines.join(" ");
 }
 

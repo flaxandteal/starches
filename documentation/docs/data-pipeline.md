@@ -155,6 +155,8 @@ Each entry in `prebuild.json` → `sources` defines a data file to process:
 A field takes the first tile's values unless its rule says `all`. `then` walks properties of each value, as the old dynamic filters did. Every key is described in [Define how a model is searched](howto-define-search.md).
 
 The search text is `text.index` and the excerpt is the `excerpt` card field. A graph with neither indexes its title and has an empty excerpt. `"*"` gives `text.characters` and `text.warnOnly` for graphs with no entry of their own.
+
+The builder runs Alizarin on WASM, so tile filters and conditional permissions apply: a value withheld by `permissions.json` is not in the search text or the excerpt. `ALIZARIN_BACKEND=napi` selects the native backend, which ignores both and prints a warning. When one `text.index` entry alone gives more than ten times `text.characters`, the build warns and names the entry.
 | `path` | Alizarin path to the filter value. Use `*` for cardinality-n traversal |
 
 **Path details:**

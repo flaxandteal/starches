@@ -160,9 +160,9 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     | `title` | no rule: the title is a record property, not a field. Add the field the title comes from if it must be searched by text |
     | `ha.monument_names` | field `names: "monument_name, all"`, index `"names"` |
     | `lot`, `plan` as `{lot}{plan}`, `{lot}/{plan}`, `{lot} {plan}` | fields `lot: "lot"`, `plan: "plan"`; three index strings `"{lot}{plan}"`, `"{lot}/{plan}"`, `"{lot} {plan}"`, each filled once per lot-on-plan tile |
-    | descriptions of type Notes or Summary | fields `notes: "description, where description_type is Notes, all"` and `summary: "description, where description_type is Summary, all"`; index `"notes"` and `"summary"`. `_x000D_` is no longer stripped, so clean it in the data if it matters |
+    | descriptions of type Notes or Summary | fields `notes: "description, where description_type is Notes, all"` and `summary: "description, where description_type is Summary, all"`; index `"notes"` and `"summary"`. Quartz's `permissions.json` withholds Notes and Summary descriptions from public builds, so these two entries and `excerpt` give nothing there (see below). `_x000D_` is no longer stripped, so clean it in the data if it matters |
     | `associated_actors` | field `actor: "actor, all"`, index `"actor"` |
-    | after `$$$`: the ID, LGA, classification and location table | not reproduced. Set `excerpt` to the summary: `"excerpt": "description, where description_type is Summary"`, and add the address, LGA and classification as card fields if the result card shows them |
+    | after `$$$`: the ID, LGA, classification and location table | not reproduced. `excerpt` as `"description, where description_type is Summary"` is empty in a public Quartz build (Summary is withheld), so point it at a field that is public, such as the description of type Description, or leave it out. Add the address, LGA and classification as card fields if the result card shows them |
 
     Quartz after:
 
@@ -181,7 +181,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
         "notes": "description, where description_type is Notes, all",
         "summary": "description, where description_type is Summary, all",
         "actor": "actor, all",
-        "excerpt": "description, where description_type is Summary"
+        "excerpt": "description, where description_type is Description"
       },
       "text": {
         "index": ["id", "{street}, {town}, {postcode}", "{county}", "type", "names",
@@ -192,6 +192,8 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
       "card": ["excerpt"]
     }
     ```
+
+    The builder runs Alizarin on WASM, which applies tile filters and conditional permissions (task 176). With `ALIZARIN_BACKEND=napi` it prints a warning: NAPI ignores both, so each per-tile lookup returns every tile's values and withheld descriptions reach public search records. On the Quartz data, WASM gives a mean search text of 155 characters (maximum 718) and NAPI gave 281,496 (maximum 3,511,436). When one `text.index` entry alone gives over ten times `text.characters`, the build warns and names the entry.
 
     The search text of a graph already using `text.index` is unchanged. `handlebars` stays in the builder's dependencies until the browser templates go (171): `precompileTemplates` still uses it.
 
