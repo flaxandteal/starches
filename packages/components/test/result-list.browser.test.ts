@@ -48,14 +48,16 @@ describe('result-list', () => {
     const { box: scroller } = box('height: 300px; overflow: auto;');
     const load = loadFrom();
     const el = list(scroller, load);
-    await settle();
+    await waitFor(() => expect(load.mock.calls.length).toBeGreaterThan(0));
+    const pending = () => el.shadowRoot!.querySelectorAll('li[data-pending]').length;
+    await waitFor(() => expect(pending()).toBe(ids.length - load.mock.calls.length));
     const first = load.mock.calls.length;
-    expect(first).toBeGreaterThan(0);
     expect(first).toBeLessThanOrEqual(5);
     expect(el.shadowRoot!.querySelectorAll('li[data-pending]')).toHaveLength(ids.length - first);
 
     scroller.scrollTop = 2000;
-    await settle();
+    await waitFor(() => expect(load.mock.calls.length).toBeGreaterThan(first));
+    await waitFor(() => expect(pending()).toBe(ids.length - load.mock.calls.length));
     expect(load.mock.calls.length).toBeGreaterThan(first);
     expect(load.mock.calls.length).toBeLessThan(first * 3 + 5);
     expect(linkOf(el, 'r0')!.textContent).toBe('Title r0');
@@ -65,8 +67,7 @@ describe('result-list', () => {
     const { box: grower } = box('overflow: auto;');
     const load = loadFrom();
     list(grower, load);
-    await settle();
-    expect(load.mock.calls.length).toBeGreaterThan(0);
+    await waitFor(() => expect(load.mock.calls.length).toBeGreaterThan(0));
     expect(load.mock.calls.length).toBeLessThan(ids.length / 2);
   });
 
@@ -75,12 +76,11 @@ describe('result-list', () => {
     const release: Array<() => void> = [];
     const slow = vi.fn((id: string) => new Promise<Record<string, unknown>>(resolve => release.push(() => resolve({ title: `Old ${id}`, url: '/' }))));
     const el = list(scroller, slow);
-    await settle();
-    expect(release.length).toBeGreaterThan(0);
+    await waitFor(() => expect(release.length).toBeGreaterThan(0));
 
     el.ids = ['r0', 'n1'];
     el.load = async id => ({ title: `New ${id}`, url: '/' });
-    await settle();
+    await waitFor(() => expect(linkOf(el, 'n1')?.textContent).toBe('New n1'));
     release.forEach(r => r());
     await settle();
 
@@ -109,8 +109,7 @@ describe('result-list', () => {
     expect(ol.getAttribute('aria-busy')).toBe('true');
     expect(ol.querySelector('li[data-pending]')!.getAttribute('aria-hidden')).toBe('true');
     await waitFor(() => expect(ol.getAttribute('aria-busy')).toBe('false'));
-    await settle();
-    expect(document.getAnimations()).toHaveLength(0);
+    await waitFor(() => expect(document.getAnimations()).toHaveLength(0));
     await expectNoAxeViolations(el);
   });
 
