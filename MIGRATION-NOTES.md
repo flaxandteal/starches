@@ -208,3 +208,14 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 26. **A site's own code in `site.ts`** (task 177). If `<projectFolder>/site.ts` exists it is bundled first into every page's components bundle, on the Hugo and the CLI route, and awaited before the components load; an error it throws is emitted as `error` and the page keeps working. It may use `siteInstance()` from `@<scope>/core` and the map registry from `@<scope>/map`. `init` writes a commented example. A site without `site.ts` gets the same bundle as before. A Hugo site needs the project-folder mount from `init`'s snippet. See `howto-customise-from-your-site.md`.
 
 27. **A card store in the build output** (task 186). Every build now writes `cards/cards.json` (or `cards/<n>.json` shards with `indexes.cards.store: "sharded"`) and lists it as `outputs.cards` in the manifest. Nothing reads it yet and Pagefind `meta` is unchanged, so no site change is needed. Hugo sites that copy the output folder by name should include `cards/`.
+
+28. **Write Quartz's four Handlebars-only asset blocks in the page plan** (task 185). In `<projectFolder>/pages/<model slug>.md`:
+
+    | Handlebars | Page plan |
+    |---|---|
+    | `{{ lot }}/{{ plan }}` | `- Lot on Plan: "{lot}/{plan}"` |
+    | `{{ pointToCoords geospatial_coordinates }}` | `- Coordinates (WGS84): geospatial_coordinates, as coordinates` |
+    | `{{{ construction_phase_start_date }}} - {{{ construction_phase_end_date }}}` | `- Period: "{construction_phase_start_date} - {construction_phase_end_date}"` |
+    | `[{{ role_type }}] {{ actor }}`, else "Related Person" | `- Related Person: actor, label from role_type` |
+
+    Anything else project-specific is `as <name>` with a `format:<name>` handler in `site.ts` (see `howto-customise-from-your-site.md`). The Handlebars `(feature_shape)` suffix after the coordinates and the "(untitled)" fallback for a person have no equivalent; add a `feature_shape` field or a handler if they are needed.

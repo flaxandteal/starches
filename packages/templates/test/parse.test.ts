@@ -8,7 +8,8 @@ const FORMS =
   'a "## Section" heading, a "### Group" heading with optional {icon=name repeats=rows|list|first}, ' +
   'a "- Label: field" list item, a field rule on its own line, or HTML';
 const QUALIFIERS =
-  'where <field> is <value>, else the first, the rest, the first, all, then <property path>, as date, as link, as markdown';
+  'where <field> is <value>, else the first, the rest, the first, all, then <property path>, ' +
+  'as date, as link, as markdown, as coordinates, as <handler name>, label from <field>';
 
 const withModel = (body: string, frontmatter = '') => `---\nmodel: Asset\n${frontmatter}---\n${body}`;
 const inGroup = (line: string) => withModel(`## S\n### G\n${line}\n`);
@@ -117,8 +118,27 @@ describe('parse', () => {
     ['the first', { target: 'a', first: true }],
     ['all', { target: 'a', all: true }],
     ['all, then ancestors.0', { target: 'a', all: true, then: 'ancestors.0' }],
+    ['as coordinates', { target: 'a', as: 'coordinates' }],
+    ['as heritage_status', { target: 'a', as: 'heritage_status' }],
+    ['label from role_type', { target: 'a', labelFrom: 'role_type' }],
   ])('parses every qualifier: %s', (qualifier, rule) => {
     expect(parseFieldRule(`a, ${qualifier}`, 3)).toEqual({ rule });
+  });
+
+  it.each([
+    ['"{lot}/{plan}"', { target: 'lot', join: '{lot}/{plan}' }],
+    ['"{start}, {end}", the first', { target: 'start', join: '{start}, {end}', first: true }],
+    ['"{a} ({b})", label from c, as tidy', { target: 'a', join: '{a} ({b})', labelFrom: 'c', as: 'tidy' }],
+  ])('parses a joined value: %s', (text, rule) => {
+    expect(parseFieldRule(text, 3)).toEqual({ rule });
+  });
+
+  it('reads a joined value from a field line, commas and all', () => {
+    const { page, errors } = parse(inGroup('- Lot on Plan: "{lot}, {plan}", where lot_type is Freehold'));
+    expect(errors).toEqual([]);
+    expect(page.sections[0].blocks[0]).toMatchObject({
+      items: [{ label: 'Lot on Plan', rule: { target: 'lot', join: '{lot}, {plan}', where: { field: 'lot_type', value: 'Freehold' } } }],
+    });
   });
 
   it('passes HTML through unchanged', () => {
@@ -167,10 +187,24 @@ describe('parse', () => {
     ],
     [
       'unknown qualifier',
-      inGroup('- A: a, as colour'),
+      inGroup('- A: a, colour'),
       6,
-      `Unknown qualifier "as colour". Allowed: ${QUALIFIERS}`,
+      `Unknown qualifier "colour". Allowed: ${QUALIFIERS}`,
     ],
+    ['joined value with no placeholder', inGroup('- A: "lot/plan"'), 6, 'Joined value "lot/plan" has no {field} placeholder'],
+    [
+      'joined value with no closing quote',
+      inGroup('- A: "{lot}/{plan}'),
+      6,
+      'Invalid joined value "{lot}/{plan}. Write it as "{field}/{field}", then any qualifiers after a comma',
+    ],
+    [
+      'joined value with a built-in handler',
+      inGroup('- A: "{lot}/{plan}", as date'),
+      6,
+      'A joined value takes no "then" or built-in "as"; only a handler of your own, as in "as my_handler"',
+    ],
+    ['bad label from field', inGroup('- A: a, label from Role'), 6, 'Invalid field target "Role". Use an alias such as name_value or a dotted path such as names.name_value (lowercase letters, digits and underscores)'],
     ['duplicate qualifier', inGroup('- A: a, the rest, the rest'), 6, 'Duplicate qualifier "the rest"'],
     ['the first with all', inGroup('- A: a, the first, all'), 6, 'Use one of "the first" and "all", not both'],
     ['bad then path', inGroup('- A: a, then ancestors..0'), 6, 'Invalid property path "ancestors..0" after "then". Use dotted names or numbers, such as ancestors.0'],

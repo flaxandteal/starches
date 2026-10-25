@@ -9,7 +9,12 @@ export interface FieldRule {
   all?: true;
   /** A property path walked on each value found, such as `ancestors.0`. */
   then?: string;
-  as?: 'date' | 'link' | 'markdown';
+  /** A built-in handler (date, link, markdown, coordinates) or the name of one the site provides. */
+  as?: string;
+  /** A quoted `{name}` placeholder string; `target` is its first placeholder. */
+  join?: string;
+  /** Another field of the same tile whose value labels each value. */
+  labelFrom?: string;
 }
 
 export interface ParseError {

@@ -1,0 +1,79 @@
+import { brand } from '@starches/contracts';
+import { siteInstance } from '@starches/core';
+import type { RenderedGroup, Value } from '@starches/templates/runtime/render-plan.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import '../src/field.js';
+import '../src/nodegroup.js';
+import type { Field } from '../src/field.js';
+import type { Nodegroup } from '../src/nodegroup.js';
+
+const street: Value = { text: '5 Quill Lane', kind: 'text', handler: 'tidy', tile: { street: '5 Quill Lane', suburb: 'Tarnside' } };
+
+function groupOf(value: Value): RenderedGroup {
+  return { type: 'group', title: 'Address', rows: [[{ type: 'field', label: 'Street', values: [value] }]] };
+}
+
+async function mountGroup(value: Value): Promise<Nodegroup> {
+  const el = document.createElement(`${brand.elementPrefix}-nodegroup`);
+  el.data = groupOf(value);
+  document.body.append(el);
+  await el.updateComplete;
+  return el;
+}
+
+const shown = (el: HTMLElement) => el.shadowRoot!.querySelector('dd')!.textContent;
+
+function errors(): Error[] {
+  const seen: Error[] = [];
+  siteInstance().on('error', (error) => seen.push(error));
+  return seen;
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+  delete (globalThis as Record<symbol, unknown>)[Symbol.for(`${brand.slug}:instance`)];
+  delete (window as unknown as { hacked?: number }).hacked;
+});
+
+describe('site value handlers', () => {
+  it('shows what the provided handler returns, given the value and its tile', async () => {
+    siteInstance().provide('format:tidy', async (text: string, tile: Record<string, string>) => `${text}, ${tile.suburb}`);
+    const el = await mountGroup(street);
+    await vi.waitFor(() => expect(shown(el)).toBe('5 Quill Lane, Tarnside'));
+  });
+
+  it('shows the raw value and emits error when the site provides no handler', async () => {
+    const seen = errors();
+    const el = await mountGroup(street);
+    await vi.waitFor(() => expect(seen).toHaveLength(1));
+    expect(seen[0].message).toContain('format:tidy');
+    expect(shown(el)).toBe('5 Quill Lane');
+  });
+
+  it('shows the raw value and emits error when the handler throws', async () => {
+    const seen = errors();
+    siteInstance().provide('format:tidy', async () => {
+      throw new Error('broken handler');
+    });
+    const el = await mountGroup(street);
+    await vi.waitFor(() => expect(seen.map((error) => error.message)).toEqual(['broken handler']));
+    expect(shown(el)).toBe('5 Quill Lane');
+  });
+
+  it('renders HTML from a handler as text', async () => {
+    const html = '<img src=x onerror="window.hacked=1">';
+    siteInstance().provide('format:tidy', async () => html);
+    const el = await mountGroup(street);
+    await vi.waitFor(() => expect(shown(el)).toBe(html));
+    expect(el.shadowRoot!.querySelector('img')).toBeNull();
+    expect((window as unknown as { hacked?: number }).hacked).toBeUndefined();
+  });
+
+  it('formats the values of a field element too', async () => {
+    siteInstance().provide('format:tidy', async (text: string) => text.toUpperCase());
+    const el = document.createElement(`${brand.elementPrefix}-field`) as Field;
+    el.data = { type: 'field', label: 'Street', values: [street] };
+    document.body.append(el);
+    await vi.waitFor(() => expect(shown(el)).toBe('5 QUILL LANE'));
+  });
+});

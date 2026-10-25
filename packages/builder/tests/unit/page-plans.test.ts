@@ -63,6 +63,14 @@ describe("compilePagePlans", () => {
     }
   });
 
+  it("a handler that is not built in warns once, naming it", async () => {
+    writePage("place.md", TEMPLATE + "- Suburb: suburb, as tidy\n- Postcode: postcode, as tidy\n");
+    const { written, warnings } = await compile();
+    expect(written).toEqual([PLACE_ID]);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/place\.md:7: "as tidy" .*format:tidy/);
+  });
+
   it("warnings are returned, not thrown", async () => {
     const warned = JSON.parse(JSON.stringify(place));
     warned.graph[0].nodes.push({ ...warned.graph[0].nodes.find((n: any) => n.alias === "suburb"), nodeid: "dup-suburb" });

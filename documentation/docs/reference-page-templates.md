@@ -38,6 +38,8 @@ A field is a list item written as `- Label: field rule` under a group. A line of
 
 A field target is a node alias such as `name_value`, or a dotted path such as `names.name_value`. Use lowercase letters, digits and underscores.
 
+A target can also be a quoted string of `{field}` placeholders, such as `"{lot}/{plan}"` or `"{start} - {end}"`. It is filled in once per tile, with each field's values joined by `, `, and it is left out where every placeholder is empty. Every placeholder must be in the same tile. These are the same placeholders as `text.index` in [Define how a model is searched](howto-define-search.md). A joined value takes no `then` or built-in `as`.
+
 ## Qualifiers
 
 Qualifiers follow the target, each after a comma.
@@ -53,6 +55,11 @@ Qualifiers follow the target, each after a comma.
 | `as date` | Show as a date |
 | `as link` | Show as a link |
 | `as markdown` | Render as Markdown |
+| `as coordinates` | Show a point as `lat, lng` to 8 decimal places |
+| `as <name>` | Show the text your site's `format:<name>` handler returns. See [Customise from your site](howto-customise-from-your-site.md#format-a-value-with-your-own-handler) |
+| `label from <field>` | Label each value with another field of the same tile, such as `actor, label from role_type`. The written label is used where that field is empty |
+
+The builder warns once per page for each `as <name>` that is not built in, naming the handler, so a typo shows. It is a warning, not an error, because the handler comes from `site.ts`.
 
 Each qualifier can appear once, and a field takes `the first` or `all`, not both. The same rules, with `the first` as the default, set what the builder indexes: see [Define how a model is searched](howto-define-search.md).
 

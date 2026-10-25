@@ -35,6 +35,17 @@ The result parses and plans against its own graph with no errors, so it is a saf
 3. Rename labels and group titles. Only the alias after the colon has to match the graph.
 4. Add [qualifiers](reference-page-templates.md) after the alias, for example `name_value, where name_use_type is Primary, else the first`, then `name_value, the rest` on the next line.
 5. Split `## Overview` into the sections your page needs.
+6. Join fields of one tile into one value with a quoted string, label values from another field, or format them:
+
+    ```markdown
+    - Lot on Plan: "{lot}/{plan}"
+    - Period: "{construction_phase_start_date} - {construction_phase_end_date}"
+    - Coordinates: geospatial_coordinates, as coordinates
+    - Related Person: actor, label from role_type
+    - Status: heritage_status, as status_badge
+    ```
+
+    `as status_badge` is not built in, so your site provides it in `site.ts`: see [Customise from your site](howto-customise-from-your-site.md#format-a-value-with-your-own-handler).
 
 ## Convert an existing Handlebars template
 

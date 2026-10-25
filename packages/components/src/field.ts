@@ -1,5 +1,6 @@
 import { brand } from '@starches/contracts';
-import { LitElement, css, html, nothing } from 'lit';
+import { callSwappable, siteInstance } from '@starches/core';
+import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import DOMPurify from 'dompurify';
 import type { Html } from '@starches/templates/ast.js';
@@ -12,6 +13,25 @@ import { structure, token } from './styles.js';
 /** A planned HTML block, sanitised with DOMPurify. */
 export function renderHtml(block: Html) {
   return unsafeHTML(DOMPurify.sanitize(block.html));
+}
+
+/** A value with a site handler as the text that `format:<handler>` returns; a missing or throwing handler keeps the raw text and emits `error`. */
+export async function formatValue(value: Value): Promise<Value> {
+  if (!value.handler) return value;
+  const name = `format:${value.handler}`;
+  const site = siteInstance();
+  if (!site.has(name)) site.emit('error', new Error(`No ${name} provided; showing the raw value`));
+  const text = await callSwappable(name, async (text: string, _tile: Record<string, string>) => text, value.text, value.tile ?? {});
+  return { text: String(text), kind: 'text' };
+}
+
+export function hasHandlers(item: { values: Value[] }): boolean {
+  return item.values.some((value) => value.handler);
+}
+
+/** A field or text item with its values through `formatValue`. */
+export async function formatValues<T extends { values: Value[] }>(item: T): Promise<T> {
+  return { ...item, values: await Promise.all(item.values.map((value) => formatValue(value))) };
 }
 
 /** One value by its kind; a link whose address fails `safeUrl` shows as plain text. */
@@ -39,7 +59,7 @@ export function renderField(field: RenderedField) {
 
 /** One planned field as its own definition list: the label, then each value. */
 export class Field extends LitElement {
-  static properties = { data: { attribute: false } };
+  static properties = { data: { attribute: false }, shown: { state: true } };
   static styles = [
     structure,
     css`
@@ -54,14 +74,27 @@ export class Field extends LitElement {
   ];
 
   declare data?: RenderedField;
+  /** `data`, then `data` with its handler values formatted once they are. */
+  declare shown?: RenderedField;
 
   connectedCallback(): void {
     super.connectedCallback();
     adoptLayoutSheet(this, 'field');
   }
 
-  render() {
+  willUpdate(changed: PropertyValues<this>): void {
+    if (!changed.has('data')) return;
     const field = this.data;
+    this.shown = field;
+    if (field && hasHandlers(field)) {
+      formatValues(field).then((formatted) => {
+        if (this.data === field) this.shown = formatted;
+      });
+    }
+  }
+
+  render() {
+    const field = this.shown;
     return field ? html`<dl part="list">${renderField(field)}</dl>` : nothing;
   }
 }

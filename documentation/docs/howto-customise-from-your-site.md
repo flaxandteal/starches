@@ -55,6 +55,21 @@ A `result-card.html` that binds a name core does not know produces a build warni
 | `popupFields` | `(host, props)`: the map host and the marker's properties | `{ title, description, url, ...extra }` for the popup and the map's list of places | `defaultPopupFields` from `@<scope>/map` |
 | `cardData` | `(result, searchQuery)`: the Pagefind result and the function that adds search context to a link | the fields the result card binds | `defaultCardData` from `@<scope>/pagefind` |
 
+## Format a value with your own handler
+
+A page template field written `as <name>`, where the name is not built in (`date`, `link`, `markdown`, `coordinates`), is shown through a handler your site provides as `format:<name>`:
+
+```ts
+import { siteInstance } from '@<scope>/core';
+
+const site = siteInstance();
+
+site.provide('format:status_badge', async (value, tile) =>
+  tile.heritage_status_date ? `${value} (since ${tile.heritage_status_date})` : value);
+```
+
+The handler is called with the value's text and the values of every field of its tile, keyed by alias. It returns text, which is shown as text, never HTML. A missing handler, or one that throws, shows the raw value and emits an `error` event.
+
 ## What you may use
 
 Only the public API:

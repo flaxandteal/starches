@@ -4,7 +4,7 @@ import { Ajv, type ErrorObject } from "ajv";
 import { Marked } from "marked";
 import markedPlaintify from "marked-plaintify";
 import { brand, prebuildSchema, type GraphIndexConfig, type PrebuildConfig } from "@starches/contracts";
-import { indexGraph, parseFieldRule, plan } from "@starches/templates";
+import { indexGraph, parseFieldRule, placeholderPieces, plan } from "@starches/templates";
 import type { GraphJson, Page, PlannedRule, ResolvedField } from "@starches/templates";
 import { resolveField, resolveGroup } from "@starches/templates/runtime";
 import type { PlanResource } from "@starches/templates/runtime";
@@ -203,8 +203,7 @@ function planGraph(key: string, entry: GraphIndexConfig, graph: GraphJson | unde
 
 function indexEntries(index: string[], rule: (name: string) => PlannedRule | undefined, where: string, errors: string[], characters: number): IndexEntry[] {
   return index.map((entry) => {
-    // split keeps the captured placeholders at the odd positions
-    const pieces = entry.includes("{") ? entry.split(/\{([^}]*)\}/) : ["", entry];
+    const pieces = placeholderPieces(entry);
     const parts = pieces.flatMap((piece, p) => (p % 2 === 0 ? (piece ? [piece] : []) : [rule(piece) ?? ""]));
     const rules = parts.filter((part): part is PlannedRule => typeof part !== "string");
     const looping = rules.filter((r) => loopAliases(r.field).length > 0);

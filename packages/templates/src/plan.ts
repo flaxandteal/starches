@@ -1,5 +1,6 @@
 import type { Field, FieldRule, Frontmatter, Html, Page, ParseError, Repeats, TextBlock } from './ast.js';
 import { indexGraph, type GraphJson, type GraphNode, type GraphWarning } from './graph-index.js';
+import { BUILT_IN_HANDLERS, placeholderPieces } from './qualifiers.js';
 import { closest } from './suggest.js';
 
 const FLATTENING_DATATYPES = ['concept-list', 'resource-instance-list', 'domain-value-list'];
@@ -27,6 +28,11 @@ export interface ResolvedField {
 export interface PlannedRule extends FieldRule {
   field: ResolvedField;
   whereField?: ResolvedField;
+  /** For a joined value: its literal text and fields in order. */
+  parts?: (string | ResolvedField)[];
+  labelField?: ResolvedField;
+  /** For a site handler: every field of the tile, whose values the handler is given. */
+  tileFields?: ResolvedField[];
 }
 
 export interface PlannedField extends Omit<Field, 'rule'> {
@@ -150,20 +156,63 @@ export function plan(page: Page, graph: GraphJson | { graph: GraphJson[] }): Pla
     return field;
   }
 
+  function inTile(other: ResolvedField, name: string, rule: FieldRule, field: ResolvedField, line: number): boolean {
+    if (other.nodegroup === field.nodegroup) return true;
+    const message =
+      `"${name}" must be in the same tile as "${rule.target}", ` +
+      `but they are in different nodegroups (line ${line})`;
+    errors.push({ line, message });
+    return false;
+  }
+
+  function tileFieldsOf(field: ResolvedField): ResolvedField[] {
+    const fields: ResolvedField[] = [];
+    for (const node of index.nodes.values()) {
+      if (node.alias && node.datatype !== 'semantic' && node.nodegroup_id === field.nodegroup) fields.push(toField(node));
+    }
+    return fields;
+  }
+
+  const handlersWarned = new Set<string>();
+
   function planRule(rule: FieldRule, line: number): PlannedRule | undefined {
     const field = resolve(rule.target, line);
     if (!field) return undefined;
-    if (!rule.where) return { ...rule, field };
-    const whereField = resolve(rule.where.field, line);
-    if (!whereField) return undefined;
-    if (whereField.nodegroup !== field.nodegroup) {
-      const message =
-        `"where ${rule.where.field}" must be in the same tile as "${rule.target}", ` +
-        `but they are in different nodegroups (line ${line})`;
-      errors.push({ line, message });
-      return undefined;
+    const planned: PlannedRule = { ...rule, field };
+    if (rule.where) {
+      const whereField = resolve(rule.where.field, line);
+      if (!whereField || !inTile(whereField, `where ${rule.where.field}`, rule, field, line)) return undefined;
+      planned.whereField = whereField;
     }
-    return { ...rule, field, whereField };
+    if (rule.join) {
+      const parts: (string | ResolvedField)[] = [];
+      for (const [i, piece] of placeholderPieces(rule.join).entries()) {
+        if (i % 2 === 0) {
+          if (piece) parts.push(piece);
+          continue;
+        }
+        const part = resolve(piece, line);
+        if (!part || !inTile(part, `{${piece}}`, rule, field, line)) return undefined;
+        parts.push(part);
+      }
+      planned.parts = parts;
+    }
+    if (rule.labelFrom) {
+      const labelField = resolve(rule.labelFrom, line);
+      if (!labelField || !inTile(labelField, `label from ${rule.labelFrom}`, rule, field, line)) return undefined;
+      planned.labelField = labelField;
+    }
+    if (rule.as && !BUILT_IN_HANDLERS.includes(rule.as)) {
+      planned.tileFields = tileFieldsOf(field);
+      if (!handlersWarned.has(rule.as)) {
+        handlersWarned.add(rule.as);
+        warnings.push({
+          line,
+          message: `"as ${rule.as}" (line ${line}) is not a built-in handler, so the site must provide format:${rule.as} in site.ts. Built in: ${BUILT_IN_HANDLERS.join(', ')}`,
+        });
+      }
+    }
+    return planned;
   }
 
   function checkGroup(title: string, line: number, fields: ResolvedField[]): string | undefined {

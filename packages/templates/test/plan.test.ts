@@ -102,6 +102,47 @@ describe('plan', () => {
     expect(result.errors[0].message).toContain('"name_value"');
   });
 
+  it('a joined value resolves each placeholder between its literal text', () => {
+    const result = run('"{street}, {suburb} {postcode}"');
+    expect(result.errors).toEqual([]);
+    const rule = firstRule(result);
+    expect(rule.field.path).toBe('addresses.street');
+    expect(rule.parts?.map((part) => (typeof part === 'string' ? part : part.path))).toEqual([
+      'addresses.street',
+      ', ',
+      'addresses.suburb',
+      ' ',
+      'addresses.postcode',
+    ]);
+  });
+
+  it('a joined value across nodegroups is an error', () => {
+    const result = run('"{street} ({name_value})"');
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0].message).toContain('"{name_value}" must be in the same tile as "street"');
+  });
+
+  it('label from resolves a field of the same tile, and not one elsewhere', () => {
+    const rule = firstRule(run('name_value, label from name_use_type'));
+    expect(rule.labelField?.path).toBe('names.name_use_type');
+    const result = run('name_value, label from street');
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0].message).toContain('"label from street" must be in the same tile as "name_value"');
+  });
+
+  it('a site handler carries its tile fields and warns once per name', () => {
+    const result = run('street, as tidy\nsuburb, as tidy\npostcode, as coordinates\ncounty, as shout');
+    expect(result.errors).toEqual([]);
+    expect(firstRule(result).tileFields?.map((field) => field.alias)).toEqual(['street', 'suburb', 'postcode', 'county']);
+    const items = (result.plan.sections[0].blocks[0] as PlannedGroup).items as { rule: PlannedRule }[];
+    expect(items[2].rule.tileFields).toBeUndefined();
+    expect(result.warnings.map((warning) => [warning.line, warning.message.split(' (')[0]])).toEqual([
+      [6, '"as tidy"'],
+      [9, '"as shout"'],
+    ]);
+    expect(result.warnings[0].message).toContain('format:tidy');
+  });
+
   it('unknown alias suggests the closest', () => {
     const result = run('name_valeu');
     expect(result.errors).toEqual([

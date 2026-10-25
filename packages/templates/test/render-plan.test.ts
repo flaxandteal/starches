@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { renderers } from 'alizarin';
 import { parse, plan, type Plan, type PlannedGroup, type PlannedRule } from '../src/index.js';
-import { renderPlan, resolveField, resolveGroup, type RenderedGroup, type RenderedPage } from '../src/runtime/index.js';
+import { renderPlan, resolveField, resolveGroup, type RenderedField, type RenderedGroup, type RenderedPage } from '../src/runtime/index.js';
 import { caseIds, loadFixtures, placeGraphJson, publicIds } from './load-fixtures.js';
 
 const compile = (body: string, front = ''): Plan => {
@@ -96,6 +98,7 @@ describe('renderPlan', () => {
     ]);
   });
 
+  const LABELLED_NAMES = ['Primary: Quill Mill', 'Alternative: Quill Old Mill', 'Alternative: The Quill Mill'];
   const PRIMARY = '### Name\n- Name: name_value, where name_use_type is Primary, else the first';
 
   it('where Primary, else the first: picks the Primary name', async () => {
@@ -170,6 +173,52 @@ describe('renderPlan', () => {
     const page = await render('nested-classification-concept-list', '### Types\n- Types: classification_types');
     expect(texts(page).map((row) => row.length).sort()).toEqual([1, 2, 2]);
     expect(flat(page)).toContain('Mill');
+  });
+
+  it('a joined value is filled once per tile', async () => {
+    const body = '### Address\n- Address: "{street}, {suburb}"';
+    const rows = await render('multi-address', body);
+    expect(texts(rows)).toEqual([['5 Quill Lane, Tarnside'], ['45 Mere Road, Underby']]);
+    const list = await render('multi-address', body, 'repeats: list\n');
+    expect(texts(list)).toEqual([['5 Quill Lane, Tarnside', '45 Mere Road, Underby']]);
+  });
+
+  it('as coordinates matches the Handlebars pointToCoords helper on every Place fixture', async () => {
+    const helpers: Record<string, (point: unknown) => string> = {};
+    const Handlebars = { helpers: {}, registerHelper: (name: string, fn: (point: unknown) => string) => (helpers[name] = fn) };
+    const source = readFileSync(new URL('../../../adapters/hugo/static/js/handlebars-helpers.js', import.meta.url), 'utf8');
+    runInNewContext(source, { Handlebars, console: { log() {}, error() {} } });
+
+    const planned = compile('### Map\n- Coordinates: geometry_feature, as coordinates', 'repeats: list\nhide-empty: false\n');
+    const geometry = (planned.sections[0].blocks[0] as PlannedGroup).items[0] as { rule: PlannedRule };
+    const found: string[] = [];
+    for (const id of publicIds) {
+      const resource: any = (resources[id] ??= await (await loadFixtures()).getResource(id, false));
+      const points = [...resource.$.getValuesAtPath(geometry.rule.field.path)];
+      const expected: string[] = [];
+      for (const point of points) expected.push(helpers.pointToCoords(await (await point)?.forJson()));
+      const actual = flat(await renderPlan(resource, planned));
+      expect(actual, id).toEqual(expected.filter(Boolean));
+      found.push(...actual);
+    }
+    expect(found.length).toBeGreaterThan(10);
+    expect(found[0]).toMatch(/^-?\d+\.\d{8}, -?\d+\.\d{8}$/);
+  });
+
+  it('label from labels each value with its own tile', async () => {
+    const body = '### Names\n- Name: name_value, label from name_use_type';
+    const labelled = (page: RenderedPage) =>
+      group(page).rows.flatMap((row) => row.map((item) => (item.type === 'field' ? `${item.label}: ${item.values.map((v) => v.text)}` : '')));
+    expect(labelled(await render('multi-name-with-primary', body))).toEqual(LABELLED_NAMES);
+    expect(labelled(await render('multi-name-with-primary', body, 'repeats: list\n'))).toEqual(LABELLED_NAMES);
+  });
+
+  it('a site handler marks each value with its name and the values of its tile', async () => {
+    const page = await render('multi-address', '### Address\n- Street: street, as tidy');
+    const [first] = group(page).rows[0] as RenderedField[];
+    expect(first.values).toEqual([
+      { text: '5 Quill Lane', kind: 'text', handler: 'tidy', tile: { street: '5 Quill Lane', suburb: 'Tarnside', postcode: 'ZZ5 5QA', county: 'Ravensfold' } },
+    ]);
   });
 
   it('resolves only planned paths', async () => {

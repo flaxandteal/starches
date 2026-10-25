@@ -1,8 +1,8 @@
 import { brand } from '@starches/contracts';
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import type { RenderedField, RenderedGroup, RenderedItem } from '@starches/templates/runtime/render-plan.js';
 import { define } from './define.js';
-import { renderField, renderHtml, renderValue } from './field.js';
+import { formatValues, hasHandlers, renderField, renderHtml, renderValue } from './field.js';
 import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
 import { structure, token } from './styles.js';
 
@@ -27,9 +27,18 @@ function renderRow(row: RenderedItem[]) {
   return parts;
 }
 
+function groupHasHandlers(group: RenderedGroup): boolean {
+  return group.rows.some((row) => row.some((item) => item.type !== 'html' && hasHandlers(item)));
+}
+
+async function formatGroup(group: RenderedGroup): Promise<RenderedGroup> {
+  const rows = await Promise.all(group.rows.map((row) => Promise.all(row.map((item) => (item.type === 'html' ? item : formatValues(item))))));
+  return { ...group, rows };
+}
+
 /** A planned group: an `<h3>` with its decorative icon, then each row. */
 export class Nodegroup extends LitElement {
-  static properties = { data: { attribute: false } };
+  static properties = { data: { attribute: false }, shown: { state: true } };
   static styles = [
     structure,
     css`
@@ -49,14 +58,27 @@ export class Nodegroup extends LitElement {
   ];
 
   declare data?: RenderedGroup;
+  /** `data`, then `data` with its handler values formatted once they are. */
+  declare shown?: RenderedGroup;
 
   connectedCallback(): void {
     super.connectedCallback();
     adoptLayoutSheet(this, 'nodegroup');
   }
 
-  render() {
+  willUpdate(changed: PropertyValues<this>): void {
+    if (!changed.has('data')) return;
     const group = this.data;
+    this.shown = group;
+    if (group && groupHasHandlers(group)) {
+      formatGroup(group).then((formatted) => {
+        if (this.data === group) this.shown = formatted;
+      });
+    }
+  }
+
+  render() {
+    const group = this.shown;
     if (!group) return nothing;
     const layout = pageTemplate('nodegroup');
     if (layout && hasMarkup(layout)) {
