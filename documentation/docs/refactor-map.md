@@ -49,9 +49,10 @@ Master had 40 files in `assets/`. On `next`:
 
 | Outcome | Count | Files |
 |---|---|---|
-| Not touched | 25 | `alizarin-loader-inline.ts`, `alizarin-loader.ts`, `card-renderer.ts`, `csp-actions.ts`, `esri-maplibre-arcgis.d.ts`, `filterPills.ts`, `graph-detail.css`, `graph-treegrid.js`, `gtm.js`, `handlebar-utils.ts`, `index.ts`, `jsconfig.json`, `map-arcgis.ts`, `map-controls.ts`, `map-icons-svg-bundle.ts`, `map-icons.ts`, `map-tools.ts`, `map-ui.ts`, `node-shims.ts`, `pagefind-wasm-fallback.ts`, `pdf-make.ts`, `relations-treegrid.js`, `swiper.ts`, `utils.ts`, `w3c-treegrid.js` |
-| Logic moved out, file is now a shim or page wiring | 10 | `searchContext.ts`, `search.ts`, `managers.ts`, `fbwrapper.ts`, `pagefind.ts`, `map.ts`, `asset.ts`, `asset-list.ts`, `graph-detail.ts`, `relations.ts` |
-| Changed in place | 3 | `config.ts`, `debug.ts`, `map-config.ts` |
+| Not touched | 18 | `alizarin-loader-inline.ts`, `alizarin-loader.ts`, `card-renderer.ts`, `csp-actions.ts`, `filterPills.ts`, `graph-detail.css`, `graph-treegrid.js`, `gtm.js`, `handlebar-utils.ts`, `index.ts`, `jsconfig.json`, `map-ui.ts`, `node-shims.ts`, `pagefind-wasm-fallback.ts`, `pdf-make.ts`, `relations-treegrid.js`, `swiper.ts`, `w3c-treegrid.js` |
+| Logic moved out, file is now a shim or page wiring | 10 | `searchContext.ts`, `search.ts`, `managers.ts`, `pagefind.ts`, `map.ts` (now adapter glue for the map element), `asset.ts`, `asset-list.ts`, `graph-detail.ts`, `relations.ts` |
+| Changed in place | 2 | `config.ts`, `debug.ts` |
+| Moved to `packages/map/src/` and deleted from `assets/` | 9 | `map-config.ts` (`config.ts`), `fbwrapper.ts` (`flatbush-manager.ts`), `markers.ts`, `map-icons.ts` (`icons.ts`), `map-icons-svg-bundle.ts` (`icons-svg-bundle.ts`), `map-controls.ts` (`controls.ts`), `map-arcgis.ts` (`basemaps/arcgis.ts`), `map-tools.ts`, `esri-maplibre-arcgis.d.ts` (`basemaps/`) |
 | Removed | 2 | `map_old.ts`, `querystring.ts` |
 | New | 11 | 8 modules and 3 generated files (below) |
 
@@ -66,7 +67,7 @@ The table in core-justification ("What remains in `assets/`") gives line counts 
 | `searchContext.ts` | 445 → 259 | Wiring `window.location`, `sessionStorage` and the brand key into the navigation context; push or replace history; breadcrumbs | URL parsing and building → the Pagefind tool; the navigation context and prev/next → core | 030, 032, 037, 038, 089 |
 | `search.ts` | 381 → 241 | Pagefind UI wiring, filter side effects, result markers, saving the context | The search decision → `createSearch().run()` in core; `slugify` off Alizarin | 036, 043, 065, 088 |
 | `managers.ts` | 256 → 152 | Interfaces and `getSiteInstance()` | Seven window promise pairs → one `createSiteInstance` registry | 040 |
-| `fbwrapper.ts` | 138 → 136 | `FlatbushManager`, same public surface; `#filter-warning` toggle | Index loading and viewport state → `spatial.ts`, `viewport.ts` | 041, 042 |
+| `fbwrapper.ts` (now `packages/map/src/flatbush-manager.ts`) | 138 → 136 | `FlatbushManager`, same public surface; `#filter-warning` toggle | Index loading and viewport state → `spatial.ts`, `viewport.ts` | 041, 042 |
 | `pagefind.ts` | 324 → 262 | Pagefind UI, filter pills, result templates | `window.fetch` `.txt` fallback → `wrapFetchWithTextFallback` in core | 044, 068, 076 |
 | `map.ts` | 1007 → 972 | The map page | Polygon clip → `clipToPolygon` in core; paths from the manifest; basemap presets | 015, 018, 042, 060, 065 |
 | `asset.ts` | 1630 → 1462 | Detail page render; MAR/MAL prefix routing | Alizarin set-up and loading → `createRecords` in core; relations → Rós Madair package | 015, 018, 030, 045, 048, 061, 085, 090 |
@@ -80,7 +81,7 @@ The table in core-justification ("What remains in `assets/`") gives line counts 
 |---|---|---|---|
 | `config.ts` | Defaults and the Hugo lowercase key map are gone. It reads the one config block and runs the generated normaliser from contracts. Old `data-config` and window routes still read, with a deprecation warning. | Config is validated at build time, so the browser no longer carries a validator (P4: about 11.6 KB gzip saved). Hugo lowercases nested keys, which the old key map only partly handled. | 013, 017 |
 | `debug.ts` | `isDebug` also reads `isProduction` from the config block. | Debug mode only worked on the graph page: the flag was set inline there and nowhere else. | 010, 018 |
-| `map-config.ts` | Basemap preset names expand to full basemaps; basemap loaders and overlay types register through extension points. | A site with no map config got a blank map (P15). The extension points are 050's plugin seam (Q5 asks whether to keep it). | 050, 060 |
+| `map-config.ts` (now `packages/map/src/config.ts`) | Basemap preset names expand to full basemaps; basemap loaders and overlay types register through extension points. | A site with no map config got a blank map (P15). The extension points are 050's plugin seam (Q5 asks whether to keep it). | 050, 060 |
 
 ### Files removed
 
@@ -97,7 +98,7 @@ The table in core-justification ("What remains in `assets/`") gives line counts 
 | `config-block.ts` | Reads the page's one JSON config block. | 017 |
 | `manifest.ts` | Reads paths from the build manifest, once per page, with fallbacks to the old fixed paths. | 015, 064, 068 |
 | `ids.ts` | Loads `ids.json` (hash to id and slug). To be retired (see section 6). | 030 |
-| `markers.ts` | Draws map markers from the spatial index, with no fragment fetch per marker. | 065 |
+| `markers.ts` (now `packages/map/src/markers.ts`) | Draws map markers from the spatial index, with no fragment fetch per marker. | 065 |
 | `result-list.ts` | Loads a result card only when it scrolls into view. | 076 |
 | `asset-config.ts` | The asset page's config reads, pulled out so they can be tested. | 061 |
 | `asset-url.ts` | Keeps the search params when the asset page rewrites its URL. | 090 |
@@ -186,7 +187,7 @@ New feature files: `ids.ts` (019), `manifest.ts` (014), `page-plans.ts` (056), `
 |---|---|---|---|---|
 | `packages/contracts` | Nothing directly. Absorbs the config defaults and key map from `assets/config.ts` | One place the builder and the browser agree on: output schemas and a validator, the config schema and normaliser, the brand, basemap presets, and the runtime and builder interfaces | builder, cli, core, components, ui-build, Rós Madair, `assets/` | 002, 003, 012, 013, 033, 060, 118 |
 | `packages/core` | Logic from `assets/searchContext.ts`, `search.ts`, `managers.ts`, `fbwrapper.ts`, `pagefind.ts`, `asset.ts` | Headless (no DOM) and tested in Node; shared by every bundle | `assets/` (10 files), bench | 034-050, 088-090 |
-| `packages/map` | Spatial index, viewport and polygon filter from `packages/core` | Keeps flatbush, flatgeobuf and Turf out of the search bundle (tested) | `assets/fbwrapper.ts`, `map.ts`, `search.ts`, bench | 133 |
+| `packages/map` | Spatial index, viewport and polygon filter from `packages/core` | Keeps flatbush, flatgeobuf and Turf out of the search bundle (tested) | `search.ts`, bench (`fbwrapper.ts` moved here and deleted) | 133 |
 | `packages/ros-madair` | `assets/relations.ts` data half | Keeps the relations engine out of the map, search, asset and graph-detail bundles (tested); only `relations-entry` includes it | `relations-entry.ts` | 047, 048, 135 |
 | `packages/templates` | Nothing yet. Handlebars stays in use; a converter exists | The Markdown page-template format (ADR 0008): parser, planner, scaffold, converter, renderer | builder (page plans, search definitions), cli | 023-026 |
 | `packages/components` | Nothing yet on any page | Lit web components and the plain-HTML binding; only the result card so far | ui-build | 022, 077 |
@@ -249,7 +250,7 @@ These are the removal candidates for the tidy pass. "Q" numbers are core-justifi
 |---|---|---|---|
 | `bounds` and `results` events | `map/src/viewport.ts`, `core/src/search.ts`, `create-instance.ts` | Nothing subscribes | Q2, Q3 |
 | `use(plugin)` version check | `core/src/create-instance.ts` | No plugin exists yet; `"^1"` skips the check | Q4 |
-| `extend` / `extensions` | `core/src/create-instance.ts` | One user (`map-config.ts`) | Q5 |
+| `extend` / `extensions` | `core/src/create-instance.ts` | One user (`packages/map/src/config.ts`) | Q5 |
 | `pagefindTextSearch` | `core/src/pagefind.ts` | No caller; shape differs from the contract | Q6 |
 | `SEARCH_URL_PARAMS` | `pagefind/src/url-params.ts` | Used only by a test | Q7 |
 | `CORE_CONTRACTS_VERSION` | `core/src/index.ts` | Used only by a test | none |

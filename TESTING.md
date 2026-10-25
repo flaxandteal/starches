@@ -23,6 +23,17 @@ npm run verify                    # runs the full suite as part of the gate
 
 `assets/__tests__/setup.ts` loads the jest-dom matchers for the unit project.
 
+## Map page check
+
+`test/map-page.e2e.test.ts` drives a map page that is already served: polygon search, map-area search, the basemap, markers, popups and drawing. It is skipped unless `MAP_PAGE_URL` is set, and it starts no server and builds nothing. `MAP_PAGE_CASE` picks the expected numbers from `test/map-page-cases.json`. The counts come from the data the site was built with, so update the JSON when that data changes.
+
+```bash
+# Quartz copy: ../test-sites/quartz-next/run.sh serve
+MAP_PAGE_URL=http://127.0.0.1:8091/map/ MAP_PAGE_CASE=quartz npx vitest run test/map-page.e2e.test.ts
+# CLI demo
+MAP_PAGE_URL=http://127.0.0.1:8092/ MAP_PAGE_CASE=demo npx vitest run test/map-page.e2e.test.ts
+```
+
 ## Accessibility helper
 
 `test/axe.ts` exports `expectNoAxeViolations(el, opts?)`. It runs axe-core with the `wcag2a`, `wcag2aa`, `wcag21aa` and `wcag22aa` tags and throws a summary naming each violated rule and the offending elements. Call it from a `*.browser.test.ts` after mounting the component:

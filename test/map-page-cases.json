@@ -1,0 +1,19 @@
+{
+  "quartz": {
+    "search": "?searchTerm=house",
+    "results": "Showing all 189 search results",
+    "basemap": { "request": "VectorTileServer", "source": "esri" },
+    "polygon": {
+      "type": "Polygon",
+      "coordinates": [[[144, -30], [155, -30], [155, -20], [144, -20], [144, -30]]]
+    },
+    "polygonResults": "Showing all 152 search results",
+    "box": [[150, -30], [154, -26]],
+    "boxResults": "Showing all 130 search results"
+  },
+  "demo": {
+    "search": "?searchTerm=Quill",
+    "results": "Showing all 4 search results",
+    "basemap": { "noRequest": "arcgis", "source": "openfreemap-liberty-openmaptiles" }
+  }
+}

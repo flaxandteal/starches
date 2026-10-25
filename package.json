@@ -56,7 +56,6 @@
     "generate-icon-bundle": "node scripts/generate-icon-bundle.mjs",
     "generate-wasm-fallback": "node scripts/generate-wasm-fallback.mjs",
     "gen:config-runtime": "node adapters/hugo/config/bundle-config-runtime.mjs assets/generated/config-runtime.js",
-    "gen:basemap-presets": "node packages/contracts/scripts/bundle-basemap-presets.mjs assets/generated/basemap-presets.js",
     "gen:types": "node packages/contracts/scripts/gen-types.mjs",
     "build:cli": "npm run gen:types && node scripts/build-cli.mjs",
     "pretest": "npm run build:cli",

@@ -211,6 +211,7 @@ Check first, on the Quartz test copy: delete `ids.json` and count `.pf_fragment`
 - **178** A site can swap what the map popup and result cards show: `site.ts` provides `popupFields` or `cardData`, core looks it up and falls back to the default (`defaultPopupFields`, `defaultCardData`); a throwing swap emits `error` and the default is used. Security fix: the popup excerpt is now sanitised with DOMPurify, because the popup template prints it unescaped (`{{{excerpt}}}`) and swapped popup data could inject markup. An unknown field in `result-card.html` is now a build warning, not an error. Bundles: search +293 B (the lookup), map-components +806 B (the lookup and the sanitiser call).
 
 ## Needs a person / not yet proven
+- The map page check (`test/map-page.e2e.test.ts`, run by hand against the Quartz copy and the demo; see `TESTING.md`) is not in CI because it needs a served site. Its expected counts were taken from the sites as they stand (Quartz "house" 189, polygon 152, box 130; demo "Quill" 4), not the 126 / 35 in the task spec, so check they match what you expect.
 - Quartz has been run against `next` as a local test copy (`../test-sites/quartz-next/run.sh`, http://127.0.0.1:8091/map/): map, search and asset pages work. Catalina hasn't been tried. Site-side changes needed are in `MIGRATION-NOTES.md`.
 - CI-only checks (benchmark workflow; Firefox/WebKit CSP checks) run once `next` is pushed.
 - 020/021 (Pagefind 1.5 fork release and upstream PR) are held for approval.
