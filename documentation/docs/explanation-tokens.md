@@ -28,7 +28,11 @@ The map reads 23 variables. Each has three tokens: a primitive (`map-raw.*`) hol
 
 A theme is a set of semantic overrides on the default, in `packages/tokens/src/<theme>/semantic.json`. A theme value is a literal or an alias to a primitive token. A theme file that holds a primitive or a component token, or a semantic token the default does not have, fails the build.
 
-The build resolves each theme in full and writes one complete CSS file for it, so a page loads exactly one theme file. Two ship: `default` (Flax & Teal) and `public-sector`, which uses the colour palette published by GOV.UK Frontend (MIT licence). It does not use the GOV.UK name, crown or Transport font, which are restricted to central government services.
+The build resolves each theme in full and writes one complete CSS file for it, so a page loads exactly one theme file. Four ship: `default` (Flax & Teal); `public-sector`, which uses the colour palette published by GOV.UK Frontend (MIT licence) and does not use the GOV.UK name, crown or Transport font, which are restricted to central government services; `qld`; and `fira`.
+
+`qld` takes its colours from the Queensland theme's `static/css/theme.css`: the light-mode text, link, background, border, focus and action values. `fira` takes its colours from the Fira site's `static/css/cleangov.css` and `custom.css` (page background, headings, links, panel borders), with the GOV.UK focus pair because that site sets none of its own. Both are read-only copies of values; neither source repo is changed. Dark mode is not carried by either. Roles the source has no colour for (warning and error for both, success for `fira`) keep the default theme's value.
+
+Every value that differs from its source: none. All 13 contrast pairs pass for both themes with the source colours as they are, so no substitution was needed.
 
 ## Contrast
 

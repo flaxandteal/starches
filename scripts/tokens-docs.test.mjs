@@ -24,7 +24,7 @@ describe("tokens-docs", () => {
   });
 
   it("lists every pair's ratio for each theme", () => {
-    expect(Object.keys(themes)).toEqual(["default", "public-sector"]);
+    expect(Object.keys(themes)).toEqual(["default", "fira", "public-sector", "qld"]);
     for (const [name, theme] of Object.entries(themes)) {
       expect(page).toContain(`### ${name} theme`);
       expect(theme.contrast.length).toBeGreaterThan(5);

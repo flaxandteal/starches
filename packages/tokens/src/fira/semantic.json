@@ -1,0 +1,70 @@
+{
+  "color": {
+    "text": {
+      "default": {
+        "$type": "color",
+        "$value": "#1d1c1a"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#505a5f"
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "link": {
+        "$type": "color",
+        "$value": "#0066a4"
+      },
+      "link-hover": {
+        "$type": "color",
+        "$value": "#003a5e"
+      },
+      "link-visited": {
+        "$type": "color",
+        "$value": "#004b7a"
+      }
+    },
+    "surface": {
+      "default": {
+        "$type": "color",
+        "$value": "#f5f4f2"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "#edf2f8"
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "#004b7a"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "#c8d8e5"
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "#505a5f"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "#ffdd00"
+      },
+      "outline": {
+        "$type": "color",
+        "$value": "#0b0c0c"
+      }
+    },
+    "status": {
+      "info": {
+        "$type": "color",
+        "$value": "#0066a4"
+      }
+    }
+  }
+}

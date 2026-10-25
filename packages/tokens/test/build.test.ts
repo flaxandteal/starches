@@ -57,10 +57,10 @@ describe('buildTokens', () => {
     expect(() => buildTokens({ ...bare, primitive: { c: lit('{n}') , n: lit(1, 'number') }, semantic: {}, component: {} })).toThrow(/token c: a primitive token must hold a literal/);
   });
 
-  it('builds default and public-sector as complete files that differ only in values', () => {
+  it('builds every theme as a complete file that differ only in values', () => {
     const { themes } = buildTokens();
     const names = (css: string) => [...css.matchAll(/^ {2}(--[\w-]+):/gm)].map((m) => m[1]);
-    expect(Object.keys(themes)).toEqual(['default', 'public-sector']);
+    expect(Object.keys(themes)).toEqual(['default', 'fira', 'public-sector', 'qld']);
     expect(names(themes['public-sector'].css)).toEqual(names(themes.default.css));
     expect(themes['public-sector'].css).toContain(`  ${brand.cssPrefix}-color-text-default: #0b0c0c;`);
     expect(themes.default.css).toContain(`  ${brand.cssPrefix}-color-text-default: var(${brand.cssPrefix}-brand-ink);`);
