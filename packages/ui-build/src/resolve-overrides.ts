@@ -106,8 +106,8 @@ function closest(name: string, candidates: string[]): string | undefined {
   return best;
 }
 
-/** Throws when a `result-card.html` override binds a name that is neither a fixed card field nor in any model's card schema in the manifest. */
-export function checkCardFields(siteDir: string, overrides: FoundOverride[], manifestPath: string): void {
+/** Warns when a `result-card.html` override binds a name that is neither a fixed card field nor in any model's card schema in the manifest; a site's `cardData` may supply it. */
+export function checkCardFields(siteDir: string, overrides: FoundOverride[], manifestPath: string, warn: (message: string) => void = console.warn): void {
   const html = overrides.find((o) => o.name === 'result-card')?.html;
   if (html === undefined) return;
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { models?: Record<string, { card?: { name: string }[] }> };
@@ -121,6 +121,6 @@ export function checkCardFields(siteDir: string, overrides: FoundOverride[], man
     const field = key.split('.')[0];
     if (field === '' || known.has(field)) continue;
     const near = closest(field, [...known]);
-    throw new Error(`${file}: "${field}" is not a card field${near ? `. Did you mean ${near}?` : ''} Known fields: ${[...known].join(', ')}`);
+    warn(`${file}: "${field}" is not a card field${near ? `. Did you mean ${near}?` : ''} Known fields: ${[...known].join(', ')}. This is fine if the site's cardData provides it.`);
   }
 }

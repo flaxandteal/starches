@@ -69,8 +69,8 @@ class MapFeaturesController implements ReactiveController {
   }
 
   private async card(mapHost: MapHost, id: string) {
-    const { title, description, url } = await popupFields(mapHost, { hash: id });
-    return { title, url, excerpt: description };
+    const { description, ...fields } = await popupFields(mapHost, { hash: id });
+    return { ...fields, excerpt: description };
   }
 }
 

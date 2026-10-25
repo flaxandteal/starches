@@ -1,6 +1,7 @@
 import * as PagefindModularUI from "@pagefind/modular-ui";
 import { customFilterPills } from "filterPills";
 
+import { loadCard } from "@starches/pagefind";
 import { makeSearchQuery, readLastViewed, updateSearchParams } from "./searchContext";
 import { getConfig, getNavigationContext } from './managers';
 import { brand } from './generated/brand';
@@ -113,17 +114,9 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
 
     let current = new Map<string, any>();
     list.load = async (id) => {
-        const data = await current.get(id).data();
-        const meta = data.meta;
-        slugs.set(id, meta.slug || '');
-        return {
-            ...meta,
-            title: meta.title || 'Untitled',
-            url: await makeSearchQuery(data.url),
-            excerpt: (meta.rawContent ?? '').trim(),
-            location: meta.location ? JSON.parse(meta.location) : null,
-            slug: meta.slug || '',
-        };
+        const card = await loadCard(current.get(id), makeSearchQuery);
+        slugs.set(id, String(card.slug ?? ''));
+        return card;
     };
 
     // Return from an asset page: focus the card that was clicked, found by its place in the saved results.

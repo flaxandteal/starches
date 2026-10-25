@@ -24,12 +24,43 @@ site.on('select', (detail) => console.log('selected', detail));
 mapRegistry(site).extend('basemap-loader', myLoader);
 ```
 
+## Swap what the popup and the cards show
+
+A site can change the data behind a map popup or a result card without copying a core file. Provide a function under the point's name in `site.ts`; core looks it up first and uses its own default when there is none. Replace the default, or call it and add to its answer:
+
+```ts
+import { siteInstance } from '@<scope>/core';
+import { defaultPopupFields } from '@<scope>/map';
+import { defaultCardData } from '@<scope>/pagefind';
+
+const site = siteInstance();
+
+site.provide('popupFields', async (host, props) => ({
+  ...(await defaultPopupFields(host, props)),
+  heritageId: props.registerId,
+}));
+
+site.provide('cardData', async (result, searchQuery) => ({
+  ...(await defaultCardData(result, searchQuery)),
+  heritageId: (await result.data()).meta.registerId,
+}));
+```
+
+Both return data, never HTML. The popup template and the result card template show text as text, and markdown (the popup description) is sanitised, so markup in a returned value cannot run. An extra field appears when your component template binds it, for example `data-field="heritageId"`. A function that throws is reported as an `error` event and the default is used instead.
+
+A `result-card.html` that binds a name core does not know produces a build warning naming the field; the build carries on, so a field from `cardData` is fine.
+
+| Point | Called with | Returns | Default |
+|---|---|---|---|
+| `popupFields` | `(host, props)`: the map host and the marker's properties | `{ title, description, url, ...extra }` for the popup and the map's list of places | `defaultPopupFields` from `@<scope>/map` |
+| `cardData` | `(result, searchQuery)`: the Pagefind result and the function that adds search context to a link | the fields the result card binds | `defaultCardData` from `@<scope>/pagefind` |
+
 ## What you may use
 
 Only the public API:
 
 - `siteInstance()` from `@<scope>/core`, with `provide`, `get`, `on` and `emit`;
-- the map registry, from `@<scope>/map`.
+- the map registry, `defaultPopupFields` from `@<scope>/map` and `defaultCardData` from `@<scope>/pagefind`.
 
 Importing anything else from `@<scope>/*` (internal paths such as `@<scope>/components/src/...`) is unsupported and can break in any release.
 

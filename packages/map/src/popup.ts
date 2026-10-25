@@ -2,6 +2,8 @@ import { Popup } from 'maplibre-gl';
 import type { Map as MLMap, MapMouseEvent } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { marked } from 'marked';
+import DOMPurify from 'dompurify';
+import { callSwappable } from '@starches/core';
 import type { MapHost } from './host.js';
 import type { TargetingMap } from './reset-control.js';
 import { isTouch } from './touch.js';
@@ -63,8 +65,10 @@ function openPopup(map: MLMap, coordinates: [number, number], html: string) {
   });
 }
 
+export type PopupFields = { title: string; description: string; url: string; [extra: string]: unknown };
+
 /** Popup text for a marker; markers drawn from the index carry no title, so it loads from the fragment on open. */
-export async function popupFields(host: MapHost, props: Record<string, any>): Promise<{ title: string; description: string; url: string }> {
+export async function defaultPopupFields(host: MapHost, props: Record<string, any>): Promise<PopupFields> {
   if (props.title || !props.hash) return { title: props.title, description: props.description || '', url: props.url || '#' };
   const fragment = await host.loadFragment(props.hash);
   return {
@@ -72,6 +76,15 @@ export async function popupFields(host: MapHost, props: Record<string, any>): Pr
     description: fragment.meta.rawContent ?? '',
     url: (await host.searchQuery(fragment.url)) || '#',
   };
+}
+
+/** The popup fields for a marker: the site's `popupFields` when it provided one, else the default. */
+export function popupFields(host: MapHost, props: Record<string, any>): Promise<PopupFields> {
+  return callSwappable('popupFields', defaultPopupFields, host, props);
+}
+
+async function excerptOf(description: string): Promise<string> {
+  return DOMPurify.sanitize(await marked.parse(description.trim()));
 }
 
 /**
@@ -83,15 +96,15 @@ export async function showFeaturePopup(host: MapHost, feature: GeoJSON.Feature |
   if (!feature || feature.geometry.type !== 'Point') return;
   const coordinates = (feature.geometry as GeoJSON.Point).coordinates.slice() as [number, number];
   const props = (feature.properties || {}) as Record<string, unknown>;
-  const { title, description, url } = await popupFields(host, props);
-  const excerpt = await marked.parse(description.trim());
+  const { description, ...fields } = await popupFields(host, props);
+  const excerpt = await excerptOf(description);
 
   const mapDialogTemplate = await host.popupTemplate;
   if (typeof mapDialogTemplate !== 'function') {
     console.error('Map dialog template failed to load');
     return;
   }
-  const renderedHtml = mapDialogTemplate({ title, excerpt, location: coordinates, url });
+  const renderedHtml = mapDialogTemplate({ ...fields, excerpt, location: coordinates });
 
   if (isTouch()) {
     const offcanvasContent = document.getElementById("map-offcanvas__content");
@@ -114,8 +127,8 @@ export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMou
 
   const feature = e.features[0];
   selectFeature(map, feature);
-  const { title, description, url } = await popupFields(host, feature.properties);
-  const excerpt = await marked.parse(description.trim());
+  const { description, ...fields } = await popupFields(host, feature.properties);
+  const excerpt = await excerptOf(description);
   const coordinates: number[] = feature.geometry.coordinates.slice();
   const lngLat = e.lngLat;
 
@@ -128,7 +141,7 @@ export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMou
     console.error('Map dialog template failed to load');
     return;
   }
-  const renderedHtml = mapDialogTemplate({ title, excerpt, location: coordinates, url });
+  const renderedHtml = mapDialogTemplate({ ...fields, excerpt, location: coordinates });
 
   if (touch) {
     const offcanvasContent = document.getElementById("map-offcanvas__content");

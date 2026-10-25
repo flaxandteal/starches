@@ -29,3 +29,5 @@ export { arcgisTransformRequest } from './basemaps/arcgis-request.js';
 export { loadOverlay, registerBuiltInOverlays } from './overlays.js';
 export { FlatbushManager } from './flatbush-manager.js';
 export type { MapHost, Fragment } from './host.js';
+export { defaultPopupFields } from './popup.js';
+export type { PopupFields } from './popup.js';
