@@ -3,6 +3,7 @@
 <link rel="stylesheet" href="{{ "css/map.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/cleangov.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
+{{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
 
 {{ partial "starches/csp-actions.html" . }}
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}

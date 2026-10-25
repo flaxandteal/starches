@@ -341,6 +341,14 @@
           "type": "boolean",
           "description": "Places an accessible list of the records in view next to the map, with a link that skips to it. Off when unset."
         },
+        "searchPartial": {
+          "type": "string",
+          "description": "Hugo only: a site or theme partial rendered in place of the map page's search box, filters, result count and help button, for a theme with its own search markup. It keeps the ids the page code reads: search, result-count and help-toggle."
+        },
+        "bottomSheet": {
+          "type": "boolean",
+          "description": "Hugo only: places the Bootstrap offcanvas (#map-offcanvas) that shows a marker's popup on touch screens. The site loads Bootstrap. Off when unset, and touch screens then show no popup."
+        },
         "apiKeys": {
           "type": "object",
           "additionalProperties": {

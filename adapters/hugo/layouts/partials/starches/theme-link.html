@@ -1,0 +1,3 @@
+{{- with index (index site.Params site.Data.brand.slug | default dict) "theme" -}}
+{{- if .name }}{{ partial (printf "%s/theme.html" site.Data.brand.slug) . }}{{ end -}}
+{{- end -}}

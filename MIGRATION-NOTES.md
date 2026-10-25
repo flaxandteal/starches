@@ -250,3 +250,13 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     A model with no page template shows its title and a notice, and the build warns naming it. The PDF is built from the page plan. Sites need `@lit/task` installed, as the base template registers the PDF button. `asset.collapsedNodes` is no longer read.
 
 32. **Pagefind records carry only `title` and `slug`** (task 188). The card fields, ids, location, thumbnail and geometry now live in the card store only. Search text, filters and sort keys are unchanged. A site script or template that read other `meta` keys from a Pagefind result must read the card (`cards.get(hash)`) instead; `validateOutputs` now rejects fragments with other `meta` keys.
+
+33. **Drop the `map.html`, `asset-list.html` and `map-dialog.html` overrides** (task 190). Delete them from the theme's `layouts/partials/<projectFolder>/`, then:
+    1. set `params.<slug>.theme.name` (`qld` for Quartz). The map, asset and asset list partials link `<slug>-theme.css` themselves, so the site's `<head>` needs none of the base partials. `<cli> build` writes the file; a site that runs the builder directly must run it too (Quartz's own `head.html` only added a `banner_contained.css` link to a file that does not exist, and can be deleted);
+    2. replace `static/css/cleangov.css` with the theme's own (empty for QLD): it is the base look and restyles every heading on the page;
+    3. set `map.searchPartial: search-map.html` so the map page draws QLD's search panel (`search-map.html` is the theme's own partial and is unchanged);
+    4. set `map.bottomSheet: true`: the map page then places the `#map-offcanvas` bottom sheet the touch popup needs, which the `map-dialog.html` override used to supply;
+    5. move the help text into the site's `i18n/en.yaml` as `<slug>_help_content` (markdown; Quartz's is `## How to Search` and its two paragraphs), set `<slug>_search_prompt` and `<slug>_search_result_actions` to `""`, and copy `<slug>_map_instructions` and `<slug>_filter_reset` if the wording should stay as it was;
+    6. in the theme's CSS, give `#map-row` the `padding-block: 64px` and `.search-column` the side padding the Bootstrap classes `py-64` and `px-md-24` used to add, and include `banner.html` and the return link in the theme's own `_default/asset-list.html` if it wants them on that page.
+
+    The popup on a marker now shows its title, text and link (with the override it was empty, as the override never registered `map-popup`).

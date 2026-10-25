@@ -26,7 +26,7 @@ your-site/layouts/partials/starches/map.html
 | Map search page | `layouts/_default/map-search.html` | Full map page wrapper (areas above/below map and search) |
 | Asset page | `layouts/_default/asset.html` | Full asset detail page wrapper |
 | Head partial | `layouts/partials/starches/head.html` | `<head>` section additions |
-| Map dialog | `layouts/partials/starches/map-dialog.html` | Map popup structure |
+| Map dialog | `layouts/partials/starches/map-dialog.html` | The `<dialog>` the asset page opens; the touch popup sheet is `map.bottomSheet` |
 | Map filters | `layouts/partials/starches/map-filters.html` | Filter controls layout |
 
 ## Handlebars Template Customization

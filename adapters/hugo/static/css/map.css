@@ -177,10 +177,12 @@ div.govuk-header__container {
 }
 
 #map-row {
+  display: flex;
   flex-direction: column-reverse;
 }
 
 .search-column {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 120vh;
@@ -238,6 +240,7 @@ div.govuk-header__container {
   }
 
   .search-column {
+    flex: 2;
     height: 90vh;
   }
 

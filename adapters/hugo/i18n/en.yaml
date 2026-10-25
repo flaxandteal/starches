@@ -56,6 +56,8 @@ starches_cancel:
   other: "Cancel"
 starches_close:
   other: "Close"
+map_popup_label:
+  other: "Place details"
 starches_geometry:
   other: "Geometry"
 starches_legacy_record:

@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="{{ "pagefind/pagefind-modular-ui.css" | absURL }}" />
 <link rel="stylesheet" href="{{ "css/map-controls.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
+{{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
 
 {{ partial "starches/pagefind-wasm-fallback.html" . }}
 {{ partial "starches/csp-actions.html" . }}
@@ -28,8 +29,12 @@
 {{- end -}}
 {{- $slug := site.Data.brand.slug -}}
 {{- $featureList := false -}}
+{{- $searchPartial := "" -}}
+{{- $bottomSheet := false -}}
 {{- range slice (.Params.map_config | default dict) (index (index site.Params $slug | default dict) "map" | default dict) (index (index .Params $slug | default dict) "map" | default dict) -}}
 {{- if isset . "featurelist" }}{{ $featureList = index . "featurelist" }}{{ end -}}
+{{- if isset . "searchpartial" }}{{ $searchPartial = index . "searchpartial" }}{{ end -}}
+{{- if isset . "bottomsheet" }}{{ $bottomSheet = index . "bottomsheet" }}{{ end -}}
 {{- end -}}
 {{- if $featureList }}{{ .Page.Store.Set "map-feature-list" true }}{{ end -}}
 <div id="map-row">
@@ -39,22 +44,32 @@
     {{- .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "components/result-card" "components/result-list") -}}
     <div id="starches-has-search" hidden></div>
     <div id="search-column" class="search-column">
+        {{ $helpContent := i18n "starches_help_content" }}
+        {{ with $searchPartial }}
+        {{ partial . $ }}
+        {{ else }}
         <div id="search"></div>
         {{ partial "starches/map-filters.html" . }}
         <div id="result-count" class="result-count"></div>
-        {{ $helpContent := i18n "starches_help_content" }}
         {{ with $helpContent }}
         <button id="help-toggle" class="starches-help-toggle" aria-expanded="true" aria-controls="help-content">
           {{ i18n "starches_help_toggle_label" }}
         </button>
+        {{ end }}
+        {{ end }}
+        {{ with $helpContent }}
         <div id="help-content" class="starches-help-content">
           {{ . | markdownify }}
         </div>
         {{ end }}
+        {{ $prompt := i18n "starches_search_prompt" }}
+        {{ $actions := i18n "starches_search_result_actions" }}
+        {{ if or $prompt $actions }}
         <div id="instructions">
-            <p>{{ i18n "starches_search_prompt" }}</p>
-            <p>{{ i18n "starches_search_result_actions" | safeHTML }}</p>
+            {{ with $prompt }}<p>{{ . }}</p>{{ end }}
+            {{ with $actions }}<p>{{ . | safeHTML }}</p>{{ end }}
         </div>
+        {{ end }}
         <div id="results">
         </div>
     </div>
@@ -77,4 +92,13 @@
         </div>
     </div>
 </div>
+{{ if $bottomSheet }}
+<div class="offcanvas offcanvas-bottom" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="map-offcanvas" aria-label="{{ i18n "map_popup_label" }}">
+    <div class="offcanvas-header">
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="{{ i18n "starches_close" }}"></button>
+    </div>
+    <div class="offcanvas-body" id="map-offcanvas__content">
+    </div>
+</div>
+{{ end }}
 {{ partial (printf "%s/components-bundle.html" site.Data.brand.slug) . }}

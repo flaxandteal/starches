@@ -139,6 +139,8 @@ Map settings.
 | `plugins` | `string`[] |  | The site's own map modules, as paths under the site's project folder (for example map/heatmap.ts). Each is bundled after the map element and registers its map features; switch one on in map.features. |
 | `moveSearchMs` | `number` |  | While the map moves, the search runs at most this often (milliseconds), and once more when the move ends. 150 when unset. |
 | `featureList` | `boolean` |  | Places an accessible list of the records in view next to the map, with a link that skips to it. Off when unset. |
+| `searchPartial` | `string` |  | Hugo only: a site or theme partial rendered in place of the map page's search box, filters, result count and help button, for a theme with its own search markup. It keeps the ids the page code reads: search, result-count and help-toggle. |
+| `bottomSheet` | `boolean` |  | Hugo only: places the Bootstrap offcanvas (#map-offcanvas) that shows a marker's popup on touch screens. The site loads Bootstrap. Off when unset, and touch screens then show no popup. |
 | `apiKeys` | `object` |  | Values for {name} placeholders in basemap and overlay URLs. Names are kept as written. |
 | `icons` | `object` |  | Marker icons. |
 | `icons.categories` | `object` |  | Icon for each heritage category, keyed by category. Keys are kept as written. |

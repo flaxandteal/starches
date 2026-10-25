@@ -36,11 +36,24 @@ function sourcesOf(script: string): string[] {
   return encoded ? JSON.parse(Buffer.from(encoded, 'base64').toString()).sources : [];
 }
 
-// Builds a one-page site from the adapter's layouts whose home page is the map partial; `extraFrontMatter` is added to the page.
-function build(name: string, extraFrontMatter = ''): Built {
+interface SiteExtras {
+  params?: string;
+  partials?: Record<string, string>;
+  strings?: Record<string, string>;
+}
+
+// Builds a one-page site from the adapter's layouts whose home page is the map partial; `extraFrontMatter` is added to the page, `extras` to the site.
+function build(name: string, extraFrontMatter = '', extras: SiteExtras = {}): Built {
   const site = path.join(work, name);
   cpSync(path.join(root, 'adapters/hugo/layouts'), path.join(site, 'layouts'), { recursive: true });
   cpSync(path.join(root, 'adapters/hugo/i18n'), path.join(site, 'i18n'), { recursive: true });
+  for (const [file, text] of Object.entries(extras.partials ?? {})) writeFileSync(path.join(site, 'layouts/partials', file), text);
+  const stringsFile = path.join(site, 'i18n/en.yaml');
+  let strings = readFileSync(stringsFile, 'utf8');
+  for (const [key, value] of Object.entries(extras.strings ?? {})) {
+    strings = strings.replace(new RegExp(`^${key}:\\n  other: .*$`, 'm'), `${key}:\n  other: ${JSON.stringify(value)}`);
+  }
+  writeFileSync(stringsFile, strings);
   mkdirSync(path.join(site, 'data'), { recursive: true });
   cpSync(path.join(root, 'data/brand.json'), path.join(site, 'data/brand.json'));
   mkdirSync(path.join(site, 'assets'), { recursive: true });
@@ -56,7 +69,7 @@ function build(name: string, extraFrontMatter = ''): Built {
     `  - source: ${path.join(root, 'packages', folder, 'src')}\n    target: assets/${brand.npmScope}/${folder}\n`;
   writeFileSync(
     path.join(site, 'hugo.yaml'),
-    `baseURL: http://localhost/\ndisableKinds: [taxonomy, term, RSS, sitemap, robotsTXT, 404]\nmodule:\n  mounts:\n` +
+    `baseURL: http://localhost/\ndisableKinds: [taxonomy, term, RSS, sitemap, robotsTXT, 404]\n${extras.params ? `params:\n${extras.params}` : ''}module:\n  mounts:\n` +
       ['layouts', 'data', 'assets', 'i18n', 'content'].map((f) => `  - source: ${f}\n    target: ${f}\n`).join('') +
       ['map', 'components', 'contracts', 'core'].map(mount).join('') +
       `  - source: ${brand.projectFolder}\n    target: assets/${brand.projectFolder}\n`
@@ -71,6 +84,7 @@ function build(name: string, extraFrontMatter = ''): Built {
 let plain: Built;
 let listed: Built;
 let plugged: Built;
+let themed: Built;
 let html = '';
 let scripts: Built['scripts'] = [];
 
@@ -80,6 +94,11 @@ beforeAll(() => {
   ({ html, scripts } = plain);
   listed = build('listed', 'map_config:\n  featureList: true\n');
   plugged = build('plugged', `${brand.slug}:\n  map:\n    plugins: [map/centre-marker.ts, map/throws-on-load.ts]\n`);
+  themed = build('themed', 'includeSearch: true\n', {
+    params: `  ${brand.slug}:\n    theme:\n      name: qld\n    map:\n      searchPartial: site-search.html\n      bottomSheet: true\n`,
+    partials: { 'site-search.html': '<div class="site-search"><input id="search" type="text"><div id="result-count"></div></div>' },
+    strings: { [`${brand.slug}_help_content`]: 'Site help', [`${brand.slug}_search_prompt`]: '', [`${brand.slug}_search_result_actions`]: '' },
+  });
 }, 240000);
 
 describe.skipIf(!hasHugo)('map partial', () => {
@@ -139,6 +158,24 @@ describe.skipIf(!hasHugo)('map partial', () => {
     expect(bundles[0].text).toContain('map plugin map/throws-on-load.ts failed to load:');
     expect(scripts.flatMap(({ text }) => sourcesOf(text)).filter((s) => s.endsWith('map/centre-marker.ts'))).toEqual([]);
   });
+
+  it("renders the site's search partial, help and bottom sheet, and links the named theme", () => {
+    expect(themed.html).toContain('<div class="site-search"><input id="search" type="text"><div id="result-count"></div></div>');
+    expect(themed.html).not.toContain('<div id="search"></div>');
+    expect(themed.html).toContain('Site help');
+    expect(themed.html).not.toContain('id="instructions"');
+    expect(themed.html).toContain('<div class="offcanvas-body" id="map-offcanvas__content">');
+    expect(themed.html).toContain(`<link rel="stylesheet" href="/${brand.slug}-theme.css">`);
+  });
+
+  it('keeps its own search box and prompt, with no bottom sheet or theme link, when none is configured', () => {
+    const page = build('searching', 'includeSearch: true\n').html;
+    expect(page).toContain('<div id="search"></div>');
+    expect(page).toContain('<div id="instructions">');
+    expect(page).toContain('<p>Search above to find assets.</p>');
+    expect(page).not.toContain('map-offcanvas');
+    expect(page).not.toContain('-theme.css');
+  }, 120000);
 
   it('fails the build naming a map plugin that is not there', () => {
     expect(() => build('missing', `${brand.slug}:\n  map:\n    plugins: [map/missing.ts]\n`)).toThrow();

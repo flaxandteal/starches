@@ -46,3 +46,16 @@ Darken the text colour (or lighten the background) until the ratio reaches the n
 ## Link the stylesheet
 
 `build` writes `<slug>-theme.css` next to the components bundle. In Hugo, the `theme.html` partial outputs the `<link rel="stylesheet">` for it. It is a stylesheet link, not an inline style, so a strict content security policy allows it.
+
+When the site names a theme with `theme.name`, the map, asset and asset list partials link it themselves, so a Hugo theme with its own `<head>` needs nothing added there. Without `theme.name` no page links it, and the page looks as it always has.
+
+## A theme with its own page CSS
+
+A Hugo theme that lays out the page itself (QLD) can use the base partials as they are:
+
+- replace `static/css/cleangov.css` with its own file, empty if it needs none of it: that file holds the base page look (headings, column widths);
+- set `map.searchPartial` to a partial of its own to draw the search box, filters, result count and help button, keeping the ids `search`, `result-count` and `help-toggle`;
+- set `map.bottomSheet: true` if it loads Bootstrap, to show a marker's popup in a bottom sheet on touch screens;
+- give the help text with `<slug>_help_content` in its `i18n/en.yaml`, and empty `<slug>_search_prompt` and `<slug>_search_result_actions` to drop the prompt under the search box.
+
+Spacing around the map row and inside the search column belongs in the theme's CSS.
