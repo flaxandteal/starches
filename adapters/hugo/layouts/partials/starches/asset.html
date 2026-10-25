@@ -69,27 +69,19 @@
 <h1 id="asset-title"></h1>
 <h4 id="asset-model-name" class="asset-model-subtitle"></h4>
 
-<div id="related-resources-banner" class="related-resources-banner" hidden>
-  <button class="related-resources-banner__toggle" aria-expanded="false" aria-controls="related-resources-banner__content">
-    <span class="related-resources-banner__label">{{ i18n "starches_related_resources" }}</span>
-    <span class="related-resources-banner__count"></span>
-    <span class="related-resources-banner__chevron" aria-hidden="true"></span>
-  </button>
-  <div id="related-resources-banner__content" class="related-resources-banner__content" hidden>
-  </div>
-</div>
-
 <div id="asset">
 </div>
 
-<div id="resource-relations" hidden>
-</div>
 {{- if $components }}
 {{ printf "<%s-record-content>" site.Data.brand.elementPrefix | safeHTML }}{{ printf "</%s-record-content>" site.Data.brand.elementPrefix | safeHTML }}
 {{ end -}}
 </div>
 
 <div data-area="aside">
+{{- with site.Params.ros_madair }}
+{{- $.Page.Store.Add (printf "%s-modules" $slug) (slice "components/relations") -}}
+{{ printf "<%s-relations label=\"%s\"></%s-relations>" $prefix (i18n "starches_related_resources" | htmlEscape) $prefix | safeHTML }}
+{{- end }}
 </div>
 
 <div data-area="actions">

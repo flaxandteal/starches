@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { build } from "esbuild";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PAGE_COMPONENTS, bundleOptions, pageComponentsOptions } from "./verify.mjs";
 
@@ -115,13 +116,15 @@ describe("the asset page", () => {
   it.each(["asset", "relations-entry"])("the %s bundle holds no Lit", async (entry) => {
     const inputs = await inputsOf(entry);
     expect(inputs).toContain(`assets/${entry}.ts`);
-    expect(inputs.filter((path) => /node_modules\/(lit|lit-html|lit-element|@lit\/reactive-element)\//.test(path))).toEqual([]);
+    expect(inputs.filter((path) => /node_modules\/(lit|lit-html|lit-element|@lit\/reactive-element|@lit\/task)\//.test(path))).toEqual([]);
+    expect(inputs.filter((path) => path.includes("components/src/relations.ts"))).toEqual([]);
   }, 60000);
 
-  it("its bundles hold one copy of Lit, in the components bundle with the asset-page element", async () => {
+  it("its bundles hold one copy of Lit, in the components bundle with the asset-page and relations elements", async () => {
     const result = await build({ ...pageComponentsOptions("asset", PAGE_COMPONENTS.asset), write: false });
     const components = Object.keys(result.metafile.inputs);
     expect(components).toContain("packages/components/src/asset-page.ts");
+    expect(components).toContain("packages/components/src/relations.ts");
     const pages = await Promise.all(["asset", "relations-entry"].map(inputsOf));
     expect(litCopies([components, ...pages])).toBe(1);
   }, 60000);
@@ -141,5 +144,14 @@ describe("the image gallery", () => {
     const inputs = Object.keys(result.metafile.inputs);
     expect(inputs.filter(inController)).toHaveLength(1);
     expect(litCopies([inputs])).toBe(1);
+describe("the default components bundle", () => {
+  it("holds neither the relations element nor @lit/task", async () => {
+    const source = readFileSync("packages/ui-build/src/resolve-overrides.ts", "utf8");
+    const list = source.match(/defaultComponents\s*=\s*\[([^\]]*)\]/)[1];
+    const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
+    const result = await build({ ...pageComponentsOptions("components", modules), write: false });
+    const inputs = Object.keys(result.metafile.inputs);
+    expect(inputs.filter((path) => path.includes("packages/components/src/result-card.ts"))).toHaveLength(1);
+    expect(inputs.filter((path) => path.includes("components/src/relations.ts") || path.includes("node_modules/@lit/task/"))).toEqual([]);
   }, 60000);
 });

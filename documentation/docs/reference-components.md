@@ -106,6 +106,10 @@ The base `asset.html` puts the page in four plain areas, `data-area="header"`, `
 | --- | --- | --- |
 | `asset.render` | `html` (default), `components` | Where the record content comes from. |
 
+## Related records
+
+`<slug>-relations` (module `components/relations`) lists the current record's related records, one native `<details>` per relationship (open by default; Enter and Space toggle it). It reads the record from the asset page provider and the `relations` and `modelName` values from the site instance, so it is only for sites with `ros_madair` set; it is not in the default component set, so a CLI-built site lists it; the base `asset.html` places it in `aside` and registers it only inside that condition, and `get('relations')` never resolves on a site without it. The fetch is a `@lit/task` keyed on the record id and runs on page load: a named spinner while it is pending, nothing when there are no relations or the provider fails. It renders in light DOM with the `related-resources-banner__*` class names so theme CSS applies, including the size of the `<summary>` targets. Links are `?slug=…`, with `&full=true` outside the public view. The `label` attribute is the heading text.
+
 ## The search trail and the result pager
 
 `<slug>-search-trail` (module `components/search-trail`) lists the search that led to the record (term, filters, map area) and links back to it. `<slug>-result-pager` (module `components/result-pager`) shows Previous, "Result n of m" and Next. Both read `record.navigation` from the asset page provider and place nothing themselves from page code. Text is bound through Lit, so a term containing markup shows as text. The page script fills `navigation` from the saved search context; the elements never read search state.

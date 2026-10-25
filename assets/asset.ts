@@ -16,8 +16,7 @@ import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, loadP
 import { renderPlan, type RenderedPage } from '@starches/templates/runtime/render-plan.js';
 import type { AssetNavigation, AssetRecord } from '@starches/components/context.js';
 import { brand } from './generated/brand';
-import { loadAndRenderRelations } from './relations';
-import type { RosMadairRelations, DiscoveredMeta } from '@starches/ros-madair';
+import type { DiscoveredMeta } from '@starches/ros-madair';
 import { parseAssetUrlParams, setupSwapLink, isInitiallyCollapsed, usesCardRendering, relationsOptions } from './asset-config';
 import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig, getNavigationContext, getSiteInstance } from './managers';
 import { resolveNeighbours } from '@starches/core';
@@ -1441,15 +1440,16 @@ window.addEventListener('DOMContentLoaded', async () => {
   formatTimeElements();
 
   // Load resource relations via Ros Madair (progressive enhancement)
+  const gm = assetManagerInstance.getGraphManager();
+  const resolveModelName = gm ? (graphId: string) => {
+    for (const wkrm of gm.wkrms.values()) {
+      if (wkrm.graphId === graphId) return wkrm.modelName;
+    }
+  } : undefined;
+  getSiteInstance().provide('modelName', resolveModelName);
+
   const relations = relationsOptions(config);
   if (relations) {
-    const gm = assetManagerInstance.getGraphManager();
-    const resolveModelName = gm ? (graphId: string) => {
-      for (const wkrm of gm.wkrms.values()) {
-        if (wkrm.graphId === graphId) return wkrm.modelName;
-      }
-    } : undefined;
-
     getSiteInstance().provide('relationsMetaSink', (resources: DiscoveredMeta[]) => {
       for (const r of resources) {
         try {
@@ -1463,8 +1463,6 @@ window.addEventListener('DOMContentLoaded', async () => {
         } catch { /* skip if summary creation fails */ }
       }
     });
-    const provider = await getSiteInstance().get<RosMadairRelations>('relations');
-    loadAndRenderRelations(asset.meta.resourceinstanceid, provider, publicView, resolveModelName);
   }
 
   // Navigation setup with slight delay for localStorage availability
