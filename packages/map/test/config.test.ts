@@ -4,6 +4,7 @@ import { createSiteInstance } from '@starches/core';
 import { loadOverlay, registerBuiltInOverlays } from '../src/overlays.js';
 import { mapRegistry } from '../src/registry.js';
 import { resolveMapConfig, substituteApiKeys, DEFAULT_FEATURES, type MapConfig } from '../src/config.js';
+import { OWNED_MAP_OPTIONS } from '@starches/contracts/validate-config.js';
 import part from '../schemas/config.part.json';
 
 const warn = vi.fn();
@@ -88,6 +89,20 @@ describe('resolveMapConfig', () => {
     expect(out.overlays).toEqual([overlay]);
     expect(out.pitch).toBe(30);
     expect(out.basemaps).toEqual([liberty]);
+  });
+
+  it('passes map.options on and drops a key the page sets, saying where it comes from', () => {
+    const messages: string[] = [];
+    const out = resolveMapConfig({ options: { maxZoom: 16, container: 'x', zoom: 3 } }, (m) => messages.push(m));
+    expect(out.options).toEqual({ maxZoom: 16 });
+    expect(messages).toEqual(['map.options.container: set by the map element, not map.options', "map.options.zoom: set by the page's zoom and mobileZoom, not map.options"]);
+    expect(resolveMapConfig(undefined, warn).options).toEqual({});
+  });
+
+  it('allows no key in the schema that the page sets', () => {
+    const allowed = Object.keys(part.properties.map.properties.options.properties);
+    expect(allowed).toContain('maxZoom');
+    expect(allowed.filter((key) => key in OWNED_MAP_OPTIONS)).toEqual([]);
   });
 
   it('still substitutes apiKeys in a full-object basemap', () => {

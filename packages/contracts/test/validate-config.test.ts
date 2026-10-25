@@ -88,6 +88,24 @@ describe('validateConfig', () => {
     expect(validateConfig({ map: { foo: 1 } }).errors).toEqual(['map.foo: unknown key']);
   });
 
+  it('accepts MapLibre options and site plugins under map, and rejects an unknown option', () => {
+    expect(validateConfig({ map: { options: { maxZoom: 16, dragRotate: false }, plugins: ['map/heatmap.ts'] } }).errors).toEqual([]);
+  });
+
+  it('names the allowed map options for an unknown one', () => {
+    const [error] = validateConfig({ map: { options: { maxZom: 16 } } }).errors;
+    expect(error).toMatch(/^map\.options\.maxZom: unknown key, expected one of minZoom, maxZoom, /);
+    expect(error).toContain('renderWorldCopies');
+    expect(error).not.toContain('container');
+  });
+
+  it('says where a map option the page sets comes from', () => {
+    expect(validateConfig({ map: { options: { container: '#map', pitch: 30 } } }).errors).toEqual([
+      'map.options.container: set by the map element, not map.options',
+      'map.options.pitch: set by map.pitch, not map.options',
+    ]);
+  });
+
   it('reports the removed site keys as unknown', () => {
     expect(validateConfig({ plugins: {} }).errors).toEqual(['plugins: unknown key']);
     expect(validateConfig({ map: { center: [0, 0] } }).errors).toEqual(['map.center: unknown key']);

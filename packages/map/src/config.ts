@@ -1,5 +1,6 @@
 import type { Map as MLMap } from 'maplibre-gl';
 import { basemapPresets, defaultBasemapPreset } from '@starches/contracts/basemap-presets.js';
+import { ownedMapOption } from '@starches/contracts/validate-config.js';
 
 // Basemap configuration types
 export interface RasterBasemapConfig {
@@ -69,6 +70,8 @@ export interface MapConfig {
   defaultBasemap: string;
   overlays?: OverlayDefinition[];
   pitch?: number;
+  /** Passed to MapLibre's `Map` over the defaults; never holds a key the page sets (`ownedMapOption`). */
+  options: Record<string, unknown>;
   /** Feature name to that feature's options; the names `runFeatures` sets up. */
   features: Record<string, Record<string, unknown>>;
 }
@@ -106,6 +109,16 @@ export function substituteApiKeys(config: MapConfig, keys: Record<string, string
   };
 }
 
+function siteMapOptions(raw: unknown, warn: (message: string) => void): Record<string, unknown> {
+  const options: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw ?? {})) {
+    const owned = ownedMapOption(key);
+    if (owned) warn(owned);
+    else options[key] = value;
+  }
+  return options;
+}
+
 // Turns the site's map config into a MapConfig, expanding preset names; a missing config gets the default preset.
 export function resolveMapConfig(raw: any, warn: (message: string) => void): MapConfig {
   const entries: any[] = raw?.basemaps?.length ? raw.basemaps : [defaultBasemapPreset];
@@ -120,6 +133,6 @@ export function resolveMapConfig(raw: any, warn: (message: string) => void): Map
     }
   }
   if (basemaps.length === 0) basemaps.push(basemapPresets[defaultBasemapPreset] as unknown as BasemapDefinition);
-  const resolved = { defaultBasemap: raw?.defaultBasemap, overlays: raw?.overlays, pitch: raw?.pitch, features: raw?.features ?? DEFAULT_FEATURES, basemaps };
+  const resolved = { defaultBasemap: raw?.defaultBasemap, overlays: raw?.overlays, pitch: raw?.pitch, options: siteMapOptions(raw?.options, warn), features: raw?.features ?? DEFAULT_FEATURES, basemaps };
   return substituteApiKeys(resolved as MapConfig, raw?.apiKeys || {});
 }

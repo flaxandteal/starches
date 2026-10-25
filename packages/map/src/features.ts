@@ -15,7 +15,7 @@ export interface RunFeaturesOptions {
   warn?(message: string): void;
 }
 
-/** Sets up each enabled, registered map feature and returns one teardown that undoes them and removes their buttons. */
+/** Sets up each enabled, registered map feature (one that throws is skipped with a warning) and returns one teardown that undoes them and removes their buttons. */
 export async function runFeatures({ map, spatial, instance, enabled, addButton, warn = console.warn }: RunFeaturesOptions): Promise<() => void> {
   const registered = mapRegistry(instance).extensions('map-feature');
   const teardowns: (() => void)[] = [];
@@ -26,17 +26,24 @@ export async function runFeatures({ map, spatial, instance, enabled, addButton, 
       continue;
     }
     const buttons: RemovableButton[] = [];
-    const teardown = await feature.setup({
-      map,
-      spatial,
-      instance,
-      options,
-      addButton(button) {
-        const added = addButton(button);
-        buttons.push(added);
-        return added;
-      },
-    });
+    let teardown: void | (() => void);
+    try {
+      teardown = await feature.setup({
+        map,
+        spatial,
+        instance,
+        options,
+        addButton(button) {
+          const added = addButton(button);
+          buttons.push(added);
+          return added;
+        },
+      });
+    } catch (error) {
+      warn(`map: feature "${name}" failed to set up: ${(error as Error).message}`);
+      buttons.forEach((button) => button.remove());
+      continue;
+    }
     teardowns.push(() => {
       teardown?.();
       buttons.forEach((button) => button.remove());

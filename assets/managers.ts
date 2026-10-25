@@ -2,9 +2,8 @@
  * Shared managers module to break circular dependencies
  */
 
-import { createSiteInstance } from '@starches/core';
+import { siteInstance } from '@starches/core';
 import type { CoreApi, NavigationContext } from '@starches/contracts/runtime';
-import { brand } from './generated/brand';
 
 export interface ILayerManager {
     blankExcept(except: string[]): Promise<void>;
@@ -73,12 +72,8 @@ declare global {
   }
 }
 
-// Each page bundle carries its own copy of this module; the global is what they share.
-const instanceKey = Symbol.for(`${brand.slug}:instance`);
-const shared = globalThis as unknown as Record<symbol, CoreApi | undefined>;
-
 export function getSiteInstance(): CoreApi {
-  return (shared[instanceKey] ??= createSiteInstance());
+  return siteInstance();
 }
 
 export function resolvePrimaryMapWith(map: any): void {

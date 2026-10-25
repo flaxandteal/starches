@@ -71,6 +71,15 @@ params:
       features: { draw: {}, basemapSwitcher: {}, geolocate: {} }
 ```
 
+`map.options` is passed to MapLibre's `Map` over {{ product }}'s defaults, so a site can set `maxZoom`, `minZoom`, `maxBounds`, `dragRotate`, `scrollZoom`, `attributionControl`, `fadeDuration` (0 unless set), `renderWorldCopies` and the other MapLibre map options that can be written as config. The page sets `container`, `style` (from `map.basemaps`), `center`, `zoom`, `bearing`, `pitch` (from `map.pitch`) and `bounds` itself; the map ignores those with a warning naming where each comes from. `map.plugins` adds the site's own map features: see [Add a MapLibre plugin to your site](howto-add-a-basemap-or-overlay.md#add-a-maplibre-plugin-to-your-site).
+
+```yaml
+params:
+  {{ product_slug }}:
+    map:
+      options: { maxZoom: 18, dragRotate: false }
+```
+
 ```yaml
 ---
 title: Map

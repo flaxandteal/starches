@@ -135,6 +135,30 @@ describe('build', () => {
     await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/site\.json.*components/);
   });
 
+  it("bundles the map plugins site.json lists from the site's project folder", async () => {
+    const site = fixtureSite();
+    installPackageTemplates(site);
+    cpSync(new URL('../../map/test/fixtures/plugin-site', import.meta.url).pathname, join(site, brand.projectFolder), { recursive: true });
+    writeFileSync(join(site, brand.projectFolder, 'site.json'), '{"components":["map"],"map":{"plugins":["map/centre-marker.ts"]}}');
+    const out = join(tempDir(), 'out');
+    await build({ siteDir: site, out, adapter: pickAdapter(site) });
+    expect(readFileSync(join(out, `${brand.slug}-components.js`), 'utf8')).toContain('"centreMarker"');
+  });
+
+  it('reads the Hugo map plugins from the params Hugo resolves', async () => {
+    const site = fixtureSite();
+    installPackageTemplates(site);
+    const bin = tempDir();
+    writeFileSync(join(bin, 'hugo'), `#!/bin/sh\necho '{"params":{"${brand.slug}":{"map":{"plugins":["map/no-such-plugin.ts"]}}}}'\n`, { mode: 0o755 });
+    const path = process.env.PATH;
+    process.env.PATH = `${bin}:${path}`;
+    try {
+      await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site, 'hugo') })).rejects.toThrow(/ui bundle failed: map\.plugins: map\/no-such-plugin\.ts/);
+    } finally {
+      process.env.PATH = path;
+    }
+  });
+
   it('reads the Hugo adapter list from the params Hugo resolves', async () => {
     const site = fixtureSite();
     installPackageTemplates(site);

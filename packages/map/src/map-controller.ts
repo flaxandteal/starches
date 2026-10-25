@@ -353,13 +353,12 @@ export class MapController implements ReactiveController {
       zoom: defaultZoom,
       cooperativeGestures: touch,
       transformRequest: arcgisTransformRequest,
+      ...mapConfig.options,
     } as any);
     this.map = map;
 
-    if (!pitch) {
-      map.dragRotate.disable();
-      map.touchZoomRotate.disableRotation();
-    }
+    if (!pitch && mapConfig.options.dragRotate === undefined) map.dragRotate.disable();
+    if (!pitch && mapConfig.options.touchZoomRotate === undefined) map.touchZoomRotate.disableRotation();
     map.targeting = false;
 
     const search = throttleSearch(async () => {

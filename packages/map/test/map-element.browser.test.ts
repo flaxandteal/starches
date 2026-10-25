@@ -1,5 +1,5 @@
 import { brand, type CoreApi } from '@starches/contracts';
-import { createSiteInstance } from '@starches/core';
+import { createSiteInstance, siteInstance } from '@starches/core';
 import { provideInstance } from '@starches/components/context.js';
 import { userEvent } from '@vitest/browser/context';
 import type { Map as MLMap } from 'maplibre-gl';
@@ -10,6 +10,7 @@ import type { MapElement } from '../src/map-element.js';
 import '../src/map-element.js';
 import { buildMarkers } from '../src/markers.js';
 import { mapRegistry } from '../src/registry.js';
+import './fixtures/plugin-site/map/centre-marker.js';
 
 const tag = `${brand.elementPrefix}-map`;
 
@@ -25,10 +26,11 @@ interface Setup {
   features?: Record<string, Record<string, unknown>>;
   fb?: unknown;
   register?(instance: CoreApi): void;
+  instance?: CoreApi;
+  options?: Record<string, unknown>;
 }
 
-async function mount({ features = {}, fb, register }: Setup = {}) {
-  const instance = createSiteInstance();
+async function mount({ features = {}, fb, register, instance = createSiteInstance(), options }: Setup = {}) {
   register?.(instance);
   // Provided first, so the element's own index load (which 404s here) is ignored.
   instance.provide('flatbushManager', fb);
@@ -37,6 +39,7 @@ async function mount({ features = {}, fb, register }: Setup = {}) {
     map: {
       basemaps: [{ id: 'blank', label: 'Blank', config: { type: 'raster', tiles: `${location.origin}/no-tiles/{z}/{x}/{y}.png`, attribution: 'None' } }],
       features,
+      options,
     },
   });
   instance.provide('mapHost', {
@@ -152,6 +155,44 @@ describe('map element', () => {
     const { el } = await mount({ features: {}, register });
     expect(buttons(el)).toHaveLength(4);
     expect(buttons(el).map((b) => b.getAttribute('aria-label'))).not.toContain('Draw selection polygon');
+  });
+
+  it('runs the site plugin from the site instance when map.features lists it, and its button hides its layer', async () => {
+    const { el, map } = await mount({ instance: siteInstance(), features: { centreMarker: { color: '#0000ff' } } });
+    await vi.waitFor(() => expect(buttons(el).map((b) => b.getAttribute('aria-label'))).toContain('Show start point'));
+    expect(map.getPaintProperty('centre-marker', 'circle-color')).toBe('#0000ff');
+    const button = buttons(el).find((b) => b.getAttribute('aria-label') === 'Show start point')!;
+    button.click();
+    expect(map.getLayoutProperty('centre-marker', 'visibility')).toBe('none');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('runs no site plugin that map.features leaves out', async () => {
+    const plugins = mapRegistry(siteInstance()).extensions('map-feature');
+    expect(plugins.map((feature) => feature.name)).toContain('centreMarker');
+    const register = (instance: CoreApi) => plugins.forEach((feature) => mapRegistry(instance).extend('map-feature', feature));
+    const { el, map } = await mount({ features: {}, register });
+    expect(buttons(el)).toHaveLength(4);
+    expect(map.getLayer('centre-marker')).toBeUndefined();
+  });
+
+  it('keeps the map working when a feature throws in setup', async () => {
+    const register = (instance: CoreApi) => {
+      mapRegistry(instance).extend('map-feature', { name: 'broken', setup() { throw new Error('no data'); } });
+      mapRegistry(instance).extend('map-feature', {
+        name: 'probe',
+        setup({ addButton }) { addButton({ label: 'Probe', icon: 'probe-icon', onClick() {} }); },
+      });
+    };
+    const { el, map } = await mount({ features: { broken: {}, probe: {} }, register });
+    await vi.waitFor(() => expect(buttons(el).map((b) => b.getAttribute('aria-label'))).toContain('Probe'));
+    expect(map.getSource('assets')).toBeDefined();
+  });
+
+  it('passes map.options to MapLibre over the defaults', async () => {
+    const { map } = await mount({ options: { maxZoom: 9, fadeDuration: 300 } });
+    expect(map.getMaxZoom()).toBe(9);
+    expect((map as any)._fadeDuration).toBe(300);
   });
 
   it('moves focus into a popup and Escape puts it back on the opener', async () => {

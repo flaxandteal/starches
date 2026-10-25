@@ -1,4 +1,5 @@
-import { readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brand } from '@starches/contracts';
@@ -15,6 +16,8 @@ export interface BuildUiOptions {
   components?: string[];
   /** Built-in theme name; the default theme if missing. */
   theme?: string;
+  /** The site's map modules (`map.plugins`), as paths under its project folder. */
+  plugins?: string[];
 }
 
 export interface BuildUiResult {
@@ -30,8 +33,11 @@ export interface BuildUiResult {
 // This file sits two levels below the folder holding `components/` and `contracts/`, both as source and inside the bundled CLI.
 const packagesDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** Bundles the components to `<outDir>/<slug>-components.js` writes the site's component files as `<outDir>/<slug>-templates.html`, and the theme as `<outDir>/<slug>-theme.css`. */
-export async function buildUi({ siteDir, outDir, manifest, components = [], theme }: BuildUiOptions): Promise<BuildUiResult> {
+// Imported after the components, and dynamically so a plugin that throws as it loads leaves the map working; the Hugo partial writes the same line.
+const pluginImport = (path: string, plugin: string) => `import(${JSON.stringify(path)}).catch((error) => console.warn(${JSON.stringify(`map plugin ${plugin} failed to load:`)}, error));`;
+
+/** Bundles the components and the site's map plugins to `<outDir>/<slug>-components.js`, writes the site's component files as `<outDir>/<slug>-templates.html`, and the theme as `<outDir>/<slug>-theme.css`. */
+export async function buildUi({ siteDir, outDir, manifest, components = [], theme, plugins = [] }: BuildUiOptions): Promise<BuildUiResult> {
   const overrides = findOverrides(siteDir);
   if (manifest) checkCardFields(siteDir, overrides, manifest);
   const names = components.length > 0 ? components : defaultComponents;
@@ -45,18 +51,27 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
     return join(packagesDir, folder, 'src', `${stem}.ts`);
   });
   if (overrides.some((o) => o.isNew)) imports.push(join(packagesDir, 'components', 'src', 'page-components.ts'));
+  const pluginImports = plugins.map((plugin) => {
+    const path = join(siteDir, brand.projectFolder, plugin);
+    if (!existsSync(path)) throw new Error(`map.plugins: ${plugin} is not in ${join(siteDir, brand.projectFolder)}`);
+    return pluginImport(path, plugin);
+  });
   const file = join(outDir, `${brand.slug}-components.js`);
   await build({
     stdin: {
-      contents: imports.map((path) => `import ${JSON.stringify(path)};`).join('\n'),
+      contents: [...imports.map((path) => `import ${JSON.stringify(path)};`), ...pluginImports].join('\n'),
       resolveDir: packagesDir,
     },
     // An explicit alias, because esbuild ignores tsconfig `paths` for files under a site's `node_modules`.
-    alias: Object.fromEntries(
-      readdirSync(packagesDir, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => [`${brand.npmScope}/${entry.name}`, join(packagesDir, entry.name, 'src')]),
-    ),
+    alias: {
+      ...Object.fromEntries(
+        readdirSync(packagesDir, { withFileTypes: true })
+          .filter((entry) => entry.isDirectory())
+          .map((entry) => [`${brand.npmScope}/${entry.name}`, join(packagesDir, entry.name, 'src')]),
+      ),
+      // A plugin's own import of MapLibre must reach the copy the map element uses, not one in the site's node_modules.
+      'maplibre-gl': dirname(createRequire(join(packagesDir, 'map', 'src', 'index.ts')).resolve('maplibre-gl/package.json')),
+    },
     bundle: true,
     external: siteProvided,
     format: 'esm',

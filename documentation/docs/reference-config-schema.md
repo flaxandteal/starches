@@ -88,6 +88,57 @@ Map settings.
 | `defaultBasemap` | `string` |  | Id of the basemap shown first. Must match a basemap id; the first basemap when unset. |
 | `overlays` | `overlayDefinition`[] |  | Optional layers drawn over the basemap. |
 | `pitch` | `number` |  | Initial map pitch in degrees. |
+| `options` | `object` |  | Options passed to MapLibre's Map, over the defaults (fadeDuration 0, cooperative gestures on touch screens). Any MapLibre MapOptions key that can be written as JSON, except the ones the page sets: container, style, center, zoom, bearing, pitch and bounds. |
+| `options.minZoom` | `number or null` |  |  |
+| `options.maxZoom` | `number or null` |  |  |
+| `options.minPitch` | `number or null` |  |  |
+| `options.maxPitch` | `number or null` |  |  |
+| `options.maxBounds` | `any`[] |  |  |
+| `options.renderWorldCopies` | `boolean` |  |  |
+| `options.interactive` | `boolean` |  |  |
+| `options.scrollZoom` | `boolean or object` |  |  |
+| `options.boxZoom` | `boolean or object` |  |  |
+| `options.dragRotate` | `boolean` |  |  |
+| `options.dragPan` | `boolean or object` |  |  |
+| `options.keyboard` | `boolean` |  |  |
+| `options.doubleClickZoom` | `boolean` |  |  |
+| `options.touchZoomRotate` | `boolean or object` |  |  |
+| `options.touchPitch` | `boolean or object` |  |  |
+| `options.cooperativeGestures` | `boolean` |  |  |
+| `options.pitchWithRotate` | `boolean` |  |  |
+| `options.rollEnabled` | `boolean` |  |  |
+| `options.roll` | `number` |  |  |
+| `options.elevation` | `number` |  |  |
+| `options.centerClampedToGround` | `boolean` |  |  |
+| `options.aroundCenter` | `boolean` |  |  |
+| `options.bearingSnap` | `number` |  |  |
+| `options.zoomSnap` | `number` |  |  |
+| `options.clickTolerance` | `number` |  |  |
+| `options.hash` | `boolean or string` |  |  |
+| `options.attributionControl` | `boolean or object` |  |  |
+| `options.attributionControl.compact` | `boolean` |  |  |
+| `options.attributionControl.customAttribution` | `string or array` |  |  |
+| `options.maplibreLogo` | `boolean` |  |  |
+| `options.logoPosition` | `"top-left" or "top-right" or "bottom-left" or "bottom-right"` |  |  |
+| `options.fadeDuration` | `number` |  |  |
+| `options.crossSourceCollisions` | `boolean` |  |  |
+| `options.reduceMotion` | `boolean` |  |  |
+| `options.pixelRatio` | `number` |  |  |
+| `options.maxCanvasSize` | `any`[] |  |  |
+| `options.trackResize` | `boolean` |  |  |
+| `options.refreshExpiredTiles` | `boolean` |  |  |
+| `options.maxTileCacheSize` | `number or null` |  |  |
+| `options.maxTileCacheZoomLevels` | `number` |  |  |
+| `options.cancelPendingTileRequestsWhileZooming` | `boolean` |  |  |
+| `options.experimentalZoomLevelsToOverscale` | `number` |  |  |
+| `options.anisotropicFilterPitch` | `number or null` |  |  |
+| `options.localIdeographFontFamily` | `string or boolean` |  |  |
+| `options.locale` | `object` |  |  |
+| `options.validateStyle` | `boolean` |  |  |
+| `options.collectResourceTiming` | `boolean` |  |  |
+| `options.canvasContextAttributes` | `object` |  |  |
+| `options.fitBoundsOptions` | `object` |  |  |
+| `plugins` | `string`[] |  | The site's own map modules, as paths under the site's project folder (for example map/heatmap.ts). Each is bundled after the map element and registers its map features; switch one on in map.features. |
 | `moveSearchMs` | `number` |  | While the map moves, the search runs at most this often (milliseconds), and once more when the move ends. 150 when unset. |
 | `featureList` | `boolean` |  | Places an accessible list of the records in view next to the map, with a link that skips to it. Off when unset. |
 | `apiKeys` | `object` |  | Values for {name} placeholders in basemap and overlay URLs. Names are kept as written. |

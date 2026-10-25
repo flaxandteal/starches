@@ -11,6 +11,7 @@ export interface BundleOptions {
   out: string;
   components?: string[];
   theme?: string;
+  plugins?: string[];
 }
 
 /** What a site generator adds to the CLI: its own commands, its `init` scaffolding and its `build` bundling. */
@@ -22,6 +23,8 @@ export interface Adapter {
   components?(siteDir: string): string[] | undefined;
   /** The built-in theme the site names in its config; undefined means the default. */
   theme?(siteDir: string): string | undefined;
+  /** The site's `map.plugins`, paths under its project folder. */
+  plugins?(siteDir: string): string[] | undefined;
   bundle?(site: BundleOptions): Promise<void>;
 }
 

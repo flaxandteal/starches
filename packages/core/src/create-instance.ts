@@ -1,4 +1,4 @@
-import { eventName } from '@starches/contracts/runtime';
+import { brand, eventName } from '@starches/contracts/runtime';
 import type { CoreApi, CoreEventName, CoreEventDetail } from '@starches/contracts/runtime';
 
 interface Slot {
@@ -44,4 +44,13 @@ export function createSiteInstance({ target = new EventTarget() }: { target?: Ev
       target.dispatchEvent(new CustomEvent(eventName(name), { detail }));
     },
   };
+}
+
+// Each page bundle carries its own copy of this module; the global is what they share.
+const instanceKey = Symbol.for(`${brand.slug}:instance`);
+
+/** The page's one site instance, created by whichever bundle asks first. */
+export function siteInstance(): CoreApi {
+  const shared = globalThis as unknown as Record<symbol, CoreApi | undefined>;
+  return (shared[instanceKey] ??= createSiteInstance());
 }

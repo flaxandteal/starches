@@ -94,6 +94,15 @@ describe("the map page", () => {
     expect(litCopies([components, ...pages])).toBe(1);
   }, 60000);
 
+  it("site plugins that import MapLibre share the map element's one copy", async () => {
+    const options = pageComponentsOptions("map", PAGE_COMPONENTS.map);
+    const plugins = ["centre-marker", "throws-on-load"].map((name) => `import("./packages/map/test/fixtures/plugin-site/map/${name}.ts").catch(() => {});`);
+    const result = await build({ ...options, stdin: { ...options.stdin, contents: [options.stdin.contents, ...plugins].join("\n") }, write: false });
+    const inputs = Object.keys(result.metafile.inputs);
+    expect(inputs).toContain("packages/map/test/fixtures/plugin-site/map/throws-on-load.ts");
+    expect(inputs.filter((path) => path.endsWith("node_modules/maplibre-gl/dist/maplibre-gl.js"))).toHaveLength(1);
+  }, 60000);
+
   it("the search bundle renders cards through the result list, not the Handlebars result template", async () => {
     const result = await build({ ...bundleOptions("search"), write: false });
     const text = result.outputFiles?.map((f) => f.text).join("") ?? "";

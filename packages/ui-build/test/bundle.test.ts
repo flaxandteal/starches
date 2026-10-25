@@ -59,6 +59,21 @@ describe('buildUi', () => {
     expect(code).not.toContain('"result-card"');
   });
 
+  it("bundles the site's map plugins with the map element, each loaded on its own", async () => {
+    const siteDir = siteFrom();
+    cpSync(new URL('../../map/test/fixtures/plugin-site', import.meta.url).pathname, join(siteDir, brand.projectFolder), { recursive: true });
+    const { file } = await buildUi({ siteDir, outDir: outDir(), components: ['map'], plugins: ['map/centre-marker.ts', 'map/throws-on-load.ts'] });
+    const code = readFileSync(file, 'utf8');
+    expect(code).toMatch(/\w\("map",\w+\)/);
+    expect(code).toContain('"centreMarker"');
+    expect(code).toContain('map plugin map/throws-on-load.ts failed to load:');
+    expect(code).not.toContain(siteDir);
+  });
+
+  it('fails the build naming a plugin that is not there', async () => {
+    await expect(buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['map'], plugins: ['map/missing.ts'] })).rejects.toThrow('map/missing.ts');
+  });
+
   it('page-template support is bundled only when the site has a component of its own', async () => {
     const custom = await buildUi({ siteDir: siteFrom('new-component'), outDir: outDir() });
     const override = await buildUi({ siteDir: siteFrom('overrides'), outDir: outDir() });

@@ -1,4 +1,9 @@
 {{- .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "map/map-element") -}}
+{{- $plugins := slice -}}
+{{- range slice (index (index site.Params site.Data.brand.slug | default dict) "map" | default dict) (index (index .Params site.Data.brand.slug | default dict) "map" | default dict) -}}
+{{- with index . "plugins" }}{{ $plugins = . }}{{ end -}}
+{{- end -}}
+{{- .Page.Store.Set (printf "%s-map-plugins" site.Data.brand.slug) $plugins -}}
 {{- $tag := printf "%s-map" site.Data.brand.elementPrefix -}}
 {{- $label := i18n (printf "%s_map_toolbar" site.Data.brand.slug) -}}
 {{ printf "<%s" $tag | safeHTML }} center="{{ .Params.center }}" zoom="{{ .Params.zoom }}"{{ with .Params.mobileZoom }} mobile-zoom="{{ . }}"{{ end }} toolbar-label="{{ $label }}"{{ if .Page.Store.Get "map-feature-list" }} skip-label="{{ i18n "map_skip" }}"{{ end }}>{{ printf "</%s>" $tag | safeHTML }}

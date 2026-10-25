@@ -44,6 +44,7 @@ function build(name: string, extraFrontMatter = ''): Built {
   mkdirSync(path.join(site, 'data'), { recursive: true });
   cpSync(path.join(root, 'data/brand.json'), path.join(site, 'data/brand.json'));
   mkdirSync(path.join(site, 'assets'), { recursive: true });
+  cpSync(path.join(root, 'packages/map/test/fixtures/plugin-site'), path.join(site, brand.projectFolder), { recursive: true });
   for (const stub of gated) writeFileSync(path.join(site, `assets/${stub}.ts`), `console.log("${stub.toUpperCase()}-STUB");\n`);
   writeFileSync(path.join(site, 'layouts/index.html'), `{{ partial "${brand.projectFolder}/map.html" . }}`);
   mkdirSync(path.join(site, 'content'), { recursive: true });
@@ -57,7 +58,8 @@ function build(name: string, extraFrontMatter = ''): Built {
     path.join(site, 'hugo.yaml'),
     `baseURL: http://localhost/\ndisableKinds: [taxonomy, term, RSS, sitemap, robotsTXT, 404]\nmodule:\n  mounts:\n` +
       ['layouts', 'data', 'assets', 'i18n', 'content'].map((f) => `  - source: ${f}\n    target: ${f}\n`).join('') +
-      ['map', 'components', 'contracts'].map(mount).join('')
+      ['map', 'components', 'contracts', 'core'].map(mount).join('') +
+      `  - source: ${brand.projectFolder}\n    target: assets/${brand.projectFolder}\n`
   );
   const out = path.join(site, 'public');
   execFileSync('hugo', ['--source', site, '--destination', out, '--quiet', '--environment', 'development']);
@@ -68,6 +70,7 @@ function build(name: string, extraFrontMatter = ''): Built {
 
 let plain: Built;
 let listed: Built;
+let plugged: Built;
 let html = '';
 let scripts: Built['scripts'] = [];
 
@@ -76,6 +79,7 @@ beforeAll(() => {
   plain = build('plain');
   ({ html, scripts } = plain);
   listed = build('listed', 'map_config:\n  featureList: true\n');
+  plugged = build('plugged', `${brand.slug}:\n  map:\n    plugins: [map/centre-marker.ts, map/throws-on-load.ts]\n`);
 }, 240000);
 
 describe.skipIf(!hasHugo)('map partial', () => {
@@ -124,4 +128,22 @@ describe.skipIf(!hasHugo)('map partial', () => {
     expect(bundles).toHaveLength(1);
     expect(/define\d*\("map"/.test(bundles[0].text)).toBe(true);
   });
+
+  it("bundles the page's map plugins with the map element and the one copy of MapLibre", () => {
+    const bundles = plugged.scripts.filter(({ text }) => /define\d*\("map"/.test(text));
+    expect(bundles).toHaveLength(1);
+    const sources = sourcesOf(bundles[0].text);
+    expect(sources.filter((s) => s.endsWith('map/centre-marker.ts'))).toHaveLength(1);
+    expect(sources.filter((s) => s.endsWith('map/throws-on-load.ts'))).toHaveLength(1);
+    expect(sources.filter((s) => s.endsWith('node_modules/maplibre-gl/src/ui/map.ts'))).toHaveLength(1);
+    expect(bundles[0].text).toContain('map plugin map/throws-on-load.ts failed to load:');
+    expect(scripts.flatMap(({ text }) => sourcesOf(text)).filter((s) => s.endsWith('map/centre-marker.ts'))).toEqual([]);
+  });
+
+  it('fails the build naming a map plugin that is not there', () => {
+    expect(() => build('missing', `${brand.slug}:\n  map:\n    plugins: [map/missing.ts]\n`)).toThrow();
+    // The build helper runs Hugo quietly, which hides the error text.
+    const { stderr } = spawnSync('hugo', ['--source', path.join(work, 'missing')], { encoding: 'utf8' });
+    expect(stderr).toContain(`map.plugins: map/missing.ts is not in ${brand.projectFolder}`);
+  }, 60000);
 });

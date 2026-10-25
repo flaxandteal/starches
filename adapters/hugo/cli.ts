@@ -6,6 +6,7 @@ import type { Adapter } from '@starches/cli/adapter.js';
 import { accessibilityStatement } from '@starches/cli/accessibility-statement.js';
 import { writeIfMissing, type WriteResult } from '@starches/cli/init.js';
 import { plainAdapter } from '@starches/plain-adapter';
+import { normaliseHugoConfig } from './config/normalise-config.js';
 
 export const HUGO_CONFIGS = ['hugo.toml', 'hugo.yaml', 'hugo.json', 'config.toml', 'config.yaml', 'config.json'];
 const MOUNTED_FOLDERS = ['layouts', 'static', 'assets', 'i18n', 'data'];
@@ -104,11 +105,17 @@ function hugoTheme(siteDir: string): string | undefined {
   return name;
 }
 
+function hugoPlugins(siteDir: string): string[] | undefined {
+  const params = hugoParams(siteDir);
+  return params && normaliseHugoConfig(params).config.map?.plugins;
+}
+
 /** Hugo sites still get the CLI's component bundle until the partials build it (108). */
 export const hugoAdapter: Adapter = {
   name: 'hugo',
   components: hugoComponents,
   theme: hugoTheme,
+  plugins: hugoPlugins,
   bundle: plainAdapter.bundle,
   init(siteDir, result) {
     scaffoldHugo(siteDir, result);

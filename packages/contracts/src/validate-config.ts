@@ -1,6 +1,7 @@
 import { basemapPresets, defaultBasemapPreset } from './basemap-presets.js';
 import validate from './generated/config-validate.js';
 import { normaliseConfig } from './normalise-config.js';
+import { configSchema } from './generated/schemas.js';
 import type { BasemapDefinition, Config } from './generated/types.js';
 
 type Json = Record<string, unknown>;
@@ -32,6 +33,29 @@ const retiredKeys: Record<string, string> = {
   changeMapLayerOnZoom: 'map.features.layerOnZoom',
 };
 
+/** The MapLibre options the page sets itself, and where each one comes from instead of `map.options`. */
+export const OWNED_MAP_OPTIONS: Record<string, string> = {
+  container: 'the map element',
+  style: 'map.basemaps',
+  center: "the page's center",
+  zoom: "the page's zoom and mobileZoom",
+  bearing: 'the map, which always starts facing north',
+  pitch: 'map.pitch',
+  bounds: "the page's center and zoom",
+};
+
+/** The error for a `map.options` key the page sets itself; undefined for any other key. */
+export function ownedMapOption(key: string): string | undefined {
+  return key in OWNED_MAP_OPTIONS ? `map.options.${key}: set by ${OWNED_MAP_OPTIONS[key]}, not map.options` : undefined;
+}
+
+function unknownMapOption(key: string): string {
+  const owned = ownedMapOption(key);
+  if (owned) return owned;
+  const allowed = Object.keys(configSchema.properties.map.properties.options.properties);
+  return `map.options.${key}: unknown key, expected one of ${allowed.join(', ')}`;
+}
+
 function formatErrors(config: unknown): string[] {
   const out: string[] = [];
   for (const error of validate.errors ?? []) {
@@ -42,7 +66,8 @@ function formatErrors(config: unknown): string[] {
     else if (error.keyword === 'additionalProperties') {
       const key = error.params.additionalProperty;
       const moved = path === '' ? retiredKeys[key] : undefined;
-      out.push(moved ? `${key}: removed, use ${moved}: {} instead` : `${at(key)}: unknown key`);
+      if (path === 'map.options') out.push(unknownMapOption(key));
+      else out.push(moved ? `${key}: removed, use ${moved}: {} instead` : `${at(key)}: unknown key`);
     }
     else if (error.keyword === 'enum') out.push(`${path}: ${JSON.stringify(valueAt(config, error.instancePath))} is not one of ${error.params.allowedValues.join(', ')}`);
     else out.push(`${path || '(root)'}: ${error.message}`);

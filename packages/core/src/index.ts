@@ -2,4 +2,4 @@ export { CONTRACTS_VERSION as CORE_CONTRACTS_VERSION } from '@starches/contracts
 export { slugify } from './slugify.js';
 export { createNavigationContext, resolveNeighbours } from './navigation.js';
 export type { NavigationStoreOptions, ResolvedNeighbours } from './navigation.js';
-export { createSiteInstance } from './create-instance.js';
+export { createSiteInstance, siteInstance } from './create-instance.js';

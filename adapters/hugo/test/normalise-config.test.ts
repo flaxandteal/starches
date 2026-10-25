@@ -24,6 +24,13 @@ describe('normaliseHugoConfig', () => {
     expect(validateConfig(on.config).errors).toEqual([]);
   });
 
+  it('restores the case of map options and keeps plugin paths as written', () => {
+    const { config, unknownKeys } = normaliseHugoConfig({ map: { options: { maxzoom: 16, renderworldcopies: false }, plugins: ['map/Heatmap.ts'] } });
+    expect(unknownKeys).toEqual([]);
+    expect(config.map.options).toEqual({ maxZoom: 16, renderWorldCopies: false });
+    expect(config.map.plugins).toEqual(['map/Heatmap.ts']);
+  });
+
   it('drops a false retired switch, keeping the features as they were', () => {
     const off = normaliseHugoConfig({ showGeolocateControl: false, map: { features: { draw: {} } } });
     expect(off.config.map.features).toEqual({ draw: {} });

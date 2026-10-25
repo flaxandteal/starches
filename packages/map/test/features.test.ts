@@ -22,7 +22,7 @@ function setup() {
   const warn = vi.fn();
   const run = (enabled: Record<string, Record<string, unknown>>) =>
     runFeatures({ map: {} as any, spatial: {} as any, instance, enabled, addButton, warn });
-  return { calls, removed, addButton, warn, run };
+  return { calls, removed, addButton, warn, run, registry };
 }
 
 describe('runFeatures', () => {
@@ -54,5 +54,22 @@ describe('runFeatures', () => {
     teardown();
     expect(calls).toEqual(['setup draw', 'setup other', 'teardown draw', 'teardown other']);
     expect(removed).toEqual(['button', 'button']);
+  });
+
+  it('warns for a feature whose setup throws, removes its buttons and still sets up the rest', async () => {
+    const { calls, removed, run, warn, registry } = setup();
+    registry.extend('map-feature', {
+      name: 'broken',
+      setup(ctx) {
+        ctx.addButton({ label: 'Broken', icon: 'x', onClick() {} });
+        throw new Error('no data');
+      },
+    });
+    const teardown = await run({ broken: {}, other: {} });
+    expect(warn).toHaveBeenCalledWith('map: feature "broken" failed to set up: no data');
+    expect(removed).toEqual(['button']);
+    expect(calls).toEqual(['setup other']);
+    teardown();
+    expect(calls).toEqual(['setup other', 'teardown other']);
   });
 });

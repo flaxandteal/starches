@@ -73,5 +73,5 @@ export async function build({ siteDir, out, includePrivate = false, adapter }: B
   await step('templates', () =>
     runBuilder(['precompileTemplates', '--config', templatesConfig(siteDir), '--out-file', join(out, 'js', 'precompiled-templates.js')]),
   );
-  await step('ui bundle', () => adapter.bundle?.({ siteDir, out, components: adapter.components?.(siteDir), theme: adapter.theme?.(siteDir) }));
+  await step('ui bundle', () => adapter.bundle?.({ siteDir, out, components: adapter.components?.(siteDir), theme: adapter.theme?.(siteDir), plugins: adapter.plugins?.(siteDir) }));
 }

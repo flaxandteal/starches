@@ -30,6 +30,222 @@
           "type": "number",
           "description": "Initial map pitch in degrees."
         },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Options passed to MapLibre's Map, over the defaults (fadeDuration 0, cooperative gestures on touch screens). Any MapLibre MapOptions key that can be written as JSON, except the ones the page sets: container, style, center, zoom, bearing, pitch and bounds.",
+          "properties": {
+            "minZoom": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "maxZoom": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "minPitch": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "maxPitch": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "maxBounds": {
+              "type": "array"
+            },
+            "renderWorldCopies": {
+              "type": "boolean"
+            },
+            "interactive": {
+              "type": "boolean"
+            },
+            "scrollZoom": {
+              "type": [
+                "boolean",
+                "object"
+              ]
+            },
+            "boxZoom": {
+              "type": [
+                "boolean",
+                "object"
+              ]
+            },
+            "dragRotate": {
+              "type": "boolean"
+            },
+            "dragPan": {
+              "type": [
+                "boolean",
+                "object"
+              ]
+            },
+            "keyboard": {
+              "type": "boolean"
+            },
+            "doubleClickZoom": {
+              "type": "boolean"
+            },
+            "touchZoomRotate": {
+              "type": [
+                "boolean",
+                "object"
+              ]
+            },
+            "touchPitch": {
+              "type": [
+                "boolean",
+                "object"
+              ]
+            },
+            "cooperativeGestures": {
+              "type": "boolean"
+            },
+            "pitchWithRotate": {
+              "type": "boolean"
+            },
+            "rollEnabled": {
+              "type": "boolean"
+            },
+            "roll": {
+              "type": "number"
+            },
+            "elevation": {
+              "type": "number"
+            },
+            "centerClampedToGround": {
+              "type": "boolean"
+            },
+            "aroundCenter": {
+              "type": "boolean"
+            },
+            "bearingSnap": {
+              "type": "number"
+            },
+            "zoomSnap": {
+              "type": "number"
+            },
+            "clickTolerance": {
+              "type": "number"
+            },
+            "hash": {
+              "type": [
+                "boolean",
+                "string"
+              ]
+            },
+            "attributionControl": {
+              "type": [
+                "boolean",
+                "object"
+              ],
+              "properties": {
+                "compact": {
+                  "type": "boolean"
+                },
+                "customAttribution": {
+                  "type": [
+                    "string",
+                    "array"
+                  ]
+                }
+              }
+            },
+            "maplibreLogo": {
+              "type": "boolean"
+            },
+            "logoPosition": {
+              "enum": [
+                "top-left",
+                "top-right",
+                "bottom-left",
+                "bottom-right"
+              ]
+            },
+            "fadeDuration": {
+              "type": "number"
+            },
+            "crossSourceCollisions": {
+              "type": "boolean"
+            },
+            "reduceMotion": {
+              "type": "boolean"
+            },
+            "pixelRatio": {
+              "type": "number"
+            },
+            "maxCanvasSize": {
+              "type": "array"
+            },
+            "trackResize": {
+              "type": "boolean"
+            },
+            "refreshExpiredTiles": {
+              "type": "boolean"
+            },
+            "maxTileCacheSize": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "maxTileCacheZoomLevels": {
+              "type": "number"
+            },
+            "cancelPendingTileRequestsWhileZooming": {
+              "type": "boolean"
+            },
+            "experimentalZoomLevelsToOverscale": {
+              "type": "number"
+            },
+            "anisotropicFilterPitch": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "localIdeographFontFamily": {
+              "type": [
+                "string",
+                "boolean"
+              ]
+            },
+            "locale": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "validateStyle": {
+              "type": "boolean"
+            },
+            "collectResourceTiming": {
+              "type": "boolean"
+            },
+            "canvasContextAttributes": {
+              "type": "object"
+            },
+            "fitBoundsOptions": {
+              "type": "object"
+            }
+          }
+        },
+        "plugins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The site's own map modules, as paths under the site's project folder (for example map/heatmap.ts). Each is bundled after the map element and registers its map features; switch one on in map.features."
+        },
         "moveSearchMs": {
           "type": "number",
           "description": "While the map moves, the search runs at most this often (milliseconds), and once more when the move ends. 150 when unset."

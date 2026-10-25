@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { eventName } from '@starches/contracts/runtime';
-import { createSiteInstance } from '../src/create-instance.js';
+import { createSiteInstance, siteInstance } from '../src/create-instance.js';
 
 describe('createSiteInstance providers', () => {
   it('resolves a get made after provide', async () => {
@@ -70,5 +70,13 @@ describe('createSiteInstance events', () => {
     off();
     core.emit('bounds', bounds);
     expect(fn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('siteInstance', () => {
+  it('returns one instance per page, so a provide in one bundle is seen by another', async () => {
+    siteInstance().provide('map', 'shared');
+    expect(siteInstance()).toBe(siteInstance());
+    expect(await siteInstance().get('map')).toBe('shared');
   });
 });
