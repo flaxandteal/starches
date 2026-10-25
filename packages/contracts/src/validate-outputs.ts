@@ -21,7 +21,6 @@ export interface Report {
 export const INDEXES_FILE = 'indexes.json';
 
 const FRAGMENT_HEADER = 'pagefind_dcd';
-const JSON_LIST_META = ['designations', 'scopes', 'registries'];
 
 /** Where today's builder puts things; used to look for files when a build has no manifest. */
 const TODAY: BuildManifest = {
@@ -59,32 +58,6 @@ const checkFeatureProperties = validator(spatialSchema, 'globalFeatureProperties
 
 function problems(check: ValidateFunction, value: unknown): string | undefined {
   return check(value) ? undefined : ajv.errorsText(check.errors, { dataVar: 'value' });
-}
-
-function isStringArray(text: string): boolean {
-  try {
-    const value = JSON.parse(text);
-    return Array.isArray(value) && value.every((v) => typeof v === 'string');
-  } catch {
-    return false;
-  }
-}
-
-function isLngLat(text: string): boolean {
-  try {
-    const value = JSON.parse(text);
-    return Array.isArray(value) && value.length === 2 && value.every((v) => Number.isFinite(v));
-  } catch {
-    return false;
-  }
-}
-
-function isJsonObjectOrArray(text: string): boolean {
-  try {
-    return typeof JSON.parse(text) === 'object';
-  } catch {
-    return false;
-  }
 }
 
 /** Checks a parsed manifest against its schema, the version, and the register order. */
@@ -160,21 +133,6 @@ function checkFragment(file: string, bytes: Buffer, report: Report) {
   const found = [problems(checkFilters, filters), problems(checkMeta, meta)];
   for (const message of found) {
     if (message) report.errors.push({ file, message });
-  }
-  if (typeof meta !== 'object' || meta === null) return;
-  for (const key of JSON_LIST_META) {
-    if (typeof meta[key] === 'string' && !isStringArray(meta[key])) {
-      report.errors.push({ file, message: `meta.${key} is not a JSON array of strings` });
-    }
-  }
-  if (typeof meta.location === 'string' && !isLngLat(meta.location)) {
-    report.errors.push({ file, message: 'meta.location is not a [lng,lat] pair' });
-  }
-  if (typeof meta.geometry === 'string' && !isJsonObjectOrArray(meta.geometry)) {
-    report.errors.push({ file, message: 'meta.geometry is not JSON' });
-  }
-  if (!meta.resourceinstanceid) {
-    report.warnings.push({ file, message: 'record has no resourceinstanceid' });
   }
 }
 

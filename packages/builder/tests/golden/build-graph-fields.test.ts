@@ -6,7 +6,7 @@ import { brand } from "@starches/contracts";
 
 import { cli_etl, cli_index } from "../../src/cli/index";
 import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "./helpers";
-import { flatbushIds, pagefindRecords } from "./normalise";
+import { flatbushIds, pagefindRecordsWithMeta } from "./normalise";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLACE_ID = "1878a189-d21a-5c1a-8eb1-e609b97abe70";
@@ -17,15 +17,15 @@ function words(text: string): string[] {
 }
 
 /** The `$$$` route's records, as committed: content and filters per url. */
-function committedPlaceRecords(): Map<string, { content: string; filters: string }> {
+function committedPlaceRecords(placeUrls: Set<string>): Map<string, { content: string; filters: string }> {
   const snapFile = path.join(here, "__snapshots__/build-public.test.ts.snap");
   const exported: Record<string, string> = {};
   new Function("exports", fs.readFileSync(snapFile, "utf8"))(exported);
   const key = Object.keys(exported).find((name) => name.endsWith("writes the pagefind records 1"))!;
   const records = new Map<string, { content: string; filters: string }>();
-  const record = /"content": "([\s\S]*?)",\n    "filters": \{([\s\S]*?)\n    \},[\s\S]*?"graphid": "(.*?)",[\s\S]*?"url": "(.*?)",\n/g;
-  for (const [, content, filters, graphid, url] of exported[key].matchAll(record)) {
-    if (graphid === PLACE_ID) records.set(url, { content, filters: filters.replace(/\s/g, "").replace(/,([}\]])/g, "$1").replace(/,$/, "") });
+  const record = /"content": "([\s\S]*?)",\n    "filters": \{([\s\S]*?)\n    \},[\s\S]*?"url": "(.*?)",\n/g;
+  for (const [, content, filters, url] of exported[key].matchAll(record)) {
+    if (placeUrls.has(url)) records.set(url, { content, filters: filters.replace(/\s/g, "").replace(/,([}\]])/g, "$1").replace(/,$/, "") });
   }
   return records;
 }
@@ -70,11 +70,11 @@ describe("builder output with graph fields", () => {
       }
       await cli_index("prebuild", "prebuild/preindex", "docs", false, false);
     }));
-    records = pagefindRecords(path.join(workDir, "docs")).filter((r) => r.meta.graphid === PLACE_ID);
+    records = pagefindRecordsWithMeta(path.join(workDir, "docs")).filter((r) => r.meta.graphid === PLACE_ID);
   }, 300000);
 
   it("content has the same words as the $$$ route", () => {
-    const committed = committedPlaceRecords();
+    const committed = committedPlaceRecords(new Set(records.map((r) => r.url)));
     expect(records.length).toBeGreaterThan(0);
     expect(records.map((r) => r.url).sort()).toEqual([...committed.keys()].sort());
     for (const record of records) {
@@ -83,7 +83,7 @@ describe("builder output with graph fields", () => {
   });
 
   it("filters add the register to the built-in ones", () => {
-    const committed = committedPlaceRecords();
+    const committed = committedPlaceRecords(new Set(records.map((r) => r.url)));
     for (const record of records) {
       const { register, ...builtIn } = record.filters;
       expect(register).toEqual(record.meta.register ? JSON.parse(record.meta.register) : []);

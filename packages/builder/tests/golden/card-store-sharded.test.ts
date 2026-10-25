@@ -30,7 +30,7 @@ describe("card store, sharded mode", () => {
     }
   });
 
-  it("holds the values Pagefind meta holds, without the geometry", () => {
+  it("holds its record's title and slug, without the geometry", () => {
     const cards: {[hash: string]: unknown} = {};
     for (const file of fs.readdirSync(path.join(siteDir, "cards")).filter((f) => f !== "index.json")) {
       Object.assign(cards, readJson(siteDir, `cards/${file}`));

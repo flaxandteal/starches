@@ -249,3 +249,4 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 
     A model with no page template shows its title and a notice, and the build warns naming it. The PDF is built from the page plan. Sites need `@lit/task` installed, as the base template registers the PDF button. `asset.collapsedNodes` is no longer read.
 
+32. **Pagefind records carry only `title` and `slug`** (task 188). The card fields, ids, location, thumbnail and geometry now live in the card store only. Search text, filters and sort keys are unchanged. A site script or template that read other `meta` keys from a Pagefind result must read the card (`cards.get(hash)`) instead; `validateOutputs` now rejects fragments with other `meta` keys.

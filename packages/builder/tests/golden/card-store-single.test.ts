@@ -25,7 +25,7 @@ describe("card store, single mode", () => {
     expect(fs.readdirSync(path.join(siteDir, "cards"))).toEqual(["cards.json"]);
   });
 
-  it("holds the values Pagefind meta holds, without the geometry", () => {
+  it("holds its record's title and slug, without the geometry", () => {
     expectCardsMatchMeta(siteDir, readJson(siteDir, "cards/cards.json"));
   });
 

@@ -4,7 +4,7 @@ import path from "path";
 
 import { cli_etl, cli_index } from "../../src/cli/index";
 import { inDir, removeWorkDirs, trackedWorkDir } from "./helpers";
-import { pagefindRecords } from "./normalise";
+import { pagefindRecordsWithMeta } from "./normalise";
 
 const PLACE_ID = "1878a189-d21a-5c1a-8eb1-e609b97abe70";
 const BUSINESS_DATA = ["place-public", "place-private", "person"];
@@ -38,7 +38,7 @@ describe("search text with conditional permissions", () => {
     } finally {
       [...spies, warn].forEach((spy) => spy.mockRestore());
     }
-    records = pagefindRecords(path.join(workDir, "docs")).filter((r) => r.meta.graphid === PLACE_ID);
+    records = pagefindRecordsWithMeta(path.join(workDir, "docs")).filter((r) => r.meta.graphid === PLACE_ID);
   }, 300000);
 
   it("keeps the permitted Summary text and drops the withheld History text", () => {

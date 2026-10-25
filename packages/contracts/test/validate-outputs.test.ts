@@ -21,17 +21,7 @@ function fragment(meta: Record<string, string>, filters: Record<string, string[]
   return gzipSync('pagefind_dcd' + JSON.stringify(record));
 }
 
-const goodMeta = {
-  resourceinstanceid: '30040168-1b6d-5243-9070-baeea80dd085',
-  graphid: 'g1',
-  title: 'A title',
-  slug: 'a-title',
-  designations: '[]',
-  scopes: '[]',
-  registries: '["a"]',
-  location: '[152.4,-26.6]',
-  geometry: '{"type":"FeatureCollection","features":[]}',
-};
+const goodMeta = { title: 'A title', slug: 'a-title' };
 
 const manifest = {
   formatVersion: 1,
@@ -63,9 +53,7 @@ function build(tweak?: (dir: string) => void): string {
   dirs.push(dir);
   write(dir, brand.manifestFile, JSON.stringify(manifest));
   write(dir, 'pagefind/fragment/en_aaa.pf_fragment', fragment(goodMeta));
-  const { resourceinstanceid, ...withoutId } = goodMeta;
-  void resourceinstanceid;
-  write(dir, 'pagefind/fragment/en_bbb.pf_fragment', fragment(withoutId));
+  write(dir, 'pagefind/fragment/en_bbb.pf_fragment', fragment(goodMeta));
   write(dir, 'pagefind/filter-labels.json', '{}');
   write(dir, 'flatbush.bin', new Uint8Array([1, 2, 3]));
   write(dir, 'flatbush.json', JSON.stringify([['aaa', 1], ['bbb', 2]]));
@@ -128,21 +116,7 @@ describe('validateOutputs', () => {
   it("reports today's known gaps as warnings", async () => {
     const { errors, warnings } = await validateOutputs(build());
     expect(errors).toEqual([]);
-    expect(warnings.map((w) => w.file).sort()).toEqual([
-      'fgb/global-assets.fgb',
-      'pagefind/fragment/en_bbb.pf_fragment',
-    ]);
-    expect(warnings.find((w) => w.file.endsWith('en_bbb.pf_fragment'))?.message).toContain('resourceinstanceid');
-  });
-
-  it('accepts a bare coordinate array in meta.geometry', async () => {
-    const dir = build((d) => fragmentWith(d, { ...goodMeta, geometry: '[[152.4,-26.6],[152.5,-26.7]]' }));
-    expect((await validateOutputs(dir)).errors).toEqual([]);
-  });
-
-  it('rejects meta.geometry that is not JSON', async () => {
-    const dir = build((d) => fragmentWith(d, { ...goodMeta, geometry: 'not json' }));
-    expect(await errorFiles(dir)).toEqual(['pagefind/fragment/en_aaa.pf_fragment']);
+    expect(warnings.map((w) => w.file)).toEqual(['fgb/global-assets.fgb']);
   });
 
   it('errors when there is no manifest', async () => {
@@ -173,21 +147,15 @@ describe('validateOutputs', () => {
     expect(errors[0].message).toContain('twice');
   });
 
-  it('errors when meta.designations is not a JSON list', async () => {
-    const dir = build((d) => fragmentWith(d, { ...goodMeta, designations: 'Heritage' }));
-    const { errors } = await validateOutputs(dir);
-    expect(errors).toEqual([{ file: 'pagefind/fragment/en_aaa.pf_fragment', message: 'meta.designations is not a JSON array of strings' }]);
-  });
-
-  it('errors when meta.location is not a pair', async () => {
-    const dir = build((d) => fragmentWith(d, { ...goodMeta, location: '[1,2,3]' }));
-    expect(await errorFiles(dir)).toEqual(['pagefind/fragment/en_aaa.pf_fragment']);
-  });
-
   it('errors when a fragment fails the meta definition', async () => {
     const { slug, ...withoutSlug } = goodMeta;
     void slug;
     const dir = build((d) => fragmentWith(d, withoutSlug));
+    expect(await errorFiles(dir)).toEqual(['pagefind/fragment/en_aaa.pf_fragment']);
+  });
+
+  it('errors when a fragment still carries card fields', async () => {
+    const dir = build((d) => fragmentWith(d, { ...goodMeta, thumbnailUrl: 'x.jpg' }));
     expect(await errorFiles(dir)).toEqual(['pagefind/fragment/en_aaa.pf_fragment']);
   });
 

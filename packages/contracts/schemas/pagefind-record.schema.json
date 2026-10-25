@@ -25,23 +25,13 @@
     },
     "meta": {
       "type": "object",
-      "description": "Every value is a string. resourceinstanceid is absent on some records today.",
-      "required": ["graphid", "title", "slug", "designations", "scopes", "registries"],
+      "description": "Only what search needs; the card store holds the rest.",
+      "required": ["title", "slug"],
       "properties": {
-        "resourceinstanceid": { "type": "string" },
-        "graphid": { "type": "string" },
         "title": { "type": "string" },
-        "slug": { "type": "string" },
-        "designations": { "type": "string", "description": "JSON array of strings." },
-        "scopes": { "type": "string", "description": "JSON array of strings." },
-        "registries": { "type": "string", "description": "JSON array of strings." },
-        "geometry": { "type": "string", "description": "A JSON FeatureCollection, or a bare coordinate array when long." },
-        "location": { "type": "string", "description": "\"[lng,lat]\"." },
-        "rawContent": { "type": "string" },
-        "thumbnailUrl": { "type": "string" },
-        "thumbnailAltText": { "type": "string" }
+        "slug": { "type": "string" }
       },
-      "additionalProperties": { "type": "string" }
+      "additionalProperties": false
     }
   }
 }

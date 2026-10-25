@@ -38,7 +38,7 @@ export function fragmentHashes(siteDir: string): string[] {
   return fs.readdirSync(path.join(siteDir, "pagefind/fragment")).map((f) => f.replace(".pf_fragment", "")).sort();
 }
 
-/** Each card must hold the title, slug and thumbnail its record's Pagefind meta holds, and no geometry. */
+/** Each card must hold its record's title and slug, and no geometry. */
 export function expectCardsMatchMeta(siteDir: string, cards: {[hash: string]: any}) {
   const records = pagefindRecords(siteDir);
   expect(records.length).toBeGreaterThan(0);
@@ -49,8 +49,6 @@ export function expectCardsMatchMeta(siteDir: string, cards: {[hash: string]: an
     expect(card.title).toBe(meta.title);
     expect(card.slug).toBe(meta.slug);
     expect(card.geometry).toBeUndefined();
-    if (meta.location) expect(card.location).toBe(meta.location);
-    if (meta.rawContent) expect(card.rawContent).toBe(meta.rawContent);
   }
   expect(Object.values(cards).some((card) => card.location)).toBe(true);
   expect(Object.values(cards).some((card) => card.rawContent)).toBe(true);

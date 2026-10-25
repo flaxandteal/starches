@@ -97,7 +97,7 @@ The `spatial` emitter keys its rows (and the record's feature in `global-assets.
 
 The manifest's `outputs.spatial.key` says which (`record` or `pagefind`). Joined, `pagefind` runs first and `flatbush.json` is keyed on hashes. With record keys the map list resolves each record from its feature, with no fragment, and search results do not match the map's rows: use `join: pagefind` when both are on the page.
 
-Joined, `global-assets.fgb` is slim by default: each feature carries its geometry, `hash`, `regcode`, `filters` and `category`, and cards load from the record's Pagefind fragment. Set `indexes.map.slimFgb: false` to write the full card into every feature instead. With record keys the file is always full. The map page reads the whole file once, the first time it needs it, and answers every later viewport and nearest-feature query from memory.
+Joined, `global-assets.fgb` is slim by default: each feature carries its geometry, `hash`, `regcode`, `filters` and `category`, and cards load from the card store. Set `indexes.map.slimFgb: false` to write the full card into every feature instead. With record keys the file is always full. The map page reads the whole file once, the first time it needs it, and answers every later viewport and nearest-feature query from memory.
 
 `indexes.map.category` names the filter whose first value becomes each map point's `category`, as `"Category"` did when it was built in. Without it, points have no category.
 
@@ -105,7 +105,7 @@ With `FOR_ARCHES=true` the build is for importing back into Arches: `spatial` is
 
 ## How card data reaches the front end
 
-A result card needs a title, link, location, thumbnail and the model's card fields. The builder writes those for every record to a **card store**, keyed by the record's Pagefind hash, so the front end reads small files it already knows the path of (from the manifest) rather than one Pagefind fragment per card. Each card holds `title`, `url`, `slug`, `location`, `thumbnailUrl`, `thumbnailAltText` and the card fields (the excerpt is `rawContent`, as in Pagefind `meta`), without the geometry. Empty values are left out.
+A result card needs a title, link, location, thumbnail and the model's card fields. The builder writes those for every record to a **card store**, keyed by the record's Pagefind hash, so the front end reads small files it already knows the path of (from the manifest) rather than one Pagefind fragment per card. Each card holds `title`, `url`, `slug`, `location`, `thumbnailUrl`, `thumbnailAltText` and the card fields (the excerpt is `rawContent`), without the geometry. Empty values are left out.
 
 `indexes.cards` chooses the layout:
 
@@ -118,7 +118,7 @@ A result card needs a title, link, location, thumbnail and the model's card fiel
 | `"single"` (default) | `cards/cards.json`, a map from hash to card | Small and mid-size sites. Quartz, 1,798 records, is about 161 KB gzip without the long excerpt. |
 | `"sharded"` | `cards/<n>.json` with `shardSize` records each (default 200), and `cards/index.json` mapping each hash to its shard number | Sites where one file is too large to load at once. |
 
-The manifest's `outputs.cards` records the mode and paths. Hashes change on every build, so the store belongs to one build, as the rest of the hash-keyed data does. `validateOutputs` reports a Pagefind hash with no card, and a shard the index lists that is missing. Pagefind `meta` still holds the same values for now.
+The manifest's `outputs.cards` records the mode and paths. Hashes change on every build, so the store belongs to one build, as the rest of the hash-keyed data does. `validateOutputs` reports a Pagefind hash with no card, and a shard the index lists that is missing. Pagefind `meta` holds only `title` and `slug`; `slug` is how the catalogue maps hashes to records.
 
 ## Source Configuration
 

@@ -32,6 +32,16 @@ export function pagefindRecords(siteDir: string): any[] {
   return [...pagefindFragments(siteDir).values()].sort((a, b) => a.url.localeCompare(b.url));
 }
 
+/** Pagefind records whose meta is the full asset meta from the preindex, which Pagefind no longer carries. */
+export function pagefindRecordsWithMeta(siteDir: string): any[] {
+  const dir = path.join(siteDir, "../prebuild/preindex");
+  const metaBySlug = new Map<string, any>();
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".pi"))) {
+    for (const asset of readJson(path.join(dir, file))) metaBySlug.set(asset.meta.slug, asset.meta);
+  }
+  return pagefindRecords(siteDir).map((record) => ({ ...record, meta: metaBySlug.get(record.meta.slug) }));
+}
+
 /** Features of every .fgb, without the positional id, with a slim feature's hash replaced by its record url, sorted by url. */
 export async function fgbFeatures(siteDir: string): Promise<Record<string, any[]>> {
   const fragments = pagefindFragments(siteDir);

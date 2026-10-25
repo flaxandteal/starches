@@ -53,7 +53,7 @@ export async function buildPagefind(
             language: language,
             // regcode: regcode, TODO
             filters: filters,
-            meta: asset.meta
+            meta: { title: asset.meta.title, slug: asset.meta.slug }
         };
         await index.addCustomRecord(record);
 
