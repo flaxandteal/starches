@@ -1,4 +1,6 @@
+import { brand } from '@starches/contracts';
 import { LitElement, css, html } from 'lit';
+import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { markdownToSafeHtml, safeUrl } from './bind.js';
@@ -8,17 +10,11 @@ import { card, structure } from './styles.js';
 
 /** The map marker popup; `data` is the `popupFields` output with `description` as `excerpt`, plus `location`. */
 export class MapPopup extends LitElement {
-  static properties = { data: { attribute: false } };
   static styles = [structure, card, css`article { padding: 0.8rem; }`];
   // MapLibre looks for a focusable child in the light DOM, so the popup moves focus in through the host.
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
-  declare data: Record<string, unknown>;
-
-  constructor() {
-    super();
-    this.data = {};
-  }
+  @property({ attribute: false }) accessor data: Record<string, unknown> = {};
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -44,3 +40,9 @@ export class MapPopup extends LitElement {
 }
 
 define('map-popup', MapPopup);
+
+type MapPopupTag = Record<`${typeof brand.elementPrefix}-map-popup`, MapPopup>;
+
+declare global {
+  interface HTMLElementTagNameMap extends MapPopupTag {}
+}

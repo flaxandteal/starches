@@ -1,6 +1,7 @@
 import { ContextConsumer } from '@lit/context';
 import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
 import { recordContext } from './context.js';
 import { define } from './define.js';
 import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
@@ -8,12 +9,6 @@ import { structure, token } from './styles.js';
 
 /** The search that led to the record (term, filters, map area) with a link back to it. */
 export class SearchTrail extends LitElement {
-  static properties = {
-    label: {},
-    backLabel: { attribute: 'back-label' },
-    searchLabel: { attribute: 'search-label' },
-    areaLabel: { attribute: 'area-label' },
-  };
   static styles = [
     structure,
     css`
@@ -26,19 +21,11 @@ export class SearchTrail extends LitElement {
     `,
   ];
 
-  declare label: string;
-  declare backLabel: string;
-  declare searchLabel: string;
-  declare areaLabel: string;
+  @property() accessor label: string = 'Search trail';
+  @property({ attribute: 'back-label' }) accessor backLabel: string = 'Return to search';
+  @property({ attribute: 'search-label' }) accessor searchLabel: string = 'Search';
+  @property({ attribute: 'area-label' }) accessor areaLabel: string = 'Area: Map selection applied';
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
-
-  constructor() {
-    super();
-    this.label = 'Search trail';
-    this.backLabel = 'Return to search';
-    this.searchLabel = 'Search';
-    this.areaLabel = 'Area: Map selection applied';
-  }
 
   connectedCallback(): void {
     super.connectedCallback();

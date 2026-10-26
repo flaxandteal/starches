@@ -33,6 +33,7 @@ export default defineConfig({
     projects: [
       {
         resolve: { alias },
+        esbuild: { target: 'es2022' },
         test: {
           name: 'unit',
           globals: true,
@@ -44,6 +45,7 @@ export default defineConfig({
       },
       {
         resolve: { alias },
+        esbuild: { target: 'es2022' },
         test: {
           name: 'packages',
           environment: 'node',
@@ -54,6 +56,7 @@ export default defineConfig({
       },
       {
         resolve: { alias },
+        esbuild: { target: 'es2022' },
         test: {
           name: 'browser',
           include: ['**/*.browser.test.ts'],

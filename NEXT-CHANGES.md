@@ -51,6 +51,7 @@ How to measure:
 | P32 | **No page loads Handlebars** (182) | Every Hugo page drops four script requests: the runtime (28,835 B), the helpers (6,483 B), the pre-helpers inline script and `precompiled-templates.js`. Measure: network panel on the map page, no `handlebars` or `precompiled-templates` request. | none; the files are gone | done |
 
 | P33 | **Asset page styles** (192) | The asset page links `asset.css` (about 0.5 KB) and, with a named theme, a generated `asset-theme.css` (about 1.5 KB); Swiper's stylesheet (jsDelivr, as the QLD template did) loads only where the gallery is placed. The gallery was stacked full-size images before | network panel on an asset page: the two base stylesheets and one Swiper stylesheet | No `theme.name` gives no theme stylesheet; sites that keep `cleangov.css` look as before | Done |
+| P34 | **Standard Lit decorators** (196) | Components bundle grows 6,458 B raw (116,037 to 122,495) and 2,689 B gzip (38,940 to 41,629): esbuild lowers `accessor` decorators with about 2 KB of helpers per bundle plus about 235 B per class of three properties. Asset, map and index bundles grow by the same helpers | verify size table; gzip the `components` bundle | None: the cost comes with `accessor` lowering (legacy decorators ruled out) | Done (196) |
 
 ### Direction: retire `ids.json`, use what pages already load (Stu, 2026-10-21)
 

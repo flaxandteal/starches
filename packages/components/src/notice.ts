@@ -1,11 +1,12 @@
+import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
 import { define } from './define.js';
 import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
 import { structure, token } from './styles.js';
 
 /** A status message with an optional slotted action (a button or link the page supplies); empty while `message` is unset. */
 export class Notice extends LitElement {
-  static properties = { message: {} };
   static styles = [
     structure,
     css`
@@ -22,12 +23,7 @@ export class Notice extends LitElement {
     `,
   ];
 
-  declare message: string;
-
-  constructor() {
-    super();
-    this.message = '';
-  }
+  @property() accessor message: string = '';
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -47,3 +43,9 @@ export class Notice extends LitElement {
 }
 
 define('notice', Notice);
+
+type NoticeTag = Record<`${typeof brand.elementPrefix}-notice`, Notice>;
+
+declare global {
+  interface HTMLElementTagNameMap extends NoticeTag {}
+}

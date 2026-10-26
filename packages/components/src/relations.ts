@@ -3,6 +3,7 @@ import { brand } from '@starches/contracts';
 import type { RosMadairRelations, Relation } from '@starches/ros-madair';
 import { ContextConsumer } from '@lit/context';
 import { LitElement, html, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
 import { consumeInstance, recordContext } from './context.js';
 import { define } from './define.js';
 
@@ -10,9 +11,7 @@ type ModelName = (graphId: string) => string | undefined;
 
 /** The current record's related records, grouped by relationship, each group a native disclosure. */
 export class Relations extends LitElement {
-  static properties = { label: {} };
-
-  declare label: string;
+  @property() accessor label: string = 'Related resources';
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
   private instance = consumeInstance(this);
 
@@ -29,11 +28,6 @@ export class Relations extends LitElement {
       }));
     },
   });
-
-  constructor() {
-    super();
-    this.label = 'Related resources';
-  }
 
   protected createRenderRoot(): HTMLElement {
     return this;

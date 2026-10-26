@@ -1,5 +1,6 @@
 import { brand } from '@starches/contracts';
 import { LitElement } from 'lit';
+import { property } from 'lit/decorators.js';
 import { bind } from './bind.js';
 import { define } from './define.js';
 
@@ -54,32 +55,28 @@ export function adoptLayoutSheet(el: LitElement, name: string): void {
   if (sheet && !root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
 }
 
+/** The element class that renders only the page template `name`; one function call per class, because esbuild shares a lowered private field across classes made in one loop. */
+function layoutOnlyElement(name: string): CustomElementConstructor {
+  return class extends LitElement {
+    @property({ attribute: false }) accessor data: Record<string, unknown> = {};
+
+    connectedCallback(): void {
+      super.connectedCallback();
+      adoptLayoutSheet(this, name);
+    }
+
+    render() {
+      const layout = pageTemplate(name);
+      return layout ? renderLayout(layout, this.data) : null;
+    }
+  };
+}
+
 /** Defines `<elementPrefix>-<name>` for each page template whose name has no component yet; it renders only that layout. */
 export function definePageComponents(): void {
   if (typeof document === 'undefined') return;
   for (const template of document.querySelectorAll<HTMLTemplateElement>(`template[data-${brand.slug}]`)) {
     const name = template.getAttribute(`data-${brand.slug}`)!;
-    define(
-      name,
-      class extends LitElement {
-        static properties = { data: { attribute: false } };
-        declare data: Record<string, unknown>;
-
-        constructor() {
-          super();
-          this.data = {};
-        }
-
-        connectedCallback(): void {
-          super.connectedCallback();
-          adoptLayoutSheet(this, name);
-        }
-
-        render() {
-          const layout = pageTemplate(name);
-          return layout ? renderLayout(layout, this.data) : null;
-        }
-      },
-    );
+    define(name, layoutOnlyElement(name));
   }
 }

@@ -1,5 +1,6 @@
 import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import type { RenderedSection } from '@starches/templates/runtime/render-plan.js';
 import { define } from './define.js';
@@ -12,7 +13,6 @@ const groupTag = unsafeStatic(`${brand.elementPrefix}-nodegroup`);
 
 /** A planned section: a `<section>` labelled by its `<h2>`, holding its groups and HTML blocks. */
 export class Section extends LitElement {
-  static properties = { data: { attribute: false } };
   static styles = [
     structure,
     css`
@@ -21,7 +21,7 @@ export class Section extends LitElement {
     `,
   ];
 
-  declare data?: RenderedSection;
+  @property({ attribute: false }) accessor data: RenderedSection | undefined;
 
   createRenderRoot() {
     return rendersInLight('section') ? this : super.createRenderRoot();

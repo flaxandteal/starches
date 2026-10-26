@@ -1,5 +1,6 @@
 import { brand } from '@starches/contracts';
 import { LitElement, css, html } from 'lit';
+import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { safeUrl } from './bind.js';
 import { define } from './define.js';
@@ -8,7 +9,6 @@ import { structure, token } from './styles.js';
 
 /** The "built by" credit link; the boolean `hidden` attribute turns it off. */
 export class Credit extends LitElement {
-  static properties = { label: {} };
   static styles = [
     structure,
     css`
@@ -21,12 +21,7 @@ export class Credit extends LitElement {
     `,
   ];
 
-  declare label: string;
-
-  constructor() {
-    super();
-    this.label = 'Built by';
-  }
+  @property() accessor label: string = 'Built by';
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -44,3 +39,9 @@ export class Credit extends LitElement {
 }
 
 define('credit', Credit);
+
+type CreditTag = Record<`${typeof brand.elementPrefix}-credit`, Credit>;
+
+declare global {
+  interface HTMLElementTagNameMap extends CreditTag {}
+}

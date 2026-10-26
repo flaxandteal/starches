@@ -1,4 +1,6 @@
+import { brand } from '@starches/contracts';
 import { LitElement, css, html } from 'lit';
+import { property } from 'lit/decorators.js';
 import { define } from './define.js';
 import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
 import { structure, token } from './styles.js';
@@ -7,14 +9,6 @@ const PLACEHOLDER = /(\{shown\}|\{total\})/;
 
 /** Announces how many results are showing, in a polite live region that exists before the first count arrives. */
 export class ResultCount extends LitElement {
-  static properties = {
-    shown: { type: Number },
-    total: { type: Number },
-    first: { type: Boolean },
-    labelAll: { attribute: 'label-all' },
-    labelFirst: { attribute: 'label-first' },
-    labelFirstOf: { attribute: 'label-first-of' },
-  };
   static styles = [
     structure,
     css`
@@ -23,20 +17,12 @@ export class ResultCount extends LitElement {
     `,
   ];
 
-  declare shown?: number;
-  declare total?: number;
-  declare first: boolean;
-  declare labelAll: string;
-  declare labelFirst: string;
-  declare labelFirstOf: string;
-
-  constructor() {
-    super();
-    this.first = false;
-    this.labelAll = 'Showing all {shown} search results';
-    this.labelFirst = 'Showing first {shown} search results';
-    this.labelFirstOf = 'Showing first {shown} / {total} search results';
-  }
+  @property({ type: Number }) accessor shown: number | undefined;
+  @property({ type: Number }) accessor total: number | undefined;
+  @property({ type: Boolean }) accessor first: boolean = false;
+  @property({ attribute: 'label-all' }) accessor labelAll: string = 'Showing all {shown} search results';
+  @property({ attribute: 'label-first' }) accessor labelFirst: string = 'Showing first {shown} search results';
+  @property({ attribute: 'label-first-of' }) accessor labelFirstOf: string = 'Showing first {shown} / {total} search results';
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -64,3 +50,9 @@ export class ResultCount extends LitElement {
 }
 
 define('result-count', ResultCount);
+
+type ResultCountTag = Record<`${typeof brand.elementPrefix}-result-count`, ResultCount>;
+
+declare global {
+  interface HTMLElementTagNameMap extends ResultCountTag {}
+}

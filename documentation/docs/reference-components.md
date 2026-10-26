@@ -16,6 +16,34 @@ class Example extends LitElement {
 
 A component only calls `get(name)` for a name its config says exists: `get` waits for a `provide` and never resolves for a name never provided.
 
+## Writing or overriding a component
+
+Components use standard (TC39) decorators, not `static properties` or a constructor that sets defaults. Reactive properties are `accessor` fields with their default beside them:
+
+```ts
+import { LitElement, html } from 'lit';
+import { property, state } from 'lit/decorators.js';
+import { define } from './define.js';
+
+export class Greeting extends LitElement {
+  @property({ attribute: 'greeting-label' }) accessor label: string = 'Hello';
+  @property({ attribute: false }) accessor data: Record<string, unknown> = {};
+  @state() accessor open: boolean = false;
+  @property() accessor note: string | undefined;
+
+  render() {
+    return html`<p>${this.label}</p>`;
+  }
+}
+
+define('greeting', Greeting);
+```
+
+- An `accessor` cannot be optional (`note?: string`); write `string | undefined` instead.
+- The tag comes from the configurable element prefix, so a component registers through `define()` and not `@customElement`. Each module also adds an `HTMLElementTagNameMap` entry keyed by that prefix.
+- The decorators are lowered by esbuild, so every bundle builds with `target: 'es2022'` or lower (Hugo `js.Build`, `buildUi` and Vitest all do). A target of `esnext` leaves `accessor` in the output and browsers reject it.
+- When one function makes several classes with decorators, make each in its own function call (see `layoutOnlyElement` in `layout.ts`). In a loop, esbuild shares the lowered private field between the classes.
+
 ## One components bundle per page
 
 Every page type loads its components in one bundle, so Lit loads once. Each partial that places an element registers its module, and the page template ends with the bundle partial:

@@ -39,6 +39,7 @@ export function bundleOptions(entry) {
     external: SITE_PROVIDED,
     logLevel: "error",
     metafile: true,
+    target: "es2022",
   };
 }
 
@@ -86,7 +87,7 @@ async function main() {
   try {
     const list = overridesSource.match(/defaultComponents\s*=\s*\[([^\]]*)\]/)[1];
     const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
-    const result = await build({ ...pageComponentsOptions("components", modules), outfile: join(dir, "components.js"), minify: true, target: "es2022" });
+    const result = await build({ ...pageComponentsOptions("components", modules), outfile: join(dir, "components.js"), minify: true });
     const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
     rows.push({ name: "components", bytes, budget: budgets.components });
     console.log("ok   components");

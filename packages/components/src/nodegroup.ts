@@ -1,5 +1,6 @@
 import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
+import { property, state } from 'lit/decorators.js';
 import type { RenderedField, RenderedGroup, RenderedItem } from '@starches/templates/runtime/render-plan.js';
 import { define } from './define.js';
 import { formatValues, hasHandlers, renderField, renderHtml, renderValue } from './field.js';
@@ -38,7 +39,6 @@ async function formatGroup(group: RenderedGroup): Promise<RenderedGroup> {
 
 /** A planned group: an `<h3>` with its decorative icon, then each row. */
 export class Nodegroup extends LitElement {
-  static properties = { data: { attribute: false }, shown: { state: true } };
   static styles = [
     structure,
     css`
@@ -57,9 +57,9 @@ export class Nodegroup extends LitElement {
     `,
   ];
 
-  declare data?: RenderedGroup;
+  @property({ attribute: false }) accessor data: RenderedGroup | undefined;
   /** `data`, then `data` with its handler values formatted once they are. */
-  declare shown?: RenderedGroup;
+  @state() accessor shown: RenderedGroup | undefined;
 
   createRenderRoot() {
     return rendersInLight('nodegroup') ? this : super.createRenderRoot();

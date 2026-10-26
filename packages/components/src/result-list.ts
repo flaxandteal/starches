@@ -1,5 +1,6 @@
 import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing, type ReactiveController } from 'lit';
+import { property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { define } from './define.js';
@@ -191,12 +192,6 @@ class SelectedInView implements ReactiveController {
 
 /** Ordered list of result cards for `ids`; each card's data comes from `load(id)` only once it is in view. `focusId` focuses that result's link; `selectedId` marks its card and keeps it in view, and a `deselect` event says it has left `ids`. */
 export class ResultList extends LitElement {
-  static properties = {
-    ids: { attribute: false },
-    load: { attribute: false },
-    focusId: { attribute: false },
-    selectedId: { attribute: false },
-  };
   static styles = [
     structure,
     css`
@@ -208,18 +203,16 @@ export class ResultList extends LitElement {
     `,
   ];
 
-  declare ids: string[];
-  declare load: (id: string) => Promise<CardData>;
-  declare focusId: string | undefined;
-  declare selectedId: string | undefined;
+  @property({ attribute: false }) accessor ids: string[] = [];
+  @property({ attribute: false }) accessor load: (id: string) => Promise<CardData> = async () => ({});
+  @property({ attribute: false }) accessor focusId: string | undefined;
+  @property({ attribute: false }) accessor selectedId: string | undefined;
 
   private cards = new LazyCards(this);
   private focused: string | undefined;
 
   constructor() {
     super();
-    this.ids = [];
-    this.load = async () => ({});
     new SelectedInView(this);
     new Motion(this);
   }
@@ -262,3 +255,9 @@ export class ResultList extends LitElement {
 }
 
 define('result-list', ResultList);
+
+type ResultListTag = Record<`${typeof brand.elementPrefix}-result-list`, ResultList>;
+
+declare global {
+  interface HTMLElementTagNameMap extends ResultListTag {}
+}

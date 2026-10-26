@@ -1,6 +1,7 @@
 import { brand } from '@starches/contracts';
 import { callSwappable, siteInstance } from '@starches/core';
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
+import { property, state } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import DOMPurify from 'dompurify';
 import type { Html } from '@starches/templates/ast.js';
@@ -59,7 +60,6 @@ export function renderField(field: RenderedField) {
 
 /** One planned field as its own definition list: the label, then each value. */
 export class Field extends LitElement {
-  static properties = { data: { attribute: false }, shown: { state: true } };
   static styles = [
     structure,
     css`
@@ -73,9 +73,9 @@ export class Field extends LitElement {
     `,
   ];
 
-  declare data?: RenderedField;
+  @property({ attribute: false }) accessor data: RenderedField | undefined;
   /** `data`, then `data` with its handler values formatted once they are. */
-  declare shown?: RenderedField;
+  @state() accessor shown: RenderedField | undefined;
 
   connectedCallback(): void {
     super.connectedCallback();

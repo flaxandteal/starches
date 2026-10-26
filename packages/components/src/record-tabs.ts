@@ -1,6 +1,7 @@
 import { ContextConsumer } from '@lit/context';
 import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing } from 'lit';
+import { property, state } from 'lit/decorators.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { recordContext } from './context.js';
 import { define } from './define.js';
@@ -14,11 +15,6 @@ const noticeTag = unsafeStatic(`${brand.elementPrefix}-notice`);
 
 /** The record's page-plan sections as tabs (WAI-ARIA tabs: arrow keys, Home and End, one tab stop); a notice when the model has no plan. */
 export class RecordTabs extends LitElement {
-  static properties = {
-    label: {},
-    emptyLabel: { attribute: 'empty-label' },
-    selected: { state: true },
-  };
   static styles = [
     structure,
     css`
@@ -32,17 +28,10 @@ export class RecordTabs extends LitElement {
     `,
   ];
 
-  declare label: string;
-  declare emptyLabel: string;
-  declare selected: number;
+  @property() accessor label: string = 'Record sections';
+  @property({ attribute: 'empty-label' }) accessor emptyLabel: string = 'This record has no page set up yet.';
+  @state() accessor selected: number = 0;
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
-
-  constructor() {
-    super();
-    this.label = 'Record sections';
-    this.emptyLabel = 'This record has no page set up yet.';
-    this.selected = 0;
-  }
 
   private async onKeydown(event: KeyboardEvent): Promise<void> {
     const count = this.record.value?.content?.sections.length ?? 0;

@@ -1,4 +1,6 @@
+import { brand } from '@starches/contracts';
 import { LitElement, html, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { markdownToSafeHtml, safeUrl } from './bind.js';
@@ -8,15 +10,9 @@ import { card, structure } from './styles.js';
 
 /** Search result card; `data` is the record's meta plus title, url, excerpt, thumbnailUrl, thumbnailAltText, slug and location. */
 export class ResultCard extends LitElement {
-  static properties = { data: { attribute: false } };
   static styles = [structure, card];
 
-  declare data: Record<string, unknown>;
-
-  constructor() {
-    super();
-    this.data = {};
-  }
+  @property({ attribute: false }) accessor data: Record<string, unknown> = {};
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -46,3 +42,9 @@ export class ResultCard extends LitElement {
 }
 
 define('result-card', ResultCard);
+
+type ResultCardTag = Record<`${typeof brand.elementPrefix}-result-card`, ResultCard>;
+
+declare global {
+  interface HTMLElementTagNameMap extends ResultCardTag {}
+}

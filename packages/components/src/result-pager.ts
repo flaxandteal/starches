@@ -1,6 +1,7 @@
 import { ContextConsumer } from '@lit/context';
 import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
 import { recordContext } from './context.js';
 import { define } from './define.js';
 import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
@@ -8,13 +9,6 @@ import { structure, token } from './styles.js';
 
 /** Previous, "Result n of m" and Next for the search the record was opened from; nothing without a search context. */
 export class ResultPager extends LitElement {
-  static properties = {
-    label: {},
-    prevLabel: { attribute: 'prev-label' },
-    nextLabel: { attribute: 'next-label' },
-    resultLabel: { attribute: 'result-label' },
-    ofLabel: { attribute: 'of-label' },
-  };
   static styles = [
     structure,
     css`
@@ -29,21 +23,12 @@ export class ResultPager extends LitElement {
     `,
   ];
 
-  declare label: string;
-  declare prevLabel: string;
-  declare nextLabel: string;
-  declare resultLabel: string;
-  declare ofLabel: string;
+  @property() accessor label: string = 'Search results';
+  @property({ attribute: 'prev-label' }) accessor prevLabel: string = 'Previous';
+  @property({ attribute: 'next-label' }) accessor nextLabel: string = 'Next';
+  @property({ attribute: 'result-label' }) accessor resultLabel: string = 'Result';
+  @property({ attribute: 'of-label' }) accessor ofLabel: string = 'of';
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
-
-  constructor() {
-    super();
-    this.label = 'Search results';
-    this.prevLabel = 'Previous';
-    this.nextLabel = 'Next';
-    this.resultLabel = 'Result';
-    this.ofLabel = 'of';
-  }
 
   connectedCallback(): void {
     super.connectedCallback();

@@ -1,6 +1,7 @@
 import { ContextConsumer } from '@lit/context';
 import { brand } from '@starches/contracts';
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
+import { property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { recordContext, type ImageInput } from './context.js';
 import { define } from './define.js';
@@ -8,28 +9,14 @@ import { SwiperController, swiperConfigs, type SwiperConfigName } from './swiper
 
 /** The record's images in a Swiper carousel with the page's image modal; hides itself with no images. Renders in the light DOM so the page's Swiper styles apply. */
 export class ImageGallery extends LitElement {
-  static properties = {
-    config: {},
-    showModal: { attribute: 'show-modal', converter: (value: string | null) => value !== null && value !== 'false' },
-    count: { type: Number },
-    images: { attribute: false },
-  };
-
-  declare config: string;
-  declare showModal: boolean;
-  declare count?: number;
-  declare images: ImageInput[];
+  @property() accessor config: string = 'hero';
+  @property({ attribute: 'show-modal', converter: (value: string | null) => value !== null && value !== 'false' }) accessor showModal: boolean = false;
+  @property({ type: Number }) accessor count: number | undefined;
+  @property({ attribute: false }) accessor images: ImageInput[] = [];
   shown: ImageInput[] = [];
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
   private swiper = new SwiperController(this);
   private shownFrom?: ImageInput[];
-
-  constructor() {
-    super();
-    this.config = 'hero';
-    this.showModal = false;
-    this.images = [];
-  }
 
   // Inside an asset page the record's images win over the `images` property.
   get allImages(): ImageInput[] {

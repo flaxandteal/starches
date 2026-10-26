@@ -1,6 +1,7 @@
 import { ContextConsumer } from '@lit/context';
 import { brand } from '@starches/contracts';
 import { LitElement, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { recordContext } from './context.js';
 import { define } from './define.js';
@@ -17,10 +18,9 @@ export function sectionSlug(title: string): string {
 
 /** One section of the record's page plan, picked by `name`; nothing while the record has no section of that name. */
 export class RecordSection extends LitElement {
-  static properties = { name: {} };
   static styles = structure;
 
-  declare name?: string;
+  @property() accessor name: string | undefined;
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
 
   // A light-DOM section inside this element's shadow root would still be out of reach of the page's stylesheets.

@@ -2,6 +2,7 @@ import { ContextConsumer } from '@lit/context';
 import { Task, TaskStatus } from '@lit/task';
 import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
 import { recordContext } from './context.js';
 import { define } from './define.js';
 import { downloadRecordPdf } from './pdf-document.js';
@@ -9,11 +10,6 @@ import { structure, token } from './styles.js';
 
 /** A button that downloads the record as a PDF; slot your own `<button>`, or the default one shows. Nothing until the record has its rendered page plan. */
 export class PdfExport extends LitElement {
-  static properties = {
-    label: {},
-    busyLabel: { attribute: 'busy-label' },
-    errorLabel: { attribute: 'error-label' },
-  };
   static styles = [
     structure,
     css`
@@ -23,22 +19,15 @@ export class PdfExport extends LitElement {
     `,
   ];
 
-  declare label: string;
-  declare busyLabel: string;
-  declare errorLabel: string;
+  @property() accessor label: string = 'Download PDF';
+  @property({ attribute: 'busy-label' }) accessor busyLabel: string = 'Preparing PDF';
+  @property({ attribute: 'error-label' }) accessor errorLabel: string = 'The PDF could not be made. Try again.';
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
   private download = new Task(this, {
     task: ([record]) => downloadRecordPdf(record!),
     args: () => [this.record.value] as const,
     autoRun: false,
   });
-
-  constructor() {
-    super();
-    this.label = 'Download PDF';
-    this.busyLabel = 'Preparing PDF';
-    this.errorLabel = 'The PDF could not be made. Try again.';
-  }
 
   // The slotted button is the template's own; the component only sets its state.
   updated(): void {

@@ -100,7 +100,7 @@ Web components for the search UI, and the plain-HTML binding they share. Their t
 - `bind(root, data)` fills plain HTML from data through `data-field`, `data-attr`, `data-each`, `data-if` and `data-markdown`. See [binding attributes](reference-binding-attributes.md).
 - A site customises a component with one `<template data-<slug>="<name>">` in the page: its markup (bound with `data-field`) and an optional `<style>`. The card renders that instead of its default. The style is read once into a constructable stylesheet and adopted inside the card, so it is scoped to the card and passes a strict `style-src`.
 - A template whose name has no component defines `<elementPrefix>-<name>` on load (`definePageComponents()`), rendering only that layout.
-- `ResultCard` is plain Lit (`static styles`, `static properties`, `render()`). Its default markup exposes `part="card"`, `title`, `image` and `excerpt` for `::part()`, and reads the `--<cssPrefix>-card-gap` token.
+- `ResultCard` is plain Lit (`static styles`, `@property` accessors, `render()`). Its default markup exposes `part="card"`, `title`, `image` and `excerpt` for `::part()`, and reads the `--<cssPrefix>-card-gap` token.
 
 The folder is mounted for Hugo at `assets/<npmScope>/components`, and components read the site instance through context: see the [components reference](reference-components.md).
 
