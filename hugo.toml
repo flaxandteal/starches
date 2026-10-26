@@ -21,9 +21,6 @@ phase = "alpha"
 feedbackurl = "/feedback/"
 cookies = "/cookies/"
 
-[params.starches]
-use_card_rendering = false
-
 [[module.mounts]]
 source = "content"
 target = "content"
@@ -35,6 +32,14 @@ target = "static"
 [[module.mounts]]
 source = "data"
 target = "data"
+
+[[module.mounts]]
+source = "site.yaml"
+target = "data/site.yaml"
+
+[[module.mounts]]
+source = "adapters/hugo/config/legacy-aliases.json"
+target = "data/legacyaliases.json"
 
 [[module.mounts]]
 source = "assets"

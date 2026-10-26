@@ -5,6 +5,7 @@ import type { ArchesJson, BuildContext, Source, SourceRecord } from "@starches/c
 
 import { assetFunctions } from "../assets";
 import { initAlizarin } from "../alizarin-client";
+import { SITE_FILE } from "@starches/contracts/node";
 import { safeJsonParseFile } from "../safe-utils";
 import { getFilesForRegex } from "../utils";
 import type { GraphConfiguration, PrebuildSource } from "../types";
@@ -52,10 +53,10 @@ async function ensureAssetFunctionsInitialized(): Promise<GraphConfiguration> {
   }
 
   if (!assetFunctions.graphs) {
-    throw Error(`You need to set up ${PREBUILD_DIR}/graphs.json first`);
+    throw Error(`You need to set up models in ${SITE_FILE} first`);
   }
   if (!assetFunctions.config) {
-    throw Error(`You need to set up ${PREBUILD_DIR}/prebuild.json first`);
+    throw Error(`You need to set up ${SITE_FILE} first`);
   }
 
   if (assetFunctions.config.customDatatypes) {
@@ -100,7 +101,7 @@ export async function openArchesExport(resourceFile: string, warningCollector?: 
           console.warn("Resource file matches multiple sources:", resourceSource.resources, source.resources, "<- taking the first");
           continue;
         }
-        console.log("Found matching source in prebuild.json:", source.resources);
+        console.log(`Found matching source in ${SITE_FILE}:`, source.resources);
         resourceSource = source;
         if (source.dependencies) {
           for (const dependency of source.dependencies) {

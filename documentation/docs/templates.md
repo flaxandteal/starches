@@ -61,7 +61,7 @@ Search results are injected into this element. You must also provide a `result-c
 
 ### Content Page Front Matter
 
-The map page is configured via Hugo front matter in `content/_index.md`, rendered by the `home.html` that `init` writes:
+The map page is configured via Hugo front matter in `content/_index.md`, rendered by the `home.html` that `init` writes. Front matter holds the page's words and routing; its map view is a preset from `site.yaml` (see [Configuration](configuration.md#presets)):
 
 ```yaml
 ---
@@ -70,42 +70,18 @@ tabTitle: 'Search: Heritage Register'
 url: '/map'                      # Route for the map page (default: /map)
 type: '_default'
 includeSearch: true
-center: "[144, -22.5]"           # Map center [longitude, latitude]
-zoom: 4.5                        # Default zoom level
-mobileZoom: 3                    # Zoom level on mobile devices
+map: wide-view                   # A preset under presets.map in site.yaml: center, zoom, mobileZoom, basemaps
 breadcrumbs:                     # Optional breadcrumb navigation
   - name: 'Home'
     url: '/'
   - name: 'Search'
     active: 'true'
-search_config:
-  useCustomInput: true           # Use custom input (not Pagefind default)
-map_config:
-  defaultBasemap: "vector"       # ID of the default basemap
-  basemaps:                      # Available basemap layers
-    - id: "vector"
-      label: "Map"
-      config:
-        type: "arcgis-vector"    # Basemap type
-        url: "https://..."       # Tile server URL
-        attribution: "..."
-    - id: "aerial"
-      label: "Aerial"
-      config:
-        type: "raster"
-        tiles: "https://.../{z}/{y}/{x}"
-        attribution: "..."
-  overlays:                      # Optional overlay layers
-    - id: "cadastre"
-      label: "Cadastral Parcels"
-      visible: false             # Hidden by default
-      config:
-        type: "wms-export"
-        tiles: "https://...?bbox={bbox-epsg-3857}&..."
 ---
 
 Content below front matter appears on the page (e.g. cultural advice notices).
 ```
+
+The basemaps, overlays and default basemap go in `site.yaml` under `map` (or in the preset, for basemaps one page needs). Front matter `center`, `zoom`, `mobileZoom`, `map_config` and `search_config` still work, with a build warning.
 
 ### Map Configuration Options
 

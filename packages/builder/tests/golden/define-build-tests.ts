@@ -11,7 +11,7 @@ const BUSINESS_DATA = ["place-public", "place-private", "person"];
  * Builds the fixtures and snapshots every output kind. One call per test file: the builder keeps
  * its configuration in module state, so a second build in the same file would reuse the first one's.
  */
-export function defineBuildTests(includePrivate: boolean) {
+export function defineBuildTests(includePrivate: boolean, configure: (workDir: string) => void = () => {}) {
   describe(`builder output over the fixtures (includePrivate: ${includePrivate})`, () => {
     let siteDir: string;
 
@@ -19,6 +19,7 @@ export function defineBuildTests(includePrivate: boolean) {
 
     beforeAll(async () => {
       const workDir = trackedWorkDir();
+      configure(workDir);
       await quietly(() => inDir(workDir, async () => {
         for (const name of BUSINESS_DATA) {
           await cli_etl(`prebuild/business_data/${name}.json`, undefined, includePrivate);

@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { brand } from '@starches/contracts';
@@ -31,6 +31,14 @@ describe('buildUi theme', () => {
     const css = readFileSync(theme, 'utf8');
     expect(css).toContain(`${prefix}-color-text-link: #aa0000;`);
     expect(css).toContain(`${prefix}-color-text-link-hover: #7a0000;`);
+  });
+
+  it('takes the overrides from tokens in site.yaml', async () => {
+    const siteDir = siteFrom();
+    const tokens = readFileSync(join(here, 'fixtures', 'site-theme', 'good', 'tokens.json'), 'utf8');
+    writeFileSync(join(siteDir, 'site.yaml'), `tokens: ${tokens}`);
+    const { theme } = await buildUi({ siteDir, outDir: outDir(), theme: 'public-sector' });
+    expect(readFileSync(theme, 'utf8')).toContain(`${prefix}-color-text-link: #aa0000;`);
   });
 
   it('names an unknown theme and suggests the nearest', async () => {

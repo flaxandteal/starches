@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { renderConfigDocs } from "./config-schema-docs.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const schema = JSON.parse(readFileSync(join(root, "packages/contracts/schemas/config.schema.json"), "utf8"));
+const schema = JSON.parse(readFileSync(join(root, "packages/contracts/schemas/site.schema.json"), "utf8"));
 const aliases = JSON.parse(readFileSync(join(root, "adapters/hugo/config/legacy-aliases.json"), "utf8"));
 
 describe("config-schema-docs", () => {
@@ -21,5 +21,7 @@ describe("config-schema-docs", () => {
     expect(page).toContain("| `defaultBasemap` |");
     expect(page).toContain("| `map_config` | `map` |");
     expect(page).toContain("| `{{ product_slug }}_config` | the top level |");
+    expect(page).toContain("## `presets`");
+    expect(page).toContain("| `permissions` | `object` |");
   });
 });

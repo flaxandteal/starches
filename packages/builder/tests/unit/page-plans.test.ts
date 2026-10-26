@@ -40,6 +40,13 @@ describe("compilePagePlans", () => {
     expect(plan.sections[0].blocks[0].items[0].rule.field.path).toBe("addresses.street");
   });
 
+  it("reads the templates from the folder site config names in pages", async () => {
+    fs.mkdirSync(path.join(siteDir, "templates"));
+    fs.writeFileSync(path.join(siteDir, "templates", "place.md"), TEMPLATE);
+    const { written } = await compilePagePlans({ graphs: [place], outputDir, siteDir, pages: "templates" });
+    expect(written).toEqual([PLACE_ID]);
+  });
+
   it("no pages folder writes nothing and warns, naming each model", async () => {
     const { written, warnings } = await compile();
     expect(written).toEqual([]);

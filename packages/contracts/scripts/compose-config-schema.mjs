@@ -1,10 +1,11 @@
-// Composes packages/*/schemas/config.part.json into the site config schema. `--check` exits 1 when the committed file is stale.
+// Composes packages/*/schemas/config.part.json into the runtime config schema, and that plus the build keys into the site.yaml schema. `--check` exits 1 when a committed file is stale.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const OUT = "packages/contracts/schemas/config.schema.json";
+const SITE_OUT = "packages/contracts/schemas/site.schema.json";
 const COMMENT = "Composed from packages/*/schemas/config.part.json by compose-config-schema.mjs; edit the parts.";
 
 // Takes [{ path, json }] with core first; throws when two parts declare the same key.
@@ -48,14 +49,90 @@ export function composedText() {
   return JSON.stringify(composeConfigSchema(readFragments()), null, 2) + "\n";
 }
 
+// The site.yaml keys that are neither runtime config nor prebuild.json keys.
+function siteOnlyProperties(config) {
+  return {
+    models: {
+      type: "object",
+      description: "Graph id to its model file under prebuild/graphs/resource_models (what prebuild/graphs.json held).",
+      additionalProperties: {
+        type: "object",
+        required: ["name"],
+        properties: {
+          name: { type: "string", description: "Model file name, without .json." },
+          resources: { type: "array", items: { type: "string" }, description: "Business data files that hold this graph's resources." },
+        },
+      },
+    },
+    permissions: {
+      type: "object",
+      description: "Graph name to true (public), or to nodegroup alias: true, false or { path, allowed } (what prebuild/permissions.json held). Never reaches a page.",
+    },
+    tokens: { type: "object", description: "Design token overrides for the theme (what theme/tokens.json in the project folder held)." },
+    pages: { type: "string", description: "Folder of page templates, relative to the site. Defaults to pages/ in the project folder." },
+    presets: {
+      type: "object",
+      additionalProperties: false,
+      description: "Named settings a page picks in its front matter.",
+      properties: {
+        map: {
+          type: "object",
+          description: "Map presets by name; a page names one with map: <name> in its front matter.",
+          additionalProperties: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              center: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2, description: "[longitude, latitude]." },
+              zoom: { type: "number" },
+              mobileZoom: { type: "number", description: "Zoom on narrow screens." },
+              basemaps: config.properties.map.properties.basemaps,
+            },
+          },
+        },
+      },
+    },
+  };
+}
+
+// Throws when two of the parts declare the same key, as composeConfigSchema does.
+export function composeSiteSchema(config, prebuild) {
+  const parts = [["config.schema.json", config], ["prebuild.schema.json", prebuild], ["site keys", { properties: siteOnlyProperties(config) }]];
+  const schema = {
+    $comment: "Composed from config.schema.json, prebuild.schema.json and the site-only keys by compose-config-schema.mjs.",
+    $schema: config.$schema,
+    $id: "https://schemas.invalid/contracts/site.schema.json",
+    title: "SiteFile",
+    description: "site.yaml: all of a site's config. Runtime keys reach the page; models, sources, graphs, indexes, permissions and the other build keys never do.",
+    type: "object",
+    additionalProperties: false,
+    properties: {},
+    $defs: {},
+  };
+  const owner = { properties: {}, $defs: {} };
+  for (const [path, json] of parts) {
+    for (const keyword of ["properties", "$defs"]) {
+      for (const [name, def] of Object.entries(json[keyword] ?? {})) {
+        if (owner[keyword][name]) throw new Error(`${name} is declared by ${owner[keyword][name]} and ${path}`);
+        owner[keyword][name] = path;
+        schema[keyword][name] = def;
+      }
+    }
+  }
+  return schema;
+}
+
+export function siteText() {
+  const prebuild = JSON.parse(readFileSync(join(root, "packages/contracts/schemas/prebuild.schema.json"), "utf8"));
+  return JSON.stringify(composeSiteSchema(JSON.parse(composedText()), prebuild), null, 2) + "\n";
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const text = composedText();
-  if (process.argv.includes("--check")) {
-    if (readFileSync(join(root, OUT), "utf8") !== text) {
-      console.error(`${OUT} is stale; run node packages/contracts/scripts/compose-config-schema.mjs`);
+  for (const [out, text] of [[OUT, composedText()], [SITE_OUT, siteText()]]) {
+    if (!process.argv.includes("--check")) {
+      writeFileSync(join(root, out), text);
+    } else if (readFileSync(join(root, out), "utf8") !== text) {
+      console.error(`${out} is stale; run node packages/contracts/scripts/compose-config-schema.mjs`);
       process.exit(1);
     }
-  } else {
-    writeFileSync(join(root, OUT), text);
   }
 }

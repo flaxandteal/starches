@@ -5,7 +5,8 @@
 <link rel="stylesheet" href="{{ "css/cleangov.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
 {{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
-{{- with index (index site.Params site.Data.brand.slug | default dict) "theme" }}{{ if .name }}
+{{- $siteConfig := partialCached (printf "%s/site-config.html" site.Data.brand.slug) "site-config" -}}
+{{- with merge (index (index site.Params site.Data.brand.slug | default dict) "theme" | default dict) (index $siteConfig "theme" | default dict) }}{{ if .name }}
 {{ $theme := partial (printf "%s/asset-theme.css" site.Data.brand.slug) . | resources.FromString "css/asset-theme.css" }}
 <link rel="stylesheet" href="{{ $theme.RelPermalink }}">
 {{- end }}{{ end }}
@@ -13,7 +14,7 @@
 {{ partial "starches/csp-actions.html" . }}
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 
-{{ with site.Params.ros_madair }}{{ partial (printf "%s/relations.html" site.Data.brand.slug) $ }}{{ end }}
+{{ with or site.Params.ros_madair $siteConfig.relations }}{{ partial (printf "%s/relations.html" site.Data.brand.slug) $ }}{{ end }}
 
 {{ $baseAssets := (slice "asset.ts") }}
 {{ range $baseAssets }}
@@ -77,7 +78,7 @@
 </div>
 
 <div data-area="aside">
-{{- with site.Params.ros_madair }}
+{{- with or site.Params.ros_madair (partialCached (printf "%s/site-config.html" $slug) "site-config").relations }}
 {{- $.Page.Store.Add (printf "%s-modules" $slug) (slice "components/relations") -}}
 {{ printf "<%s-relations label=\"%s\"></%s-relations>" $prefix (i18n "starches_related_resources" | htmlEscape) $prefix | safeHTML }}
 {{- end }}

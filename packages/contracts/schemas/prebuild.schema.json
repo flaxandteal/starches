@@ -19,7 +19,7 @@
     },
     "graphs": {
       "type": "object",
-      "description": "Graph name (as in graphs.json) or graph id to how that graph is indexed. \"*\" is the default for graphs with no entry of their own, and may only set text.",
+      "description": "Graph name (as in models) or graph id to how that graph is indexed. \"*\" is the default for graphs with no entry of their own, and may only set text.",
       "properties": {
         "*": {
           "type": "object",

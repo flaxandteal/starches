@@ -1,23 +1,56 @@
 import fs from "fs";
 import path from "path";
 import { brand } from "@starches/contracts";
+import { SITE_FILE } from "@starches/contracts/node";
 
-const SAMPLE_PREBUILD_JSON = {
-    "graphs": {
-        "HeritageAsset": {
-            "search": "pages/heritage-asset.search.md"
-        }
-    },
-    "customDatatypes": {
-        "example-custom-datatype": "non-localized-string"
-    },
-    "sources": [
-        {
-            "resources": "prebuild/business_data/example.json",
-            "slugPrefix": "EX_"
-        }
-    ]
-};
+const SAMPLE_SITE_YAML = `# All of this site's config. Runtime keys (map, search, asset, theme, components and so on) reach the page;
+# the build keys (models, sources, graphs, indexes, permissions, pages) never do.
+# Schema: packages/contracts/schemas/site.schema.json. Guide: documentation/docs/configuration.md.
+
+# Runtime settings.
+minSearchZoom: 10
+# map:
+#   basemaps: [openfreemap-liberty]
+# theme:
+#   name: default
+# Components to ship; an empty list ships them all.
+components: []
+
+# Named map settings a page picks with \`map: <name>\` in its front matter.
+presets:
+  map:
+    home:
+      center: [0, 20]
+      zoom: 2
+
+# Graph id to its model file in prebuild/graphs/resource_models/.
+models:
+  example-graph-id:
+    name: Example Model
+    resources: [example.json]
+
+# How each graph is indexed.
+graphs:
+  HeritageAsset:
+    search: pages/heritage-asset.search.md
+
+customDatatypes:
+  example-custom-datatype: non-localized-string
+
+# The business data to build from.
+sources:
+  - resources: prebuild/business_data/example.json
+    slugPrefix: EX_
+
+# Which nodegroups of each graph are public. Never reaches a page.
+permissions:
+  ExampleModel:
+    "": true
+    names: true
+    descriptions: true
+    location_data: true
+    geometry: true
+`;
 
 const SAMPLE_SEARCH = `## Searchable
 
@@ -27,27 +60,6 @@ const SAMPLE_SEARCH = `## Searchable
 
 - excerpt: description, all
 `;
-
-const SAMPLE_GRAPHS_JSON = {
-    "models": {
-        "example-graph-id": {
-            "name": "Example Model",
-            "resources": [
-                "example.json"
-            ]
-        }
-    }
-};
-
-const SAMPLE_PERMISSIONS_JSON = {
-    "ExampleModel": {
-        "": true,
-        "names": true,
-        "descriptions": true,
-        "location_data": true,
-        "geometry": true
-    }
-};
 
 const SAMPLE_GITIGNORE = `preindex
 business_data
@@ -323,20 +335,7 @@ export async function init(targetDir: string = ".") {
 
     // Write configuration files
     console.log("Writing configuration files...");
-    await fs.promises.writeFile(
-        path.join(prebuildDir, "prebuild.json"),
-        JSON.stringify(SAMPLE_PREBUILD_JSON, null, 4)
-    );
-
-    await fs.promises.writeFile(
-        path.join(prebuildDir, "graphs.json"),
-        JSON.stringify(SAMPLE_GRAPHS_JSON, null, 4)
-    );
-
-    await fs.promises.writeFile(
-        path.join(prebuildDir, "permissions.json"),
-        JSON.stringify(SAMPLE_PERMISSIONS_JSON, null, 4)
-    );
+    await fs.promises.writeFile(path.join(targetDir, SITE_FILE), SAMPLE_SITE_YAML);
 
     await fs.promises.writeFile(
         path.join(prebuildDir, ".gitignore"),
@@ -364,9 +363,9 @@ export async function init(targetDir: string = ".") {
     console.log("1. Place your Arches resource model graphs in prebuild/graphs/resource_models/");
     console.log("2. Place your business data JSON files in prebuild/business_data/");
     console.log("3. Place your RDM collections in prebuild/reference_data/collections/");
-    console.log("4. Update prebuild/prebuild.json to reference your data sources");
-    console.log("5. Update prebuild/graphs.json to map your graph IDs");
-    console.log("6. Customize prebuild/permissions.json for your nodegroup visibility");
+    console.log(`4. Update sources in ${SITE_FILE} to reference your data`);
+    console.log(`5. Update models in ${SITE_FILE} to map your graph IDs`);
+    console.log(`6. Customize permissions in ${SITE_FILE} for your nodegroup visibility`);
     console.log("7. Run 'starches-builder etl <file> <prefix>' to process your data");
     console.log("8. Run 'starches-builder index' to build search indexes");
 }

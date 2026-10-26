@@ -5,11 +5,13 @@ import { fileURLToPath } from "node:url";
 import { Ajv } from "ajv";
 import standaloneCode from "ajv/dist/standalone/index.js";
 import { compile } from "json-schema-to-typescript";
-import { composedText } from "./compose-config-schema.mjs";
+import { composedText, siteText } from "./compose-config-schema.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 writeFileSync(join(root, "schemas/config.schema.json"), composedText());
-const files = readdirSync(join(root, "schemas")).filter((f) => f.endsWith(".schema.json")).sort();
+writeFileSync(join(root, "schemas/site.schema.json"), siteText());
+// The site schema repeats the config and prebuild definitions, so typing it would declare each of them twice.
+const files = readdirSync(join(root, "schemas")).filter((f) => f.endsWith(".schema.json") && f !== "site.schema.json").sort();
 
 const camel = (name) => name.replace(/\.schema\.json$/, "").replace(/-(\w)/g, (_, c) => c.toUpperCase());
 
@@ -24,6 +26,8 @@ for (const file of files) {
 mkdirSync(join(root, "src/generated"), { recursive: true });
 writeFileSync(join(root, "src/generated/types.ts"), types);
 writeFileSync(join(root, "src/generated/schemas.ts"), schemas);
+// Apart from schemas.ts, which page bundles import, so only Node code pulls it in.
+writeFileSync(join(root, "src/generated/site-schema.ts"), `export const siteSchema: Record<string, any> = ${readFileSync(join(root, "schemas/site.schema.json"), "utf8")};\n`);
 
 const configSchema = JSON.parse(readFileSync(join(root, "schemas/config.schema.json"), "utf8"));
 

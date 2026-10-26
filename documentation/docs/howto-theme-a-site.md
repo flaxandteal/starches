@@ -4,17 +4,18 @@ A site picks a built-in theme in its config and adjusts it with one file of colo
 
 ## Pick a theme
 
-In the site config (`<projectFolder>/site.json`, or `params.<slug>` in Hugo):
+In `site.yaml`:
 
-```json
-{ "theme": { "name": "public-sector" } }
+```yaml
+theme:
+  name: public-sector
 ```
 
 The built-in themes are `default` and `public-sector`. Leave `theme` out for `default`. A name that is not a theme fails the build and suggests the nearest one.
 
 ## Change two colours
 
-Add `<projectFolder>/theme/tokens.json`, holding [design tokens](reference-tokens.md) in the DTCG format:
+Add `tokens` to `site.yaml`, holding [design tokens](reference-tokens.md) in the DTCG format (JSON is valid YAML, so a token file can be pasted in as it is). The older `<projectFolder>/theme/tokens.json` still works, with a warning:
 
 ```json
 {

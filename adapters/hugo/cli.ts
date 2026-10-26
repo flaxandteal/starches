@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { brand } from '@starches/contracts';
+import { loadSiteFile, SITE_FILE } from '@starches/contracts/site-file';
 import type { Adapter } from '@starches/cli/adapter.js';
 import { accessibilityStatement } from '@starches/cli/accessibility-statement.js';
 import { writeIfMissing, type WriteResult } from '@starches/cli/init.js';
@@ -29,6 +30,8 @@ export function mountsSnippet(): string {
     ...ADAPTER_FOLDERS.flatMap((folder) => mount(`node_modules/${brand.slug}/adapters/hugo/${folder}`, folder)),
     ...BROWSER_PACKAGES.flatMap((name) => mount(`node_modules/${brand.slug}/packages/${name}/src`, `assets/${brand.npmScope}/${name}`)),
     ...mount('node_modules/alizarin/dist/alizarin_bg.wasm', 'static/wasm/alizarin_bg.wasm'),
+    ...mount(SITE_FILE, `data/${SITE_FILE}`),
+    ...mount(`node_modules/${brand.slug}/adapters/hugo/config/legacy-aliases.json`, 'data/legacyaliases.json'),
     ...mount(brand.projectFolder, `assets/${brand.projectFolder}`),
   ].join('\n');
 }
@@ -54,8 +57,7 @@ const HOME = `{{ define "main" }}
 const HOME_CONTENT = `---
 title: Search
 includeSearch: true
-center: "[0,20]"
-zoom: 2
+map: home
 ---
 `;
 
@@ -79,35 +81,47 @@ function scaffoldHugo(siteDir: string, result: WriteResult): void {
   writeIfMissing(result, join(siteDir, 'content', 'accessibility.md'), accessibilityStatement());
 }
 
-/** Asks Hugo for its resolved config and returns `params.<slug>`; undefined, with the reason printed, if Hugo cannot be run. */
+const resolvedParams = new Map<string, Record<string, any> | undefined>();
+
+/** Asks Hugo, once per site, for its resolved config and returns `params.<slug>`; undefined, with the reason printed, if Hugo cannot be run. */
 function hugoParams(siteDir: string): Record<string, any> | undefined {
+  if (resolvedParams.has(siteDir)) return resolvedParams.get(siteDir);
+  let params: Record<string, any> | undefined;
   try {
     const resolved = JSON.parse(execFileSync('hugo', ['config', '--format', 'json'], { cwd: siteDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
-    return resolved.params?.[brand.slug.toLowerCase()] ?? {};
+    params = resolved.params?.[brand.slug.toLowerCase()] ?? {};
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT' && !(error as any).stderr) throw error;
     console.log(`Could not read params.${brand.slug} from Hugo (${(error as Error).message.split('\n')[0]}); using the defaults.`);
-    return undefined;
   }
+  resolvedParams.set(siteDir, params);
+  return params;
+}
+
+// site.yaml wins; Hugo is asked only for a key site.yaml leaves out.
+function setting<T>(siteDir: string, read: (config: Record<string, any>) => T | undefined): T | undefined {
+  const fromSite = read(loadSiteFile(siteDir).config);
+  if (fromSite !== undefined) return fromSite;
+  const params = hugoParams(siteDir);
+  return params && read(normaliseHugoConfig(params).config);
 }
 
 function hugoComponents(siteDir: string): string[] | undefined {
-  const components = hugoParams(siteDir)?.components;
+  const components = setting(siteDir, (config) => config.components);
   if (components !== undefined && !(Array.isArray(components) && components.every((name) => typeof name === 'string'))) {
-    throw new Error(`params.${brand.slug}.components must be a list of component names`);
+    throw new Error('components must be a list of component names');
   }
   return components;
 }
 
 function hugoTheme(siteDir: string): string | undefined {
-  const name = hugoParams(siteDir)?.theme?.name;
-  if (name !== undefined && typeof name !== 'string') throw new Error(`params.${brand.slug}.theme.name must be a string`);
+  const name = setting(siteDir, (config) => config.theme?.name);
+  if (name !== undefined && typeof name !== 'string') throw new Error('theme.name must be a string');
   return name;
 }
 
 function hugoPlugins(siteDir: string): string[] | undefined {
-  const params = hugoParams(siteDir);
-  return params && normaliseHugoConfig(params).config.map?.plugins;
+  return setting(siteDir, (config) => config.map?.plugins);
 }
 
 /** Hugo sites still get the CLI's component bundle until the partials build it (108). */

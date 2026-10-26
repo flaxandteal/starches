@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 
 import { cli_etl, cli_index } from "../../src/cli/index";
-import { inDir, removeWorkDirs, trackedWorkDir } from "./helpers";
+import { inDir, moveToSiteYaml, removeWorkDirs, trackedWorkDir } from "./helpers";
 import { pagefindRecordsWithMeta } from "./normalise";
 
 const PLACE_ID = "1878a189-d21a-5c1a-8eb1-e609b97abe70";
@@ -17,14 +17,14 @@ describe("search text with conditional permissions", () => {
 
   beforeAll(async () => {
     const workDir = trackedWorkDir();
-    const configFile = path.join(workDir, "prebuild/prebuild.json");
-    const config = JSON.parse(fs.readFileSync(configFile, "utf8"));
-    // 5 characters with warnOnly keeps the whole text and makes every entry over 10x.
-    config.graphs.Place = {
-      fields: { names: "name_value, all", description: "description, all" },
-      text: { index: ["names", "description"], characters: 5, warnOnly: true },
-    };
-    fs.writeFileSync(configFile, JSON.stringify(config));
+    // Permissions and graphs come from site.yaml here; the other golden builds read the legacy prebuild JSON.
+    moveToSiteYaml(workDir, (config) => {
+      // 5 characters with warnOnly keeps the whole text and makes every entry over 10x.
+      config.graphs.Place = {
+        fields: { names: "name_value, all", description: "description, all" },
+        text: { index: ["names", "description"], characters: 5, warnOnly: true },
+      };
+    });
     fs.rmSync(path.join(workDir, "prebuild/business_data/place-missing-id.json"));
     const spies = (["log", "info"] as const).map((level) => jest.spyOn(console, level).mockImplementation(() => {}));
     const warn = jest.spyOn(console, "warn").mockImplementation((message) => { warnings.push(String(message)); });
@@ -50,5 +50,9 @@ describe("search text with conditional permissions", () => {
 
   it("warns naming the index entry that is over 10x characters", () => {
     expect(warnings.filter((w) => w.includes('text.index entry "description"') && w.includes("over 10x the 5")).length).toBeGreaterThan(0);
+  });
+
+  it("reads site.yaml with no legacy warnings", () => {
+    expect(warnings.filter((w) => w.includes("deprecated"))).toEqual([]);
   });
 });

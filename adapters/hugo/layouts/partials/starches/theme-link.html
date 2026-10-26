@@ -1,3 +1,4 @@
-{{- with index (index site.Params site.Data.brand.slug | default dict) "theme" -}}
+{{- $siteTheme := index (partialCached (printf "%s/site-config.html" site.Data.brand.slug) "site-config") "theme" | default dict -}}
+{{- with merge (index (index site.Params site.Data.brand.slug | default dict) "theme" | default dict) $siteTheme -}}
 {{- if .name }}{{ partial (printf "%s/theme.html" site.Data.brand.slug) . }}{{ end -}}
 {{- end -}}

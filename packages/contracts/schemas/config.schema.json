@@ -83,7 +83,7 @@
         "name": {
           "type": "string",
           "default": "default",
-          "description": "Built-in theme to use; a site adjusts it with theme/tokens.json in its project folder."
+          "description": "Built-in theme to use; a site adjusts it with tokens in site.yaml."
         }
       }
     },

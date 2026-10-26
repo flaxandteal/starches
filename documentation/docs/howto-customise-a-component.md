@@ -73,9 +73,9 @@ A `.html` whose name has no default component becomes the element `<elementPrefi
 
 ## Adding a field to the card
 
-A card field set in `prebuild.json` reaches the card with no code. To show a `status` on each place card:
+A card field set in `site.yaml` reaches the card with no code. To show a `status` on each place card:
 
-1. In `prebuild/prebuild.json`, under `graphs.Place`, add `"status": "classification_label"` to `fields` and `"status"` to `card` (see [Define how a model is searched](howto-define-search.md)). The build writes it to each record's meta and lists it in the manifest under `models.<graphid>.card`.
+1. In `site.yaml`, under `graphs.Place`, add `status: classification_label` to `fields` and `status` to `card` (see [Define how a model is searched](howto-define-search.md)). The build writes it to each record's meta and lists it in the manifest under `models.<graphid>.card`.
 2. In `<projectFolder>/components/result-card.html`, bind it: `<p data-if="status" data-field="status"></p>`.
 3. Build with `buildUi({siteDir, outDir, manifest})`, passing the path to the build manifest. The build fails if `result-card.html` binds a name that is neither a standard card field (`title`, `url`, `excerpt`, `thumbnailUrl`, `thumbnailAltText`, `slug`, `location`) nor in any model's card schema. A misspelling such as `stauts` is reported with the file and the closest valid name, `status`.
 
@@ -96,7 +96,7 @@ Each component file becomes one `<template data-<slug>="<name>">` holding the `.
 - **Hugo sites** need nothing extra: the components bundle partial emits the templates from `<projectFolder>/components/` before its script, on every page that registers components. No ui-build step is needed for this.
 - **Other sites** run `buildUi({siteDir, outDir})` from the ui-build package, which writes `<outDir>/<slug>-templates.html` to paste or include in the page.
 
-The components script, `<outDir>/<slug>-components.js`, holds only the components you list; load it with `<script type="module" src>`. To ship only some of the default components, list them in your site config as `"components": ["result-card"]`: in `<projectFolder>/site.json` for a site without a generator (the plain adapter, where `init` writes it with an empty list), or under `params.<slug>` in the Hugo config. An empty or missing list ships every default component, and an unknown name fails the build and lists the valid ones. A site's cost is its own files. The bundle is about 28 KB gzipped.
+The components script, `<outDir>/<slug>-components.js`, holds only the components you list; load it with `<script type="module" src>`. To ship only some of the default components, list them in `site.yaml` as `components: [result-card]` (`init` writes it with an empty list). An empty or missing list ships every default component, and an unknown name fails the build and lists the valid ones. A site's cost is its own files. The bundle is about 28 KB gzipped.
 
 ## Content Security Policy
 

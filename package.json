@@ -33,7 +33,8 @@
     "marked": "^15.0.7",
     "marked-plaintify": "^1.1.1",
     "starches-builder": "https://github.com/flaxandteal/starches-builder/releases/download/v2.0.0-alpha.130/starches-builder-v2.0.0-alpha.130.tar.gz",
-    "toml": "^3.0.0"
+    "toml": "^3.0.0",
+    "yaml": "^2.8.2"
   },
   "name": "starches",
   "private": true,
@@ -56,7 +57,7 @@
     "gen:config-runtime": "node adapters/hugo/config/bundle-config-runtime.mjs assets/generated/config-runtime.js",
     "gen:types": "node packages/contracts/scripts/gen-types.mjs",
     "build:cli": "npm run gen:types && node scripts/build-cli.mjs",
-    "pretest": "npm run build:cli",
+    "pretest": "npm run build:cli && npm run pretest -w packages/builder",
     "typecheck": "npm run gen:types && tsc -p tsconfig.no-dom.json && tsc -p tsconfig.packages.json && tsc --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext packages/contracts/src/runtime.ts packages/contracts/test/runtime.test.ts packages/contracts/src/builder.ts packages/contracts/test/builder.test.ts",
     "build:tokens": "npm run gen:types && node packages/tokens/scripts/build.mjs",
     "docs:config": "node scripts/config-schema-docs.mjs",

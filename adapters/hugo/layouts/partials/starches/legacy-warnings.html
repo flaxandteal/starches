@@ -1,0 +1,30 @@
+{{- /* Warns once per build for each config key still read from Hugo params or front matter, naming where it goes in site.yaml. */ -}}
+{{- $slug := site.Data.brand.slug -}}
+{{- $homes := dict "nodeconfig" "asset" "carousel" "carousel" -}}
+{{- range $legacy, $home := site.Data.legacyaliases | default dict -}}
+{{- $homes = merge $homes (dict (replace $legacy "{slug}" $slug) $home) -}}
+{{- end -}}
+{{- $names := dict -}}
+{{- range partialCached (printf "%s/runtime-keys.html" $slug) "runtime-keys" }}{{ $names = merge $names (dict (lower .) .) }}{{ end -}}
+{{- range $key, $value := site.Params -}}
+{{- if or (eq $key $slug) (eq $key (printf "%s_config" $slug)) -}}
+{{- range $name, $_ := $value -}}
+{{- $home := index $homes (printf "%s.%s" $slug $name) | default (index $names $name) | default $name -}}
+{{- warnidf (printf "%s-params-%s-%s" $slug $key $name) "params.%s.%s: deprecated, set %s in site.yaml instead" $key $name $home -}}
+{{- end -}}
+{{- else -}}
+{{- with index $homes $key -}}
+{{- warnidf (printf "%s-params-%s" $slug $key) "params.%s: deprecated, set %s in site.yaml instead" $key . -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- range slice "map_config" "search_config" (printf "%s_config" $slug) $slug -}}
+{{- if isset $.Params . -}}
+{{- warnidf (printf "%s-front-matter-%s" $slug .) "front matter %s: deprecated, set %s in site.yaml instead, or a map preset for one page's map" . (index $homes . | default "its keys") -}}
+{{- end -}}
+{{- end -}}
+{{- range slice "center" "zoom" "mobilezoom" -}}
+{{- if isset $.Params . -}}
+{{- warnidf (printf "%s-front-matter-%s" $slug .) "front matter %s: deprecated, set it in a preset under presets.map in site.yaml and name the preset with map: <name>" . -}}
+{{- end -}}
+{{- end -}}

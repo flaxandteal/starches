@@ -1,12 +1,13 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { brand } from '@starches/contracts';
+import { loadSiteFile, SITE_FILE } from '@starches/contracts/site-file';
 import { buildTheme } from '@starches/tokens';
 
-/** Writes `<outDir>/<slug>-theme.css` for the named theme plus the site's `theme/tokens.json`; throws on a bad token or a contrast failure. */
+/** Writes `<outDir>/<slug>-theme.css` for the named theme plus the site's `tokens`; throws on a bad token or a contrast failure. */
 export function writeTheme(siteDir: string, outDir: string, name = 'default'): string {
-  const file = join(siteDir, brand.projectFolder, 'theme', 'tokens.json');
-  const overrides = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined;
+  const file = `${join(siteDir, SITE_FILE)} tokens`;
+  const overrides = loadSiteFile(siteDir).config.tokens;
   let built;
   try {
     built = buildTheme(name, overrides);

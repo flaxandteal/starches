@@ -15,12 +15,12 @@ if (process.env.STUB_FAIL === args[0]) process.exit(3);
 if (args[0] === 'init') {
   const prebuild = join(args[2], 'prebuild');
   mkdirSync(prebuild, { recursive: true });
-  writeFileSync(join(prebuild, 'prebuild.json'), '{"sources":[]}');
-  writeFileSync(join(prebuild, 'graphs.json'), '{}');
+  writeFileSync(join(prebuild, '.gitignore'), 'preindex\\n');
+  writeFileSync(join(args[2], 'site.yaml'), 'sources: []\\n');
 }
 `;
 
-// Stands in for the builder bin, which loads a native module; it records its arguments and init writes a sample prebuild/.
+// Stands in for the builder bin, which loads a native module; it records its arguments and init writes a sample site.yaml and prebuild/.
 const tempDir = () => mkdtempSync(join(tmpdir(), 'cli-test-'));
 const binEnv = `${brand.slug.toUpperCase()}_BUILDER_BIN`;
 function useStub(): void {
@@ -64,6 +64,24 @@ describe('build', () => {
     expect(existsSync(join(out, `${brand.slug}-templates.html`))).toBe(true);
     expect(existsSync(join(out, 'js', 'precompiled-templates.js'))).toBe(false);
     expect(readFileSync(join(out, `${brand.slug}-theme.css`), 'utf8')).toContain(`${brand.cssPrefix}-color-text-default:`);
+  });
+
+  it('builds from site.yaml alone, taking its sources, theme and components', async () => {
+    const site = tempDir();
+    const yaml = 'sources:\n  - { resources: prebuild/business_data/a.json, slugPrefix: A_ }\n';
+    writeFileSync(join(site, 'site.yaml'), `${yaml}theme: { name: public-sector }\n`);
+    const out = join(tempDir(), 'out');
+    await build({ siteDir: site, out, adapter: pickAdapter(site) });
+    const calls = readFileSync(log, 'utf8').trim().split('\n');
+    expect(calls.map((call) => call.split(' ')[0])).toEqual(['etl', 'index']);
+    expect(calls[0]).toContain(`prebuild/business_data/a.json --prefix A_ --site ${out}`);
+    writeFileSync(join(site, 'site.yaml'), yaml);
+    const plain = join(tempDir(), 'out');
+    await build({ siteDir: site, out: plain, adapter: pickAdapter(site) });
+    const css = (dir: string) => readFileSync(join(dir, `${brand.slug}-theme.css`), 'utf8');
+    expect(css(out)).not.toBe(css(plain));
+    writeFileSync(join(site, 'site.yaml'), `${yaml}components: [no-such-component]\n`);
+    await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/ui bundle failed.*no-such-component/);
   });
 
   it('builds the theme site.json names, and fails on an unknown one', async () => {
@@ -127,6 +145,22 @@ describe('build', () => {
     }
   });
 
+  it('takes the Hugo components from site.yaml over the params Hugo resolves', async () => {
+    const site = fixtureSite();
+    writeFileSync(join(site, 'site.yaml'), 'components: [result-card]\n');
+    const bin = tempDir();
+    writeFileSync(join(bin, 'hugo'), `#!/bin/sh\necho '{"params":{"${brand.slug}":{"components":["no-such-component"]}}}'\n`, { mode: 0o755 });
+    const path = process.env.PATH;
+    process.env.PATH = `${bin}:${path}`;
+    try {
+      const out = join(tempDir(), 'out');
+      await build({ siteDir: site, out, adapter: pickAdapter(site, 'hugo') });
+      expect(readFileSync(join(out, `${brand.slug}-components.js`), 'utf8')).toContain('result-card');
+    } finally {
+      process.env.PATH = path;
+    }
+  });
+
   it('stops and names the failing step', async () => {
     const site = fixtureSite();
     process.env.STUB_FAIL = 'index';
@@ -135,7 +169,7 @@ describe('build', () => {
     expect(existsSync(join(out, `${brand.slug}-components.js`))).toBe(false);
   });
 
-  it('refuses a site with no prebuild.json', async () => {
+  it('refuses a site with no site.yaml or legacy config', async () => {
     const site = tempDir();
     writeFileSync(join(site, 'x'), '');
     await expect(build({ siteDir: site, out: site, adapter: pickAdapter(site) })).rejects.toThrow(/init/);

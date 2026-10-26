@@ -70,7 +70,7 @@ export class ResourceLoader {
         }
         display.progress(`resource-loading-${model}`, `Loading ${model} resources`, n, n);
       } catch (e) {
-        display.log("Could not find a resource, perhaps the graph is not in prebuild/graphs.json or a dependency is missing in prebuild/prebuild.json?");
+        display.log("Could not find a resource, perhaps the graph is not in models or a dependency is missing from sources in site.yaml?");
         throw e;
       }
       display.log(`Loaded ${n} resources for ${model}`);

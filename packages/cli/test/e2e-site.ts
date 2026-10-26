@@ -1,9 +1,10 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync, appendFileSync, cpSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, appendFileSync, cpSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { brand } from '@starches/contracts';
 import { dirname, extname, join, resolve } from 'node:path';
+import { stringify } from 'yaml';
 
 const ROOT = resolve(__dirname, '../../..');
 const CLI = join(ROOT, 'packages/cli/dist/bin.js');
@@ -25,6 +26,20 @@ export function missingForSite(): string | null {
 
 function run(cmd: string, args: string[], cwd: string): string {
   return execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 26 });
+}
+
+/** The fixture prebuild JSON moved into one site.yaml (removing the JSON files), with a home preset that frames the data. */
+function fixtureSiteYaml(prebuild: string): string {
+  const take = (name: string) => {
+    const json = JSON.parse(readFileSync(join(prebuild, name), 'utf8'));
+    rmSync(join(prebuild, name));
+    return json;
+  };
+  const config = take('prebuild.json');
+  config.models = take('graphs.json').models;
+  config.permissions = take('permissions.json');
+  config.presets = { map: { home: { center: [-6.81, 54.49], zoom: 11 } } };
+  return stringify(config);
 }
 
 /** Builds a fresh Hugo site over the fixture data with the CLI (init, build, hugo) and returns its public/ folder. */
@@ -49,10 +64,9 @@ export function buildSite(): string {
   }
   symlinkSync(ROOT, join(site, `node_modules/${brand.slug}`));
   cpSync(join(ROOT, 'packages/fixtures/data/prebuild'), join(site, 'prebuild'), { recursive: true });
+  writeFileSync(join(site, 'site.yaml'), fixtureSiteYaml(join(site, 'prebuild')));
   const init = run(process.execPath, [CLI, 'init'], site);
   appendFileSync(hugoYaml, init.slice(init.indexOf('add to your Hugo config:')).split('\n').slice(2).join('\n'));
-  const home = join(site, 'content/_index.md');
-  writeFileSync(home, readFileSync(home, 'utf8').replace(/^center: .*/m, 'center: "[-6.81,54.49]"').replace(/^zoom: .*/m, 'zoom: 11'));
   writeFileSync(join(site, 'content/asset-list.md'), '---\ntitle: Asset list\nlayout: asset-list\n---\n');
   run(process.execPath, [CLI, 'build', '--out', 'static'], site);
   run('hugo', [], site);

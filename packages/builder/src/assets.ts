@@ -1,8 +1,9 @@
 import fs from "fs";
 import { Asset, ModelEntry } from "./types";
 import type { IAssetFunctions, GraphConfiguration, PrebuildConfiguration } from "./types";
-import { GraphManager } from 'alizarin/inline';
-import { safeJsonParseFile } from './safe-utils';
+import { GraphManager, wasmReady } from 'alizarin/inline';
+import { brand } from '@starches/contracts';
+import { loadSiteFile, SITE_FILE } from '@starches/contracts/node';
 import { PermissionManager } from './permissions';
 import { normalizeGraphName } from './templates';
 import { SlugGenerator } from './slug-generator';
@@ -11,7 +12,7 @@ import { ResourceLoader } from './resource-loader';
 import { loadGraphConfigs, type GraphConfig, type GraphConfigs } from './search-definition';
 import type { WarningCollector } from './warning-collector';
 
-/** Keys of `graphs` in prebuild.json that match no model by id or name, comparing the way build-time matching does. */
+/** Keys of `graphs` in site config that match no model by id or name, comparing the way build-time matching does. */
 export function unrecognisedGraphNames(config: PrebuildConfiguration, graphs?: GraphConfiguration): string[] {
   const models = graphs?.models ?? {};
   const known = new Set(Object.values(models).map(m => normalizeGraphName(m.name)));
@@ -49,20 +50,20 @@ class AssetFunctions implements IAssetFunctions {
   }
 
   async initialize() {
-    this.config = await safeJsonParseFile<PrebuildConfiguration>("prebuild/prebuild.json");
-    this.graphs = await safeJsonParseFile<GraphConfiguration>("prebuild/graphs.json");
-
-    const permissions = await safeJsonParseFile(
-      this.config.permissionsFile || 'prebuild/permissions.json'
-    );
-    this.permissionManager.setPermissions(permissions);
+    // The tile order etl writes depends on Alizarin's WASM start-up settling first. The config used to be
+    // read asynchronously, which gave it that time; reading site.yaml is synchronous, so wait for it here.
+    await wasmReady;
+    const site = loadSiteFile(".");
+    if (site.files.length === 0) throw new Error(`${SITE_FILE} not found in ${process.cwd()}; run "${brand.cliName} init" first`);
+    this.config = site.config as PrebuildConfiguration;
+    this.graphs = { models: site.config.models ?? {} };
+    this.permissionManager.setPermissions(site.config.permissions ?? {});
 
     this.graphConfigs = loadGraphConfigs(this.config, this.getModelFiles(), (name) => JSON.parse(
       fs.readFileSync(`prebuild/graphs/resource_models/${name}.json`, "utf8")
     ));
     this.metadataExtractor.setConfig(this.config);
 
-    // Validate that graph references in prebuild.json match known model names
     this.validateGraphReferences();
   }
 
@@ -73,7 +74,7 @@ class AssetFunctions implements IAssetFunctions {
     const unrecognised = this.config ? unrecognisedGraphNames(this.config, this.graphs) : [];
     if (unrecognised.length > 0) {
       console.warn(
-        `[prebuild] Unrecognised graph name(s) in prebuild.json: ${unrecognised.map(g => `"${g}"`).join(', ')}. ` +
+        `[prebuild] Unrecognised graph name(s) in graphs: ${unrecognised.map(g => `"${g}"`).join(', ')}. ` +
         `Known model names: ${knownNames.map(n => `"${n}"`).join(', ')}. ` +
         `These entries will never match any data.`
       );

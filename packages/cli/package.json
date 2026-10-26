@@ -5,5 +5,8 @@
   "type": "module",
   "bin": {
     "starches": "dist/bin.js"
+  },
+  "dependencies": {
+    "yaml": "^2.8.2"
   }
 }

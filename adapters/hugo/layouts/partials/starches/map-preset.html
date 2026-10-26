@@ -1,0 +1,9 @@
+{{- /* The site.yaml map preset the page names with front matter map: <name>, or an empty dict. */ -}}
+{{- $preset := dict -}}
+{{- with .Params.map -}}
+{{- if not (reflect.IsMap .) -}}
+{{- $presets := index (index (site.Data.site | default dict) "presets" | default dict) "map" | default dict -}}
+{{- with index $presets . }}{{ $preset = . }}{{ else }}{{ warnidf (printf "map-preset-%s" .) "front matter map: %s names no preset; add it under presets.map in site.yaml" . }}{{ end -}}
+{{- end -}}
+{{- end -}}
+{{- return $preset -}}

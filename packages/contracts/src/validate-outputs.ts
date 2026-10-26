@@ -7,6 +7,8 @@ import { brand } from './brand.js';
 import { indexesSchema, manifestSchema, pagefindRecordSchema, spatialSchema } from './generated/schemas.js';
 import type { BuildManifest } from './generated/types.js';
 
+export * from './site-file.js';
+
 export interface Issue {
   file: string;
   message: string;

@@ -18,12 +18,12 @@ if (process.env.STUB_FAIL === args[0]) process.exit(3);
 if (args[0] === 'init') {
   const prebuild = join(args[2], 'prebuild');
   mkdirSync(prebuild, { recursive: true });
-  writeFileSync(join(prebuild, 'prebuild.json'), '{"sources":[]}');
-  writeFileSync(join(prebuild, 'graphs.json'), '{}');
+  writeFileSync(join(prebuild, '.gitignore'), 'preindex\\n');
+  writeFileSync(join(args[2], 'site.yaml'), 'sources: []\\n');
 }
 `;
 
-// Stands in for the builder bin, which loads a native module; it records its arguments and init writes a sample prebuild/.
+// Stands in for the builder bin, which loads a native module; it records its arguments and init writes a sample site.yaml and prebuild/.
 const tempDir = () => mkdtempSync(join(tmpdir(), 'cli-test-'));
 const binEnv = `${brand.slug.toUpperCase()}_BUILDER_BIN`;
 function useStub(): void {
@@ -77,9 +77,9 @@ describe('init', () => {
       expect(existsSync(join(root(site), file)), file).toBe(true);
     }
     expect(existsSync(join(root(site), 'search'))).toBe(false);
-    expect(created).toHaveLength(9);
+    expect(created).toHaveLength(8);
     expect(readFileSync(join(root(site), 'pages/place.search.md'), 'utf8')).toContain('## Searchable\n\n- name_value\n');
-    expect(notes).toContain(`To use ${join(root(site), 'pages/place.search.md')}, set graphs["Place"].search to "pages/place.search.md" in prebuild/prebuild.json.`);
+    expect(notes).toContain(`To use ${join(root(site), 'pages/place.search.md')}, set graphs["Place"].search to "pages/place.search.md" in site.yaml.`);
     expect(readFileSync(join(root(site), 'site.ts'), 'utf8')).toContain("from '" + brand.npmScope + "/core'");
     expect(readFileSync(join(root(site), 'pages/place.md'), 'utf8')).toContain('model: Place');
   });
@@ -91,7 +91,7 @@ describe('init', () => {
     expect(created).toHaveLength(13);
     expect(readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8')).toContain(`partial "${brand.slug}/head.html"`);
     expect(readFileSync(join(site, 'layouts/_default/home.html'), 'utf8')).toContain(`partial "${brand.slug}/map.html"`);
-    expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('includeSearch: true');
+    expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('includeSearch: true\nmap: home\n');
     expect(readFileSync(join(site, 'content/asset.md'), 'utf8')).toContain('layout: asset');
     expect(readFileSync(join(site, 'hugo.toml'), 'utf8')).toBe('title = "x"\n');
   });
@@ -191,22 +191,29 @@ describe('init', () => {
     expect(kept).toContain(page);
   });
 
-  it('writes site.json for the plain adapter and leaves site config to Hugo otherwise', () => {
-    const plain = tempDir();
-    init(plain, pickAdapter(plain, 'plain'));
-    expect(JSON.parse(readFileSync(join(root(plain), 'site.json'), 'utf8'))).toEqual({ components: [] });
-    const hugo = tempDir();
-    init(hugo, pickAdapter(hugo, 'hugo'));
-    expect(existsSync(join(root(hugo), 'site.json'))).toBe(false);
+  it('writes site.yaml for a site with no config, for either adapter, and no site.json', () => {
+    for (const name of ['plain', 'hugo']) {
+      const site = tempDir();
+      const { created } = init(site, pickAdapter(site, name));
+      expect(created).toContain(join(site, 'site.yaml'));
+      expect(readFileSync(join(site, 'site.yaml'), 'utf8')).toBe('sources: []\n');
+      expect(existsSync(join(root(site), 'site.json'))).toBe(false);
+    }
   });
 
-  it('copies only missing prebuild files', () => {
+  it('leaves a legacy site without site.yaml', () => {
+    const site = fixtureSite();
+    init(site, pickAdapter(site));
+    expect(existsSync(join(site, 'site.yaml'))).toBe(false);
+  });
+
+  it('copies only missing files', () => {
     const site = tempDir();
     mkdirSync(join(site, 'prebuild'));
-    writeFileSync(join(site, 'prebuild/graphs.json'), 'mine');
+    writeFileSync(join(site, 'prebuild/.gitignore'), 'mine');
     init(site, pickAdapter(site));
-    expect(readFileSync(join(site, 'prebuild/graphs.json'), 'utf8')).toBe('mine');
-    expect(JSON.parse(readFileSync(join(site, 'prebuild/prebuild.json'), 'utf8'))).toEqual({ sources: [] });
+    expect(readFileSync(join(site, 'prebuild/.gitignore'), 'utf8')).toBe('mine');
+    expect(readFileSync(join(site, 'site.yaml'), 'utf8')).toBe('sources: []\n');
     expect(existsSync(join(site, 'static/templates'))).toBe(false);
   });
 });

@@ -3,6 +3,7 @@ import os from "os";
 import path from "path";
 import { afterAll, describe, expect, it, jest } from "@jest/globals";
 import { brand } from "@starches/contracts";
+import { readSiteFile } from "@starches/contracts/node";
 import { parseSearch } from "@starches/templates";
 import { init } from "../../src/init";
 
@@ -11,12 +12,16 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "builder-init-"));
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 describe("init", () => {
-  it("scaffolds a search file the config points at, and writes no index templates", async () => {
+  it("writes a site.yaml that passes the site schema, a search file it points at, and no prebuild JSON or index templates", async () => {
     const log = jest.spyOn(console, "log").mockImplementation(() => {});
     await init(dir);
     log.mockRestore();
 
-    const config = JSON.parse(fs.readFileSync(path.join(dir, "prebuild/prebuild.json"), "utf8"));
+    const { config, files: read, warnings } = readSiteFile(dir);
+    expect(read).toEqual([path.join(dir, "site.yaml")]);
+    expect(warnings).toEqual([]);
+    expect(config.permissions.ExampleModel.geometry).toBe(true);
+    expect(config.models["example-graph-id"].name).toBe("Example Model");
     const heritage = config.graphs.HeritageAsset;
     expect(heritage).toEqual({ search: "pages/heritage-asset.search.md" });
     const { file, errors } = parseSearch(fs.readFileSync(path.join(dir, brand.projectFolder, heritage.search), "utf8"));
@@ -26,7 +31,8 @@ describe("init", () => {
     expect(JSON.stringify(config)).not.toContain("template");
 
     const files = fs.readdirSync(dir, { recursive: true }).map(String);
-    expect(files).toContain(path.join("prebuild", "prebuild.json"));
+    expect(files).toContain("site.yaml");
+    expect(files.filter((file) => file.startsWith("prebuild") && file.endsWith(".json"))).toEqual([]);
     expect(files.filter((file) => file.includes("indexTemplates") || file.includes("index-hb"))).toEqual([]);
   });
 });

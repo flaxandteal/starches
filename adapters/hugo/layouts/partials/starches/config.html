@@ -1,5 +1,6 @@
 {{- if not (.Page.Store.Get "config-block-flag") -}}
 {{- $slug := site.Data.brand.slug -}}
+{{- partial (printf "%s/legacy-warnings.html" $slug) . -}}
 {{- $siteBlock := index site.Params $slug | default dict -}}
 {{- $pageBlock := index .Params $slug | default dict -}}
 {{- $legacy := dict
@@ -14,6 +15,9 @@
   "default_show_full_asset" site.Params.default_show_full_asset -}}
 {{- $present := dict "is_production" hugo.IsProduction -}}
 {{- range $key, $value := $legacy }}{{ if $value }}{{ $present = merge $present (dict $key $value) }}{{ end }}{{ end -}}
-<script type="application/json" id="{{ site.Data.brand.configElementId }}">{{ merge $present (merge $siteBlock $pageBlock) | jsonify | safeJS }}</script>
+{{- /* Legacy params and front matter, then site.yaml, then the page's map preset. */ -}}
+{{- $config := merge $present (merge $siteBlock $pageBlock) (partialCached (printf "%s/site-config.html" $slug) "site-config") -}}
+{{- with (partial (printf "%s/map-preset.html" $slug) .).basemaps }}{{ $config = merge $config (dict "map" (dict "basemaps" .)) }}{{ end -}}
+<script type="application/json" id="{{ site.Data.brand.configElementId }}">{{ $config | jsonify | safeJS }}</script>
 {{- .Page.Store.Set "config-block-flag" true -}}
 {{- end -}}

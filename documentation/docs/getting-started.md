@@ -73,9 +73,7 @@ prebuild/
     collections/       # Controlled vocabulary collection JSON files
   preindex/            # (created automatically by the pipeline)
   fgb/                 # (created automatically by the pipeline)
-  prebuild.json        # ETL configuration (see Configuration docs)
-  graphs.json          # Graph definitions
-  permissions.json     # Access control rules
+site.yaml              # All the site's config: models, sources, graphs, permissions, map, theme (see Configuration docs)
 ```
 
 You also need Hugo content pages in `content/`:
@@ -115,7 +113,6 @@ Open [http://localhost:1313](http://localhost:1313) to view your site.
 - [ ] `.env` file created with `BLOB_BASE_URL` (if using blob storage)
 - [ ] Prebuild data available (fetched or manually placed)
 - [ ] Content pages available in `content/`
-- [ ] Site params configured in `config/_default/params.yaml`
-- [ ] `prebuild.json` configured with data sources
+- [ ] `site.yaml` configured with models, data sources and permissions
 - [ ] Data processed (`npm run reindex`)
 - [ ] Dev server running (`npm start`)

@@ -52,6 +52,7 @@ How to measure:
 
 | P33 | **Asset page styles** (192) | The asset page links `asset.css` (about 0.5 KB) and, with a named theme, a generated `asset-theme.css` (about 1.5 KB); Swiper's stylesheet (jsDelivr, as the QLD template did) loads only where the gallery is placed. The gallery was stacked full-size images before | network panel on an asset page: the two base stylesheets and one Swiper stylesheet | No `theme.name` gives no theme stylesheet; sites that keep `cleangov.css` look as before | Done |
 | P34 | **Standard Lit decorators** (196) | Components bundle grows 6,458 B raw (116,037 to 122,495) and 2,689 B gzip (38,940 to 41,629): esbuild lowers `accessor` decorators with about 2 KB of helpers per bundle plus about 235 B per class of three properties. Asset, map and index bundles grow by the same helpers | verify size table; gzip the `components` bundle | None: the cost comes with `accessor` lowering (legacy decorators ruled out) | Done (196) |
+| P35 | **One `site.yaml`, read once** (199) | The CLI's Hugo adapter asked `hugo config` up to three times per build (components, theme, plugins); it now reads `site.yaml` and asks Hugo at most once, only for keys `site.yaml` leaves out. Page bundles unchanged: the YAML parser is Node-only. Measured: demo CLI build 13.7 s to 13.4 s, Quartz copy etl 64.0 s to 64.9 s, index 3.6 s to 3.9 s, Hugo 1.1 s to 1.0 s (one run each, within noise) | `time` the CLI build and the Quartz `run.sh data`/`site` | None | Done (199) |
 
 ### Direction: retire `ids.json`, use what pages already load (Stu, 2026-10-21)
 

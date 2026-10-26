@@ -1,6 +1,6 @@
 {{/*
   Rós Madair relations bundle. Include before the page script, inside
-  {{ with site.Params.ros_madair }}, so it provides 'relations' first.
+  {{ with or site.Params.ros_madair <site.yaml relations> }}, so it provides 'relations' first.
 */}}
 {{- $js := resources.Get "relations-entry.ts" -}}
 {{- $sourceMap := cond hugo.IsProduction "" "inline" -}}

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { brand } from '@starches/contracts';
+import { LEGACY_WARNED_ENV, SITE_FILE } from '@starches/contracts/site-file';
 import type { Adapter } from './adapter.js';
 import { scaffold, scaffoldSearch, type ScaffoldGraph } from '@starches/templates';
 
@@ -14,7 +15,9 @@ export function builderBin(): string {
 
 /** Runs the builder bin with `args`, and throws if it exits non-zero. */
 export function runBuilder(args: string[]): void {
-  const result = spawnSync(process.execPath, [builderBin(), ...args], { stdio: 'inherit' });
+  // The CLI has already read the site config and printed its legacy warnings, so the builder does not repeat them.
+  const env = { ...process.env, [LEGACY_WARNED_ENV]: '1' };
+  const result = spawnSync(process.execPath, [builderBin(), ...args], { stdio: 'inherit', env });
   if (result.status !== 0) throw new Error(`builder ${args[0]} exited with ${result.status ?? result.signal}`);
 }
 
@@ -58,7 +61,7 @@ export function siteGraphs(siteDir: string): SiteGraph[] {
 
 export type InitResult = WriteResult;
 
-const README = `Put component overrides here. To ship only some of the default components, list them as "components": ["result-card"] in site config (site.json, or params.<slug>.components in a Hugo config); an empty list ships them all. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
+const README = `Put component overrides here. To ship only some of the default components, list them as components: [result-card] in site.yaml; an empty list ships them all. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
 
 const SITE_TS = `// Your own code, bundled into every page before the components start. Use only the public API:
 //   siteInstance(), provide, get, on, emit, from '${brand.npmScope}/core'
@@ -86,10 +89,11 @@ function copyMissing(from: string, to: string): void {
 /** Sets up `<projectFolder>/` in a site without overwriting anything, and says what it created and what it kept. */
 export function init(siteDir: string, adapter: Adapter): InitResult {
   const result: InitResult = { created: [], kept: [], notes: [] };
-  if (!existsSync(join(siteDir, 'prebuild', 'prebuild.json'))) {
+  if (!existsSync(join(siteDir, SITE_FILE)) && !existsSync(join(siteDir, 'prebuild', 'prebuild.json'))) {
     const tmp = mkdtempSync(join(tmpdir(), `${brand.slug}-init-`));
     try {
       runBuilder(['init', '--dir', tmp]);
+      writeIfMissing(result, join(siteDir, SITE_FILE), readFileSync(join(tmp, SITE_FILE), 'utf8'));
       copyMissing(join(tmp, 'prebuild'), join(siteDir, 'prebuild'));
       if (existsSync(join(tmp, brand.projectFolder))) copyMissing(join(tmp, brand.projectFolder), join(siteDir, brand.projectFolder));
     } finally {
@@ -103,7 +107,7 @@ export function init(siteDir: string, adapter: Adapter): InitResult {
     const search = join(root, 'pages', `${slug}.search.md`);
     writeIfMissing(result, search, scaffoldSearch(graph));
     if (result.created.includes(search)) {
-      result.notes.push(`To use ${search}, set graphs["${graphName(graph)}"].search to "pages/${slug}.search.md" in prebuild/prebuild.json.`);
+      result.notes.push(`To use ${search}, set graphs["${graphName(graph)}"].search to "pages/${slug}.search.md" in ${SITE_FILE}.`);
     }
   }
   writeIfMissing(result, join(root, 'components', 'README.md'), README);

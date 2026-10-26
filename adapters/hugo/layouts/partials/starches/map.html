@@ -31,10 +31,13 @@
 {{- $featureList := false -}}
 {{- $searchPartial := "" -}}
 {{- $bottomSheet := false -}}
-{{- range slice (.Params.map_config | default dict) (index (index site.Params $slug | default dict) "map" | default dict) (index (index .Params $slug | default dict) "map" | default dict) -}}
-{{- if isset . "featurelist" }}{{ $featureList = index . "featurelist" }}{{ end -}}
-{{- if isset . "searchpartial" }}{{ $searchPartial = index . "searchpartial" }}{{ end -}}
-{{- if isset . "bottomsheet" }}{{ $bottomSheet = index . "bottomsheet" }}{{ end -}}
+{{- $siteMap := index (partialCached (printf "%s/site-config.html" $slug) "site-config") "map" | default dict -}}
+{{- range slice (.Params.map_config | default dict) (index (index site.Params $slug | default dict) "map" | default dict) (index (index .Params $slug | default dict) "map" | default dict) $siteMap -}}
+{{- range $key, $value := . -}}
+{{- if eq (lower $key) "featurelist" }}{{ $featureList = $value }}{{ end -}}
+{{- if eq (lower $key) "searchpartial" }}{{ $searchPartial = $value }}{{ end -}}
+{{- if eq (lower $key) "bottomsheet" }}{{ $bottomSheet = $value }}{{ end -}}
+{{- end -}}
 {{- end -}}
 {{- if $featureList }}{{ .Page.Store.Set "map-feature-list" true }}{{ end -}}
 <div id="map-row">

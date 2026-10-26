@@ -9,11 +9,13 @@ interface CompileInput {
   graphs: { graph: GraphJson[] }[];
   outputDir: string;
   siteDir?: string;
+  /** `pages` from site config: the template folder, relative to the site. */
+  pages?: string;
 }
 
-/** Compiles `<projectFolder>/pages/<graph slug>.md` into `page-plans/<graphid>.json`; throws every template error with its file and line, and warns for each model with no page. */
-export async function compilePagePlans({ graphs, outputDir, siteDir = "." }: CompileInput): Promise<{ written: string[]; warnings: string[] }> {
-  const pagesDir = path.join(siteDir, brand.projectFolder, "pages");
+/** Compiles `<pages>/<graph slug>.md` (default `<projectFolder>/pages`) into `page-plans/<graphid>.json`; throws every template error with its file and line, and warns for each model with no page. */
+export async function compilePagePlans({ graphs, outputDir, siteDir = ".", pages = path.join(brand.projectFolder, "pages") }: CompileInput): Promise<{ written: string[]; warnings: string[] }> {
+  const pagesDir = path.join(siteDir, pages);
   const written: string[] = [];
   const warnings: string[] = [];
   const errors: string[] = [];

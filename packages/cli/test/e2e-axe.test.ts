@@ -72,14 +72,14 @@ if (reason && required) throw new Error(`site end-to-end test cannot run in CI: 
 
 describe.skipIf(skip)('built site, axe and keyboard', { timeout: 120000 }, () => {
   let base: string;
-  let close: () => Promise<void>;
+  let close: (() => Promise<void>) | undefined;
 
   beforeAll(async () => {
     const site = await serve(buildSite());
     base = site.url;
     close = site.close;
   }, 600000);
-  afterAll(() => close());
+  afterAll(() => close?.());
 
   for (const [browserName, type] of Object.entries(BROWSERS)) {
     describe(browserName, () => {

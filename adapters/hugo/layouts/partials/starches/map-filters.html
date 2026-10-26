@@ -1,4 +1,5 @@
-{{ $filterLabels := site.Params.starches.filter_labels | default dict }}
+{{ $siteSearch := index (partialCached (printf "%s/site-config.html" site.Data.brand.slug) "site-config") "search" | default dict -}}
+{{ $filterLabels := merge (site.Params.starches.filter_labels | default dict) ($siteSearch.filterLabels | default dict) }}
 {{ $i18nLabels := dict }}
 {{ range $key, $val := $filterLabels }}
   {{ $i18nKey := printf "starches_filter_label_%s" $key }}

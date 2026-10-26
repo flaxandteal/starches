@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs script with no types
-import { composeConfigSchema, composedText, readFragments } from '../scripts/compose-config-schema.mjs';
+import { composeConfigSchema, composedText, composeSiteSchema, readFragments, siteText } from '../scripts/compose-config-schema.mjs';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,5 +39,23 @@ describe('composeConfigSchema', () => {
     expect(declared.length).toBeGreaterThan(0);
     expect(new Set(declared).size).toBe(declared.length);
     expect([...declared].sort()).toEqual(Object.keys(composed.properties).sort());
+  });
+});
+
+describe('composeSiteSchema', () => {
+  const config = { properties: { map: { properties: { basemaps: {} } } }, $defs: { d: {} } };
+
+  it('writes the committed site schema, closed, with the runtime, build and site-only keys', () => {
+    const committed = readFileSync(join(here, '../schemas/site.schema.json'), 'utf8');
+    expect(siteText()).toBe(committed);
+    const site = JSON.parse(committed);
+    expect(site.additionalProperties).toBe(false);
+    for (const key of ['map', 'theme', 'components', 'sources', 'graphs', 'indexes', 'models', 'permissions', 'tokens', 'presets', 'pages']) {
+      expect(site.properties).toHaveProperty(key);
+    }
+  });
+
+  it('names both schemas when a build key clashes with a runtime key', () => {
+    expect(() => composeSiteSchema(config, { properties: { map: {} } })).toThrow('map is declared by config.schema.json and prebuild.schema.json');
   });
 });

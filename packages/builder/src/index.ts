@@ -77,7 +77,7 @@ yargs(hideBin(process.argv))
         default: false
       })
       .option("allow-missing-ids", {
-        description: "index records that have no resourceinstanceid instead of failing (also settable as allowMissingIds in prebuild.json)",
+        description: "index records that have no resourceinstanceid instead of failing (also settable as allowMissingIds in site.yaml)",
         type: "boolean",
         default: false
       })

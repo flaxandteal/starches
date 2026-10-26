@@ -7,7 +7,7 @@ The `{{ cli }}` command is installed by the CLI package. Every command takes `--
 The CLI does the data side of `init` and `build`; an adapter adds what a site generator needs. `--adapter hugo|plain` picks one. Without the flag it is `hugo` when the site has a Hugo config, otherwise `plain`.
 
 - `hugo`: `init` writes the layouts and content pages and prints the Hugo config snippet. `build` has no bundling step, because `js.Build` in the partials bundles the components.
-- `plain`: `init` writes `<projectFolder>/site.json` (site config, with `"components": []`); `build` bundles the components with your overrides.
+- `plain`: `build` bundles the components with your overrides, as `site.yaml` lists them.
 
 ## `{{ cli }} init`
 
@@ -26,7 +26,7 @@ In a Hugo site (one with `hugo.toml`, `hugo.yaml`, `hugo.json` or `config.{toml,
 
 Without a Hugo config it skips these and says so. It never writes or edits the Hugo config.
 
-If `prebuild/prebuild.json` is missing, `init` runs the builder's own `init` in a temporary directory and copies only the `prebuild/` files the site does not have.
+If the site has no `site.yaml` and no legacy `prebuild/prebuild.json`, `init` runs the builder's own `init` in a temporary directory, writes its commented `site.yaml`, and copies only the `prebuild/` files the site does not have.
 
 It then prints a Hugo config snippet, an alternative to the Hugo module for sites that install from npm. Pasted in as the only change to the Hugo config, it gives a site that builds. The site's own folders are listed first so that its files win, and `noJSConfigInAssets` stops Hugo writing `jsconfig.json` into the mounted `assets/`:
 
@@ -47,14 +47,14 @@ module:
 
 ## `{{ cli }} build`
 
-Runs the builder's `etl` for each source in `prebuild/prebuild.json`, then `index`, then, with the `plain` adapter, bundles the components with your overrides.
+Runs the builder's `etl` for each source in `site.yaml`, then `index`, then, with the `plain` adapter, bundles the components with your overrides.
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--out <dir>` | `public` | Output directory. Holds everything, including each resource's business data under `definitions/`. |
 | `--include-private` | off | Passed to `etl` and `index`. |
 
-Each source's slugs start with its `slugPrefix` from `prebuild.json`. A failing step stops the build and the error names it.
+Each source's slugs start with its `slugPrefix` from `site.yaml`. A failing step stops the build and the error names it.
 
 When you run the builder yourself, `etl --site <dir>` (default `docs`) and `index --site <dir>` must name the same folder: `index` reads each resource's business data from `<site>/definitions/business_data`.
 
