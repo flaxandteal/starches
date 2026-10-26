@@ -216,6 +216,27 @@ describe('map element', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('clears the selection when the popup of the selected record closes, and only then', async () => {
+    const { el, instance } = await mount();
+    const selected = vi.fn();
+    instance.on('select', selected);
+    const open = async (hash: string) => {
+      // @ts-expect-error No showFeaturePopup on window
+      await window.showFeaturePopup({ type: 'Feature', geometry: { type: 'Point', coordinates: [144, -22.5] }, properties: { title: hash, url: '/', hash } });
+    };
+    const closeAll = () => el.querySelectorAll<HTMLElement>('.maplibregl-popup-close-button').forEach((button) => button.click());
+
+    instance.emit('select', 'h1');
+    await open('h1');
+    instance.emit('select', 'h2');
+    closeAll();
+    expect(selected.mock.calls).toEqual([['h1'], ['h2']]);
+
+    await open('h2');
+    closeAll();
+    expect(selected.mock.calls).toEqual([['h1'], ['h2'], [null]]);
+  });
+
   it('has no axe violations', async () => {
     const { el } = await mount();
     expect(await axeViolations(el)).toEqual([]);

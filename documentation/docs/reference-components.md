@@ -31,11 +31,16 @@ A module is the folder and file stem under `assets/<npmScope>/` (the map element
 
 ## The result list
 
-`<slug>-result-list` (module `components/result-list`) renders an ordered list of result cards and loads each card only when it scrolls into view. It takes three properties and reads no state of its own:
+`<slug>-result-list` (module `components/result-list`) renders an ordered list of result cards and loads each card only when it scrolls into view. It takes four properties and reads no state of its own:
 
 - `ids: string[]`: the results in ranking order. Setting a new array cancels loads still pending from the old one; a late response is dropped. A card whose id is in both arrays keeps its element and its loaded data; removed cards go. Cards in or near view move with the change: kept cards slide to their new place, new cards fade in and removed cards fade out, each over 400 ms (Web Animations API). A change mid-motion cancels it and starts from where each card is. Off-screen cards move instantly, and under `prefers-reduced-motion` the update is instant.
 - `load: (id) => Promise<card data>`: called once per visible card, never for one out of view. `TextSearch.getById` fits.
 - `focusId`: scrolls that result into view, loads it, and moves keyboard focus to its title link (for returning from a detail page).
+- `selectedId`: the record selected on the map. Its card gets `aria-current="true"` and the part `selected`, and after every `ids` change it is scrolled into view (nearest edge), so cards added around it never push it out of sight. It keeps its place in the order; the list never adds a card that is not in `ids`. Its title link takes focus once, when it is first selected, and only if focus was on the page body or in the list. When an `ids` change leaves it out, the list fires `<eventPrefix>deselect` (bubbles, composed) and marks nothing; the owner decides whether that clears the selection.
+
+The map search page drives `selectedId` from the site instance's `select` event: "View on map" on a card, a marker click and the map's feature list each select their record, closing that record's popup clears it, and a `deselect` from the list clears it only once the map has stopped moving, so the views passed through during a fly do not count.
+
+The selected card's default style is a 3px outline in `color.border.strong`. A site restyles it from page CSS with `<slug>-result-list::part(selected)`; the view-on-map link stays in the site's own card markup.
 
 Visibility is measured against the nearest ancestor that really scrolls (its content is taller than its box), or the viewport when none does. An ancestor that has `overflow: auto` but grows to fit the list is skipped, so it does not make every card count as visible. Placeholders are `aria-hidden` and the list is `aria-busy` until the first card arrives; the result count is announced by the count component, not by the list.
 

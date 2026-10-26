@@ -60,4 +60,13 @@ describe('map popup', () => {
     expect(document.querySelector(`${brand.elementPrefix}-map-popup`)).toBeNull();
     expect(document.activeElement).toBe(opener);
   });
+
+  it('releases its record when it closes', async () => {
+    const selection = { select: vi.fn(), release: vi.fn() };
+    await showFeaturePopup({} as any, { ...feature, properties: { ...feature.properties, hash: 'h1' } }, selection);
+    await vi.waitFor(() => expect(document.activeElement).not.toBe(opener));
+    expect(selection.release).not.toHaveBeenCalled();
+    popupRoot().querySelector('a')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
+    expect(selection.release).toHaveBeenCalledWith('h1');
+  });
 });

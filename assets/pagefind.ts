@@ -4,7 +4,8 @@ import { customFilterPills } from "filterPills";
 import { loadCard } from "@starches/pagefind";
 import { cards } from "./card-store";
 import { makeSearchQuery, readLastViewed, updateSearchParams } from "./searchContext";
-import { getConfig, getNavigationContext } from './managers';
+import { getConfig, getNavigationContext, getSiteInstance } from './managers';
+import { debug } from './debug';
 import { brand } from './generated/brand';
 import { loadFilterLabels, loadManifest } from "./manifest";
 import { wrapFetchWithTextFallback } from "@starches/pagefind/pagefind";
@@ -110,8 +111,16 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
         ids: string[];
         load: (id: string) => Promise<Record<string, unknown>>;
         focusId?: string;
+        selectedId?: string;
     };
     resultsEl.append(list);
+
+    // The selected record's card stays marked and in view; it is deselected once it leaves the results of a settled map.
+    const site = getSiteInstance();
+    site.on('select', (id) => { list.selectedId = id ?? undefined; });
+    list.addEventListener(`${brand.eventPrefix}deselect`, () => {
+        if (!window.map?.isMoving()) site.emit('select', null);
+    });
 
     let current = new Map<string, any>();
     list.load = async (id) => {
@@ -182,28 +191,31 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
             if (viewButton) {
                 event.preventDefault();
                 let locationStr = viewButton.getAttribute('data-location');
-                console.log('[view-on-map] clicked, locationStr:', locationStr, 'map:', !!window.map);
+                const item = event.composedPath().find(
+                    (node): node is HTMLElement => node instanceof HTMLElement && node.matches('li[data-id]'));
+                const id = item?.dataset.id;
+                debug('[view-on-map] clicked, locationStr:', locationStr, 'id:', id, 'map:', !!window.map);
                 if (locationStr && window.map) {
                     if (!locationStr.includes("[")) {
                         locationStr = `[${locationStr}]`;
                     }
                     const location = JSON.parse(locationStr);
-                    console.log('[view-on-map] parsed location:', location);
                     // Highlight immediately so the pin glows while the camera animates,
                     // then defer the popup to moveend so it lands when the map has settled.
                     // @ts-expect-error selectFeatureAtCoordinates attached in map.ts
-                    const feature = window.selectFeatureAtCoordinates?.(location[0], location[1]);
-                    console.log('[view-on-map] feature:', feature);
-                    console.log('[view-on-map] showFeaturePopup available:', typeof window.showFeaturePopup);
-                    window.map.once('moveend', async () => {
-                        console.log('[view-on-map] moveend fired, feature:', !!feature);
-                        if (feature) {
-                            // @ts-expect-error showFeaturePopup attached in map.ts
-                            await window.showFeaturePopup?.(feature);
-                            console.log('[view-on-map] showFeaturePopup called');
-                        }
-                    });
+                    const marker = window.selectFeatureAtCoordinates?.(location[0], location[1]);
+                    // The nearest marker can be another record, or missing while markers rebuild; the card's hash is enough for the popup.
+                    const feature = marker?.properties?.hash === id
+                        ? marker
+                        : { type: 'Feature', geometry: { type: 'Point', coordinates: location }, properties: { hash: id } };
+                    debug('[view-on-map] feature:', feature);
+                    // Selecting eases the map; the fly interrupts that ease, and its moveend comes before this listener.
+                    if (id) site.emit('select', id);
                     window.map.flyTo({ center: location, zoom: (config.minSearchZoom || 10) + 1 });
+                    window.map.once('moveend', async () => {
+                        // @ts-expect-error showFeaturePopup attached in map.ts
+                        await window.showFeaturePopup?.(feature);
+                    });
                 }
             }
         });

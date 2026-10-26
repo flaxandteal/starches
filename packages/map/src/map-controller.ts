@@ -26,7 +26,7 @@ import { addMarkerImage } from './marker-image.js';
 import { loadOverlay, registerBuiltInOverlays } from './overlays.js';
 import { readPaint } from './paint.js';
 import type { MapPaint } from './paint.js';
-import { SELECTED_LAYER, SELECTED_SOURCE, resultFunction, selectFeature, selectFeatureAtCoordinates, showFeaturePopup } from './popup.js';
+import { SELECTED_LAYER, SELECTED_SOURCE, resultFunction, selectFeature, selectFeatureAtCoordinates, showFeaturePopup, type Selection } from './popup.js';
 import { mapRegistry } from './registry.js';
 import { ResetViewControl } from './reset-control.js';
 import type { TargetingMap } from './reset-control.js';
@@ -265,7 +265,7 @@ function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPaint, lay
 
 // cooperativeGestures blocks single-finger taps from becoming click events,
 // so on touch devices we detect taps manually and query features directly.
-function addTouchTaps(map: TargetingMap, host: MapHost, layerOnZoom: LayerOnZoomService | undefined) {
+function addTouchTaps(map: TargetingMap, host: MapHost, layerOnZoom: LayerOnZoomService | undefined, selection: Selection) {
   const canvas = map.getCanvas();
   let touchStart: { x: number; y: number; time: number } | null = null;
   canvas.addEventListener('touchstart', (e) => {
@@ -289,7 +289,7 @@ function addTouchTaps(map: TargetingMap, host: MapHost, layerOnZoom: LayerOnZoom
     const features = map.queryRenderedFeatures(point, { layers });
     if (features.length > 0) {
       const lngLat = map.unproject(point);
-      resultFunction(host, map, { features, lngLat, point: { x: point[0], y: point[1] } } as any);
+      resultFunction(host, map, { features, lngLat, point: { x: point[0], y: point[1] } } as any, selection);
     }
   });
 }
@@ -385,6 +385,14 @@ export class MapController implements ReactiveController {
 
     const fb = await instance.get<FlatbushManager>('flatbushManager');
     if (run !== this.run) return;
+    let selected: string | null = null;
+    const selection: Selection = {
+      select: (id) => instance.emit('select', id),
+      release: (id) => {
+        if (selected === id) instance.emit('select', null);
+      },
+    };
+
     const resetViewControl = new ResetViewControl(
       this.host.center,
       defaultZoom,
@@ -405,7 +413,7 @@ export class MapController implements ReactiveController {
     // @ts-expect-error No selectFeatureAtCoordinates on window
     window.selectFeatureAtCoordinates = (lng: number, lat: number) => selectFeatureAtCoordinates(map, lng, lat);
     // @ts-expect-error No showFeaturePopup on window
-    window.showFeaturePopup = (feature: GeoJSON.Feature) => showFeaturePopup(host, feature);
+    window.showFeaturePopup = (feature: GeoJSON.Feature) => showFeaturePopup(host, feature, selection);
     map.resetViewControl = resetViewControl;
 
     const teardown = await runFeatures({
@@ -445,11 +453,11 @@ export class MapController implements ReactiveController {
 
     addAssetLayers(map, iconConfig, paint, layerOnZoom);
 
-    map.on('click', 'assets', (e) => resultFunction(host, map, e));
+    map.on('click', 'assets', (e) => resultFunction(host, map, e, selection));
     if (layerOnZoom) {
-      map.on('click', 'assets-flat', (e) => resultFunction(host, map, e));
+      map.on('click', 'assets-flat', (e) => resultFunction(host, map, e, selection));
     }
-    if (isTouch()) addTouchTaps(map, host, layerOnZoom);
+    if (isTouch()) addTouchTaps(map, host, layerOnZoom, selection);
 
     map.on('mouseenter', 'assets', () => {
       map.getCanvas().style.cursor = 'pointer';
@@ -458,8 +466,9 @@ export class MapController implements ReactiveController {
       map.getCanvas().style.cursor = '';
     });
 
-    // A chosen id (from the feature list) is highlighted and centred without moving focus.
+    // A chosen id (from the feature list, a card or a marker) is highlighted and centred without moving focus.
     this.stopSelect = instance.on('select', (id) => {
+      selected = id;
       const found = id === null ? undefined : fb?.pointOf(id);
       selectFeature(map, found && { type: 'Feature', geometry: { type: 'Point', coordinates: found.point }, properties: { category: found.category } });
       if (found) map.easeTo({ center: found.point });

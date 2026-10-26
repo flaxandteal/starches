@@ -193,4 +193,94 @@ describe('result-list', () => {
     expect(tops[0]).toBe(ol.getBoundingClientRect().top);
     expect(el.shadowRoot!.querySelectorAll('li[data-leaving]')).toHaveLength(0);
   });
+
+  describe('selectedId', () => {
+    const deepActive = () => {
+      let active: Element | null = document.activeElement;
+      while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+      return active;
+    };
+    const itemOf = (el: ResultList, id: string) => el.shadowRoot!.querySelector<HTMLElement>(`li[data-id="${id}"]`)!;
+    const inView = (scroller: HTMLElement, item: HTMLElement) => {
+      const outer = scroller.getBoundingClientRect();
+      const rect = item.getBoundingClientRect();
+      return rect.top >= outer.top && rect.bottom <= outer.bottom;
+    };
+    // Scroll positions are what is under test; a card mid-slide would be measured where it started.
+    const stillMotion = () => vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+
+    it('marks the selected card and keeps it in view as ids are added before it', async () => {
+      stillMotion();
+      const { box: scroller } = box('height: 300px; overflow: auto;');
+      const el = list(scroller, loadFrom(), { ids: ['r40', 'r41'], selectedId: 'r40' });
+      await waitFor(() => expect(linkOf(el, 'r40')).not.toBeNull());
+      expect(itemOf(el, 'r40').getAttribute('aria-current')).toBe('true');
+      expect(itemOf(el, 'r40').getAttribute('part')).toBe('selected');
+      expect(itemOf(el, 'r41').hasAttribute('aria-current')).toBe(false);
+
+      for (const before of [10, 40]) {
+        el.ids = [...ids.slice(0, before), 'r40', 'r41'];
+        await el.updateComplete;
+        expect(el.shadowRoot!.querySelectorAll('li')).toHaveLength(before + 2);
+        expect(scroller.scrollTop).toBeGreaterThan(0);
+        expect(inView(scroller, itemOf(el, 'r40'))).toBe(true);
+        expect(itemOf(el, 'r40').getAttribute('aria-current')).toBe('true');
+      }
+    });
+
+    it('takes focus only when first selected', async () => {
+      stillMotion();
+      const { box: scroller } = box('height: 300px; overflow: auto;');
+      const outside = document.createElement('button');
+      outside.textContent = 'Elsewhere';
+      document.body.append(outside);
+      const el = list(scroller, loadFrom(), { selectedId: 'r40' });
+      await waitFor(() => expect(deepActive()).toBe(linkOf(el, 'r40')));
+
+      outside.focus();
+      el.ids = ['r39', ...ids];
+      await el.updateComplete;
+      await settle();
+      expect(inView(scroller, itemOf(el, 'r40'))).toBe(true);
+      expect(document.activeElement).toBe(outside);
+    });
+
+    it('leaves focus where it is when it is already outside the list', async () => {
+      const { box: scroller } = box('height: 300px; overflow: auto;');
+      const outside = document.createElement('button');
+      outside.textContent = 'Popup';
+      document.body.append(outside);
+      outside.focus();
+      const el = list(scroller, loadFrom(), { selectedId: 'r40' });
+      await waitFor(() => expect(linkOf(el, 'r40')).not.toBeNull());
+      await settle();
+      expect(document.activeElement).toBe(outside);
+    });
+
+    it('emits deselect once the selected id leaves ids, and marks nothing', async () => {
+      const { box: scroller } = box('height: 300px; overflow: auto;');
+      const el = list(scroller, loadFrom(), { ids: abcd, selectedId: 'b' });
+      const deselect = vi.fn();
+      el.addEventListener(`${brand.eventPrefix}deselect`, deselect);
+      await waitFor(() => expect(linkOf(el, 'b')).not.toBeNull());
+      expect(el.shadowRoot!.querySelectorAll('li[aria-current]')).toHaveLength(1);
+      expect(deselect).not.toHaveBeenCalled();
+
+      el.ids = ['a', 'c', 'd'];
+      await el.updateComplete;
+      expect(deselect).toHaveBeenCalledTimes(1);
+      expect(lis(el).map(li => li.dataset.id)).toEqual(['a', 'c', 'd']);
+      // The removed card may still be fading out; it is no longer one of the list's items.
+      expect(el.shadowRoot!.querySelectorAll('li[aria-current]:not([data-leaving])')).toHaveLength(0);
+    });
+
+    it('passes axe with a selected card', async () => {
+      stillMotion();
+      const { box: scroller } = box('height: 300px; overflow: auto;');
+      const el = list(scroller, loadFrom(), { ids: abcd, selectedId: 'b' });
+      await waitFor(() => expect(cardCount(el)).toBe(abcd.length));
+      expect(itemOf(el, 'b').getAttribute('aria-current')).toBe('true');
+      await expectNoAxeViolations(el);
+    });
+  });
 });

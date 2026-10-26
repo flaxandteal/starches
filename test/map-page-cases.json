@@ -9,7 +9,8 @@
     },
     "polygonResults": "Showing all 152 search results",
     "box": [[150, -30], [154, -26]],
-    "boxResults": "Showing all 130 search results"
+    "boxResults": "Showing all 130 search results",
+    "zoomOutAdds": true
   },
   "demo": {
     "search": "?searchTerm=Quill",

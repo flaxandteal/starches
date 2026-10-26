@@ -1,5 +1,5 @@
 import { brand } from '@starches/contracts';
-import { LitElement, css, html, type ReactiveController } from 'lit';
+import { LitElement, css, html, nothing, type ReactiveController } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { define } from './define.js';
@@ -158,12 +158,44 @@ class Motion implements ReactiveController {
   }
 }
 
-/** Ordered list of result cards for `ids`; each card's data comes from `load(id)` only once it is in view. `focusId` focuses that result's link. */
+/** Keeps the card of `selectedId` in view after each `ids` change, focuses it once when first selected, and reports when it has left `ids`. */
+class SelectedInView implements ReactiveController {
+  private ids: string[] | undefined;
+  private selectedId: string | undefined;
+  private wantsFocus = false;
+
+  constructor(private host: ResultList) {
+    host.addController(this);
+  }
+
+  // Runs before Motion measures where cards ended up, so the scroll is part of the move it animates.
+  hostUpdated(): void {
+    const { ids, selectedId } = this.host;
+    const reselected = selectedId !== this.selectedId;
+    const changed = reselected || ids !== this.ids;
+    this.ids = ids;
+    this.selectedId = selectedId;
+    // Focus already elsewhere (a popup, the map) is left where it is.
+    if (reselected) this.wantsFocus = document.activeElement === document.body || this.host.matches(':focus-within');
+    if (!selectedId) return;
+    if (!ids.includes(selectedId)) {
+      this.wantsFocus = false;
+      if (changed) this.host.dispatchEvent(new CustomEvent(`${brand.eventPrefix}deselect`, { bubbles: true, composed: true }));
+      return;
+    }
+    if (changed) this.host.renderRoot.querySelector(`li[data-id="${CSS.escape(selectedId)}"]`)?.scrollIntoView({ block: 'nearest' });
+    // A placeholder takes focus once its card has loaded, on a later update.
+    if (this.wantsFocus && this.host.focusCard(selectedId)) this.wantsFocus = false;
+  }
+}
+
+/** Ordered list of result cards for `ids`; each card's data comes from `load(id)` only once it is in view. `focusId` focuses that result's link; `selectedId` marks its card and keeps it in view, and a `deselect` event says it has left `ids`. */
 export class ResultList extends LitElement {
   static properties = {
     ids: { attribute: false },
     load: { attribute: false },
     focusId: { attribute: false },
+    selectedId: { attribute: false },
   };
   static styles = [
     structure,
@@ -171,6 +203,7 @@ export class ResultList extends LitElement {
       ol { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: ${token('card.gap')}; }
       li { min-height: 6rem; }
       li[data-pending] { border: 1px solid ${token('card.border')}; }
+      li[aria-current] { outline: 3px solid ${token('color.border.strong')}; outline-offset: -3px; }
       li[data-leaving] { position: absolute; margin: 0; pointer-events: none; }
     `,
   ];
@@ -178,6 +211,7 @@ export class ResultList extends LitElement {
   declare ids: string[];
   declare load: (id: string) => Promise<CardData>;
   declare focusId: string | undefined;
+  declare selectedId: string | undefined;
 
   private cards = new LazyCards(this);
   private focused: string | undefined;
@@ -186,35 +220,41 @@ export class ResultList extends LitElement {
     super();
     this.ids = [];
     this.load = async () => ({});
+    new SelectedInView(this);
     new Motion(this);
   }
 
   protected updated(): void {
-    if (!this.focusId || this.focusId === this.focused) return;
-    const item = this.renderRoot.querySelector<HTMLElement>(`li[data-id="${CSS.escape(this.focusId)}"]`);
-    if (!item) return;
+    if (this.focusId && this.focusId !== this.focused && this.focusCard(this.focusId)) this.focused = this.focusId;
+  }
+
+  /** Focuses the link of `id`'s card, or scrolls its placeholder in so it loads; true once focus is on its way. */
+  focusCard(id: string): boolean {
+    const item = this.renderRoot.querySelector<HTMLElement>(`li[data-id="${CSS.escape(id)}"]`);
+    if (!item) return false;
     const card = item.querySelector<HTMLElement>(`${brand.elementPrefix}-result-card`);
     if (!card) {
       // Scrolling the placeholder into view is what makes it load; this runs again once the card is in.
       item.scrollIntoView({ block: 'nearest' });
-      return;
+      return false;
     }
-    this.focused = this.focusId;
     void (card as LitElement).updateComplete.then(() => card.shadowRoot?.querySelector('a')?.focus({ preventScroll: false }));
+    return true;
   }
 
   render() {
     const loaded = this.cards.loaded;
     const tag = unsafeStatic(`${brand.elementPrefix}-result-card`);
     const busy = this.ids.length > 0 && loaded.size === 0;
+    const selected = this.selectedId;
 
     return html`
       <ol aria-busy=${busy ? 'true' : 'false'}>
         ${repeat(this.ids, id => id, id => {
           const data = loaded.get(id);
           return data
-            ? html`<li data-id=${id}>${staticHtml`<${tag} .data=${data}></${tag}>`}</li>`
-            : html`<li data-id=${id} data-pending aria-hidden="true"></li>`;
+            ? html`<li data-id=${id} aria-current=${id === selected ? 'true' : nothing} part=${id === selected ? 'selected' : nothing}>${staticHtml`<${tag} .data=${data}></${tag}>`}</li>`
+            : html`<li data-id=${id} data-pending aria-hidden="true" aria-current=${id === selected ? 'true' : nothing} part=${id === selected ? 'selected' : nothing}></li>`;
         })}
       </ol>
     `;

@@ -53,12 +53,19 @@ export function selectFeatureAtCoordinates(map: MLMap, lng: number, lat: number)
   return null;
 }
 
+/** Publishes the record chosen on the map; `release` clears it only while it is still the chosen one. */
+export interface Selection {
+  select(id: string): void;
+  release(id: string): void;
+}
+
 type PopupElement = HTMLElement & { data: Record<string, unknown>; updateComplete?: Promise<unknown> };
 
-/** Adds a popup; focus moves into it, and Escape closes it and puts focus back where it was. */
-async function openPopup(map: MLMap, coordinates: [number, number], content: PopupElement) {
+/** Adds a popup; focus moves into it, and Escape closes it and puts focus back where it was. Closing it releases `hash`. */
+async function openPopup(map: MLMap, coordinates: [number, number], content: PopupElement, hash: unknown, selection?: Selection) {
   const opener = document.activeElement;
   const popup = new Popup({ maxWidth: '320px' }).setLngLat(coordinates).setDOMContent(content).addTo(map);
+  if (selection && typeof hash === 'string') popup.on('close', () => selection.release(hash));
   popup.getElement().addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     popup.remove();
@@ -105,17 +112,17 @@ function showInOffcanvas(content: PopupElement) {
  * Used by resultFunction (click on map) and by the pagefind "view on map" flow,
  * which fires this after a programmatic flyTo settles.
  */
-export async function showFeaturePopup(host: MapHost, feature: GeoJSON.Feature | null) {
+export async function showFeaturePopup(host: MapHost, feature: GeoJSON.Feature | null, selection?: Selection) {
   if (!feature || feature.geometry.type !== 'Point') return;
   const coordinates = (feature.geometry as GeoJSON.Point).coordinates.slice() as [number, number];
   const props = (feature.properties || {}) as Record<string, unknown>;
   const content = await popupElement(host, props, coordinates);
 
   if (isTouch()) showInOffcanvas(content);
-  else await openPopup(window.map, coordinates, content);
+  else await openPopup(window.map, coordinates, content, props.hash, selection);
 }
 
-export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMouseEvent & { features?: any[] }) {
+export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMouseEvent & { features?: any[] }, selection: Selection) {
   if (!e.features || e.features.length === 0) {
     console.warn('No features found at click location');
     return;
@@ -129,6 +136,8 @@ export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMou
 
   map.stop();
   map.targeting = coordinates;
+  const hash = feature.properties?.hash;
+  if (typeof hash === 'string') selection.select(hash);
   const touch = isTouch();
 
   if (touch) {
@@ -142,6 +151,6 @@ export async function resultFunction(host: MapHost, map: TargetingMap, e: MapMou
       coordinates[0] += lngLat.lng > coordinates[0] ? 360 : -360;
     }
 
-    await openPopup(window.map, coordinates as [number, number], content);
+    await openPopup(window.map, coordinates as [number, number], content, hash, selection);
   }
 }
