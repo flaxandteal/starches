@@ -1,6 +1,7 @@
 {{- if not (.Page.Store.Get "asset-style-loaded-flag") -}}
 <link href="https://unpkg.com/maplibre-gl@^5.3.1/dist/maplibre-gl.css" rel="stylesheet" />
 <link rel="stylesheet" href="{{ "css/map.css" | absURL }}">
+<link rel="stylesheet" href="{{ "css/asset-list.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/cleangov.css" | absURL }}">
 <link rel="stylesheet" href="{{ "pagefind/pagefind-modular-ui.css" | absURL }}" />
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
@@ -29,7 +30,7 @@
 {{- end -}}
 
 <div id="demo-warning" class="js-hidden">
-  This is a front-end demo with full datasets - if you see this banner, potentially-sensitive data will be loaded, even it is not displayed (<a href="#" id="swap-link"></a>)
+  This is a front-end demo with full datasets - if you see this banner, potentially-sensitive data will be loaded, even it is not displayed
 </div>
 
 <h1 id="asset-title"></h1>

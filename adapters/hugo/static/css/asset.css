@@ -34,3 +34,12 @@
 .asset-model-resource-id {
   margin-left: 0.75em;
 }
+
+/* WCAG 2.5.8: targets at least 24px, whatever the theme's own sizes. */
+.back-link,
+[data-area='actions'] button {
+  box-sizing: border-box;
+  display: inline-block;
+  min-block-size: 1.5rem;
+  min-inline-size: 1.5rem;
+}
