@@ -6,6 +6,7 @@ Component overrides are plain HTML. `bind()` fills them from data with these att
 |---|---|
 | `data-field="key"` | Sets the element's text. `key` may be a dotted path (`a.b`); `.` is the current item inside `data-each`. |
 | `data-attr="name"` | With `data-field`, sets the attribute `name` instead of the text. Nothing is set when the value is empty. |
+| `data-pass` | With `data-field`, hands the value to the element's `data` property instead of setting its text. This places a component inside a template: `<<elementPrefix>-nodegroup data-each="blocks" data-field="." data-pass>`. |
 | `data-each="key"` | Repeats the element once per item of the array, binding each copy to its item. |
 | `data-if="key"` | Removes the element when the value is missing, `null`, `""` or an empty array. |
 | `data-markdown="key"` | Renders the value as Markdown, then sanitises the HTML. |

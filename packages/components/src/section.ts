@@ -4,7 +4,7 @@ import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import type { RenderedSection } from '@starches/templates/runtime/render-plan.js';
 import { define } from './define.js';
 import { renderHtml } from './field.js';
-import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
+import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout, rendersInLight } from './layout.js';
 import { structure, token } from './styles.js';
 import './nodegroup.js';
 
@@ -22,6 +22,10 @@ export class Section extends LitElement {
   ];
 
   declare data?: RenderedSection;
+
+  createRenderRoot() {
+    return rendersInLight('section') ? this : super.createRenderRoot();
+  }
 
   connectedCallback(): void {
     super.connectedCallback();

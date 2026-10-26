@@ -131,3 +131,29 @@ describe('record section', () => {
     expect(document.querySelector(sectionTag)!.shadowRoot!.childElementCount).toBe(0);
   });
 });
+
+describe('light-DOM page templates', () => {
+  const groupTag = `${brand.elementPrefix}-nodegroup`;
+
+  afterEach(() => {
+    document.head.querySelectorAll(`template[data-${brand.slug}], style[data-test]`).forEach((el) => el.remove());
+    document.adoptedStyleSheets = [];
+  });
+
+  it('draw the section and its groups in the page, where the page and template sheets reach them', async () => {
+    document.head.insertAdjacentHTML('beforeend', `
+      <style data-test>.group-title { color: rgb(1, 2, 3); }</style>
+      <template data-${brand.slug}="section"><div class="groups" data-light-dom><${groupTag} data-each="blocks" data-if="rows" data-field="." data-pass></${groupTag}></div></template>
+      <template data-${brand.slug}="nodegroup"><style>.value { letter-spacing: 3px; }</style><details open data-light-dom><summary class="group-title" data-field="title"></summary><p data-each="rows.0.items" class="value"><b data-field="label"></b> <span data-each="values" data-field="text"></span></p></details></template>`);
+    await mount(`<${sectionTag} name="asset-location"></${sectionTag}>`, record());
+
+    const recordSection = document.querySelector(sectionTag)!;
+    expect(recordSection.shadowRoot).toBeNull();
+    const title = recordSection.querySelector<HTMLElement>('.groups .group-title')!;
+    expect(title.textContent).toBe('Address');
+    expect(getComputedStyle(title).color).toBe('rgb(1, 2, 3)');
+    const value = recordSection.querySelector<HTMLElement>('.value')!;
+    expect(value.textContent).toBe('Suburb Millton');
+    expect(getComputedStyle(value).letterSpacing).toBe('3px');
+  });
+});

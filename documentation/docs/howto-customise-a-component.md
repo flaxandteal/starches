@@ -39,6 +39,34 @@ Tokens pass into the card's shadow DOM, so a theme's `:root` block reaches it. T
 
 The card gives these no fallback, so the theme file must be loaded with the components. The one exception is the focus ring, which falls back to `currentColor` so focus stays visible with no theme.
 
+## Style a component with the page's own stylesheets
+
+A component draws in shadow DOM, so a theme's page CSS (Bootstrap classes, a design system) does not reach its markup. To use the theme's classes, put `data-light-dom` on the outer element of `section.html` or `nodegroup.html`: that component then draws its template in the page's DOM, and its `.css` is added to the page instead of the component. A `<elementPrefix>-record-section` follows its section, so the whole chain from the record section down sits in the page.
+
+A section template places its groups with `data-pass`, and leaves out HTML blocks with `data-if="rows"`. This one draws each group as a disclosure styled by the page's accordion classes:
+
+```html
+<!-- section.html -->
+<div class="accordion" data-light-dom>
+  <<elementPrefix>-nodegroup data-each="blocks" data-if="rows" data-field="." data-pass></<elementPrefix>-nodegroup>
+</div>
+
+<!-- nodegroup.html -->
+<details class="accordion-item" open data-light-dom>
+  <summary class="accordion-button"><h3 data-field="title"></h3></summary>
+  <div class="accordion-body">
+    <div data-each="rows">
+      <div data-each="items">
+        <strong data-if="label" data-field="label"></strong>
+        <div data-each="values" data-markdown="text"></div>
+      </div>
+    </div>
+  </div>
+</details>
+```
+
+A group's data is `title`, `icon` and `rows`, each row `{ items }`; an item is a field (`label`, `values`), a text (`values`) or an HTML block (`html`). The light-DOM template takes on the page's ids, so give it none that repeat. The structure styles (focus outline, screen-reader-only text) do not apply there; the theme supplies them.
+
 ## Add a new presentational component
 
 A `.html` whose name has no default component becomes the element `<elementPrefix>-<name>`. It renders only your markup, bound from the element's `data`. A `.css` with no matching default component and no `.html` fails the build, because it would do nothing.

@@ -34,6 +34,12 @@ export function hasMarkup(template: PageTemplate): boolean {
   return [...template.content.childNodes].some(node => node instanceof Element || node.textContent?.trim());
 }
 
+/** True when the template's outer element has `data-light-dom`: the component then renders in the page's DOM, where the page's own stylesheets reach it. */
+export function rendersInLight(name: string): boolean {
+  const content = pageTemplate(name)?.content;
+  return !!content && [...content.children].some((child) => child.hasAttribute('data-light-dom'));
+}
+
 /** A fresh copy of the template's markup with data bound in. */
 export function renderLayout(template: PageTemplate, data: unknown): DocumentFragment {
   const fragment = template.content.cloneNode(true) as DocumentFragment;
@@ -41,10 +47,10 @@ export function renderLayout(template: PageTemplate, data: unknown): DocumentFra
   return fragment;
 }
 
-/** Adds the page template's sheet after the component's own static styles; call after super.connectedCallback(). */
+/** Adds the page template's sheet after the component's own static styles, or to the page for a light-DOM component; call after super.connectedCallback(). */
 export function adoptLayoutSheet(el: LitElement, name: string): void {
   const sheet = pageTemplate(name)?.sheet;
-  const root = el.renderRoot as ShadowRoot;
+  const root = el.renderRoot instanceof ShadowRoot ? el.renderRoot : document;
   if (sheet && !root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
 }
 

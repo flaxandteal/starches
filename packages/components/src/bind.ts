@@ -60,6 +60,10 @@ function bindElement(el: Element, scope: unknown): void {
   const fieldKey = el.getAttribute('data-field');
   if (fieldKey === null) return;
   const value = lookup(scope, fieldKey);
+  if (el.hasAttribute('data-pass')) {
+    (el as Element & { data?: unknown }).data = value;
+    return;
+  }
   const attribute = el.getAttribute('data-attr');
   if (attribute === null) {
     el.textContent = text(value);
@@ -81,7 +85,7 @@ export function markdownToSafeHtml(source: string): string {
   return DOMPurify.sanitize(marked.parse(source, { async: false }));
 }
 
-/** Fills plain HTML from data through data-field, data-attr, data-each, data-if and data-markdown. */
+/** Fills plain HTML from data through data-field, data-attr, data-pass, data-each, data-if and data-markdown. */
 export function bind(root: ParentNode, data: unknown): void {
   // Collect before changing anything: each clone is bound to its own item, not to the outer data.
   const each = [...root.querySelectorAll('[data-each]')].filter(el => !inEach(el.parentElement, root));

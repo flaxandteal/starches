@@ -50,6 +50,13 @@ describe('bind', () => {
     expect([...root.querySelectorAll('i')].map(i => i.textContent)).toEqual(['x', 'y', 'z']);
   });
 
+  it('data-pass hands the value to the element\'s data property instead of its text', () => {
+    const root = render('<x-holder data-each="rows" data-field="." data-pass></x-holder>', { rows: [{ n: 1 }, { n: 2 }] });
+    const holders = [...root.querySelectorAll('x-holder')] as (Element & { data?: unknown })[];
+    expect(holders.map(el => el.data)).toEqual([{ n: 1 }, { n: 2 }]);
+    expect(holders.map(el => el.textContent)).toEqual(['', '']);
+  });
+
   it('data-if removes the element when the value is empty', () => {
     const cases: Record<string, unknown>[] = [{}, { v: '' }, { v: [] }];
     for (const data of cases) {

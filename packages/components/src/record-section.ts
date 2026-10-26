@@ -4,6 +4,7 @@ import { LitElement, nothing } from 'lit';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { recordContext } from './context.js';
 import { define } from './define.js';
+import { rendersInLight } from './layout.js';
 import { structure } from './styles.js';
 import './section.js';
 
@@ -21,6 +22,11 @@ export class RecordSection extends LitElement {
 
   declare name?: string;
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
+
+  // A light-DOM section inside this element's shadow root would still be out of reach of the page's stylesheets.
+  createRenderRoot() {
+    return rendersInLight('section') ? this : super.createRenderRoot();
+  }
 
   render() {
     const section = this.record.value?.content?.sections.find((candidate) => sectionSlug(candidate.title) === this.name);

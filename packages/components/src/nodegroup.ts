@@ -3,7 +3,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import type { RenderedField, RenderedGroup, RenderedItem } from '@starches/templates/runtime/render-plan.js';
 import { define } from './define.js';
 import { formatValues, hasHandlers, renderField, renderHtml, renderValue } from './field.js';
-import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
+import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout, rendersInLight } from './layout.js';
 import { structure, token } from './styles.js';
 
 /** A row's items in order: consecutive fields share one `<dl>`, since only `<dt>` and `<dd>` may sit inside it. */
@@ -60,6 +60,10 @@ export class Nodegroup extends LitElement {
   declare data?: RenderedGroup;
   /** `data`, then `data` with its handler values formatted once they are. */
   declare shown?: RenderedGroup;
+
+  createRenderRoot() {
+    return rendersInLight('nodegroup') ? this : super.createRenderRoot();
+  }
 
   connectedCallback(): void {
     super.connectedCallback();
