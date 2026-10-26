@@ -1,0 +1,32 @@
+/* Layout the asset page needs whatever the look; cleangov.css loads after and wins where a site keeps it. */
+#map {
+  height: 24rem;
+}
+
+.swiper-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 24rem;
+  object-fit: cover;
+}
+
+.swiper-slide.coverflow img {
+  width: auto;
+}
+
+[data-area='header'] .navigation-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* The trail's container query gives it no width of its own, so it takes the row's spare space. */
+.asset-breadcrumbs {
+  flex: 1;
+}
+
+[data-area='actions'] {
+  margin-block: 1.5rem;
+}

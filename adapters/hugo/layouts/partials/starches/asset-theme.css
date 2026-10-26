@@ -1,0 +1,54 @@
+{{- $p := site.Data.brand.cssPrefix -}}
+/* Asset page chrome drawn from the theme's tokens; linked only when a site names a theme. */
+[data-area] {
+  max-width: var({{ $p }}-layout-content-max);
+  margin-inline: auto;
+  padding-inline: var({{ $p }}-space-md);
+}
+
+#asset-title {
+  margin: var({{ $p }}-space-lg) 0;
+  padding: var({{ $p }}-space-lg) var({{ $p }}-space-xl);
+  border-radius: var({{ $p }}-radius-default);
+  background: var({{ $p }}-color-surface-raised);
+  color: var({{ $p }}-color-text-default);
+  font-size: var({{ $p }}-font-size-xl);
+}
+
+.asset-model-subtitle {
+  margin: 0 0 var({{ $p }}-space-md);
+  color: var({{ $p }}-color-text-muted);
+  font-weight: normal;
+  text-transform: uppercase;
+}
+
+.govuk-button {
+  display: inline-block;
+  padding: var({{ $p }}-space-sm) var({{ $p }}-space-md);
+  border: 2px solid var({{ $p }}-color-surface-inverse);
+  border-radius: var({{ $p }}-radius-default);
+  background: var({{ $p }}-color-surface-inverse);
+  color: var({{ $p }}-color-text-inverse);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.govuk-button--secondary {
+  background: var({{ $p }}-color-surface-default);
+  color: var({{ $p }}-color-text-link);
+}
+
+[data-area='header'] .navigation-container {
+  gap: var({{ $p }}-space-md);
+}
+
+#map {
+  margin-block: var({{ $p }}-space-md);
+  border-radius: var({{ $p }}-radius-default);
+}
+
+{{ site.Data.brand.elementPrefix }}-record-tabs::part(tab) {
+  font-size: var({{ $p }}-font-size-base);
+}

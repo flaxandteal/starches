@@ -47,7 +47,7 @@ Darken the text colour (or lighten the background) until the ratio reaches the n
 
 `build` writes `<slug>-theme.css` next to the components bundle. In Hugo, the `theme.html` partial outputs the `<link rel="stylesheet">` for it. It is a stylesheet link, not an inline style, so a strict content security policy allows it.
 
-When the site names a theme with `theme.name`, the map, asset and asset list partials link it themselves, so a Hugo theme with its own `<head>` needs nothing added there. Without `theme.name` no page links it, and the page looks as it always has.
+When the site names a theme with `theme.name`, the map, asset and asset list partials link it themselves, so a Hugo theme with its own `<head>` needs nothing added there. Without `theme.name` no page links it, and the page looks as it always has. The asset page also links `asset-theme.css` when `theme.name` is set: the title banner, buttons, spacing and tabs, drawn from the theme's tokens.
 
 ## A theme with its own page CSS
 
