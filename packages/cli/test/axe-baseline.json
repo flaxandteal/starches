@@ -1,0 +1,38 @@
+[
+  {
+    "page": "asset",
+    "rule": "target-size",
+    "selector": ".govuk-back-link",
+    "wcag": "2.5.8"
+  },
+  {
+    "page": "asset",
+    "rule": "target-size",
+    "selector": "{brand}-pdf-export > .govuk-button--secondary[type=\"button\"]",
+    "wcag": "2.5.8"
+  },
+  {
+    "page": "asset-list",
+    "rule": "link-name",
+    "selector": "#swap-link",
+    "wcag": "2.4.4, 4.1.2"
+  },
+  {
+    "page": "asset-list",
+    "rule": "target-size",
+    "selector": "#asset-overview > ul > li > a",
+    "wcag": "2.5.8"
+  },
+  {
+    "page": "asset-list",
+    "rule": "target-size",
+    "selector": "#resource-models > ul > li > a",
+    "wcag": "2.5.8"
+  },
+  {
+    "page": "asset-list",
+    "rule": "target-size",
+    "selector": "li > a",
+    "wcag": "2.5.8"
+  }
+]

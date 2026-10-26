@@ -42,6 +42,7 @@ nav:
       - Add a basemap or overlay type: howto-add-a-basemap-or-overlay.md
       - Customise from your site: howto-customise-from-your-site.md
       - Publish an accessibility statement: howto-publish-an-accessibility-statement.md
+      - Audit a site's accessibility: howto-audit-accessibility.md
       - Deployment: deployment.md
       - Development: development.md
   - Reference:

@@ -111,3 +111,29 @@ jobs:
           path: packages/builder
       - run: ln -sf starches-builder.linux-x64-gnu.node packages/builder/starches-builder.node
       - run: npm test -w @starches/builder
+
+  site-e2e:
+    name: Built site, axe and keyboard
+    needs: builder-build
+    runs-on: ubuntu-latest
+    env:
+      SITE_E2E_REQUIRED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: bindings-x86_64-unknown-linux-gnu
+          path: packages/builder
+      - run: npm run link:native -w packages/builder
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.155.3'
+          extended: true
+      - run: npm run pretest -w packages/builder
+      - run: npm run build:cli
+      - run: npx vitest run --project packages packages/cli/test/e2e-axe.test.ts
