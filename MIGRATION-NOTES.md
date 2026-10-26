@@ -282,3 +282,34 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     Every group starts open: the old `collapsedNodes` list has no page-plan equivalent yet.
 
 38. **The selected record's card stays in view** (task 197). "View on map" on a card, a marker click and the map's feature list now select their record through the site instance's `select` event. The card is outlined and keeps its place in the list, scrolled back into view after each map move; a marker click also centres the map on that marker, as the feature list already did. The selection clears when the record leaves the results of a settled map, another record is selected, or its popup closes. Nothing to change; a theme restyles the outline with `<slug>-result-list::part(selected)`.
+
+39. **The minimum file set for a site** (task 198). The Quartz test copy was cut down to the files below. Its clean build matched the full copy byte for byte, apart from the unreferenced static files that were removed and the outputs that change on every run (the Pagefind filter and meta files, and the manifest's `buildId`). The map checks and the screenshots also matched.
+
+    | Keep | Why |
+    |---|---|
+    | `hugo.yaml` | The module imports: the `/v3` module, the theme, and `hugo-cookies` (the cookies page uses its `consent-list` shortcode). The `static` and `alizarin_bg.wasm` mounts. `security.funcs.getenv` (the QLD theme reads `BLOB_BASE_URL`). |
+    | `go.mod`, `go.sum`, and `hugo.work` for local work | Module resolution. |
+    | `config/_default/params.yaml` | The site config. |
+    | `i18n/en.yaml` | The help text and wording (note 33, step 5). |
+    | `content/*.md` | The pages. Front-matter config stays there for now. |
+    | `<projectFolder>/pages/*.md`, `<projectFolder>/components/` | Page templates (note 31) and component templates (note 37). |
+    | `prebuild/prebuild.json`, `graphs.json`, `permissions.json` | The data build. The builder reads `prebuild/permissions.json` unless `permissionsFile` names another. |
+    | `prebuild/graphs/resource_models/*.json`, `prebuild/reference_data/collections/` | The graphs and their collections. |
+    | The business data that `sources` and `referenceSources` name | Name the file that ETL runs on as a source. |
+    | `static/css/cleangov.css`, `static/img/help/` | The base stylesheet replaced (note 33, step 2), and the FAQ's images. |
+    | `package.json` and its lock file | The libraries a site installs, and the wasm mount's source. |
+
+    What the real Quartz repo can drop:
+    - `archetypes/`, the empty `layouts/partials/`, `hugo_stats.json` (`writeStats` is off) and `assets/jsconfig.json`.
+    - `assets/gtm.js`: the same file ships in the module, and the theme loads it from there.
+    - `<slug>.templates.json`, `static/js/precompiled-templates.js` and `static/templates/*.md` (note 34). The page templates replace the `*-hb.md` files.
+    - `static/img/tests/`.
+    - `prebuild/indexTemplates/` (note 10) and `prebuild/heritage-asset-index-SLIDE.md`.
+    - Business data that no source names: `tmp*.json`, `t_tmp*.json`, `*.bak.json`, `t_output_df{3,5,_end,_only_1,_all_certs}.json`, `occupier_b.json`, `owner_b.json`, `persons_merged.json` and `resource_image_tiles.json`.
+    - Params that nothing reads: `logotext`, `product`, `phase`, `feedbackurl`, `archesurl`, `ga4gtag`, `cookies`, the whole `feedback:` block (the theme's footer assigns `$feedback` and never uses it) and `footer.contact.showList`.
+
+    What the real site keeps, though a test copy does not need it: `Dockerfile*`, `docker-compose.yml`, `staticwebapp.config.json` (Azure), `.github/` (CI), `.env` (the `BLOB_` settings for its fetch scripts), `utils/` (the blob fetch and data-preparation scripts), `README.md`, `.gitignore`, `.gitmodules`, and the tooling for its own tests (`cypress/`, `cypress.config.js`, `vitest.config.ts`, `tsconfig.json`, `stylelint.config.js`) while its `npm test` runs them.
+
+    Two data traps:
+    - **The ETL input must be a source.** Quartz's `prebuild.json` names `buildings_.*.json`, `registries.json` and `aai_merged.json`. Its ETL runs on `t_output_df_all.json`, which no source matched. The test copy adds that file as a source with `slugPrefix: "qld-"`. The `etl` command still takes its input as `--file`; it cannot read it from the config.
+    - **Three graph files share one graph id.** `Heritage Place.json`, `Heritage Asset.json` and `Heritage Item.json` are all `076f9381-…`. The builder loads them all, and the last one, named "Heritage Item", wins. The asset pages use `pages/heritage_item.md` because of this, so deleting the "duplicates" blanks them.
