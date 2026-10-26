@@ -30,3 +30,7 @@
 [data-area='actions'] {
   margin-block: 1.5rem;
 }
+
+.asset-model-resource-id {
+  margin-left: 0.75em;
+}
