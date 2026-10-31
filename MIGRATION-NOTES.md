@@ -336,3 +336,13 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     - `theme: dark` stays: the QLD theme's banner reads it per page.
     - `faq.md` `promoPanel` stays (content).
     - `ga4token` stays a Hugo param: the theme's head reads it, and it does not change how the site works.
+
+41. **`init` sets up an existing site** (task 201). Create the site first (`hugo new site --format yaml`, or an empty folder), put the Arches exports in `prebuild/`, then run `init`. It now:
+    - fills `site.yaml` from `prebuild/` (models, sources with `searchFor`, a guessed `graphs` entry per graph, the public nodegroups, and a home map view) instead of writing the builder's placeholder, and no longer runs the builder's `init` at all;
+    - adds the frontend libraries (`maplibre-gl`, `@mapbox/mapbox-gl-draw`, `@esri/maplibre-arcgis`, `swiper`, `html-to-pdfmake`) to the site's `package.json` and runs `npm install` (`--no-install` skips it);
+    - adds the mounts to a YAML Hugo config, asking first if the config has keys `hugo new site` did not write (`--yes` answers yes); a TOML or JSON config still gets the printed snippet;
+    - links a checkout with `--link <checkout>`, replacing the hand-made `node_modules` links;
+    - stops on an Astro site unless `--adapter plain` is given;
+    - ends with "What to update" in place of the builder's "Next steps", and no longer suggests `graphs[...].search`, which fails the build next to `text.index` and `card`.
+
+    An existing site is unaffected: an existing `site.yaml`, package versions and a Hugo config that already has the mounts are all kept. New `slugPrefix` values come from the file name (`place-public.json` gives `PLACE_PUBLIC_`), so a site that wants the old short prefixes sets them by hand.

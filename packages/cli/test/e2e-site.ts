@@ -1,10 +1,8 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, appendFileSync, cpSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
-import { brand } from '@starches/contracts';
-import { dirname, extname, join, resolve } from 'node:path';
-import { stringify } from 'yaml';
+import { extname, join, resolve } from 'node:path';
 
 const ROOT = resolve(__dirname, '../../..');
 const CLI = join(ROOT, 'packages/cli/dist/bin.js');
@@ -28,45 +26,16 @@ function run(cmd: string, args: string[], cwd: string): string {
   return execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 26 });
 }
 
-/** The fixture prebuild JSON moved into one site.yaml (removing the JSON files), with a home preset that frames the data. */
-function fixtureSiteYaml(prebuild: string): string {
-  const take = (name: string) => {
-    const json = JSON.parse(readFileSync(join(prebuild, name), 'utf8'));
-    rmSync(join(prebuild, name));
-    return json;
-  };
-  const config = take('prebuild.json');
-  config.models = take('graphs.json').models;
-  config.permissions = take('permissions.json');
-  config.presets = { map: { home: { center: [-6.81, 54.49], zoom: 11 } } };
-  return stringify(config);
-}
-
-/** Builds a fresh Hugo site over the fixture data with the CLI (init, build, hugo) and returns its public/ folder. */
+/** Builds a fresh Hugo site over the fixture data the way the getting-started guide does (init, build, hugo) and returns its public/ folder. */
 export function buildSite(): string {
   const site = join(mkdtempSync(join(tmpdir(), 'e2e-site-')), 'site');
   run('hugo', ['new', 'site', site, '--format', 'yaml'], ROOT);
-  const hugoYaml = join(site, 'hugo.yaml');
-  writeFileSync(hugoYaml, readFileSync(hugoYaml, 'utf8').replace(/^baseURL: .*/m, 'baseURL: /'));
-  run('npm', ['init', '-y'], site);
-  // Feature libraries the frontend imports but no package declares yet; maplibre-gl is pinned because maplibre-arcgis would pull 6.x.
-  run('npm', ['install', '--no-audit', '--no-fund', 'maplibre-gl@~5.24.0', '@mapbox/mapbox-gl-draw@^1.5.1', '@esri/maplibre-arcgis@^1.0.0', 'swiper@^12.0.3', 'html-to-pdfmake@^2.5.32'], site);
-  // Hugo's js.Build resolves from the site's own node_modules, so link in every repo dependency npm did not install.
-  const modules = join(ROOT, 'node_modules');
-  for (const name of readdirSync(modules)) {
-    const names = name.startsWith('@') ? readdirSync(join(modules, name)).map(n => `${name}/${n}`) : [name];
-    for (const rel of names) {
-      const target = join(site, 'node_modules', rel);
-      if (existsSync(target)) continue;
-      mkdirSync(dirname(target), { recursive: true });
-      symlinkSync(join(modules, rel), target);
-    }
+  // The Arches export only: the fixture's prebuild JSON config is what init now writes, and place-missing-id.json is a deliberately broken record.
+  for (const folder of ['graphs', 'business_data', 'reference_data']) {
+    cpSync(join(ROOT, 'packages/fixtures/data/prebuild', folder), join(site, 'prebuild', folder), { recursive: true });
   }
-  symlinkSync(ROOT, join(site, `node_modules/${brand.slug}`));
-  cpSync(join(ROOT, 'packages/fixtures/data/prebuild'), join(site, 'prebuild'), { recursive: true });
-  writeFileSync(join(site, 'site.yaml'), fixtureSiteYaml(join(site, 'prebuild')));
-  const init = run(process.execPath, [CLI, 'init'], site);
-  appendFileSync(hugoYaml, init.slice(init.indexOf('add to your Hugo config:')).split('\n').slice(2).join('\n'));
+  rmSync(join(site, 'prebuild/business_data/place-missing-id.json'));
+  run(process.execPath, [CLI, 'init', '--link', ROOT, '--yes'], site);
   writeFileSync(join(site, 'content/asset-list.md'), '---\ntitle: Asset list\nlayout: asset-list\n---\n');
   run(process.execPath, [CLI, 'build', '--out', 'static'], site);
   run('hugo', [], site);

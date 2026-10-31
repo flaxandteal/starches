@@ -1,12 +1,12 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { brand } from '@starches/contracts';
 import { LEGACY_WARNED_ENV, SITE_FILE } from '@starches/contracts/site-file';
 import type { Adapter } from './adapter.js';
 import { scaffold, scaffoldSearch, type ScaffoldGraph } from '@starches/templates';
+import { prefillSiteConfig, writeSiteConfig } from './prefill.js';
 
 /** The builder's bin; the environment variable replaces it so tests can stub it (the real one loads a native module). */
 export function builderBin(): string {
@@ -27,7 +27,7 @@ export interface WriteResult {
   notes: string[];
 }
 
-/** Writes a file unless one is already there, recording which happened. Nothing else in init writes. */
+/** Writes a file unless one is already there, recording which happened. The other writers (site config, package.json, the Hugo config, links) record theirs in the same result. */
 export function writeIfMissing(result: WriteResult, path: string, contents: string): void {
   if (existsSync(path)) {
     result.kept.push(path);
@@ -40,7 +40,10 @@ export function writeIfMissing(result: WriteResult, path: string, contents: stri
 
 export interface SiteGraph {
   slug: string;
-  graph: ScaffoldGraph;
+  id: string;
+  /** The model file name, without .json. */
+  file: string;
+  graph: ScaffoldGraph & { slug?: string };
 }
 
 const graphName = (graph: ScaffoldGraph) =>
@@ -52,14 +55,37 @@ export function siteGraphs(siteDir: string): SiteGraph[] {
   const found: SiteGraph[] = [];
   if (!existsSync(dir)) return found;
   for (const file of readdirSync(dir).filter((name) => name.endsWith('.json')).sort()) {
-    const graph: ScaffoldGraph = JSON.parse(readFileSync(join(dir, file), 'utf8')).graph[0];
-    const slug = (graph as { slug?: string }).slug ?? graphName(graph).toLowerCase().replace(/\W+/g, '-');
-    found.push({ slug, graph });
+    const graph: SiteGraph['graph'] & { graphid: string } = JSON.parse(readFileSync(join(dir, file), 'utf8')).graph[0];
+    const slug = graph.slug ?? graphName(graph).toLowerCase().replace(/\W+/g, '-');
+    found.push({ slug, id: graph.graphid, file: basename(file, '.json'), graph });
   }
   return found;
 }
 
-export type InitResult = WriteResult;
+export interface InitResult extends WriteResult {
+  /** Existing files init changed: package.json and the Hugo config. */
+  edited: string[];
+}
+
+export interface InitOptions {
+  /** Answer yes to every question. */
+  yes?: boolean;
+  /** Run `npm install` after adding the site libraries; default true. */
+  install?: boolean;
+  /** A checkout to link into node_modules in place of the npm package. */
+  link?: string;
+  /** Asks a yes/no question; undefined where nobody can answer (not a terminal). */
+  ask?: (question: string) => Promise<boolean>;
+}
+
+/** The libraries the frontend imports and the site installs. maplibre-gl is pinned because @esri/maplibre-arcgis would pull 6.x. */
+export const SITE_LIBRARIES: Record<string, string> = {
+  'maplibre-gl': '~5.24.0',
+  '@mapbox/mapbox-gl-draw': '^1.5.1',
+  '@esri/maplibre-arcgis': '^1.0.0',
+  swiper: '^12.0.3',
+  'html-to-pdfmake': '^2.5.32',
+};
 
 const README = `Put component overrides here. To ship only some of the default components, list them as components: [result-card] in site.yaml; an empty list ships them all. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
 
@@ -75,43 +101,100 @@ const site = siteInstance();
 void site;
 `;
 
-/** Copies the files under `from` that `to` does not have, leaving existing ones alone. */
-function copyMissing(from: string, to: string): void {
-  mkdirSync(to, { recursive: true });
-  for (const name of readdirSync(from)) {
-    const source = join(from, name);
-    const target = join(to, name);
-    if (statSync(source).isDirectory()) copyMissing(source, target);
-    else if (!existsSync(target)) cpSync(source, target);
+const PREBUILD_GITIGNORE = `preindex
+business_data
+reference_data
+graphs
+fgb
+`;
+
+/** Adds the site libraries the site's package.json lacks, creating it if missing, then installs any not in node_modules. */
+function addSiteLibraries(siteDir: string, result: InitResult, install: boolean): void {
+  const file = join(siteDir, 'package.json');
+  const existed = existsSync(file);
+  const pkg = existed
+    ? JSON.parse(readFileSync(file, 'utf8'))
+    : { name: basename(resolve(siteDir)).toLowerCase().replace(/[^a-z0-9._-]+/g, '-'), private: true };
+  pkg.dependencies ??= {};
+  const missing = Object.keys(SITE_LIBRARIES).filter((name) => !pkg.dependencies[name]);
+  for (const name of missing) pkg.dependencies[name] = SITE_LIBRARIES[name];
+  if (missing.length > 0) {
+    writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
+    (existed ? result.edited : result.created).push(file);
+  } else {
+    result.kept.push(file);
   }
+  if (!install || Object.keys(SITE_LIBRARIES).every((name) => existsSync(join(siteDir, 'node_modules', name, 'package.json')))) return;
+  const npm = spawnSync('npm', ['install', '--no-audit', '--no-fund'], { cwd: siteDir, stdio: 'inherit' });
+  if (npm.status !== 0) throw new Error(`npm install exited with ${npm.status ?? npm.signal}`);
 }
 
-/** Sets up `<projectFolder>/` in a site without overwriting anything, and says what it created and what it kept. */
-export function init(siteDir: string, adapter: Adapter): InitResult {
-  const result: InitResult = { created: [], kept: [], notes: [] };
-  if (!existsSync(join(siteDir, SITE_FILE)) && !existsSync(join(siteDir, 'prebuild', 'prebuild.json'))) {
-    const tmp = mkdtempSync(join(tmpdir(), `${brand.slug}-init-`));
-    try {
-      runBuilder(['init', '--dir', tmp]);
-      writeIfMissing(result, join(siteDir, SITE_FILE), readFileSync(join(tmp, SITE_FILE), 'utf8'));
-      copyMissing(join(tmp, 'prebuild'), join(siteDir, 'prebuild'));
-      if (existsSync(join(tmp, brand.projectFolder))) copyMissing(join(tmp, brand.projectFolder), join(siteDir, brand.projectFolder));
-    } finally {
-      rmSync(tmp, { recursive: true, force: true });
+/** Links `checkout` as node_modules/<slug>, and each of its node_modules entries the site lacks, because Hugo's js.Build resolves from the site's own node_modules. */
+function linkCheckout(siteDir: string, checkout: string, result: InitResult): void {
+  const modules = join(siteDir, 'node_modules');
+  const self = join(modules, brand.slug);
+  if (existsSync(self)) {
+    result.kept.push(self);
+  } else {
+    mkdirSync(modules, { recursive: true });
+    symlinkSync(resolve(checkout), self);
+    result.created.push(self);
+  }
+  const from = join(resolve(checkout), 'node_modules');
+  let linked = 0;
+  // Dot entries (.bin, .package-lock.json) are npm's own; a linked lock file would be written through by the next npm install.
+  for (const name of readdirSync(from).filter((entry) => !entry.startsWith('.'))) {
+    const names = name.startsWith('@') ? readdirSync(join(from, name)).map((scoped) => `${name}/${scoped}`) : [name];
+    for (const rel of names) {
+      const target = join(modules, rel);
+      if (existsSync(target)) continue;
+      mkdirSync(dirname(target), { recursive: true });
+      symlinkSync(join(from, rel), target);
+      linked += 1;
     }
   }
+  if (linked > 0) result.notes.push(`linked ${linked} packages from ${from}`);
+}
 
+/** What the person should check after init, in the order worth doing it. */
+export function whatToUpdate(siteDir: string): string[] {
+  const updates = [
+    `permissions in ${SITE_FILE}: review which nodegroups are public`,
+    `graphs in ${SITE_FILE}: check the guessed name and geometry fields`,
+    `presets.map.home in ${SITE_FILE}: check the map centre and zoom`,
+  ];
+  const statement = join(siteDir, 'content', 'accessibility.md');
+  if (existsSync(statement)) updates.push(`${statement}: finish the draft accessibility statement`);
+  updates.push(`${SITE_FILE}: read the comments for the other settings`);
+  return updates;
+}
+
+/** Sets up `<projectFolder>/`, the site config and the site libraries without overwriting anything, and says what it created, kept and edited. */
+export async function init(siteDir: string, adapter: Adapter, options: InitOptions = {}): Promise<InitResult> {
+  const result: InitResult = { created: [], kept: [], edited: [], notes: [] };
+  const graphs = siteGraphs(siteDir);
   const root = join(siteDir, brand.projectFolder);
-  for (const { slug, graph } of siteGraphs(siteDir)) {
+  for (const { slug, graph } of graphs) {
     writeIfMissing(result, join(root, 'pages', `${slug}.md`), scaffold(graph));
-    const search = join(root, 'pages', `${slug}.search.md`);
-    writeIfMissing(result, search, scaffoldSearch(graph));
-    if (result.created.includes(search)) {
-      result.notes.push(`To use ${search}, set graphs["${graphName(graph)}"].search to "pages/${slug}.search.md" in ${SITE_FILE}.`);
-    }
+    writeIfMissing(result, join(root, 'pages', `${slug}.search.md`), scaffoldSearch(graph));
   }
   writeIfMissing(result, join(root, 'components', 'README.md'), README);
   writeIfMissing(result, join(root, 'site.ts'), SITE_TS);
-  adapter.init?.(siteDir, result);
+
+  const siteFile = join(siteDir, SITE_FILE);
+  const legacy = existsSync(join(siteDir, 'prebuild', 'prebuild.json'));
+  if (graphs.length > 0 && !legacy) writeIfMissing(result, join(siteDir, 'prebuild', '.gitignore'), PREBUILD_GITIGNORE);
+  if (existsSync(siteFile)) {
+    result.kept.push(siteFile);
+  } else if (!legacy && graphs.length === 0) {
+    result.notes.push(`No graphs in prebuild/graphs/resource_models/, so no ${SITE_FILE} was written; add your Arches export to prebuild/ and run init again.`);
+  } else if (!legacy) {
+    writeSiteConfig(siteFile, prefillSiteConfig(siteDir, graphs));
+    result.created.push(siteFile);
+  }
+
+  addSiteLibraries(siteDir, result, options.install ?? true);
+  if (options.link) linkCheckout(siteDir, options.link, result);
+  await adapter.init?.(siteDir, result, options);
   return result;
 }

@@ -32,6 +32,28 @@ describe('bin', () => {
     expect(out).toContain('TODO');
   });
 
+  it('init stops on an Astro site with exit 1, and --adapter plain gets past it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cli-test-'));
+    writeFileSync(join(dir, 'astro.config.mjs'), 'export default {};\n');
+    const stopped = run('init', '--dir', dir, '--no-install');
+    expect(stopped.status).toBe(1);
+    expect(stopped.stderr).toContain("Astro isn't supported yet; use `--adapter plain` for the bundle only.");
+    const plain = run('init', '--dir', dir, '--no-install', '--adapter', 'plain');
+    expect(plain.status, plain.stderr).toBe(0);
+    expect(plain.stdout).toContain('Site generator: plain (from --adapter)');
+  });
+
+  it('init says which generator it found and ends with what to update, in order', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cli-test-'));
+    writeFileSync(join(dir, 'hugo.yaml'), 'title: x\n');
+    const result = run('init', '--dir', dir, '--no-install');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toMatch(/^Site generator: hugo\n/);
+    expect(result.stdout).not.toContain('Next steps');
+    const updates = result.stdout.slice(result.stdout.indexOf('What to update:')).split('\n').slice(1, 6);
+    expect(updates.map((line) => line.split(' ')[1])).toEqual(['permissions', 'graphs', 'presets.map.home', `${join(dir, 'content/accessibility.md')}:`, 'site.yaml:']);
+  });
+
   it('unknown command exits 1 with usage', () => {
     const result = run('frobnicate');
     expect(result.status).toBe(1);

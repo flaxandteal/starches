@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { HUGO_CONFIGS, hugoAdapter } from '@starches/hugo-adapter';
 import { plainAdapter } from '@starches/plain-adapter';
-import type { WriteResult } from './init.js';
+import type { InitOptions, InitResult } from './init.js';
 
 export type Command = (args: string[], siteDir: string) => void | Promise<void>;
 
@@ -18,7 +18,7 @@ export interface BundleOptions {
 export interface Adapter {
   name: string;
   commands?: Record<string, Command>;
-  init?(siteDir: string, result: WriteResult): void;
+  init?(siteDir: string, result: InitResult, options: InitOptions): void | Promise<void>;
   /** The default components the site lists in its own config; empty or undefined means all. */
   components?(siteDir: string): string[] | undefined;
   /** The built-in theme the site names in its config; undefined means the default. */
@@ -29,13 +29,18 @@ export interface Adapter {
 }
 
 const ADAPTERS = [hugoAdapter, plainAdapter];
+const ASTRO_CONFIGS = ['astro.config.mjs', 'astro.config.ts', 'astro.config.js', 'astro.config.cjs'];
 
-/** The adapter named by `flag`, else Hugo if the site has a Hugo config, else plain. */
+/** The adapter named by `flag`, else Hugo if the site has a Hugo config, else plain; an Astro site without a flag throws. */
 export function pickAdapter(siteDir: string, flag?: string): Adapter {
   if (flag) {
     const named = ADAPTERS.find((adapter) => adapter.name === flag);
     if (!named) throw new Error(`Unknown adapter: ${flag} (expected ${ADAPTERS.map((adapter) => adapter.name).join(' or ')})`);
     return named;
   }
-  return HUGO_CONFIGS.some((name) => existsSync(join(siteDir, name))) ? hugoAdapter : plainAdapter;
+  if (HUGO_CONFIGS.some((name) => existsSync(join(siteDir, name)))) return hugoAdapter;
+  if (ASTRO_CONFIGS.some((name) => existsSync(join(siteDir, name)))) {
+    throw new Error("Astro isn't supported yet; use `--adapter plain` for the bundle only.");
+  }
+  return plainAdapter;
 }

@@ -6,7 +6,7 @@
 
 | Page | Description |
 |------|-------------|
-| [Getting Started](getting-started.md) | Prerequisites, installation, and running your first instance |
+| [Getting Started](getting-started.md) | Create a site, add your data, run `init`, check what it lists, and build |
 | [Architecture](architecture.md) | System architecture, data flow, and project structure |
 | [Configuration](configuration.md) | Hugo config, environment variables, prebuild config, and template config |
 | [Templates](templates.md) | Hugo layouts and template system for map, asset, and search pages |

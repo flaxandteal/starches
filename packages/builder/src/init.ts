@@ -359,13 +359,4 @@ export async function init(targetDir: string = ".") {
     );
 
     console.log("\nInitialization complete!");
-    console.log("\nNext steps:");
-    console.log("1. Place your Arches resource model graphs in prebuild/graphs/resource_models/");
-    console.log("2. Place your business data JSON files in prebuild/business_data/");
-    console.log("3. Place your RDM collections in prebuild/reference_data/collections/");
-    console.log(`4. Update sources in ${SITE_FILE} to reference your data`);
-    console.log(`5. Update models in ${SITE_FILE} to map your graph IDs`);
-    console.log(`6. Customize permissions in ${SITE_FILE} for your nodegroup visibility`);
-    console.log("7. Run 'starches-builder etl <file> <prefix>' to process your data");
-    console.log("8. Run 'starches-builder index' to build search indexes");
 }

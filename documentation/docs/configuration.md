@@ -95,7 +95,7 @@ pages: {{ product_slug }}/pages     # folder of page templates; this is the defa
 
 The page config block (`<script type="application/json" id="{{ product_slug }}-config">`) carries only the runtime keys: the top-level keys of the runtime config schema. `models`, `graphs`, `sources`, `indexes`, `permissions`, `tokens`, `pages` and `presets` never reach a page, so permissions can sit in `site.yaml` safely. To keep them out of the site repository anyway, point `permissionsFile` at another file.
 
-The builder, the CLI, the plain adapter and the theme build read `site.yaml` from Node through one loader (`readSiteFile` in `packages/contracts/src/site-file.ts`). Hugo reads it as `site.Data.site`, through a mount the site adds (the CLI's `init` prints it):
+The builder, the CLI, the plain adapter and the theme build read `site.yaml` from Node through one loader (`readSiteFile` in `packages/contracts/src/site-file.ts`). Hugo reads it as `site.Data.site`, through a mount the CLI's `init` adds to a YAML Hugo config (and prints for any other):
 
 ```yaml
 module:

@@ -15,7 +15,10 @@ describe("init", () => {
   it("writes a site.yaml that passes the site schema, a search file it points at, and no prebuild JSON or index templates", async () => {
     const log = jest.spyOn(console, "log").mockImplementation(() => {});
     await init(dir);
+    const printed = log.mock.calls.map((call) => call.join(" ")).join("\n");
     log.mockRestore();
+    expect(printed).toContain("Initialization complete!");
+    expect(printed).not.toContain("Next steps");
 
     const { config, files: read, warnings } = readSiteFile(dir);
     expect(read).toEqual([path.join(dir, "site.yaml")]);

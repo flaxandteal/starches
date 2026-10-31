@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse, parseDocument } from 'yaml';
 import { brand } from '@starches/contracts';
 import { loadSiteFile, SITE_FILE } from '@starches/contracts/site-file';
 import type { Adapter } from '@starches/cli/adapter.js';
 import { accessibilityStatement } from '@starches/cli/accessibility-statement.js';
-import { writeIfMissing, type WriteResult } from '@starches/cli/init.js';
+import { writeIfMissing, type InitOptions, type InitResult, type WriteResult } from '@starches/cli/init.js';
 import { plainAdapter } from '@starches/plain-adapter';
 import { normaliseHugoConfig } from './config/normalise-config.js';
 
@@ -81,6 +82,56 @@ function scaffoldHugo(siteDir: string, result: WriteResult): void {
   writeIfMissing(result, join(siteDir, 'content', 'accessibility.md'), accessibilityStatement());
 }
 
+// The keys `hugo new site` writes; any other key means someone has configured the site.
+const STOCK_KEYS = ['baseURL', 'languageCode', 'locale', 'title'];
+const PLACEHOLDER_BASE_URL = 'https://example.org/';
+
+interface Mount {
+  source: string;
+  target: string;
+}
+
+/** Adds the mounts to a YAML Hugo config, asking first unless it is the stock config; prints them for a TOML or JSON one. */
+async function mountHugoConfig(siteDir: string, result: InitResult, options: InitOptions): Promise<void> {
+  const name = HUGO_CONFIGS.find((config) => existsSync(join(siteDir, config)));
+  if (!name) return;
+  const snippet = `\nTo use the packages from node_modules instead of the Hugo module, add to your Hugo config:\n\n${mountsSnippet()}`;
+  const path = join(siteDir, name);
+  if (!name.endsWith('.yaml')) {
+    result.notes.push(snippet, `\n${path} is not YAML, so init did not edit it; \`hugo new site --format yaml\` writes a config init can edit.`);
+    return;
+  }
+  const doc = parseDocument(readFileSync(path, 'utf8'));
+  const current = (doc.toJS() ?? {}) as Record<string, any>;
+  const mounts: Mount[] = current.module?.mounts ?? [];
+  const missing = (parse(mountsSnippet()).module.mounts as Mount[]).filter(
+    (wanted) => !mounts.some((mount) => mount.source === wanted.source && mount.target === wanted.target),
+  );
+  if (missing.length === 0 && current.build?.noJSConfigInAssets === true) {
+    result.kept.push(path);
+    return;
+  }
+  const extra = Object.keys(current).filter((key) => !STOCK_KEYS.includes(key));
+  if (extra.length > 0) {
+    const found = `${path} is not the config \`hugo new site\` writes: it also sets ${extra.join(', ')}.`;
+    if (options.yes) {
+      result.notes.push(`${found} Adding the mounts anyway (--yes).`);
+    } else if (!options.ask) {
+      result.notes.push(`\n${found} Run init again with --yes to add the mounts to it.`, snippet);
+      return;
+    } else if (!(await options.ask(`${found} Init will add the mounts to it.\ncontinue? [y/N] `))) {
+      result.notes.push(snippet);
+      return;
+    }
+  }
+  if (doc.hasIn(['module', 'mounts'])) for (const mount of missing) doc.addIn(['module', 'mounts'], mount);
+  else doc.setIn(['module', 'mounts'], missing);
+  doc.setIn(['build', 'noJSConfigInAssets'], true);
+  if (current.baseURL === PLACEHOLDER_BASE_URL) doc.set('baseURL', '/');
+  writeFileSync(path, doc.toString());
+  result.edited.push(path);
+}
+
 const resolvedParams = new Map<string, Record<string, any> | undefined>();
 
 /** Asks Hugo, once per site, for its resolved config and returns `params.<slug>`; undefined, with the reason printed, if Hugo cannot be run. */
@@ -131,10 +182,8 @@ export const hugoAdapter: Adapter = {
   theme: hugoTheme,
   plugins: hugoPlugins,
   bundle: plainAdapter.bundle,
-  init(siteDir, result) {
+  async init(siteDir, result, options) {
     scaffoldHugo(siteDir, result);
-    result.notes.push(
-      `\nTo use the packages from node_modules instead of the Hugo module, add to your Hugo config:\n\n${mountsSnippet()}`,
-    );
+    await mountHugoConfig(siteDir, result, options);
   },
 };

@@ -4,31 +4,58 @@ The `{{ cli }}` command is installed by the CLI package. Every command takes `--
 
 ## Adapters
 
-The CLI does the data side of `init` and `build`; an adapter adds what a site generator needs. `--adapter hugo|plain` picks one. Without the flag it is `hugo` when the site has a Hugo config, otherwise `plain`.
+The CLI does the data side of `init` and `build`; an adapter adds what a site generator needs. `--adapter hugo|plain` picks one. Without the flag it is `hugo` when the site has a Hugo config, otherwise `plain` (an empty folder or plain JavaScript). A site with `astro.config.{mjs,ts,js,cjs}` and no flag stops with "Astro isn't supported yet; use `--adapter plain` for the bundle only." `init` prints which generator it found.
 
-- `hugo`: `init` writes the layouts and content pages and prints the Hugo config snippet. `build` has no bundling step, because `js.Build` in the partials bundles the components.
+- `hugo`: `init` writes the layouts and content pages and adds the mounts to the Hugo config. `build` has no bundling step, because `js.Build` in the partials bundles the components.
 - `plain`: `build` bundles the components with your overrides, as `site.yaml` lists them.
 
 ## `{{ cli }} init`
 
-Creates `<projectFolder>/` in the site, and never overwrites a file. Each file is reported as `created` or `kept`, so running it twice changes nothing.
+Sets up an existing site, ready to build. Run it after creating the site (`hugo new site --format yaml`, or an empty folder) and putting the Arches exports in `prebuild/`. It never overwrites a file. Each file is reported as `created`, `edited` or `kept`, so running it twice creates, edits and asks nothing.
 
-- `pages/<model>.md`: a starter [page template](howto-write-a-page-template.md) for each graph in `prebuild/graphs/resource_models/`.
-- `components/README.md`: where component overrides go.
+| Option | Default | Meaning |
+|---|---|---|
+| `--link <checkout>` | none | For development until there is an npm package: links the checkout as `node_modules/{{ product_slug }}`, and each of the checkout's `node_modules` entries the site lacks, because Hugo's `js.Build` resolves from the site's own `node_modules`. |
+| `--yes`, `-y` | off | Answers yes to the question before editing a Hugo config. |
+| `--no-install` | off | Writes the libraries into `package.json` without running `npm install`. |
 
-In a Hugo site (one with `hugo.toml`, `hugo.yaml`, `hugo.json` or `config.{toml,yaml,json}`; run `hugo new site` first) it also writes, each only if missing:
+It writes, each only if missing:
+
+- `<projectFolder>/pages/<model>.md`: a starter [page template](howto-write-a-page-template.md) for each graph in `prebuild/graphs/resource_models/`, and `<model>.search.md`, a starter search file.
+- `<projectFolder>/components/README.md` and `<projectFolder>/site.ts`.
+- `site.yaml`, unless the site has a legacy `prebuild/prebuild.json`, filled in from `prebuild/`:
+    - `models`: each graph's id and model file name.
+    - `sources`: one per `prebuild/business_data/*.json`, with `searchFor` set to the graphs its resources belong to and a `slugPrefix` from the file name (`place-public.json` gives `PLACE_PUBLIC_`).
+    - `graphs.<model>`: a guess at each graph's name field (the first string node of its first nodegroup, else one whose alias ends in `name` or `name_value`) as `text.index` and `card`, and its first geometry node as `geometry`. Each guessed field is commented `# a guess`.
+    - `permissions.<ModelClassName>`: the model root and each nodegroup a page template or `graphs` field uses, with the parents a nested nodegroup is reached through. Nodegroups nothing uses are left out, so they stay private. The key is the name the builder applies permissions under: the graph's slug, else its name, in PascalCase.
+    - `presets.map.home`: a centre and zoom that frame the geometry in the business data, or `[0, 20]` at zoom 2 without any.
+
+    With no graphs in `prebuild/` it writes no `site.yaml`, and says to add the data and run `init` again.
+- `prebuild/.gitignore`.
+
+It adds the frontend libraries the site installs to the site's `package.json`, creating it if missing and keeping any version already listed, then runs `npm install` if one of them is not in `node_modules`:
+
+| Library | Version |
+|---|---|
+| `maplibre-gl` | `~5.24.0` (pinned: `@esri/maplibre-arcgis` would otherwise pull 6.x) |
+| `@mapbox/mapbox-gl-draw` | `^1.5.1` |
+| `@esri/maplibre-arcgis` | `^1.0.0` |
+| `swiper` | `^12.0.3` |
+| `html-to-pdfmake` | `^2.5.32` |
+
+In a Hugo site (one with `hugo.toml`, `hugo.yaml`, `hugo.json` or `config.{toml,yaml,json}`) it also writes, each only if missing:
 
 - `layouts/_default/baseof.html`: a base layout that loads the head partial.
 - `layouts/_default/home.html`: a search home page that renders the map partial.
-- `content/_index.md`: the home page content, with `includeSearch: true` and a neutral `center` and `zoom`.
+- `content/_index.md`: the home page content, with `includeSearch: true` and `map: home`.
 - `content/asset.md`: the asset page content, using the `asset` layout.
 - `content/accessibility.md`: an [accessibility statement](howto-publish-an-accessibility-statement.md) with placeholders for the site owner, set to `draft: true` so Hugo does not publish it until it is completed.
 
-Without a Hugo config it skips these and says so. It never writes or edits the Hugo config.
+Without a Hugo config it skips these and says so.
 
-If the site has no `site.yaml` and no legacy `prebuild/prebuild.json`, `init` runs the builder's own `init` in a temporary directory, writes its commented `site.yaml`, and copies only the `prebuild/` files the site does not have.
+Then it adds the mounts below to a YAML Hugo config, and sets `baseURL: /` if `baseURL` is still Hugo's `https://example.org/` placeholder. A config that holds only the keys `hugo new site` writes (`baseURL`, `languageCode` or `locale`, and `title`) is edited without asking. Any other key, `module` included, means someone has configured the site: `init` says which keys it found and asks `continue? [y/N]`, and `--yes` answers yes. Where nobody can answer (not a terminal) and `--yes` is not given, it prints the snippet instead and exits 0. A TOML or JSON config is never edited: `init` prints the snippet and notes that `hugo new site --format yaml` writes a config it can edit. A config that already has the mounts is kept.
 
-It then prints a Hugo config snippet, an alternative to the Hugo module for sites that install from npm. Pasted in as the only change to the Hugo config, it gives a site that builds. The site's own folders are listed first so that its files win, and `noJSConfigInAssets` stops Hugo writing `jsconfig.json` into the mounted `assets/`:
+The mounts are an alternative to the Hugo module for sites that install from npm. The site's own folders are listed first so that its files win, and `noJSConfigInAssets` stops Hugo writing `jsconfig.json` into the mounted `assets/`:
 
 ```yaml
 build:
@@ -44,6 +71,8 @@ module:
     - source: <projectFolder>
       target: assets/<projectFolder>
 ```
+
+It ends with "What to update", in this order: the permissions, the guessed `graphs` fields, the map centre, the accessibility statement draft (where `init` wrote one), and the comments in `site.yaml`.
 
 ## `{{ cli }} build`
 

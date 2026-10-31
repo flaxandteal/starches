@@ -1,118 +1,103 @@
 # Getting Started
 
-This guide walks you through setting up a new {{ product }} instance from scratch.
+This guide sets up a new {{ product }} site: you create the site with its own tool, add your Arches data, run `{{ cli }} init`, check the settings it lists, then build.
 
 ## Prerequisites
 
 | Tool | Version | Notes |
 |------|---------|-------|
-| **Node.js** | 20+ | 22+ recommended. Used for build tooling, ETL, and dev server |
-| **Hugo Extended** | 0.145+ | Must be the **Extended** edition (required for SCSS). [Install guide](https://gohugo.io/getting-started/installing/) |
-| **Go** | 1.21+ | Required for Hugo modules. [Install guide](https://go.dev/doc/install) |
-| **Git** | Latest | Required for Hugo module resolution |
-| **Rust** | Latest stable | Only needed if building alizarin WASM locally. [Install guide](https://rustup.rs/) |
+| **Node.js** | 20+ | 22+ recommended. Runs the CLI, the builder and `npm install` |
+| **Hugo Extended** | 0.145+ | Hugo sites only. Must be the **Extended** edition. [Install guide](https://gohugo.io/getting-started/installing/) |
 
-## Installation
+## 1. Create the site
 
-### 1. Clone the Repository
+**Hugo:** create the site with a YAML config, so that `init` can add its mounts for you:
 
 ```bash
-git clone <your-repo-url>
-cd quartz-starches
+hugo new site my-site --format yaml
+cd my-site
 ```
 
-### 2. Install Node Dependencies
+With a TOML or JSON config, `init` prints the mounts for you to paste in instead.
+
+**Plain JavaScript:** an empty folder is enough, or an existing one with a `package.json`:
 
 ```bash
-npm install
+mkdir my-site
+cd my-site
 ```
 
-This installs all dependencies including `alizarin`, `starches`, and `starches-builder` from their GitHub release tarballs.
+Astro is not supported yet. In an Astro site `init` stops; `--adapter plain` gives you the component bundle only.
 
-### 3. Initialize Hugo Modules
+## 2. Add your data
 
-```bash
-hugo mod get
-```
-
-This pulls the Hugo theme modules defined in `hugo.yaml` (e.g. the design system theme and starches itself).
-
-## Data Setup
-
-{{ product }} needs Arches data exports to generate the site. There are two ways to get this data:
-
-### Option A: Fetch from Blob Storage (Recommended)
-
-If your project uses Azure Blob Storage for data, create a `.env` file:
-
-```bash
-BLOB_BASE_URL=https://your-storage-account.blob.core.windows.net
-```
-
-Then fetch the data:
-
-```bash
-# Fetch prebuild data (graphs, business data, reference data)
-npm run fetch:prebuild
-
-# Fetch site content (Hugo content pages, params config)
-npm run fetch:content
-```
-
-### Option B: Manual Data Setup
-
-Create the required directory structure and populate it manually:
+Put your Arches exports under `prebuild/`:
 
 ```
 prebuild/
-  business_data/       # Arches JSON resource exports
+  business_data/       # Arches JSON resource exports, one or more files
   graphs/
-    resource_models/   # Resource model definition JSON files
-    branches/          # Branch definition JSON files
+    resource_models/   # resource model graph JSON files
   reference_data/
-    collections/       # Controlled vocabulary collection JSON files
-  preindex/            # (created automatically by the pipeline)
-  fgb/                 # (created automatically by the pipeline)
-site.yaml              # All the site's config: models, sources, graphs, permissions, map, theme (see Configuration docs)
+    collections/       # controlled vocabulary collection JSON files
 ```
 
-You also need Hugo content pages in `content/`:
+## 3. Run `init`
 
-- `_index.md` — Homepage
-- `map.md` — Map/search page (see [Templates](templates.md) for front matter reference)
-- `asset.md` — Asset detail page template
-
-And site parameters in `config/_default/params.yaml`.
-
-## Build the Data Pipeline
-
-Once your data is in place, process it into search indexes and map tiles:
+Install the CLI, then run `init` in the site folder:
 
 ```bash
-# Process business data into Pagefind indexes and FlatGeobuf tiles
-npm run reindex
+{{ cli }} init
 ```
 
-## Start the Development Server
+`init` says which site generator it found, then:
+
+- writes a starter page template for each graph under `{{ product_slug }}/pages/`;
+- writes `site.yaml`, filled in from `prebuild/`: the models, one source per business data file, a guessed name and geometry field for each graph, the public nodegroups, and a map view that frames your data;
+- adds the frontend libraries to the site's `package.json` (creating it if needed) and runs `npm install` (skip that with `--no-install`);
+- in a Hugo site, writes the layouts and content pages and adds the mounts to `hugo.yaml`.
+
+`init` never overwrites a file. If your Hugo config has settings beyond the ones `hugo new site` writes, it says what it found and asks before editing it; `--yes` answers yes. Running `init` again changes nothing.
+
+Until the package is published to npm, link a local checkout instead:
 
 ```bash
-# Standard Hugo server on localhost:1313
-npm start
-
-# Skip blob fetch (use local data only)
-npm run start:local
+{{ cli }} init --link ../path/to/checkout
 ```
 
-Open [http://localhost:1313](http://localhost:1313) to view your site.
+See [Command line](reference-cli.md) for every option.
 
-## Setup Checklist
+## 4. Update the settings it lists
 
-- [ ] Node.js 20+, Hugo Extended, Go, and Git installed
-- [ ] Repository cloned and `npm install` completed
-- [ ] Hugo modules initialized (`hugo mod get`)
-- [ ] `.env` file created with `BLOB_BASE_URL` (if using blob storage)
-- [ ] Prebuild data available (fetched or manually placed)
-- [ ] Content pages available in `content/`
-- [ ] `site.yaml` configured with models, data sources and permissions
-- [ ] Data processed (`npm run reindex`)
-- [ ] Dev server running (`npm start`)
+`init` ends with a short "What to update" list. Work through it before you publish:
+
+1. **Permissions** in `site.yaml`. Only the nodegroups your page templates and `graphs` fields use are public; everything else stays private. Check that nothing public should be private, and add anything you want shown.
+2. **The guessed `graphs` fields.** `init` picks each graph's name field and its first geometry field. Each guess is marked `# a guess`. See [Define search](howto-define-search.md).
+3. **The map centre and zoom** under `presets.map.home`.
+4. **The accessibility statement** draft in `content/accessibility.md` (Hugo). See [Publish an accessibility statement](howto-publish-an-accessibility-statement.md).
+5. **The comments in `site.yaml`** for the other settings. See [Configuration](configuration.md).
+
+## 5. Build
+
+**Hugo:**
+
+```bash
+{{ cli }} build --out static
+hugo
+```
+
+**Plain JavaScript:**
+
+```bash
+{{ cli }} build
+```
+
+The output is in `public/`. To preview a Hugo site while you work, run `hugo server` after `{{ cli }} build --out static`.
+
+## Setup checklist
+
+- [ ] Site created (`hugo new site --format yaml`, or an empty folder)
+- [ ] Arches exports in `prebuild/`
+- [ ] `{{ cli }} init` run
+- [ ] Permissions, `graphs` fields, map view and accessibility statement checked
+- [ ] Site built
