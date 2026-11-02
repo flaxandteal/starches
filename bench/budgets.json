@@ -1,15 +1,9 @@
 {
-  "asset": 1564399,
-  "asset-list": 493729,
-  "map": 27086,
-  "graph-detail": 539700,
-  "relations-entry": 10621,
-  "csp-actions": 411,
-  "pagefind-wasm-fallback": 708,
+  "asset": 1719515,
+  "asset-list": 532616,
+  "map": 1341567,
+  "graph-detail": 557941,
   "index": 607,
-  "search": 41785,
-  "map-components": 1284879,
   "components": 122495,
-  "asset-components": 127503,
   "index-components": 26919
 }

@@ -3,7 +3,8 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brand } from '@starches/contracts';
-import { build } from 'esbuild';
+import { build, type BuildOptions } from 'esbuild';
+import { buildPages, type PageScripts } from './pages.js';
 import { writeTheme } from './theme.js';
 import { checkCardFields, componentModules, defaultComponents, findOverrides, siteProvided, templatesHtml, type FoundOverride } from './resolve-overrides.js';
 
@@ -28,6 +29,8 @@ export interface BuildUiResult {
   /** The theme stylesheet, to link from the page. */
   theme: string;
   overrides: FoundOverride[];
+  /** Per page type, the page bundle and its add-ons, as written to `outDir`. */
+  pages: Record<string, PageScripts>;
 }
 
 // This file sits two levels below the folder holding `components/` and `contracts/`, both as source and inside the bundled CLI.
@@ -45,7 +48,7 @@ function siteEntry(sitePath: string, componentPaths: string[]): string {
   ].join('\n');
 }
 
-/** Bundles the components, the site's `site.ts` if it has one, and its map plugins to `<outDir>/<slug>-components.js`, writes the site's component files as `<outDir>/<slug>-templates.html`, and the theme as `<outDir>/<slug>-theme.css`. */
+/** Bundles the components, the site's `site.ts` if it has one, and its map plugins to `<outDir>/<slug>-components.js`, one bundle per page type (see `buildPages`), writes the site's component files as `<outDir>/<slug>-templates.html`, and the theme as `<outDir>/<slug>-theme.css`. */
 export async function buildUi({ siteDir, outDir, manifest, components = [], theme, plugins = [] }: BuildUiOptions): Promise<BuildUiResult> {
   const overrides = findOverrides(siteDir);
   if (manifest) checkCardFields(siteDir, overrides, manifest);
@@ -69,11 +72,7 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
   const sitePath = join(siteDir, brand.projectFolder, 'site.ts');
   const staticImports = imports.map((path) => `import ${JSON.stringify(path)};`).join('\n');
   const entry = existsSync(sitePath) ? siteEntry(sitePath, imports) : staticImports;
-  await build({
-    stdin: {
-      contents: [entry, ...pluginImports].join('\n'),
-      resolveDir: packagesDir,
-    },
+  const shared: BuildOptions = {
     // An explicit alias, because esbuild ignores tsconfig `paths` for files under a site's `node_modules`.
     alias: {
       ...Object.fromEntries(
@@ -89,9 +88,17 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
     format: 'esm',
     minify: true,
     target: 'es2022',
+  };
+  await build({
+    ...shared,
+    stdin: {
+      contents: [entry, ...pluginImports].join('\n'),
+      resolveDir: packagesDir,
+    },
     outfile: file,
   });
+  const pages = await buildPages(siteDir, outDir, names, packagesDir, shared);
   const templates = join(outDir, `${brand.slug}-templates.html`);
   writeFileSync(templates, `${templatesHtml(overrides)}\n`);
-  return { file, templates, theme: writeTheme(siteDir, outDir, theme), overrides };
+  return { file, templates, theme: writeTheme(siteDir, outDir, theme), overrides, pages };
 }

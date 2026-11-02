@@ -1,13 +1,14 @@
 // Reproduces the production build outside Hugo: Hugo's js.Build is esbuild with no type check.
 // Sites install these libraries themselves today, so they stay external here.
 import { build } from "esbuild";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { readBrand } from "./name-patterns.mjs";
 
-const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "relations-entry", "csp-actions", "pagefind-wasm-fallback", "index", "search"];
+// The pages without a page bundle; the others are measured as buildUi writes them.
+const ENTRIES = ["index"];
 // Per page type, the component modules its template registers (folder and file stem under the scope).
 export const PAGE_COMPONENTS = { map: ["map/map-element", "map/map-features", "components/result-card", "components/result-list", "components/map-popup"], asset: ["components/asset-page", "components/record-tabs", "components/search-trail", "components/result-pager", "components/image-gallery", "components/relations", "components/pdf-export"], index: ["components/image-gallery"] };
 // Read from the UI build so there is one list.
@@ -70,17 +71,40 @@ async function main() {
     }
   }
 
-  for (const [page, modules] of Object.entries(PAGE_COMPONENTS)) {
-    const name = `${page}-components`;
-    try {
-      const result = await build({ ...pageComponentsOptions(page, modules), outfile: join(dir, `${name}.js`), minify: true });
-      const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
+  try {
+    const name = "index-components";
+    const result = await build({ ...pageComponentsOptions("index", PAGE_COMPONENTS.index), outfile: join(dir, `${name}.js`), minify: true });
+    const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
+    rows.push({ name, bytes, budget: budgets[name] });
+    console.log(`ok   ${name}`);
+  } catch {
+    console.log("FAIL index-components");
+    failed++;
+  }
+
+  // Each page as buildUi writes it: every file the page loads, with every component it can use and every add-on switched on.
+  try {
+    const uiBuild = "packages/ui-build/dist/index.mjs";
+    await build({ entryPoints: ["packages/ui-build/src/index.ts"], outfile: uiBuild, bundle: true, platform: "node", format: "esm", packages: "external", alias: workspaceAliases(), logLevel: "error" });
+    const { buildUi, pages } = await import(pathToFileURL(resolve(uiBuild)).href);
+    const siteDir = mkdtempSync(join(dir, "site-"));
+    writeFileSync(join(siteDir, "site.yaml"), [
+      "map:",
+      "  basemaps:",
+      '    - { id: esri, label: Esri, config: { type: arcgis-vector, url: "https://example.org/style", attribution: Esri } }',
+      "relations: { wasmModule: /ros.wasm, indexBaseUrl: /relations/ }",
+      "",
+    ].join("\n"));
+    const components = [...new Set(Object.values(pages).flatMap((page) => page.components))];
+    const built = await buildUi({ siteDir, outDir: mkdtempSync(join(dir, "out-")), components });
+    for (const [name, { files }] of Object.entries(built.pages)) {
+      const bytes = files.reduce((sum, file) => sum + statSync(file).size, 0);
       rows.push({ name, bytes, budget: budgets[name] });
       console.log(`ok   ${name}`);
-    } catch {
-      console.log(`FAIL ${name}`);
-      failed++;
     }
+  } catch (error) {
+    console.log(`FAIL page bundles: ${error.message}`);
+    failed++;
   }
 
   // The default component set, as buildUi bundles it when a site lists none.

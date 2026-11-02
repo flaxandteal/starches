@@ -6,7 +6,7 @@ Speed is the top priority, so a change that makes a measured path slower does no
 
 | Measure | Where | How it is gated |
 |---|---|---|
-| Bundle bytes per entry | `npm run verify` | Each entry is built minified and compared with `bench/budgets.json`. Over budget, or no budget, fails. |
+| Bundle bytes per page | `npm run verify` | Each page type is built minified the way `build` writes it, with every component it can use and every add-on switched on, and everything the page loads (its scripts and their shared chunks) is summed and compared with `bench/budgets.json`. Pages without a page bundle (`index`) and the component bundles are measured on their own. Over budget, or no budget, fails. |
 | Viewport filter | `bench/search.bench.ts` | `FlatbushManager.filter` over 5,000 generated points, at city, region and whole-map sizes, and ten refilters in a row. |
 | Search join | `bench/search.bench.ts` | The step that keeps search results inside the viewport, over 1,000 generated results. |
 | Asset render | `bench/render.bench.ts` | Alizarin's `MarkdownRenderer.render` in Node for the largest and a typical fixture record. |
@@ -38,7 +38,7 @@ Timings are noisy on a busy machine. If a local run fails, run it again when the
 
 ## Reading a failure
 
-- `verify` prints a table of entry, bytes, budget and delta. A row marked `OVER` names the entry that grew.
+- `verify` prints a table of page or bundle, bytes, budget and delta. A row marked `OVER` names the one that grew.
 - `bench-compare` prints one row per bench with the ratio, the baseline and a verdict: `ok`, `FAIL`, or `new` for a bench not yet in the baseline. A `new` bench never fails. The same output is uploaded as `bench-results.json`.
 - A WASM calls row that fails means a render now crosses into WASM more often, even if the time looks fine.
 
@@ -46,7 +46,7 @@ Timings are noisy on a busy machine. If a local run fails, run it again when the
 
 Both are deliberate commits, reviewed like code.
 
-To raise a bundle budget, edit the number in `bench/budgets.json` in the same pull request that grows the bundle, and say why in the description. For example, to allow `search` to grow to 570,000 bytes, change `"search": 563286` to `"search": 570000`.
+To raise a bundle budget, edit the number in `bench/budgets.json` in the same pull request that grows the bundle, and say why in the description. For example, to allow the map page to grow to 1,340,000 bytes, change `"map": 1338326` to `"map": 1340000`.
 
 To rebaseline the timings after an intended change, run the bench five times as above, then:
 

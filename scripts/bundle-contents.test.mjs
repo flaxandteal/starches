@@ -1,7 +1,10 @@
 // @vitest-environment node
 import { build } from "esbuild";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { buildUi } from "@starches/ui-build";
 import { PAGE_COMPONENTS, bundleOptions, pageComponentsOptions } from "./verify.mjs";
 
 async function inputsOf(entry) {
@@ -186,5 +189,33 @@ describe("the PDF export", () => {
     expect(inputs.filter((path) => path.includes("pdf-document"))).toEqual([]);
     const text = result.outputFiles?.map((f) => f.text).join("") ?? "";
     expect(text).not.toContain("html-to-pdfmake");
+  }, 60000);
+});
+
+describe("the page bundles buildUi writes", () => {
+  const text = (files) => files.map((file) => readFileSync(file, "utf8")).join("\n");
+  // Lit registers its version once per copy it evaluates.
+  const litVersions = (files) => text(files).split("litHtmlVersions").length - 1;
+
+  it("a site with no optional feature gets none of the four optional libraries in any output", async () => {
+    const siteDir = mkdtempSync(join(tmpdir(), "page-bundles-"));
+    writeFileSync(join(siteDir, "site.yaml"), "map:\n  features: {}\n");
+    const out = mkdtempSync(join(tmpdir(), "page-bundles-out-"));
+    await buildUi({ siteDir, outDir: out, components: ["map", "map-features", "result-card", "result-list", "asset-page", "record-tabs"] });
+    const files = readdirSync(out).filter((file) => file.endsWith(".js"));
+    expect(files.length).toBeGreaterThan(4);
+    const all = text(files.map((file) => join(out, file)));
+    expect(all).toContain('"result-list"');
+    for (const library of ["html-to-pdfmake", "mapbox-gl-draw", "swiper", "maplibre-arcgis"]) expect(all).not.toContain(library);
+  }, 60000);
+
+  it("each page loads one copy of Lit, and the pages with no components none", async () => {
+    const siteDir = mkdtempSync(join(tmpdir(), "page-bundles-"));
+    const components = ["map", "map-popup", "result-card", "result-list", "asset-page", "record-tabs", "image-gallery", "pdf-export"];
+    const { pages } = await buildUi({ siteDir, outDir: mkdtempSync(join(tmpdir(), "page-bundles-out-")), components });
+    expect(litVersions(pages.map.files)).toBe(1);
+    expect(litVersions(pages.asset.files)).toBe(1);
+    expect(litVersions(pages["asset-list"].files)).toBe(0);
+    expect(litVersions(pages["graph-detail"].files)).toBe(0);
   }, 60000);
 });

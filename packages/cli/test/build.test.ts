@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { brand } from '@starches/contracts';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pickAdapter } from '../src/adapter.js';
 import { build } from '../src/build.js';
 
@@ -64,6 +64,21 @@ describe('build', () => {
     expect(existsSync(join(out, `${brand.slug}-templates.html`))).toBe(true);
     expect(existsSync(join(out, 'js', 'precompiled-templates.js'))).toBe(false);
     expect(readFileSync(join(out, `${brand.slug}-theme.css`), 'utf8')).toContain(`${brand.cssPrefix}-color-text-default:`);
+  });
+
+  it('writes and prints one bundle per page type', async () => {
+    const site = fixtureSite();
+    const out = join(tempDir(), 'out');
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await build({ siteDir: site, out, adapter: pickAdapter(site) });
+      const printed = log.mock.calls.map(([line]) => String(line)).filter((line) => line.startsWith('page bundle: '));
+      const pages = ['map', 'asset', 'asset-list', 'graph-detail'].map((page) => join(out, `${brand.slug}-${page}.js`));
+      expect(printed).toEqual(pages.map((file) => `page bundle: ${file}`));
+      for (const file of pages) expect(existsSync(file)).toBe(true);
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it('builds from site.yaml alone, taking its sources, theme and components', async () => {

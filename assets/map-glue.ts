@@ -1,0 +1,46 @@
+import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
+import { createPolygonFilter } from '@starches/map';
+import type { MapPageHost } from '@starches/map/map-controller.js';
+import type { SelectionPolygonService } from '@starches/map';
+import { provideInstance } from '@starches/components/context.js';
+import { getSiteInstance, getSearchManager } from './managers';
+import { debugWarn, debugError } from './debug';
+import { loadManifest, outputUrl } from './manifest';
+import { cards } from './card-store';
+
+// The map element (components bundle) reads all of this from the site instance when it connects.
+export const instance = getSiteInstance();
+provideInstance(document.body, instance);
+// Search reads this when it runs, so a page without the map bundle never loads the polygon filter.
+instance.provide('polygonFilter', createPolygonFilter(cards));
+
+const host: MapPageHost = {
+  searchQuery: makeSearchQuery,
+  cards,
+  outputUrl: async (key, fallback, values) => outputUrl(await loadManifest(), key, fallback, values),
+  debugWarn,
+  debugError,
+  geoBounds: getGeoBounds,
+};
+instance.provide('mapHost', host);
+
+instance.provide('selectionPolygon', {
+  current: getSelectionPolygon,
+  async update(selectionPolygon) {
+    await updateSearchParams({ ...(await getSearchParams()), selectionPolygon });
+    const sm = await getSearchManager();
+    const pagefind = await sm?.getPagefindInstance();
+    pagefind?.retriggerSearch();
+  }
+} satisfies SelectionPolygonService);
+
+document.addEventListener('DOMContentLoaded', () => {
+  const resetLink = document.getElementById("reset-link") as HTMLElement;
+  if (resetLink) {
+    resetLink.addEventListener("click", (event) => {
+      // @ts-expect-error No resetView on window
+      window.resetView();
+      event.preventDefault();
+    });
+  }
+}, { once: true });
