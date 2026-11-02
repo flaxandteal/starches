@@ -157,13 +157,16 @@ Map settings.
 | `icons.categories` | `object` |  | Icon for each heritage category, keyed by category. Keys are kept as written. |
 | `icons.defaultIcon` | `string` |  | Material icon name for a category with no icon. |
 | `icons.defaultColor` | `string` |  | Marker colour for a category with no colour. |
-| `features` | `object` | `{"draw":{},"basemapSwitcher":{},"overlayToggles":{}}` | Map features to switch on, keyed by feature name. Each value holds that feature's options. Built in: draw (polygon selection), basemapSwitcher (basemap radio list), overlayToggles (overlay checkbox list), geolocate (locate-me button, off unless listed) and layerOnZoom (flat asset layer when zoomed out, off unless listed). Use {} to switch all off. |
+| `features` | `object` | `{"draw":{},"basemapSwitcher":{},"overlayToggles":{}}` | Map features to switch on, keyed by feature name. Each value holds that feature's options. Built in: draw (polygon selection), basemapSwitcher (basemap radio list), overlayToggles (overlay checkbox list), geolocate (locate-me button, off unless listed), layerOnZoom (flat asset layer when zoomed out, off unless listed) and cluster (counted circles for nearby markers, off unless listed). Use {} to switch all off. |
 | `features.draw` | `object` |  | Polygon selection buttons. Takes no options. |
 | `features.basemapSwitcher` | `object` |  | Radio list of the basemaps, top left. Takes no options. |
 | `features.overlayToggles` | `object` |  | Checkbox list of the overlays, top left; shown only when overlays are set. Takes no options. |
 | `features.geolocate` | `object` |  | MapLibre's locate-me button. |
 | `features.geolocate.maxZoom` | `number` |  | Highest zoom the map flies to on a fix. One more than minSearchZoom when unset. |
 | `features.layerOnZoom` | `object` |  | Draws assets as flat circles when zoomed out past minSearchZoom and as icons when zoomed in. Takes no options. |
+| `features.cluster` | `object` |  | Groups nearby asset markers into a circle showing their count; clicking one zooms to where it splits. Boundaries are not grouped. |
+| `features.cluster.radius` | `number` |  | Distance in pixels within which markers are grouped. 50 when unset. |
+| `features.cluster.maxZoom` | `number` |  | Highest zoom at which markers are grouped. 14 when unset. |
 | `maxMapPoints` | `number` | `300` | Most results fetched one by one when the index cannot place them; results it can place are all drawn. |
 
 ## `search`

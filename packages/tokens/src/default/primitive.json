@@ -245,6 +245,28 @@
         "$type": "color",
         "$value": "#09549f"
       }
+    },
+    "cluster": {
+      "circle-color": {
+        "$type": "color",
+        "$value": "#09549f"
+      },
+      "circle-radius": {
+        "$type": "number",
+        "$value": 18
+      },
+      "stroke-width": {
+        "$type": "number",
+        "$value": 2
+      },
+      "stroke-color": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "text-color": {
+        "$type": "color",
+        "$value": "#ffffff"
+      }
     }
   }
 }

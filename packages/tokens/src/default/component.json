@@ -117,6 +117,28 @@
         "$type": "color",
         "$value": "{map-default.marker.selected-icon-color}"
       }
+    },
+    "cluster": {
+      "circle-color": {
+        "$type": "color",
+        "$value": "{map-default.cluster.circle-color}"
+      },
+      "circle-radius": {
+        "$type": "number",
+        "$value": "{map-default.cluster.circle-radius}"
+      },
+      "stroke-width": {
+        "$type": "number",
+        "$value": "{map-default.cluster.stroke-width}"
+      },
+      "stroke-color": {
+        "$type": "color",
+        "$value": "{map-default.cluster.stroke-color}"
+      },
+      "text-color": {
+        "$type": "color",
+        "$value": "{map-default.cluster.text-color}"
+      }
     }
   }
 }

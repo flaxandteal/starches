@@ -32,6 +32,11 @@ Literal values. A site rarely overrides these.
 | `--{{ product_slug }}-map-raw-asset-text-offset-y` | `number` | `1.25` |  |
 | `--{{ product_slug }}-map-raw-boundary-fill-color` | `color` | `#888888` |  |
 | `--{{ product_slug }}-map-raw-boundary-fill-opacity` | `number` | `0.4` |  |
+| `--{{ product_slug }}-map-raw-cluster-circle-color` | `color` | `#09549f` |  |
+| `--{{ product_slug }}-map-raw-cluster-circle-radius` | `number` | `18` |  |
+| `--{{ product_slug }}-map-raw-cluster-stroke-color` | `color` | `#ffffff` |  |
+| `--{{ product_slug }}-map-raw-cluster-stroke-width` | `number` | `2` |  |
+| `--{{ product_slug }}-map-raw-cluster-text-color` | `color` | `#ffffff` |  |
 | `--{{ product_slug }}-map-raw-draw-color` | `color` | `#09549f` |  |
 | `--{{ product_slug }}-map-raw-draw-fill-opacity` | `number` | `0.1` |  |
 | `--{{ product_slug }}-map-raw-draw-line-width` | `number` | `2` |  |
@@ -109,6 +114,11 @@ What a value means. Each aliases a primitive token. This is the tier a site over
 | `--{{ product_slug }}-map-default-asset-text-offset-y` | `number` | `1.25` | `map-raw.asset.text-offset-y` |
 | `--{{ product_slug }}-map-default-boundary-fill-color` | `color` | `#888888` | `map-raw.boundary.fill-color` |
 | `--{{ product_slug }}-map-default-boundary-fill-opacity` | `number` | `0.4` | `map-raw.boundary.fill-opacity` |
+| `--{{ product_slug }}-map-default-cluster-circle-color` | `color` | `#09549f` | `map-raw.cluster.circle-color` |
+| `--{{ product_slug }}-map-default-cluster-circle-radius` | `number` | `18` | `map-raw.cluster.circle-radius` |
+| `--{{ product_slug }}-map-default-cluster-stroke-color` | `color` | `#ffffff` | `map-raw.cluster.stroke-color` |
+| `--{{ product_slug }}-map-default-cluster-stroke-width` | `number` | `2` | `map-raw.cluster.stroke-width` |
+| `--{{ product_slug }}-map-default-cluster-text-color` | `color` | `#ffffff` | `map-raw.cluster.text-color` |
 | `--{{ product_slug }}-map-default-draw-color` | `color` | `#09549f` | `map-raw.draw.color` |
 | `--{{ product_slug }}-map-default-draw-fill-opacity` | `number` | `0.1` | `map-raw.draw.fill-opacity` |
 | `--{{ product_slug }}-map-default-draw-line-width` | `number` | `2` | `map-raw.draw.line-width` |
@@ -147,6 +157,11 @@ What one component reads. Each aliases a semantic token.
 | `--{{ product_slug }}-map-asset-text-offset-y` | `number` | `1.25` | `map-default.asset.text-offset-y` |
 | `--{{ product_slug }}-map-boundary-fill-color` | `color` | `#888888` | `map-default.boundary.fill-color` |
 | `--{{ product_slug }}-map-boundary-fill-opacity` | `number` | `0.4` | `map-default.boundary.fill-opacity` |
+| `--{{ product_slug }}-map-cluster-circle-color` | `color` | `#09549f` | `map-default.cluster.circle-color` |
+| `--{{ product_slug }}-map-cluster-circle-radius` | `number` | `18` | `map-default.cluster.circle-radius` |
+| `--{{ product_slug }}-map-cluster-stroke-color` | `color` | `#ffffff` | `map-default.cluster.stroke-color` |
+| `--{{ product_slug }}-map-cluster-stroke-width` | `number` | `2` | `map-default.cluster.stroke-width` |
+| `--{{ product_slug }}-map-cluster-text-color` | `color` | `#ffffff` | `map-default.cluster.text-color` |
 | `--{{ product_slug }}-map-draw-color` | `color` | `#09549f` | `map-default.draw.color` |
 | `--{{ product_slug }}-map-draw-fill-opacity` | `number` | `0.1` | `map-default.draw.fill-opacity` |
 | `--{{ product_slug }}-map-draw-line-width` | `number` | `2` | `map-default.draw.line-width` |
@@ -183,6 +198,7 @@ A theme overrides semantic tokens only, and the build checks every pair below ag
 | `color.status.warning` | `#8a5a00` | `color.surface.default` | `#f1f7f5` | 5.46:1 | 3:1 |
 | `color.status.error` | `#b3261e` | `color.surface.default` | `#f1f7f5` | 6.02:1 | 3:1 |
 | `color.status.success` | `#2e6b4f` | `color.surface.default` | `#f1f7f5` | 5.81:1 | 3:1 |
+| `map.cluster.text-color` | `#ffffff` | `map.cluster.circle-color` | `#09549f` | 7.55:1 | 4.5:1 |
 
 ### fira theme
 
@@ -201,6 +217,7 @@ A theme overrides semantic tokens only, and the build checks every pair below ag
 | `color.status.warning` | `#8a5a00` | `color.surface.default` | `#f5f4f2` | 5.39:1 | 3:1 |
 | `color.status.error` | `#b3261e` | `color.surface.default` | `#f5f4f2` | 5.94:1 | 3:1 |
 | `color.status.success` | `#2e6b4f` | `color.surface.default` | `#f5f4f2` | 5.73:1 | 3:1 |
+| `map.cluster.text-color` | `#ffffff` | `map.cluster.circle-color` | `#09549f` | 7.55:1 | 4.5:1 |
 
 ### public-sector theme
 
@@ -219,6 +236,7 @@ A theme overrides semantic tokens only, and the build checks every pair below ag
 | `color.status.warning` | `#b25000` | `color.surface.default` | `#ffffff` | 5.19:1 | 3:1 |
 | `color.status.error` | `#d4351c` | `color.surface.default` | `#ffffff` | 4.85:1 | 3:1 |
 | `color.status.success` | `#00703c` | `color.surface.default` | `#ffffff` | 6.20:1 | 3:1 |
+| `map.cluster.text-color` | `#ffffff` | `map.cluster.circle-color` | `#09549f` | 7.55:1 | 4.5:1 |
 
 ### qld theme
 
@@ -237,3 +255,4 @@ A theme overrides semantic tokens only, and the build checks every pair below ag
 | `color.status.warning` | `#8a5a00` | `color.surface.default` | `#ffffff` | 5.92:1 | 3:1 |
 | `color.status.error` | `#b3261e` | `color.surface.default` | `#ffffff` | 6.53:1 | 3:1 |
 | `color.status.success` | `#008635` | `color.surface.default` | `#ffffff` | 4.70:1 | 3:1 |
+| `map.cluster.text-color` | `#ffffff` | `map.cluster.circle-color` | `#09549f` | 7.55:1 | 4.5:1 |

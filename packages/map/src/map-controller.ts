@@ -1,5 +1,5 @@
 import { Map as MLMap } from 'maplibre-gl';
-import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, FilterSpecification, StyleSpecification } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import type { ReactiveController } from 'lit';
 import type { CoreApi } from '@starches/contracts/runtime';
@@ -12,6 +12,8 @@ import type { SelectionPolygonService } from './draw.js';
 import type { MapLoadState } from './feature.js';
 import { runFeatures } from './features.js';
 import { basemapSwitcherFeature } from './features/basemap-switcher.js';
+import { CLUSTER_LAYER, CLUSTER_SOURCE, addClusterLayers, clusterFeature, expandCluster } from './features/cluster.js';
+import type { ClusterService } from './features/cluster.js';
 import { geolocateFeature } from './features/geolocate.js';
 import { layerOnZoomFeature } from './features/layer-on-zoom.js';
 import type { LayerOnZoomService } from './features/layer-on-zoom.js';
@@ -66,7 +68,7 @@ function registerBuiltIns(instance: CoreApi) {
   registered.add(instance);
   registerBuiltInBasemaps(instance);
   registerBuiltInOverlays(instance);
-  for (const feature of [basemapSwitcherFeature, overlayTogglesFeature, geolocateFeature, layerOnZoomFeature]) {
+  for (const feature of [basemapSwitcherFeature, overlayTogglesFeature, geolocateFeature, layerOnZoomFeature, clusterFeature]) {
     mapRegistry(instance).extend('map-feature', feature);
   }
 }
@@ -190,7 +192,8 @@ function setMapCover(status: boolean) {
   }
 }
 
-function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPaint, layerOnZoom: LayerOnZoomService | undefined) {
+/** Adds the asset source, the boundary and point layers, and the selected-marker layer. */
+export function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPaint, layerOnZoom: LayerOnZoomService | undefined, cluster: ClusterService | undefined) {
   const fg: FeatureCollection = {
     'type': 'FeatureCollection',
     'features': []
@@ -209,12 +212,15 @@ function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPaint, lay
     },
     'filter': ['==', '$type', 'Polygon']
   });
+  if (cluster) addClusterLayers(map, cluster, paint);
+  const pointSource = cluster ? CLUSTER_SOURCE : 'assets';
+  const pointFilter: FilterSpecification = cluster ? ['all', ['==', '$type', 'Point'], ['!has', 'point_count']] : ['==', '$type', 'Point'];
   if (layerOnZoom) {
     map.addLayer({
       'id': 'assets-flat',
       'maxzoom': layerOnZoom.minZoom,
       'type': 'circle',
-      'source': 'assets',
+      'source': pointSource,
       'paint': {
         'circle-color': paint.assetFlatCircleColor,
         'circle-radius': paint.assetFlatCircleRadius,
@@ -224,13 +230,13 @@ function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPaint, lay
       'layout': {
         'visibility': 'none',
       },
-      'filter': ['==', '$type', 'Point']
+      'filter': pointFilter
     });
   }
   map.addLayer({
     'id': 'assets',
     'type': 'symbol',
-    'source': 'assets',
+    'source': pointSource,
     'minzoom': layerOnZoom?.minZoom ?? 0,
     'layout': {
       // Use category-based icons if available, fallback to default marker
@@ -240,7 +246,7 @@ function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPaint, lay
       'text-offset': [paint.assetTextOffsetX, paint.assetTextOffsetY],
       'text-anchor': 'top'
     },
-    'filter': ['==', '$type', 'Point']
+    'filter': pointFilter
   });
 
   // Selected feature overlay (white pin variant)
@@ -265,7 +271,7 @@ function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPaint, lay
 
 // cooperativeGestures blocks single-finger taps from becoming click events,
 // so on touch devices we detect taps manually and query features directly.
-function addTouchTaps(map: TargetingMap, host: MapHost, layerOnZoom: LayerOnZoomService | undefined, selection: Selection) {
+function addTouchTaps(map: TargetingMap, host: MapHost, layerOnZoom: LayerOnZoomService | undefined, cluster: ClusterService | undefined, selection: Selection) {
   const canvas = map.getCanvas();
   let touchStart: { x: number; y: number; time: number } | null = null;
   canvas.addEventListener('touchstart', (e) => {
@@ -286,8 +292,10 @@ function addTouchTaps(map: TargetingMap, host: MapHost, layerOnZoom: LayerOnZoom
       e.changedTouches[0].clientY - rect.top
     ];
     const layers = layerOnZoom?.layers ?? ['assets'];
-    const features = map.queryRenderedFeatures(point, { layers });
-    if (features.length > 0) {
+    const features = map.queryRenderedFeatures(point, { layers: cluster ? [CLUSTER_LAYER, ...layers] : layers });
+    if (features[0]?.layer.id === CLUSTER_LAYER) {
+      void expandCluster(map, features[0]);
+    } else if (features.length > 0) {
       const lngLat = map.unproject(point);
       resultFunction(host, map, { features, lngLat, point: { x: point[0], y: point[1] } } as any, selection);
     }
@@ -436,6 +444,7 @@ export class MapController implements ReactiveController {
     this.teardown = teardown;
 
     const layerOnZoom = instance.has('layerOnZoom') ? await instance.get<LayerOnZoomService>('layerOnZoom') : undefined;
+    const cluster = instance.has('cluster') ? await instance.get<ClusterService>('cluster') : undefined;
 
     if (bounds) {
       map.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]]);
@@ -451,13 +460,13 @@ export class MapController implements ReactiveController {
       host.debugWarn('Failed to preload category icons:', e);
     });
 
-    addAssetLayers(map, iconConfig, paint, layerOnZoom);
+    addAssetLayers(map, iconConfig, paint, layerOnZoom, cluster);
 
     map.on('click', 'assets', (e) => resultFunction(host, map, e, selection));
     if (layerOnZoom) {
       map.on('click', 'assets-flat', (e) => resultFunction(host, map, e, selection));
     }
-    if (isTouch()) addTouchTaps(map, host, layerOnZoom, selection);
+    if (isTouch()) addTouchTaps(map, host, layerOnZoom, cluster, selection);
 
     map.on('mouseenter', 'assets', () => {
       map.getCanvas().style.cursor = 'pointer';

@@ -11,5 +11,6 @@
   ["color.status.info", "color.surface.default", 3],
   ["color.status.warning", "color.surface.default", 3],
   ["color.status.error", "color.surface.default", 3],
-  ["color.status.success", "color.surface.default", 3]
+  ["color.status.success", "color.surface.default", 3],
+  ["map.cluster.text-color", "map.cluster.circle-color", 4.5]
 ]

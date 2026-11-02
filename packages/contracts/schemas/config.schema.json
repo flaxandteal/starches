@@ -394,7 +394,7 @@
             "basemapSwitcher": {},
             "overlayToggles": {}
           },
-          "description": "Map features to switch on, keyed by feature name. Each value holds that feature's options. Built in: draw (polygon selection), basemapSwitcher (basemap radio list), overlayToggles (overlay checkbox list), geolocate (locate-me button, off unless listed) and layerOnZoom (flat asset layer when zoomed out, off unless listed). Use {} to switch all off.",
+          "description": "Map features to switch on, keyed by feature name. Each value holds that feature's options. Built in: draw (polygon selection), basemapSwitcher (basemap radio list), overlayToggles (overlay checkbox list), geolocate (locate-me button, off unless listed), layerOnZoom (flat asset layer when zoomed out, off unless listed) and cluster (counted circles for nearby markers, off unless listed). Use {} to switch all off.",
           "properties": {
             "draw": {
               "type": "object",
@@ -426,6 +426,21 @@
               "type": "object",
               "additionalProperties": false,
               "description": "Draws assets as flat circles when zoomed out past minSearchZoom and as icons when zoomed in. Takes no options."
+            },
+            "cluster": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Groups nearby asset markers into a circle showing their count; clicking one zooms to where it splits. Boundaries are not grouped.",
+              "properties": {
+                "radius": {
+                  "type": "number",
+                  "description": "Distance in pixels within which markers are grouped. 50 when unset."
+                },
+                "maxZoom": {
+                  "type": "number",
+                  "description": "Highest zoom at which markers are grouped. 14 when unset."
+                }
+              }
             }
           },
           "additionalProperties": {
