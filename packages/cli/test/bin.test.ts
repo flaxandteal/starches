@@ -51,7 +51,7 @@ describe('bin', () => {
     expect(result.stdout).toMatch(/^Site generator: hugo\n/);
     expect(result.stdout).not.toContain('Next steps');
     const updates = result.stdout.slice(result.stdout.indexOf('What to update:')).split('\n').slice(1, 6);
-    expect(updates.map((line) => line.split(' ')[1])).toEqual(['permissions', 'graphs', 'presets.map.home', `${join(dir, 'content/accessibility.md')}:`, 'site.yaml:']);
+    expect(updates.map((line) => line.split(' ')[1])).toEqual(['permissions', 'graphs', 'presets.map.home', `${join(dir, 'content/accessibility.md')}:`, `${brand.projectFolder}/config/:`]);
   });
 
   it('unknown command exits 1 with usage', () => {

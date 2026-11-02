@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { brand } from '@starches/contracts';
-import { loadSiteFile, SITE_FILE } from '@starches/contracts/site-file';
+import { CONFIG_FOLDER, loadSiteFile, SITE_FILE } from '@starches/contracts/site-file';
 import type { Adapter } from './adapter.js';
 import { runBuilder } from './init.js';
 
@@ -15,7 +15,7 @@ export interface BuildOptions {
 export async function build({ siteDir, out, includePrivate = false, adapter }: BuildOptions): Promise<void> {
   const prebuild = join(siteDir, 'prebuild');
   const site = loadSiteFile(siteDir);
-  if (site.files.length === 0) throw new Error(`${join(siteDir, SITE_FILE)} not found; run "${brand.cliName} init" first`);
+  if (site.files.length === 0) throw new Error(`no ${join(siteDir, SITE_FILE)} or ${join(siteDir, CONFIG_FOLDER)}/; run "${brand.cliName} init" first`);
   const sources: { resources: string; slugPrefix?: string }[] = site.config.sources ?? [];
   const privateFlag = includePrivate ? ['--include-private'] : [];
 

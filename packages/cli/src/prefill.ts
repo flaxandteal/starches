@@ -1,8 +1,8 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { brand } from '@starches/contracts';
 import { indexGraph, parse, plan, type GraphJson, type GraphNode, type PlannedRule, type ResolvedField } from '@starches/templates';
-import { Document, isScalar, visit, type Scalar, type YAMLMap } from 'yaml';
+import { Document, isScalar, visit, type Scalar } from 'yaml';
 import type { SiteGraph } from './init.js';
 
 type Json = Record<string, any>;
@@ -168,7 +168,7 @@ export function prefillSiteConfig(siteDir: string, graphs: SiteGraph[]): Json {
     if (entry) graphEntries[file] = entry;
   }
   return {
-    minSearchZoom: 10,
+    search: { minSearchZoom: 10 },
     components: [],
     presets: { map: { home: homeFor(box) } },
     models,
@@ -178,38 +178,54 @@ export function prefillSiteConfig(siteDir: string, graphs: SiteGraph[]): Json {
   };
 }
 
-const HEADER = ` All of this site's config, filled in by init from prebuild/. Runtime keys (map, search, asset, theme, components and so on)
- reach the page; the build keys (models, sources, graphs, indexes, permissions, pages) never do.
- Schema: packages/contracts/schemas/site.schema.json. Guide: documentation/docs/configuration.md.`;
+// The keys init writes to data.yaml rather than a file of their own.
+const DATA_KEYS = ['models', 'sources', 'referenceSources', 'customDatatypes'];
 
 const KEY_COMMENTS: Record<string, string> = {
-  minSearchZoom: ' Runtime settings, for example map: { basemaps: [openfreemap-liberty] } or theme: { name: default }.',
+  search: ' Search settings. Runtime keys like this one reach the page; see documentation/docs/configuration.md.',
   components: ' Components to ship; an empty list ships them all.',
   presets: ' Named map settings a page picks with `map: <name>` in its front matter. home frames the geometry in prebuild/business_data.',
-  models: ' Graph id to its model file in prebuild/graphs/resource_models/.',
-  graphs: ' How each graph is indexed. Each entry is a guess: names is a string node, geometry the first geometry node. Check them.',
-  sources: ' The business data to build from, one entry per file.',
-  permissions: ' Which nodegroups of each graph are public: the ones a page file or graphs entry uses. Anything left out stays private.',
+  data: ' The data to build from, filled in by init from prebuild/. Never reaches a page.\n models: graph id to its model file in prebuild/graphs/resource_models/.\n sources: the business data, one entry per file.',
+  graphs: ' How this graph is indexed. A guess: names is a string node, geometry the first geometry node. Check them.',
+  permissions: ' Which nodegroups of each graph are public: the ones a page file or graphs entry uses. Anything left out stays private. Never reaches a page.',
 };
 
-/** Writes `config` as the site config file, with a comment on each top-level key. The one place init writes site config. */
-export function writeSiteConfig(path: string, config: Json): void {
-  const doc = new Document(config);
-  doc.commentBefore = HEADER;
-  for (const pair of (doc.contents as YAMLMap<Scalar<string>, unknown>).items) {
-    const comment = KEY_COMMENTS[pair.key.value];
-    if (comment) pair.key.commentBefore = comment;
-  }
+// Files init writes with nothing set, so a person sees where the common settings go.
+const EXAMPLES: Record<string, string> = {
+  'map.yaml': '# Map settings, for example:\n# map:\n#   basemaps: [openfreemap-liberty]\n',
+  'theme.yaml': '# The built-in theme, for example:\n# theme:\n#   name: default\n',
+};
+
+function yamlText(contents: Json, comment: string | undefined, guesses: string[][] = []): string {
+  const doc = new Document(contents);
+  if (comment) doc.commentBefore = comment;
   visit(doc, {
     Seq(_key, seq) {
       if (seq.items.every((item) => isScalar(item))) seq.flow = true;
     },
   });
-  for (const [name, entry] of Object.entries<Json>(config.graphs ?? {})) {
-    for (const key of Object.keys(entry.fields ?? {})) {
-      const value = doc.getIn(['graphs', name, 'fields', key], true) as Scalar;
-      value.comment = ' a guess';
+  for (const path of guesses) (doc.getIn(path, true) as Scalar).comment = ' a guess';
+  return doc.toString({ flowCollectionPadding: false });
+}
+
+/** Writes `config` as the config folder: `<key>.yaml` for each top-level key, the data keys in data.yaml and each graph in graphs/<name>.yaml, each with a comment. The one place init writes site config. */
+export function writeSiteConfig(folder: string, config: Json): void {
+  mkdirSync(join(folder, 'graphs'), { recursive: true });
+  const data: Json = {};
+  for (const [key, value] of Object.entries(config)) {
+    if (DATA_KEYS.includes(key)) {
+      data[key] = value;
+    } else if (key === 'graphs') {
+      for (const [name, entry] of Object.entries<Json>(value)) {
+        const guesses = Object.keys(entry.fields ?? {}).map((field) => ['fields', field]);
+        writeFileSync(join(folder, 'graphs', `${name}.yaml`), yamlText(entry, KEY_COMMENTS.graphs, guesses));
+      }
+    } else {
+      writeFileSync(join(folder, `${key}.yaml`), yamlText({ [key]: value }, KEY_COMMENTS[key]));
     }
   }
-  writeFileSync(path, doc.toString({ flowCollectionPadding: false }));
+  writeFileSync(join(folder, 'data.yaml'), yamlText(data, KEY_COMMENTS.data));
+  for (const [name, text] of Object.entries(EXAMPLES)) {
+    if (!existsSync(join(folder, name))) writeFileSync(join(folder, name), text);
+  }
 }

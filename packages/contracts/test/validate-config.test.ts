@@ -17,23 +17,18 @@ describe('validateConfig', () => {
   });
 
   it('treats null as absent', () => {
-    const { config, errors } = validateConfig({ minSearchZoom: null, map: { pitch: null }, search: null });
+    const { config, errors } = validateConfig({ map: { pitch: null }, search: null });
     expect(errors).toEqual([]);
-    expect(config.minSearchZoom).toBe(10);
+    expect(validateConfig({ search: { minSearchZoom: null } }).config.search?.minSearchZoom).toBe(10);
     expect(config.map?.pitch).toBeUndefined();
     expect(config.search).toBeUndefined();
   });
 
   it('applies schema defaults to an empty config', () => {
-    const { config, errors, warnings } = validateConfig({});
+    const { config, errors, warnings } = validateConfig({ search: {} });
     expect(errors).toEqual([]);
     expect(warnings).toEqual([]);
-    expect(config).toMatchObject({
-      minSearchZoom: 10,
-      minSearchLength: 4,
-      maxMapPoints: 300,
-      allowSearchContext: true,
-    });
+    expect(config.search).toMatchObject({ minSearchZoom: 10, minSearchLength: 4, allowSearchContext: true });
     expect(config.map?.basemaps).toEqual([basemapPresets[defaultBasemapPreset]]);
     expect(config.map?.defaultBasemap).toBe(defaultBasemapPreset);
   });

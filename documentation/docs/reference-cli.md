@@ -7,7 +7,7 @@ The `{{ cli }}` command is installed by the CLI package. Every command takes `--
 The CLI does the data side of `init` and `build`; an adapter adds what a site generator needs. `--adapter hugo|plain` picks one. Without the flag it is `hugo` when the site has a Hugo config, otherwise `plain` (an empty folder or plain JavaScript). A site with `astro.config.{mjs,ts,js,cjs}` and no flag stops with "Astro isn't supported yet; use `--adapter plain` for the bundle only." `init` prints which generator it found.
 
 - `hugo`: `init` writes the layouts and content pages and adds the mounts to the Hugo config. `build` has no bundling step, because `js.Build` in the partials bundles the components.
-- `plain`: `build` bundles the components with your overrides, as `site.yaml` lists them.
+- `plain`: `build` bundles the components with your overrides, as the site config lists them.
 
 ## `{{ cli }} init`
 
@@ -23,14 +23,14 @@ It writes, each only if missing:
 
 - `<projectFolder>/pages/<model>.md`: a starter [page template](howto-write-a-page-template.md) for each graph in `prebuild/graphs/resource_models/`, and `<model>.search.md`, a starter search file.
 - `<projectFolder>/components/README.md` and `<projectFolder>/site.ts`.
-- `site.yaml`, unless the site has a legacy `prebuild/prebuild.json`, filled in from `prebuild/`:
+- the [config folder](configuration.md#the-config-folder) `<projectFolder>/config/`, unless the site already has it or a `site.yaml`, or has a legacy `prebuild/prebuild.json`. It is filled in from `prebuild/`, one file per key: `models` and `sources` in `data.yaml`, each graph in `graphs/<model>.yaml`, and `permissions.yaml`, `presets.yaml`, `search.yaml` and `components.yaml`, with `map.yaml` and `theme.yaml` holding commented examples:
     - `models`: each graph's id and model file name.
     - `sources`: one per `prebuild/business_data/*.json`, with `searchFor` set to the graphs its resources belong to and a `slugPrefix` from the file name (`place-public.json` gives `PLACE_PUBLIC_`).
     - `graphs.<model>`: a guess at each graph's name field (the first string node of its first nodegroup, else one whose alias ends in `name` or `name_value`) as `text.index` and `card`, and its first geometry node as `geometry`. Each guessed field is commented `# a guess`.
     - `permissions.<ModelClassName>`: the model root and each nodegroup a page template or `graphs` field uses, with the parents a nested nodegroup is reached through. Nodegroups nothing uses are left out, so they stay private. The key is the name the builder applies permissions under: the graph's slug, else its name, in PascalCase.
     - `presets.map.home`: a centre and zoom that frame the geometry in the business data, or `[0, 20]` at zoom 2 without any.
 
-    With no graphs in `prebuild/` it writes no `site.yaml`, and says to add the data and run `init` again.
+    With no graphs in `prebuild/` it writes no config folder, and says to add the data and run `init` again.
 - `prebuild/.gitignore`.
 
 It adds the frontend libraries the site installs to the site's `package.json`, creating it if missing and keeping any version already listed, then runs `npm install` if one of them is not in `node_modules`:
@@ -68,22 +68,26 @@ module:
       target: layouts
     - source: node_modules/alizarin/dist/alizarin_bg.wasm
       target: static/wasm/alizarin_bg.wasm
+    - source: site.yaml
+      target: data/site.yaml
+    - source: <projectFolder>/config
+      target: data/siteconfig
     - source: <projectFolder>
       target: assets/<projectFolder>
 ```
 
-It ends with "What to update", in this order: the permissions, the guessed `graphs` fields, the map centre, the accessibility statement draft (where `init` wrote one), and the comments in `site.yaml`.
+It ends with "What to update", in this order: the permissions, the guessed `graphs` fields, the map centre, the accessibility statement draft (where `init` wrote one), and the comments in the config folder.
 
 ## `{{ cli }} build`
 
-Runs the builder's `etl` for each source in `site.yaml`, then `index`, then, with the `plain` adapter, bundles the components with your overrides.
+Runs the builder's `etl` for each source in the site config, then `index`, then, with the `plain` adapter, bundles the components with your overrides.
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--out <dir>` | `public` | Output directory. Holds everything, including each resource's business data under `definitions/`. |
 | `--include-private` | off | Passed to `etl` and `index`. |
 
-Each source's slugs start with its `slugPrefix` from `site.yaml`. A failing step stops the build and the error names it.
+Each source's slugs start with its `slugPrefix` from the site config. A failing step stops the build and the error names it.
 
 When you run the builder yourself, `etl --site <dir>` (default `docs`) and `index --site <dir>` must name the same folder: `index` reads each resource's business data from `<site>/definitions/business_data`.
 

@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { brand } from '@starches/contracts/brand';
 import { validateConfig } from '@starches/contracts';
-import { normaliseHugoConfig } from '../config/normalise-config.js';
+import { movedKeys } from '@starches/contracts/normalise-config';
+import legacyAliases from '../config/legacy-aliases.json';
+import { normaliseConfig, normaliseHugoConfig } from '../config/normalise-config.js';
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 const read = (name: string) => JSON.parse(readFileSync(join(fixtures, name), 'utf8').replaceAll('{slug}', brand.slug));
@@ -40,7 +42,7 @@ describe('normaliseHugoConfig', () => {
   it('restores camelCase keys that Hugo lowercased, at any depth', () => {
     const { config, unknownKeys } = normaliseHugoConfig({ minsearchzoom: 7, map: { defaultbasemap: 'osm', basemaps: [{ id: 'a', config: { tilesize: 256 } }] } });
     expect(unknownKeys).toEqual([]);
-    expect(config.minSearchZoom).toBe(7);
+    expect(config.search.minSearchZoom).toBe(7);
     expect(config.map.defaultBasemap).toBe('osm');
     expect(config.map.basemaps[0].config.tileSize).toBe(256);
   });
@@ -54,7 +56,7 @@ describe('normaliseHugoConfig', () => {
       is_production: false,
     });
     expect(unknownKeys).toEqual([]);
-    expect(config).toMatchObject({ maxMapPoints: 99, map: { pitch: 30 }, asset: { collapsedNodes: ['a-1'], defaultShowFull: true }, isProduction: false });
+    expect(config).toMatchObject({ map: { pitch: 30, maxMapPoints: 99 }, asset: { collapsedNodes: ['a-1'], defaultShowFull: true }, isProduction: false });
   });
 
   it('accepts the site block keys that carry the slug prefix implicitly', () => {
@@ -71,13 +73,29 @@ describe('normaliseHugoConfig', () => {
   it('canonical key beats legacy alias', () => {
     const { config } = normaliseHugoConfig({ map_config: { pitch: 10 }, map: { pitch: 50 }, [`${brand.slug}_config`]: { minSearchZoom: 3 }, minSearchZoom: 8 });
     expect(config.map.pitch).toBe(50);
-    expect(config.minSearchZoom).toBe(8);
+    expect(config.search.minSearchZoom).toBe(8);
+    expect(normaliseHugoConfig({ minSearchZoom: 8, search: { minSearchZoom: 5 } }).config.search.minSearchZoom).toBe(5);
+  });
+
+  it('moves the old top-level search and map keys under search and map, as legacy-aliases.json lists them', () => {
+    const { config, unknownKeys } = normaliseHugoConfig({ minsearchzoom: 7, minSearchLength: 2, [`${brand.slug}_config`]: { allowsearchcontext: false }, maxMapPoints: 99 });
+    expect(unknownKeys).toEqual([]);
+    expect(config.search).toMatchObject({ minSearchZoom: 7, minSearchLength: 2, allowSearchContext: false });
+    expect(config.map.maxMapPoints).toBe(99);
+    for (const [key, parent] of Object.entries(movedKeys)) {
+      expect((legacyAliases as Record<string, string>)[`{slug}.${key.toLowerCase()}`]).toBe(`${parent}.${key}`);
+    }
+  });
+
+  it('gives the page the moved keys at the top level too, with their defaults', () => {
+    expect(normaliseConfig({ search: { minSearchZoom: 6 }, map: { maxMapPoints: 20 } }).config).toMatchObject({ minSearchZoom: 6, maxMapPoints: 20, minSearchLength: 4, allowSearchContext: true });
+    expect(normaliseConfig({ minSearchZoom: 3 }).config).toMatchObject({ minSearchZoom: 3, maxMapPoints: 300 });
   });
 
   it('treats null as absent', () => {
     const { config, unknownKeys } = normaliseHugoConfig({ minSearchZoom: null, map_config: null, map: { pitch: null }, search: null });
     expect(unknownKeys).toEqual([]);
-    expect(config.minSearchZoom).toBe(10);
+    expect(normaliseConfig({ minSearchZoom: null }).config.minSearchZoom).toBe(10);
     expect(config.map.pitch).toBeUndefined();
     expect(config.search).toBeUndefined();
   });
@@ -96,7 +114,7 @@ describe('normaliseHugoConfig', () => {
   });
 });
 
-describe('normaliseHugoConfig against the output of the combined normaliser it replaced', () => {
+describe('the page normaliser against the output of the combined normaliser it replaced', () => {
   it('covers every recorded case', () => {
     expect(Object.keys(cases)).toEqual(Object.keys(expected));
     expect(Object.keys(cases).length).toBeGreaterThan(10);
@@ -104,7 +122,7 @@ describe('normaliseHugoConfig against the output of the combined normaliser it r
 
   for (const [name, input] of Object.entries(cases)) {
     it(`gives the same config and unknown keys for ${name}`, () => {
-      expect(normaliseHugoConfig(input)).toEqual(expected[name]);
+      expect(normaliseConfig(input)).toEqual(expected[name]);
     });
   }
 });
@@ -123,10 +141,9 @@ describe('Hugo config through validateConfig', () => {
     const { config, errors } = validateConfig(normaliseHugoConfig(cases.everyLegacyKey).config);
     expect(errors).toEqual(['asset.useCardRendering: removed, the asset page always renders from the page plan']);
     expect(config).toMatchObject({
-      maxMapPoints: 99,
       isProduction: false,
       search: { useCustomInput: true, filterLabels: { Type: 'Kind' } },
-      map: { pitch: 30, apiKeys: { key_one: 'k' }, icons: { defaultIcon: 'place', defaultColor: '#000' } },
+      map: { pitch: 30, maxMapPoints: 99, apiKeys: { key_one: 'k' }, icons: { defaultIcon: 'place', defaultColor: '#000' } },
       asset: { defaultShowFull: true, collapsedNodes: ['a-1'], useCardRendering: true },
       relations: { wasmModule: 'm.wasm', indexBaseUrl: '/i', rdfBaseUri: 'urn:x' },
     });

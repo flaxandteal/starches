@@ -1,27 +1,33 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
 import { Ajv } from 'ajv';
 import { parse } from 'yaml';
 import { brand } from './brand.js';
+import { configShape } from './generated/config-runtime.js';
 import { siteSchema } from './generated/site-schema.js';
+import { isObject, movedKeys } from './normalise-config.js';
 
 type Json = Record<string, any>;
 
 export const SITE_FILE = 'site.yaml';
 
+/** The folder that holds the same config as `site.yaml`, one file per top-level key. */
+export const CONFIG_FOLDER = join(brand.projectFolder, 'config');
+
+/** The folder file that holds the keys that never reach a page and have no file of their own. */
+const DATA_FILE = 'data.yaml';
+
 /** Set by a process that has printed the legacy warnings, so the builder steps it starts do not print them again. */
 export const LEGACY_WARNED_ENV = `${brand.slug.toUpperCase()}_LEGACY_WARNED`;
 
 export interface SiteFile {
-  /** site.yaml laid over whatever the legacy files still hold, in site.yaml's shape. */
+  /** site.yaml or the config folder, laid over whatever the legacy files still hold, in site.yaml's shape. */
   config: Json;
   /** Every config file read; empty when the site has none. */
   files: string[];
   /** One line per key still read from a legacy file, naming its home in site.yaml. */
   warnings: string[];
 }
-
-const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // The second argument wins where both set a key.
 function merge(base: Json, over: Json): Json {
@@ -47,7 +53,63 @@ function validate(file: string, config: unknown): void {
   throw new Error(`${file}: ${errors.join('; ')}`);
 }
 
-/** Reads `site.yaml` over the legacy prebuild JSON files, `site.json` and `theme/tokens.json`; throws if site.yaml breaks its schema. */
+const readYaml = (file: string) => parse(readFileSync(file, 'utf8')) ?? {};
+
+// Moves the old top-level search and map keys to their homes, unless the home is already set.
+function moveOldKeys(name: string, config: Json, warnings: string[]): void {
+  for (const [key, parent] of Object.entries(movedKeys)) {
+    if (!(key in config)) continue;
+    warnings.push(`${name}: ${key}: deprecated, move it to ${parent}.${key}`);
+    const home: Json = isObject(config[parent]) ? config[parent] : (config[parent] = {});
+    home[key] ??= config[key];
+    delete config[key];
+  }
+}
+
+/** Reads `<projectFolder>/config/`: `<key>.yaml` holds that one key, `data.yaml` any keys that never reach a page, `graphs/<name>.yaml` one entry of graphs. */
+function readConfigFolder(folder: string): { config: Json; files: string[] } {
+  let config: Json = {};
+  const files: string[] = [];
+  const setBy = new Map<string, string>();
+  const claim = (key: string, file: string) => {
+    const other = setBy.get(key);
+    if (other !== undefined) throw new Error(`${key} is set in both ${other} and ${file}`);
+    setBy.set(key, file);
+  };
+  const add = (file: string, part: Json) => {
+    validate(file, part);
+    for (const [key, value] of Object.entries(part)) {
+      if (key === 'graphs') for (const name of Object.keys(value ?? {})) claim(`graphs.${name}`, file);
+      else claim(key, file);
+    }
+    config = merge(config, part);
+    files.push(file);
+  };
+
+  for (const entry of readdirSync(folder).sort()) {
+    const file = join(folder, entry);
+    if (entry === 'graphs' && statSync(file).isDirectory()) {
+      for (const graph of readdirSync(file).sort()) {
+        if (graph.endsWith('.yaml')) add(join(file, graph), { graphs: { [basename(graph, '.yaml')]: readYaml(join(file, graph)) } });
+      }
+      continue;
+    }
+    if (!entry.endsWith('.yaml')) continue;
+    const part = readYaml(file);
+    if (!isObject(part)) throw new Error(`${file}: must hold ${basename(entry, '.yaml')}: and its settings`);
+    for (const key of Object.keys(part)) {
+      if (entry === DATA_FILE) {
+        if (Object.hasOwn(configShape, key)) throw new Error(`${file}: ${key} reaches the page, so it goes in ${key}.yaml`);
+      } else if (key !== basename(entry, '.yaml')) {
+        throw new Error(`${file}: ${key} goes in ${key}.yaml${Object.hasOwn(configShape, key) ? '' : ` or ${DATA_FILE}`}; each file holds only the key it is named after`);
+      }
+    }
+    add(file, part);
+  }
+  return { config, files };
+}
+
+/** Reads `site.yaml` or the config folder over the legacy prebuild JSON files, `site.json` and `theme/tokens.json`; throws if either breaks the site schema, or if a site has both. */
 export function readSiteFile(siteDir: string): SiteFile {
   let config: Json = {};
   const files: string[] = [];
@@ -68,11 +130,18 @@ export function readSiteFile(siteDir: string): SiteFile {
   if (existsSync(join(siteDir, tokens))) legacy(tokens, { tokens: readJson(join(siteDir, tokens)) });
 
   const siteFile = join(siteDir, SITE_FILE);
+  const folder = join(siteDir, CONFIG_FOLDER);
+  if (existsSync(siteFile) && existsSync(folder)) throw new Error(`${siteFile} and ${folder}/ both hold site config; keep one`);
   if (existsSync(siteFile)) {
-    const parsed = parse(readFileSync(siteFile, 'utf8')) ?? {};
+    const parsed = readYaml(siteFile);
+    if (isObject(parsed)) moveOldKeys(SITE_FILE, parsed, warnings);
     validate(siteFile, parsed);
     config = merge(config, parsed);
     files.push(siteFile);
+  } else if (existsSync(folder)) {
+    const read = readConfigFolder(folder);
+    config = merge(config, read.config);
+    files.push(...read.files);
   }
 
   if (config.permissions === undefined) {

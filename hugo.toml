@@ -38,6 +38,10 @@ source = "site.yaml"
 target = "data/site.yaml"
 
 [[module.mounts]]
+source = "starches/config"
+target = "data/siteconfig"
+
+[[module.mounts]]
 source = "adapters/hugo/config/legacy-aliases.json"
 target = "data/legacyaliases.json"
 

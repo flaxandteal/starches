@@ -1,5 +1,5 @@
-{{- /* The runtime keys of site.yaml, spelled as written. The build keys, such as graphs, sources, indexes and permissions, are left out so they never reach a page. */ -}}
-{{- $site := site.Data.site | default dict -}}
+{{- /* The runtime keys of the site config, spelled as written. The build keys, such as graphs, sources, indexes and permissions, are left out so they never reach a page. */ -}}
+{{- $site := partialCached (printf "%s/site-data.html" site.Data.brand.slug) "site-data" -}}
 {{- $runtime := dict -}}
 {{- range partialCached (printf "%s/runtime-keys.html" site.Data.brand.slug) "runtime-keys" -}}
 {{- if isset $site . }}{{ $runtime = merge $runtime (dict . (index $site .)) }}{{ end -}}

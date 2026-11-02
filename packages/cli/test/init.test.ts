@@ -1,8 +1,9 @@
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { brand } from '@starches/contracts';
+import { CONFIG_FOLDER, readSiteFile } from '@starches/contracts/site-file';
 import { describe, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
 import { STATEMENT_HEADINGS } from '../src/accessibility-statement.js';
@@ -169,7 +170,9 @@ describe('init', () => {
     const checkout = fakeCheckout();
     const first = await run(site, undefined, { link: checkout });
     expect(first.edited).toEqual([join(site, 'hugo.yaml')]);
-    const touched = [...first.created, ...first.edited].filter((file) => !lstatSync(file).isSymbolicLink());
+    // The config folder counts as one created path; check every file in it.
+    const filesIn = (path: string): string[] => (statSync(path).isDirectory() ? readdirSync(path, { recursive: true, encoding: 'utf8' }).map((name) => join(path, name)).filter((file) => statSync(file).isFile()) : [path]);
+    const touched = [...first.created, ...first.edited].filter((file) => !lstatSync(file).isSymbolicLink()).flatMap(filesIn);
     const before = touched.map((file) => [file, readFileSync(file, 'utf8'), statSync(file).mtimeMs] as const);
     const ask = vi.fn(async () => true);
     const second = await run(site, undefined, { link: checkout, ask });
@@ -193,12 +196,13 @@ describe('init', () => {
     expect(kept).toContain(page);
   });
 
-  it('writes site.yaml from the data for either adapter, and keeps an existing one', async () => {
+  it('writes the config folder from the data for either adapter, and keeps an existing site.yaml or folder', async () => {
     for (const name of ['plain', 'hugo']) {
       const site = dataSite();
       const { created } = await run(site, pickAdapter(site, name));
-      expect(created).toContain(join(site, 'site.yaml'));
-      expect(Object.keys(parse(readFileSync(join(site, 'site.yaml'), 'utf8')).models)).toHaveLength(3);
+      expect(created).toContain(join(site, CONFIG_FOLDER));
+      expect(existsSync(join(site, 'site.yaml'))).toBe(false);
+      expect(Object.keys(readSiteFile(site).config.models)).toHaveLength(3);
       expect(existsSync(join(root(site), 'site.json'))).toBe(false);
     }
     const site = dataSite();
@@ -206,12 +210,32 @@ describe('init', () => {
     const { kept } = await run(site);
     expect(kept).toContain(join(site, 'site.yaml'));
     expect(readFileSync(join(site, 'site.yaml'), 'utf8')).toBe('sources: []\n');
+    expect(existsSync(join(site, CONFIG_FOLDER))).toBe(false);
+    const folder = dataSite();
+    mkdirSync(join(folder, CONFIG_FOLDER), { recursive: true });
+    writeFileSync(join(folder, CONFIG_FOLDER, 'data.yaml'), 'sources: []\n');
+    expect((await run(folder)).kept).toContain(join(folder, CONFIG_FOLDER));
+    expect(readdirSync(join(folder, CONFIG_FOLDER))).toEqual(['data.yaml']);
   });
 
-  it('writes no site.yaml without graphs, and says to add the data', async () => {
+  it('writes one file per key, the data keys in data.yaml, each graph in graphs/ and commented examples, all read back without warnings', async () => {
+    const site = dataSite();
+    await run(site);
+    const folder = join(site, CONFIG_FOLDER);
+    expect(readdirSync(folder).sort()).toEqual(['components.yaml', 'data.yaml', 'graphs', 'map.yaml', 'permissions.yaml', 'presets.yaml', 'search.yaml', 'theme.yaml']);
+    expect(Object.keys(parse(readFileSync(join(folder, 'data.yaml'), 'utf8')))).toEqual(['models', 'sources']);
+    expect(readFileSync(join(folder, 'map.yaml'), 'utf8')).toContain('# map:\n#   basemaps: [openfreemap-liberty]');
+    const { config, warnings } = readSiteFile(site);
+    expect(readdirSync(join(folder, 'graphs'))).toContain('Place.yaml');
+    expect(readdirSync(join(folder, 'graphs')).sort()).toEqual(Object.keys(config.graphs).map((name) => `${name}.yaml`).sort());
+    expect(config.search).toEqual({ minSearchZoom: 10 });
+    expect(warnings).toEqual([]);
+  });
+
+  it('writes no site config without graphs, and says to add the data', async () => {
     const site = tempDir();
     const { created, notes } = await run(site);
-    expect(created).not.toContain(join(site, 'site.yaml'));
+    expect(created).not.toContain(join(site, CONFIG_FOLDER));
     expect(created).toContain(join(site, 'package.json'));
     expect(notes.join('\n')).toContain('add your Arches export to prebuild/ and run init again');
   });
@@ -221,6 +245,7 @@ describe('init', () => {
     const { created } = await run(site);
     expect(created).toContain(join(site, 'package.json'));
     expect(existsSync(join(site, 'site.yaml'))).toBe(false);
+    expect(existsSync(join(site, CONFIG_FOLDER))).toBe(false);
   });
 
   it('writes prebuild/.gitignore only where missing', async () => {
@@ -236,10 +261,10 @@ describe('init', () => {
 
   it('lists what to update in order, the accessibility statement only where init wrote one', async () => {
     const site = dataSite();
-    expect(whatToUpdate(site).map((line) => line.split(' ')[0])).toEqual(['permissions', 'graphs', 'presets.map.home', 'site.yaml:']);
+    expect(whatToUpdate(site).map((line) => line.split(' ')[0])).toEqual(['permissions', 'graphs', 'presets.map.home', `${CONFIG_FOLDER}/:`]);
     writeFileSync(join(site, 'hugo.yaml'), 'title: x\n');
     await run(site);
-    expect(whatToUpdate(site).map((line) => line.split(' ')[0])).toEqual(['permissions', 'graphs', 'presets.map.home', `${join(site, 'content/accessibility.md')}:`, 'site.yaml:']);
+    expect(whatToUpdate(site).map((line) => line.split(' ')[0])).toEqual(['permissions', 'graphs', 'presets.map.home', `${join(site, 'content/accessibility.md')}:`, `${CONFIG_FOLDER}/:`]);
   });
 });
 
@@ -401,7 +426,7 @@ describe('prefill', () => {
   async function prefilled() {
     const site = dataSite();
     await run(site);
-    return { site, config: parse(readFileSync(join(site, 'site.yaml'), 'utf8')) };
+    return { site, config: readSiteFile(site).config };
   }
 
   it('fills models, sources, graphs.Place and permissions as the hand-filled fixture config has them', async () => {
@@ -438,7 +463,7 @@ describe('prefill', () => {
 
   it('comments every guessed field as a guess', async () => {
     const { site } = await prefilled();
-    const text = readFileSync(join(site, 'site.yaml'), 'utf8');
+    const text = readFileSync(join(site, CONFIG_FOLDER, 'graphs/Place.yaml'), 'utf8');
     expect(text).toContain('names: name_value, all # a guess');
     expect(text).toContain('geometry: geometry_feature # a guess');
   });

@@ -102,7 +102,7 @@ export function composeSiteSchema(config, prebuild) {
     $schema: config.$schema,
     $id: "https://schemas.invalid/contracts/site.schema.json",
     title: "SiteFile",
-    description: "site.yaml: all of a site's config. Runtime keys reach the page; models, sources, graphs, indexes, permissions and the other build keys never do.",
+    description: "site.yaml, or the config folder flattened to the same shape: all of a site's config. Runtime keys reach the page; models, sources, graphs, indexes, permissions and the other build keys never do.",
     type: "object",
     additionalProperties: false,
     properties: {},

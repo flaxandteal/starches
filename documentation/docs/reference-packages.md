@@ -18,7 +18,7 @@ Types, JSON Schemas and validators that the builder and the frontend must agree 
 
 ## Core
 
-Core owns the base of the site config schema (`schemas/config.part.json`: the schema header, `allowSearchContext`, `isProduction`).
+Core owns the base of the site config schema (`schemas/config.part.json`: the schema header and `isProduction`).
 
 Headless core: no DOM, no rendering engines. It runs in Node and in the browser bundle. `npm run typecheck` checks it against the ES2022 library with no DOM types, so a stray `document` fails the build.
 
@@ -38,7 +38,7 @@ It imports only the contracts package's runtime subpath (never its barrel).
 
 ## Pagefind (`pagefind`)
 
-The tool owns the `search` and `minSearchLength` config keys (`schemas/config.part.json`).
+The tool owns the `search` config key (`schemas/config.part.json`), which holds `minSearchZoom`, `minSearchLength` and `allowSearchContext`. The Hugo adapter's page normaliser also gives the page these, and `map.maxMapPoints`, at the top level, where the page code reads them.
 
 The Pagefind tool's client: `createSearch` (the search decision) and `pagefind.ts` (the text search, the fragment loader and the `.txt` fetch fallback). Moved unchanged out of core. Core does not import it. The map-facing types `Viewport` and `PolygonFilter` live in `@<scope>/contracts/runtime`, so the map does not depend on this package.
 
@@ -46,7 +46,7 @@ The Pagefind indexer (Node only) is in `src/indexer/`: `pagefind.ts` builds the 
 
 ## Map (`map`)
 
-The map owns the `map`, `minSearchZoom` and `maxMapPoints` config keys and the basemap and overlay definitions (`schemas/config.part.json`).
+The map owns the `map` config key (`maxMapPoints` included) and the basemap and overlay definitions (`schemas/config.part.json`).
 
 The map logic the add-on carries, so core imports no flatbush, flatgeobuf or Turf. A search-only page bundle contains none of them (tested in `scripts/bundle-contents.test.mjs`).
 

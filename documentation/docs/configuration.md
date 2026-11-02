@@ -1,26 +1,87 @@
 # Configuration Reference
 
-A {{ product }} site keeps all of its {{ product }} config in one file, `site.yaml`, at the site root. It is checked against one schema, described key by key in [Config schema](reference-config-schema.md).
+A {{ product }} site keeps its {{ product }} config in the folder `{{ product_slug }}/config/`, one short file per section. A small site can keep it all in one `site.yaml` at the site root instead. Both hold the same keys, and both are checked against one schema, described key by key in [Config schema](reference-config-schema.md).
 
 ## Which file a setting goes in
 
 | File | Holds | The test |
 |---|---|---|
 | Content front matter | The page's words, pictures and routing: `title`, `hero`, `includeSearch`, `layout`, and the name of a preset (`map: wide-view`) | Would an editor change it when rewriting that page? |
-| `site.yaml` | How the site works: runtime settings (map, search, asset, relations), theme and tokens, components, build settings (models, graphs, sources, indexes, permissions, the page template folder) and named presets | Does it change how the site works? |
+| `{{ product_slug }}/config/` (or `site.yaml`) | How the site works: runtime settings (map, search, asset, relations), theme and tokens, components, build settings (models, graphs, sources, indexes, permissions, the page template folder) and named presets | Does it change how the site works? |
 | `hugo.yaml` | Hugo's own settings only: `baseURL`, `publishDir`, module imports and mounts, markup, security, and a Hugo theme's own params | Is it Hugo's, or a Hugo theme's? |
 
 A page that needs its own map view names a preset in its front matter (`map: wide-view`) rather than carrying `center` and `zoom` itself.
 
-## `site.yaml`
+## The config folder
+
+```
+{{ product_slug }}/
+  config/
+    search.yaml          search: minSearchZoom, minSearchLength, allowSearchContext, filterLabels, …
+    map.yaml             map: basemaps, overlays, features, maxMapPoints, …
+    asset.yaml           asset: …
+    theme.yaml           theme: …
+    tokens.yaml          tokens: …
+    components.yaml      components: […]
+    presets.yaml         presets: map: …
+    indexes.yaml         indexes: …
+    permissions.yaml     permissions: …
+    data.yaml            sources, referenceSources, models, customDatatypes
+    graphs.yaml          graphs: "*": …   (only for the default entry)
+    graphs/
+      <name>.yaml        one graph's entry, beside pages/<slug>.md
+  pages/
+  components/
+```
+
+- **One file, one key.** `<key>.yaml` holds the top-level key it is named after, written as it would be in `site.yaml`, so `map.yaml` starts with `map:`. Moving a section out of `site.yaml` is cut and paste.
+- **`data.yaml` holds several keys:** any keys that never reach a page and have no file of their own. That is `sources`, `referenceSources`, `models` and `customDatatypes`, and the build switches `allowMissingIds`, `maxGeometryStringLength`, `permissionsFile` and `pages` if a site sets them. A key that reaches the page is an error there.
+- **`graphs/<name>.yaml` holds one graph's entry**, without a `graphs:` line, named as the graph is in `models`. The `"*"` default entry goes in `graphs.yaml`.
+- **A key set in two files is a build error** naming both, and so is a site with both `site.yaml` and the folder.
+- Only `.yaml` files are read. A file holding only comments sets nothing; `init` writes `map.yaml` and `theme.yaml` that way, as examples.
+
+For example:
+
+```yaml
+# {{ product_slug }}/config/search.yaml
+search:
+  minSearchZoom: 4.75
+  minSearchLength: 3
+  filterLabels: { Category: Type }
+```
+
+```yaml
+# {{ product_slug }}/config/graphs/HeritagePlace.yaml
+fields:
+  geometry: geospatial_coordinates
+  names: monument_name, all
+geometry: geometry
+```
+
+```yaml
+# {{ product_slug }}/config/data.yaml
+models:
+  076f9381-7b00-11e9-8d6b-80000b44d1d9: { name: Heritage Place }
+sources:
+  - resources: prebuild/business_data/registries.json
+    slugPrefix: REG_
+```
+
+`init` writes the folder, filled in from `prebuild/`.
+
+## One `site.yaml`
+
+A small site can keep every key in one `site.yaml` at the site root. This is the whole config of a site in one file; split into the folder, each top-level key is its own file:
 
 ```yaml
 # Runtime settings: these reach the page, in its config block.
-minSearchZoom: 4.75
-minSearchLength: 3
-maxMapPoints: 100000
-allowSearchContext: true
+search:
+  minSearchZoom: 4.75
+  minSearchLength: 3
+  allowSearchContext: true
+  filterLabels: { Category: Type }
 map:
+  maxMapPoints: 100000
   # Which map features are on (see below); features: {} turns them all off.
   features: { draw: {}, basemapSwitcher: {}, overlayToggles: {}, geolocate: {} }
   defaultBasemap: vector
@@ -39,8 +100,6 @@ map:
 asset:
   defaultShowFull: false
   collapsedNodes: [history-asset-overview]
-search:
-  filterLabels: { Category: Type }
 
 # Look: a built-in theme, adjusted by design token overrides.
 theme:
@@ -93,16 +152,20 @@ permissions:                 # or permissionsFile: a path, to keep them out of t
 pages: {{ product_slug }}/pages     # folder of page templates; this is the default
 ```
 
-The page config block (`<script type="application/json" id="{{ product_slug }}-config">`) carries only the runtime keys: the top-level keys of the runtime config schema. `models`, `graphs`, `sources`, `indexes`, `permissions`, `tokens`, `pages` and `presets` never reach a page, so permissions can sit in `site.yaml` safely. To keep them out of the site repository anyway, point `permissionsFile` at another file.
+The page config block (`<script type="application/json" id="{{ product_slug }}-config">`) carries only the runtime keys: the top-level keys of the runtime config schema. `models`, `graphs`, `sources`, `indexes`, `permissions`, `tokens`, `pages` and `presets` never reach a page, so permissions can sit in the site config safely. To keep them out of the site repository anyway, point `permissionsFile` at another file.
 
-The builder, the CLI, the plain adapter and the theme build read `site.yaml` from Node through one loader (`readSiteFile` in `packages/contracts/src/site-file.ts`). Hugo reads it as `site.Data.site`, through a mount the CLI's `init` adds to a YAML Hugo config (and prints for any other):
+The builder, the CLI, the plain adapter and the theme build read the site config from Node through one loader (`readSiteFile` in `packages/contracts/src/site-file.ts`). Hugo reads `site.yaml` as `site.Data.site` and the folder as `site.Data.siteconfig`, through mounts the CLI's `init` adds to a YAML Hugo config (and prints for any other). A site has only one of the two, and Hugo skips the mount whose source is missing:
 
 ```yaml
 module:
   mounts:
     - source: site.yaml
       target: data/site.yaml
+    - source: {{ product_slug }}/config
+      target: data/siteconfig
 ```
+
+The partial `site-data.html` flattens the folder into the shape `site.yaml` has, so the other partials read either one the same way.
 
 ### Map features and options
 
@@ -110,7 +173,7 @@ Map features are switched on under `map.features`, keyed by name. Without the ke
 
 `map.options` is passed to MapLibre's `Map` over {{ product }}'s defaults, so a site can set `maxZoom`, `minZoom`, `maxBounds`, `dragRotate`, `scrollZoom`, `attributionControl`, `fadeDuration` (0 unless set), `renderWorldCopies` and the other MapLibre map options that can be written as config. The page sets `container`, `style` (from `map.basemaps`), `center`, `zoom`, `bearing`, `pitch` (from `map.pitch`) and `bounds` itself; the map ignores those with a warning naming where each comes from. `map.plugins` adds the site's own map features: see [Add a MapLibre plugin to your site](howto-add-a-basemap-or-overlay.md#add-a-maplibre-plugin-to-your-site).
 
-Every result the spatial index can place is drawn and listed. `maxMapPoints` (default 300) limits only the results the index cannot place, each of which costs a fragment fetch.
+Every result the spatial index can place is drawn and listed. `map.maxMapPoints` (default 300) limits only the results the index cannot place, each of which costs a fragment fetch.
 
 While the map is dragged or zoomed, markers and the result list update at most every `map.moveSearchMs` milliseconds (default 150), and once more when the move ends, including any glide after the release.
 
@@ -126,7 +189,7 @@ map: wide-view
 ---
 ```
 
-The preset's centre and zoom go on the map element, and its basemaps replace `map.basemaps` for that page. A name `site.yaml` does not have is a build warning, and the page keeps its own front matter.
+The preset's centre and zoom go on the map element, and its basemaps replace `map.basemaps` for that page. A name the site config does not have is a build warning, and the page keeps its own front matter.
 
 ### Sources
 
@@ -142,17 +205,19 @@ Each entry in `sources` names a data file to process:
 
 ## Checking values
 
-`site.yaml` is checked against `packages/contracts/schemas/site.schema.json` whenever Node reads it: an unknown key or a bad value stops the build with its key path. In the browser only key names are checked: an unknown key is logged as `config: <path>: unknown key` in development and never stops the page. To check the values of a legacy Hugo site, run `node scripts/validate-site-config.mjs <file>` on the merged config as JSON (for example from `hugo config --format json`); it prints each problem with its key path and exits 1 on errors.
+`site.yaml`, and each file of the folder, is checked against `packages/contracts/schemas/site.schema.json` whenever Node reads it: an unknown key or a bad value stops the build with the file and its key path. In the browser only key names are checked: an unknown key is logged as `config: <path>: unknown key` in development and never stops the page. To check the values of a legacy Hugo site, run `node scripts/validate-site-config.mjs <file>` on the merged config as JSON (for example from `hugo config --format json`); it prints each problem with its key path and exits 1 on errors.
 
-A theme that overrides a page partial must include the config partial, `{{ '{{ partial (printf "%s/config.html" site.Data.brand.slug) . }}' }}`, so the page still gets its block. A theme that reads config itself reads the runtime keys of `site.yaml` from `{{ '{{ partialCached (printf "%s/site-config.html" site.Data.brand.slug) "site-config" }}' }}`.
+A theme that overrides a page partial must include the config partial, `{{ '{{ partial (printf "%s/config.html" site.Data.brand.slug) . }}' }}`, so the page still gets its block. A theme that reads config itself reads the runtime keys of the site config from `{{ '{{ partialCached (printf "%s/site-config.html" site.Data.brand.slug) "site-config" }}' }}`.
 
 ## The old locations
 
-Every older location still works, and warns once per build naming the key and where it goes in `site.yaml`. `site.yaml` wins over all of them.
+Every older location still works, and warns once per build naming the key and where it goes. The site config (`site.yaml` or the folder) wins over all of them.
 
 | Old location | Read by | Moves to |
 |---|---|---|
-| `prebuild/prebuild.json` | builder, CLI | the same keys in `site.yaml` |
+| Top-level `minSearchZoom`, `minSearchLength`, `allowSearchContext` in `site.yaml` or Hugo params | Node loader, the page | `search.minSearchZoom`, `search.minSearchLength`, `search.allowSearchContext` |
+| Top-level `maxMapPoints` in `site.yaml` or Hugo params | Node loader, the page | `map.maxMapPoints` |
+| `prebuild/prebuild.json` | builder, CLI | the same keys in the site config |
 | `prebuild/graphs.json` | builder | `models` |
 | `prebuild/permissions.json` | builder | `permissions` (or `permissionsFile`) |
 | `{{ product_slug }}/site.json` | plain adapter | the same keys |
@@ -162,7 +227,7 @@ Every older location still works, and warns once per build naming the key and wh
 | Front matter `center`, `zoom`, `mobileZoom` | Hugo | a preset under `presets.map`, named by `map: <name>` |
 | Front matter `map_config`, `search_config`, `{{ product_slug }}`, `{{ product_slug }}_config` | Hugo | `site.yaml`, or a map preset for one page's map |
 
-In the page config block the order, lowest to highest, is: the legacy Hugo params, then `params.{{ product_slug }}`, then the page's front-matter block, then `site.yaml`, then the page's map preset. Nested maps merge key by key. The Hugo adapter (`adapters/hugo/config`) maps legacy names onto canonical ones in the browser, restores the camelCase of keys Hugo lowercases, and turns the strings `"true"` and `"false"` into booleans. Pages built before the block existed, which carry config in a `data-config` attribute or a window global, still load but log a deprecation warning in development. `MIGRATION-NOTES.md` says how to move a site.
+In the page config block the order, lowest to highest, is: the legacy Hugo params, then `params.{{ product_slug }}`, then the page's front-matter block, then the site config, then the page's map preset. Nested maps merge key by key. The Hugo adapter (`adapters/hugo/config`) maps legacy names onto canonical ones in the browser, restores the camelCase of keys Hugo lowercases, and turns the strings `"true"` and `"false"` into booleans. Pages built before the block existed, which carry config in a `data-config` attribute or a window global, still load but log a deprecation warning in development. `MIGRATION-NOTES.md` says how to move a site.
 
 ## Hugo configuration (`hugo.yaml`)
 
@@ -186,8 +251,8 @@ module:
   mounts:
     - source: static
       target: static
-    - source: site.yaml
-      target: data/site.yaml
+    - source: {{ product_slug }}/config
+      target: data/siteconfig
     - source: node_modules/alizarin/dist/alizarin_bg.wasm
       target: static/wasm/alizarin_bg.wasm
 
@@ -200,7 +265,7 @@ security:
 
 - **`publishDir`** — Output directory for the built site. Set to `docs` by default.
 - **`module.imports`** — Hugo modules to import: your theme and the {{ product }} module.
-- **`module.mounts`** — Mount points map source files into Hugo's virtual filesystem. `site.yaml` must be mounted to `data/site.yaml`, and the alizarin WASM binary to `static/wasm/`. Mounting any file into `data` replaces Hugo's default `data` mount, so add `- source: data`, `target: data` too if the site has a `data/` folder.
+- **`module.mounts`** — Mount points map source files into Hugo's virtual filesystem. The config folder must be mounted to `data/siteconfig` (or `site.yaml` to `data/site.yaml`), and the alizarin WASM binary to `static/wasm/`. Mounting any file into `data` replaces Hugo's default `data` mount, so add `- source: data`, `target: data` too if the site has a `data/` folder.
 - **`security.funcs.getenv`** — Allowlisted environment variable prefixes that Hugo templates can read.
 
 A site-wide analytics token such as `params.ga4token` stays a Hugo param: the theme's head template reads it, and it does not change how {{ product }} works.

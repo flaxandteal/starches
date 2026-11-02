@@ -9,5 +9,9 @@
   "node_config": "asset",
   "default_show_full_asset": "asset.defaultShowFull",
   "ros_madair": "relations",
-  "is_production": "isProduction"
+  "is_production": "isProduction",
+  "{slug}.minsearchzoom": "search.minSearchZoom",
+  "{slug}.minsearchlength": "search.minSearchLength",
+  "{slug}.allowsearchcontext": "search.allowSearchContext",
+  "{slug}.maxmappoints": "map.maxMapPoints"
 }

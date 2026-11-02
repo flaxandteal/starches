@@ -1,16 +1,20 @@
 {
   "empty": {
     "config": {
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   },
   "lowercased": {
     "config": {
-      "minSearchZoom": 7,
+      "search": {
+        "minSearchZoom": 7,
+        "minSearchLength": 4,
+        "allowSearchContext": true
+      },
       "map": {
         "defaultBasemap": "osm",
         "basemaps": [
@@ -20,18 +24,20 @@
               "tileSize": 256
             }
           }
-        ]
+        ],
+        "maxMapPoints": 300
       },
+      "minSearchZoom": 7,
+      "minSearchLength": 4,
       "allowSearchContext": true,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   },
   "legacy": {
     "config": {
-      "maxMapPoints": 99,
       "map": {
+        "maxMapPoints": 99,
         "pitch": 30,
         "basemaps": [
           "openfreemap-liberty"
@@ -44,9 +50,10 @@
         "defaultShowFull": true
       },
       "isProduction": false,
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 99
     },
     "unknownKeys": []
   },
@@ -58,12 +65,15 @@
       "search": {
         "filterLabels": {
           "Type": "Kind"
-        }
+        },
+        "minSearchZoom": 10,
+        "minSearchLength": 4,
+        "allowSearchContext": true
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": [
       "asset.useCardRendering"
@@ -77,15 +87,18 @@
       "search": {
         "filterLabels": {
           "Type": "Kind"
-        }
+        },
+        "minSearchZoom": 10,
+        "minSearchLength": 4,
+        "allowSearchContext": true
       },
       "{slug}": {
         "other": 1
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": [
       "asset.useCardRendering",
@@ -94,21 +107,8 @@
   },
   "everyLegacyKey": {
     "config": {
-      "maxMapPoints": 99,
-      "asset": {
-        "useCardRendering": true,
-        "collapsedNodes": [
-          "a-1"
-        ],
-        "defaultShowFull": true
-      },
-      "search": {
-        "filterLabels": {
-          "Type": "Kind"
-        },
-        "useCustomInput": true
-      },
       "map": {
+        "maxMapPoints": 99,
         "pitch": 30,
         "apiKeys": {
           "key_one": "k"
@@ -121,15 +121,32 @@
           "openfreemap-liberty"
         ]
       },
+      "asset": {
+        "useCardRendering": true,
+        "collapsedNodes": [
+          "a-1"
+        ],
+        "defaultShowFull": true
+      },
+      "search": {
+        "filterLabels": {
+          "Type": "Kind"
+        },
+        "useCustomInput": true,
+        "minSearchZoom": 10,
+        "minSearchLength": 4,
+        "allowSearchContext": true
+      },
       "relations": {
         "wasmModule": "m.wasm",
         "indexBaseUrl": "/i",
         "rdfBaseUri": "urn:x"
       },
       "isProduction": false,
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 99
     },
     "unknownKeys": [
       "asset.useCardRendering"
@@ -140,10 +157,10 @@
       "asset": {
         "defaultShowFull": false
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   },
@@ -152,25 +169,31 @@
       "asset": {
         "defaultShowFull": true
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   },
   "canonicalBeatsLegacy": {
     "config": {
+      "search": {
+        "minSearchZoom": 8,
+        "minSearchLength": 4,
+        "allowSearchContext": true
+      },
       "map": {
         "pitch": 50,
         "basemaps": [
           "openfreemap-liberty"
-        ]
+        ],
+        "maxMapPoints": 300
       },
       "minSearchZoom": 8,
+      "minSearchLength": 4,
       "allowSearchContext": true,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   },
@@ -179,12 +202,13 @@
       "map": {
         "basemaps": [
           "openfreemap-liberty"
-        ]
+        ],
+        "maxMapPoints": 300
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   },
@@ -196,12 +220,13 @@
         "wat": 2,
         "basemaps": [
           "openfreemap-liberty"
-        ]
+        ],
+        "maxMapPoints": 300
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": [
       "nope",
@@ -213,12 +238,15 @@
       "search": {
         "filterLabels": {
           "Some_Key": "x"
-        }
+        },
+        "minSearchZoom": 10,
+        "minSearchLength": 4,
+        "allowSearchContext": true
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   },
@@ -231,12 +259,13 @@
         },
         "basemaps": [
           "openfreemap-liberty"
-        ]
+        ],
+        "maxMapPoints": 300
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   },
@@ -245,10 +274,10 @@
       "carousel": {
         "path": "img"
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   },
@@ -304,12 +333,13 @@
               "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:11&f=image"
             }
           }
-        ]
+        ],
+        "maxMapPoints": 300
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   },
@@ -366,12 +396,13 @@
               "tiles": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdminBoundariesFramework/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:11&f=image"
             }
           }
-        ]
+        ],
+        "maxMapPoints": 300
       },
-      "allowSearchContext": true,
       "minSearchZoom": 10,
-      "maxMapPoints": 300,
-      "minSearchLength": 4
+      "minSearchLength": 4,
+      "allowSearchContext": true,
+      "maxMapPoints": 300
     },
     "unknownKeys": []
   }

@@ -1,0 +1,6 @@
+{{- /* The site config as site.yaml holds it. The config folder (mounted at data/siteconfig) is flattened to the same shape: each file holds its keys at the top, except graphs/<name>.yaml, which holds one graphs entry. */ -}}
+{{- $site := site.Data.site | default dict -}}
+{{- range $name, $part := site.Data.siteconfig -}}
+{{- if eq $name "graphs" }}{{ $site = merge $site (dict "graphs" $part) }}{{ else if reflect.IsMap $part }}{{ $site = merge $site $part }}{{ end -}}
+{{- end -}}
+{{- return $site -}}

@@ -3,12 +3,9 @@ import { normaliseConfig } from '../src/normalise-config.js';
 
 describe('normaliseConfig', () => {
   it('applies defaults, nested ones only under a present parent', () => {
-    expect(normaliseConfig({}).config).toEqual({
-      minSearchZoom: 10,
-      minSearchLength: 4,
-      maxMapPoints: 300,
-      allowSearchContext: true,
-    });
+    expect(normaliseConfig({}).config).toEqual({});
+    expect(normaliseConfig({ search: {} }).config.search).toEqual({ minSearchZoom: 10, minSearchLength: 4, allowSearchContext: true });
+    expect(normaliseConfig({ map: {} }).config.map.maxMapPoints).toBe(300);
     expect(normaliseConfig({ carousel: {} }).config.carousel).toEqual({ path: 'img' });
   });
 
@@ -21,7 +18,7 @@ describe('normaliseConfig', () => {
   it('reports a lowercased key as unknown instead of restoring it', () => {
     const { config, unknownKeys } = normaliseConfig({ minsearchzoom: 7, map: { defaultbasemap: 'osm' } });
     expect(unknownKeys).toEqual(['minsearchzoom', 'map.defaultbasemap']);
-    expect(config.minSearchZoom).toBe(10);
+    expect(config.minsearchzoom).toBe(7);
   });
 
   it('leaves free-form maps alone', () => {

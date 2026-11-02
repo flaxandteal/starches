@@ -6,11 +6,6 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "allowSearchContext": {
-      "type": "boolean",
-      "default": true,
-      "description": "Keep the search state when moving between search, detail and back."
-    },
     "isProduction": {
       "type": "boolean",
       "description": "Set by the layout. False turns on debug logging."

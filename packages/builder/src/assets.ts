@@ -3,7 +3,7 @@ import { Asset, ModelEntry } from "./types";
 import type { IAssetFunctions, GraphConfiguration, PrebuildConfiguration } from "./types";
 import { GraphManager, wasmReady } from 'alizarin/inline';
 import { brand } from '@starches/contracts';
-import { loadSiteFile, SITE_FILE } from '@starches/contracts/node';
+import { CONFIG_FOLDER, loadSiteFile, SITE_FILE } from '@starches/contracts/node';
 import { PermissionManager } from './permissions';
 import { normalizeGraphName } from './templates';
 import { SlugGenerator } from './slug-generator';
@@ -51,10 +51,10 @@ class AssetFunctions implements IAssetFunctions {
 
   async initialize() {
     // The tile order etl writes depends on Alizarin's WASM start-up settling first. The config used to be
-    // read asynchronously, which gave it that time; reading site.yaml is synchronous, so wait for it here.
+    // read asynchronously, which gave it that time; reading the site config is synchronous, so wait for it here.
     await wasmReady;
     const site = loadSiteFile(".");
-    if (site.files.length === 0) throw new Error(`${SITE_FILE} not found in ${process.cwd()}; run "${brand.cliName} init" first`);
+    if (site.files.length === 0) throw new Error(`no ${SITE_FILE} or ${CONFIG_FOLDER}/ in ${process.cwd()}; run "${brand.cliName} init" first`);
     this.config = site.config as PrebuildConfiguration;
     this.graphs = { models: site.config.models ?? {} };
     this.permissionManager.setPermissions(site.config.permissions ?? {});

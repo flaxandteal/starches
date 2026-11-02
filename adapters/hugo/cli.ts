@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse, parseDocument } from 'yaml';
 import { brand } from '@starches/contracts';
-import { loadSiteFile, SITE_FILE } from '@starches/contracts/site-file';
+import { CONFIG_FOLDER, loadSiteFile, SITE_FILE } from '@starches/contracts/site-file';
 import type { Adapter } from '@starches/cli/adapter.js';
 import { accessibilityStatement } from '@starches/cli/accessibility-statement.js';
 import { writeIfMissing, type InitOptions, type InitResult, type WriteResult } from '@starches/cli/init.js';
@@ -32,6 +32,7 @@ export function mountsSnippet(): string {
     ...BROWSER_PACKAGES.flatMap((name) => mount(`node_modules/${brand.slug}/packages/${name}/src`, `assets/${brand.npmScope}/${name}`)),
     ...mount('node_modules/alizarin/dist/alizarin_bg.wasm', 'static/wasm/alizarin_bg.wasm'),
     ...mount(SITE_FILE, `data/${SITE_FILE}`),
+    ...mount(CONFIG_FOLDER, 'data/siteconfig'),
     ...mount(`node_modules/${brand.slug}/adapters/hugo/config/legacy-aliases.json`, 'data/legacyaliases.json'),
     ...mount(brand.projectFolder, `assets/${brand.projectFolder}`),
   ].join('\n');
@@ -149,7 +150,7 @@ function hugoParams(siteDir: string): Record<string, any> | undefined {
   return params;
 }
 
-// site.yaml wins; Hugo is asked only for a key site.yaml leaves out.
+// The site config wins; Hugo is asked only for a key it leaves out.
 function setting<T>(siteDir: string, read: (config: Record<string, any>) => T | undefined): T | undefined {
   const fromSite = read(loadSiteFile(siteDir).config);
   if (fromSite !== undefined) return fromSite;

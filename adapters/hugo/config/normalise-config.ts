@@ -1,6 +1,6 @@
 import { brand } from '@starches/contracts/brand';
 import { configDefaults, configShape } from '@starches/contracts/generated/config-runtime';
-import { dropNulls, isObject, normaliseConfig, type NormalisedConfig } from '@starches/contracts/normalise-config';
+import { dropNulls, isObject, movedKeys, normaliseConfig, type NormalisedConfig } from '@starches/contracts/normalise-config';
 import legacyAliases from './legacy-aliases.json';
 
 type Json = Record<string, any>;
@@ -49,6 +49,12 @@ function splitLegacy(raw: Json): { canonical: Json; legacy: Json } {
       continue;
     }
     const target = alias(lower);
+    if (target === '' && isObject(value)) {
+      // The keys of the old <slug>_config block are top-level keys, so they take the same aliases, under any set outside it.
+      const inner = splitLegacy(value);
+      legacy = merge(merge(inner.legacy, inner.canonical), legacy);
+      continue;
+    }
     if (target === undefined) canonical[key] = value;
     else legacy = merge(legacy, nest(target, lower === 'default_show_full_asset' ? fromString(value) : value));
   }
@@ -100,4 +106,13 @@ export function normaliseHugoConfig(raw: unknown): NormalisedConfig {
   return warnings.length > 0 ? { ...result, warnings } : result;
 }
 
-export { normaliseHugoConfig as normaliseConfig };
+/** normaliseHugoConfig for the page, which still reads the keys that moved under search and map at the top level. */
+function normalisePageConfig(raw: unknown): NormalisedConfig {
+  const result = normaliseHugoConfig(raw);
+  for (const [key, parent] of Object.entries(movedKeys)) {
+    result.config[key] = result.config[parent]?.[key] ?? configDefaults[parent][key];
+  }
+  return result;
+}
+
+export { normalisePageConfig as normaliseConfig };

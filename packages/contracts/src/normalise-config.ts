@@ -9,6 +9,14 @@ export interface NormalisedConfig {
   warnings?: string[];
 }
 
+/** Top-level keys that moved under search or map: older sites still set them at the top level, and the page code still reads them there. */
+export const movedKeys: Record<string, 'search' | 'map'> = {
+  minSearchZoom: 'search',
+  minSearchLength: 'search',
+  allowSearchContext: 'search',
+  maxMapPoints: 'map',
+};
+
 export const isObject = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 

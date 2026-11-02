@@ -3,8 +3,23 @@
     "search": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Search page settings.",
+      "description": "Search settings.",
       "properties": {
+        "minSearchZoom": {
+          "type": "number",
+          "default": 10,
+          "description": "Smallest map zoom at which a viewport search runs."
+        },
+        "minSearchLength": {
+          "type": "number",
+          "default": 4,
+          "description": "Fewest characters a search term needs before a search runs."
+        },
+        "allowSearchContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep the search state when moving between search, detail and back."
+        },
         "useCustomInput": {
           "type": "boolean",
           "description": "Bind search to an input the site provides instead of rendering one."
@@ -17,11 +32,6 @@
           "description": "Display label for each filter, keyed by filter name. Keys are kept as written."
         }
       }
-    },
-    "minSearchLength": {
-      "type": "number",
-      "default": 4,
-      "description": "Fewest characters a search term needs before a search runs."
     }
   }
 }

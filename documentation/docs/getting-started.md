@@ -53,7 +53,7 @@ Install the CLI, then run `init` in the site folder:
 `init` says which site generator it found, then:
 
 - writes a starter page template for each graph under `{{ product_slug }}/pages/`;
-- writes `site.yaml`, filled in from `prebuild/`: the models, one source per business data file, a guessed name and geometry field for each graph, the public nodegroups, and a map view that frames your data;
+- writes the config folder `{{ product_slug }}/config/`, one file per section, filled in from `prebuild/`: the models, one source per business data file, a guessed name and geometry field for each graph, the public nodegroups, and a map view that frames your data;
 - adds the frontend libraries to the site's `package.json` (creating it if needed) and runs `npm install` (skip that with `--no-install`);
 - in a Hugo site, writes the layouts and content pages and adds the mounts to `hugo.yaml`.
 
@@ -71,11 +71,11 @@ See [Command line](reference-cli.md) for every option.
 
 `init` ends with a short "What to update" list. Work through it before you publish:
 
-1. **Permissions** in `site.yaml`. Only the nodegroups your page templates and `graphs` fields use are public; everything else stays private. Check that nothing public should be private, and add anything you want shown.
+1. **Permissions** in `{{ product_slug }}/config/permissions.yaml`. Only the nodegroups your page templates and `graphs` fields use are public; everything else stays private. Check that nothing public should be private, and add anything you want shown.
 2. **The guessed `graphs` fields.** `init` picks each graph's name field and its first geometry field. Each guess is marked `# a guess`. See [Define search](howto-define-search.md).
 3. **The map centre and zoom** under `presets.map.home`.
 4. **The accessibility statement** draft in `content/accessibility.md` (Hugo). See [Publish an accessibility statement](howto-publish-an-accessibility-statement.md).
-5. **The comments in `site.yaml`** for the other settings. See [Configuration](configuration.md).
+5. **The comments in `{{ product_slug }}/config/`** for the other settings. See [Configuration](configuration.md).
 
 ## 5. Build
 

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFil
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { brand } from '@starches/contracts';
-import { LEGACY_WARNED_ENV, SITE_FILE } from '@starches/contracts/site-file';
+import { CONFIG_FOLDER, LEGACY_WARNED_ENV, SITE_FILE } from '@starches/contracts/site-file';
 import type { Adapter } from './adapter.js';
 import { scaffold, scaffoldSearch, type ScaffoldGraph } from '@starches/templates';
 import { prefillSiteConfig, writeSiteConfig } from './prefill.js';
@@ -87,7 +87,7 @@ export const SITE_LIBRARIES: Record<string, string> = {
   'html-to-pdfmake': '^2.5.32',
 };
 
-const README = `Put component overrides here. To ship only some of the default components, list them as components: [result-card] in site.yaml; an empty list ships them all. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
+const README = `Put component overrides here. To ship only some of the default components, list them as components: [result-card] in config/components.yaml; an empty list ships them all. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
 
 const SITE_TS = `// Your own code, bundled into every page before the components start. Use only the public API:
 //   siteInstance(), provide, get, on, emit, from '${brand.npmScope}/core'
@@ -159,13 +159,13 @@ function linkCheckout(siteDir: string, checkout: string, result: InitResult): vo
 /** What the person should check after init, in the order worth doing it. */
 export function whatToUpdate(siteDir: string): string[] {
   const updates = [
-    `permissions in ${SITE_FILE}: review which nodegroups are public`,
-    `graphs in ${SITE_FILE}: check the guessed name and geometry fields`,
-    `presets.map.home in ${SITE_FILE}: check the map centre and zoom`,
+    `permissions in ${join(CONFIG_FOLDER, 'permissions.yaml')}: review which nodegroups are public`,
+    `graphs in ${join(CONFIG_FOLDER, 'graphs')}/: check the guessed name and geometry fields`,
+    `presets.map.home in ${join(CONFIG_FOLDER, 'presets.yaml')}: check the map centre and zoom`,
   ];
   const statement = join(siteDir, 'content', 'accessibility.md');
   if (existsSync(statement)) updates.push(`${statement}: finish the draft accessibility statement`);
-  updates.push(`${SITE_FILE}: read the comments for the other settings`);
+  updates.push(`${CONFIG_FOLDER}/: read the comments for the other settings`);
   return updates;
 }
 
@@ -182,15 +182,16 @@ export async function init(siteDir: string, adapter: Adapter, options: InitOptio
   writeIfMissing(result, join(root, 'site.ts'), SITE_TS);
 
   const siteFile = join(siteDir, SITE_FILE);
+  const folder = join(siteDir, CONFIG_FOLDER);
   const legacy = existsSync(join(siteDir, 'prebuild', 'prebuild.json'));
   if (graphs.length > 0 && !legacy) writeIfMissing(result, join(siteDir, 'prebuild', '.gitignore'), PREBUILD_GITIGNORE);
-  if (existsSync(siteFile)) {
-    result.kept.push(siteFile);
+  if (existsSync(siteFile) || existsSync(folder)) {
+    result.kept.push(existsSync(siteFile) ? siteFile : folder);
   } else if (!legacy && graphs.length === 0) {
-    result.notes.push(`No graphs in prebuild/graphs/resource_models/, so no ${SITE_FILE} was written; add your Arches export to prebuild/ and run init again.`);
+    result.notes.push(`No graphs in prebuild/graphs/resource_models/, so no ${CONFIG_FOLDER}/ was written; add your Arches export to prebuild/ and run init again.`);
   } else if (!legacy) {
-    writeSiteConfig(siteFile, prefillSiteConfig(siteDir, graphs));
-    result.created.push(siteFile);
+    writeSiteConfig(folder, prefillSiteConfig(siteDir, graphs));
+    result.created.push(folder);
   }
 
   addSiteLibraries(siteDir, result, options.install ?? true);

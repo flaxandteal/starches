@@ -6,6 +6,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { brand } from '@starches/contracts/brand';
+import { movedKeys } from '@starches/contracts/normalise-config';
+import { CONFIG_FOLDER } from '@starches/contracts/site-file';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PARTIALS = join(ROOT, 'adapters/hugo/layouts/partials', brand.slug);
@@ -24,7 +26,7 @@ const BUILD_KEYS = {
 };
 
 const SITE_YAML = `
-minSearchZoom: 7
+search: { minSearchZoom: 7 }
 theme: { name: public-sector }
 map: { searchPartial: my-search.html, plugins: [map/marker.ts] }
 presets:
@@ -41,8 +43,22 @@ const LAYOUT = `{{ partial "${brand.slug}/config.html" . }}
 THEME {{ partial "${brand.slug}/theme-link.html" . }}
 `;
 
-/** Builds a one-page Hugo site over the adapter's partials; returns the page and Hugo's output. */
-function build(files: Record<string, string>, params = ''): { page: string; log: string } {
+// The same config as SITE_YAML, as the config folder holds it.
+const FOLDER = {
+  [`${CONFIG_FOLDER}/search.yaml`]: 'search: { minSearchZoom: 7 }\n',
+  [`${CONFIG_FOLDER}/theme.yaml`]: 'theme: { name: public-sector }\n',
+  [`${CONFIG_FOLDER}/map.yaml`]: 'map: { searchPartial: my-search.html, plugins: [map/marker.ts] }\n',
+  [`${CONFIG_FOLDER}/presets.yaml`]: 'presets:\n  map:\n    wide-view: { center: [144, -22.5], zoom: 4.5, mobileZoom: 3, basemaps: [osm] }\n',
+  [`${CONFIG_FOLDER}/tokens.yaml`]: 'tokens: { color: {} }\n',
+  [`${CONFIG_FOLDER}/pages.yaml`]: 'pages: pages\n',
+  [`${CONFIG_FOLDER}/data.yaml`]: `models: ${JSON.stringify(BUILD_KEYS.models)}\nsources: ${JSON.stringify(BUILD_KEYS.sources)}\n`,
+  [`${CONFIG_FOLDER}/indexes.yaml`]: `indexes: ${JSON.stringify(BUILD_KEYS.indexes)}\n`,
+  [`${CONFIG_FOLDER}/permissions.yaml`]: `permissions: ${JSON.stringify(BUILD_KEYS.permissions)}\n`,
+  [`${CONFIG_FOLDER}/graphs/Place.yaml`]: JSON.stringify(BUILD_KEYS.graphs.Place),
+};
+
+/** Builds a one-page Hugo site over the adapter's partials; returns the page, Hugo's output and the site config as the partials see it. */
+function build(files: Record<string, string>, params = ''): { page: string; log: string; siteData: unknown } {
   files = { 'site.yaml': '', 'content/page.md': '---\ntitle: Page\n---\n', ...files };
   const site = mkdtempSync(join(work, 'site-'));
   const write = (path: string, text: string) => {
@@ -50,6 +66,8 @@ function build(files: Record<string, string>, params = ''): { page: string; log:
     writeFileSync(join(site, path), text);
   };
   write('layouts/_default/single.html', LAYOUT);
+  write('layouts/_default/site-data.html', `{{ partial "${brand.slug}/site-data.html" . | jsonify }}`);
+  write('content/site-data.md', '---\ntitle: Site data\nlayout: site-data\n---\n');
   write(`layouts/partials/${brand.slug}/theme.html`, 'THEME-LINK');
   for (const [path, text] of Object.entries(files)) write(path, text);
   const mounts = [
@@ -58,6 +76,7 @@ function build(files: Record<string, string>, params = ''): { page: string; log:
     [join(ROOT, 'data'), 'data'],
     [join(ROOT, 'adapters/hugo/config/legacy-aliases.json'), 'data/legacyaliases.json'],
     ['site.yaml', 'data/site.yaml'],
+    [CONFIG_FOLDER, 'data/siteconfig'],
     ['content', 'content'],
   ];
   write('hugo.yaml', [
@@ -71,7 +90,8 @@ function build(files: Record<string, string>, params = ''): { page: string; log:
   const out = spawnSync('hugo', ['--source', site, '--destination', join(site, 'public')], { encoding: 'utf8' });
   const log = out.stdout + out.stderr;
   expect(out.status, log).toBe(0);
-  return { page: readFileSync(join(site, 'public/page/index.html'), 'utf8'), log };
+  const siteData = JSON.parse(readFileSync(join(site, 'public/site-data/index.html'), 'utf8'));
+  return { page: readFileSync(join(site, 'public/page/index.html'), 'utf8'), log, siteData };
 }
 
 const configBlock = (page: string) => JSON.parse(page.match(/<script type="application\/json" id="[^"]+">(.*?)<\/script>/s)![1]);
@@ -83,12 +103,32 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
   it('puts only the runtime keys of site.yaml in the page config, never the build keys', () => {
     const { page, log } = build({ 'site.yaml': SITE_YAML, 'content/page.md': '---\ntitle: Page\n---\n' });
     const config = configBlock(page);
-    expect(config.minSearchZoom).toBe(7);
+    expect(config.search.minSearchZoom).toBe(7);
     expect(config.map.searchPartial).toBe('my-search.html');
     for (const key of [...Object.keys(BUILD_KEYS), 'presets', 'tokens', 'pages']) expect(config).not.toHaveProperty(key);
     expect(page).not.toContain('secret_notes');
     expect(page).toContain('THEME-LINK');
     expect(log).not.toContain('deprecated');
+  });
+
+  it('reads the config folder as the same config as site.yaml: the same page, and the same site data once flattened', () => {
+    const single = build({ 'site.yaml': SITE_YAML });
+    const folder = build({ 'site.yaml': '', ...FOLDER });
+    expect(folder.page).toBe(single.page);
+    expect(folder.siteData).toEqual(single.siteData);
+    expect(single.siteData).toMatchObject({ ...BUILD_KEYS, search: { minSearchZoom: 7 }, presets: { map: { 'wide-view': { zoom: 4.5 } } } });
+    const config = configBlock(folder.page);
+    expect(config.search.minSearchZoom).toBe(7);
+    expect(config.theme).toEqual({ name: 'public-sector' });
+    for (const key of [...Object.keys(BUILD_KEYS), 'presets', 'tokens', 'pages']) expect(config).not.toHaveProperty(key);
+    expect(folder.page).not.toContain('secret_notes');
+    const preset = build({ 'site.yaml': '', ...FOLDER, 'content/page.md': '---\ntitle: Page\nmap: wide-view\n---\n' });
+    expect(preset.page).toContain('center="[144,-22.5]" zoom="4.5" mobile-zoom="3"');
+  });
+
+  it('passes the old top-level search and map keys of site.yaml to the page, where the normaliser moves them', () => {
+    const config = configBlock(build({ 'site.yaml': 'minSearchZoom: 6\nmaxMapPoints: 50\n' }).page);
+    expect(config).toMatchObject({ minSearchZoom: 6, maxMapPoints: 50 });
   });
 
   it('takes the centre, zoom and basemaps of the preset the front matter names', () => {
@@ -122,14 +162,14 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
       'params.default_show_full_asset: deprecated, set asset.defaultShowFull in site.yaml instead',
       'params.nodeconfig: deprecated, set asset in site.yaml instead',
       `params.${brand.slug}.theme: deprecated, set theme in site.yaml instead`,
-      `params.${brand.slug}_config.minsearchzoom: deprecated, set minSearchZoom in site.yaml instead`,
+      `params.${brand.slug}_config.minsearchzoom: deprecated, set search.minSearchZoom in site.yaml instead`,
     ].sort());
   });
 
-  it('lists exactly the config schema keys as the runtime keys', () => {
+  it('lists exactly the config schema keys, then the moved keys, as the runtime keys', () => {
     const schema = JSON.parse(readFileSync(join(ROOT, 'packages/contracts/schemas/config.schema.json'), 'utf8'));
     const listed = readFileSync(join(PARTIALS, 'runtime-keys.html'), 'utf8').match(/slice ((?:"\w+" ?)+)/)![1].match(/\w+/g);
-    expect(listed).toEqual(Object.keys(schema.properties));
+    expect(listed).toEqual([...Object.keys(schema.properties), ...Object.keys(movedKeys)]);
   });
 });
 

@@ -349,18 +349,13 @@
           "additionalProperties": {
             "type": "object"
           }
+        },
+        "maxMapPoints": {
+          "type": "number",
+          "default": 300,
+          "description": "Most results fetched one by one when the index cannot place them; results it can place are all drawn."
         }
       }
-    },
-    "minSearchZoom": {
-      "type": "number",
-      "default": 10,
-      "description": "Smallest map zoom at which a viewport search runs."
-    },
-    "maxMapPoints": {
-      "type": "number",
-      "default": 300,
-      "description": "Most results fetched one by one when the index cannot place them; results it can place are all drawn."
     }
   },
   "$defs": {

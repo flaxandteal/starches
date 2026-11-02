@@ -8,7 +8,8 @@ const SAMPLE_SITE_YAML = `# All of this site's config. Runtime keys (map, search
 # Schema: packages/contracts/schemas/site.schema.json. Guide: documentation/docs/configuration.md.
 
 # Runtime settings.
-minSearchZoom: 10
+search:
+  minSearchZoom: 10
 # map:
 #   basemaps: [openfreemap-liberty]
 # theme:
