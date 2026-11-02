@@ -30,6 +30,7 @@ const PAINT = {
   markerIconColor: ['map.marker.icon-color', '#ffffff'],
   markerSelectedColor: ['map.marker.selected-color', '#ffffff'],
   markerSelectedIconColor: ['map.marker.selected-icon-color', '#09549f'],
+  markerPulseColor: ['map.marker.pulse-color', '#09549f'],
 } as const;
 
 export type MapPaint = { [K in keyof typeof PAINT]: (typeof PAINT)[K][1] extends string ? string : number };

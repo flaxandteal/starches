@@ -46,6 +46,7 @@ Literal values. A site rarely overrides these.
 | `--{{ product_slug }}-map-raw-draw-vertex-stroke-radius` | `number` | `5` |  |
 | `--{{ product_slug }}-map-raw-marker-color` | `color` | `#09549f` |  |
 | `--{{ product_slug }}-map-raw-marker-icon-color` | `color` | `#ffffff` |  |
+| `--{{ product_slug }}-map-raw-marker-pulse-color` | `color` | `#09549f` |  |
 | `--{{ product_slug }}-map-raw-marker-selected-color` | `color` | `#ffffff` |  |
 | `--{{ product_slug }}-map-raw-marker-selected-icon-color` | `color` | `#09549f` |  |
 | `--{{ product_slug }}-map-raw-register-circle-color` | `color` | `#888888` |  |
@@ -128,6 +129,7 @@ What a value means. Each aliases a primitive token. This is the tier a site over
 | `--{{ product_slug }}-map-default-draw-vertex-stroke-radius` | `number` | `5` | `map-raw.draw.vertex-stroke-radius` |
 | `--{{ product_slug }}-map-default-marker-color` | `color` | `#09549f` | `map-raw.marker.color` |
 | `--{{ product_slug }}-map-default-marker-icon-color` | `color` | `#ffffff` | `map-raw.marker.icon-color` |
+| `--{{ product_slug }}-map-default-marker-pulse-color` | `color` | `#09549f` | `map-raw.marker.pulse-color` |
 | `--{{ product_slug }}-map-default-marker-selected-color` | `color` | `#ffffff` | `map-raw.marker.selected-color` |
 | `--{{ product_slug }}-map-default-marker-selected-icon-color` | `color` | `#09549f` | `map-raw.marker.selected-icon-color` |
 | `--{{ product_slug }}-map-default-register-circle-color` | `color` | `#888888` | `map-raw.register.circle-color` |
@@ -171,6 +173,7 @@ What one component reads. Each aliases a semantic token.
 | `--{{ product_slug }}-map-draw-vertex-stroke-radius` | `number` | `5` | `map-default.draw.vertex-stroke-radius` |
 | `--{{ product_slug }}-map-marker-color` | `color` | `#09549f` | `map-default.marker.color` |
 | `--{{ product_slug }}-map-marker-icon-color` | `color` | `#ffffff` | `map-default.marker.icon-color` |
+| `--{{ product_slug }}-map-marker-pulse-color` | `color` | `#09549f` | `map-default.marker.pulse-color` |
 | `--{{ product_slug }}-map-marker-selected-color` | `color` | `#ffffff` | `map-default.marker.selected-color` |
 | `--{{ product_slug }}-map-marker-selected-icon-color` | `color` | `#09549f` | `map-default.marker.selected-icon-color` |
 | `--{{ product_slug }}-map-register-circle-color` | `color` | `#888888` | `map-default.register.circle-color` |

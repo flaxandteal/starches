@@ -212,10 +212,11 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
                     // Selecting eases the map; the fly interrupts that ease, and its moveend comes before this listener.
                     if (id) site.emit('select', id);
                     window.map.flyTo({ center: location, zoom: (config.minSearchZoom || 10) + 1 });
-                    window.map.once('moveend', async () => {
-                        // @ts-expect-error showFeaturePopup attached in map.ts
-                        await window.showFeaturePopup?.(feature);
-                    });
+                    // @ts-expect-error showFeaturePopup attached in map.ts
+                    const showPopup = () => window.showFeaturePopup?.(feature);
+                    // Under prefers-reduced-motion MapLibre jumps, and the jump's moveend has already fired.
+                    if (window.map.isMoving()) window.map.once('moveend', showPopup);
+                    else void showPopup();
                 }
             }
         });

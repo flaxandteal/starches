@@ -270,6 +270,10 @@
       "selected-icon-color": {
         "$type": "color",
         "$value": "{map-raw.marker.selected-icon-color}"
+      },
+      "pulse-color": {
+        "$type": "color",
+        "$value": "{map-raw.marker.pulse-color}"
       }
     },
     "cluster": {

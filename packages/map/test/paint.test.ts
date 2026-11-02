@@ -28,7 +28,7 @@ describe('readPaint', () => {
 
   it('reads each token under the property name the build emits', () => {
     const emitted = new Map(buildTokens().tokens.map((t) => [t.path, t.name]));
-    expect(paintTokens.length).toBe(28);
+    expect(paintTokens.length).toBe(29);
     for (const path of paintTokens) expect(tokenProperty(path), path).toBe(emitted.get(path));
   });
 });

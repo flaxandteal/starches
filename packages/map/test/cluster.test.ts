@@ -23,6 +23,7 @@ function fakeMap(sources: Record<string, unknown> = {}) {
     fire: (type: string, e: unknown, layer?: string) =>
       Promise.all(handlers.filter((h) => h.type === type && h.layer === layer).map((h) => h.handler(e))),
     easeTo: vi.fn(),
+    addImage: vi.fn(),
   };
   return map;
 }
@@ -51,6 +52,7 @@ describe('asset layers', () => {
     expect(summary(plain)).toEqual([
       ['asset-boundaries', 'assets', ['==', '$type', 'Polygon']],
       ['assets', 'assets', ['==', '$type', 'Point']],
+      ['assets-selected-pulse', 'assets-selected', ['==', '$type', 'Point']],
       ['assets-selected', 'assets-selected', ['==', '$type', 'Point']],
     ]);
     const zoomed = fakeMap();
@@ -59,9 +61,25 @@ describe('asset layers', () => {
       ['asset-boundaries', 'assets', ['==', '$type', 'Polygon']],
       ['assets-flat', 'assets', ['==', '$type', 'Point']],
       ['assets', 'assets', ['==', '$type', 'Point']],
+      ['assets-selected-pulse', 'assets-selected', ['==', '$type', 'Point']],
       ['assets-selected', 'assets-selected', ['==', '$type', 'Point']],
     ]);
     expect(Object.keys(zoomed.sources)).toEqual(['assets', 'assets-selected']);
+  });
+
+  it('draws the pulsing ring under the selected marker, and none under prefers-reduced-motion', () => {
+    const moving = fakeMap();
+    draw(moving);
+    expect(moving.addImage).toHaveBeenCalledWith('assets-selected-pulse', expect.objectContaining({ width: 64, height: 64 }), { pixelRatio: 2 });
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
+    try {
+      const still = fakeMap();
+      draw(still);
+      expect(still.addImage).not.toHaveBeenCalled();
+      expect(summary(still).map(([id]) => id)).toEqual(['asset-boundaries', 'assets', 'assets-selected']);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('with cluster, keeps boundaries on assets and draws points, circles and counts from the clustered source', () => {
@@ -74,6 +92,7 @@ describe('asset layers', () => {
       ['cluster-count', 'assets-clustered', ['has', 'point_count']],
       ['assets-flat', 'assets-clustered', unclustered],
       ['assets', 'assets-clustered', unclustered],
+      ['assets-selected-pulse', 'assets-selected', ['==', '$type', 'Point']],
       ['assets-selected', 'assets-selected', ['==', '$type', 'Point']],
     ]);
     expect(map.addSource).toHaveBeenCalledWith('assets-clustered', expect.objectContaining({ cluster: true, clusterRadius: 30, clusterMaxZoom: 9 }));

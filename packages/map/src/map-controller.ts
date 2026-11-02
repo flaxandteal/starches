@@ -29,6 +29,7 @@ import { loadOverlay, registerBuiltInOverlays } from './overlays.js';
 import { readPaint } from './paint.js';
 import type { MapPaint } from './paint.js';
 import { SELECTED_LAYER, SELECTED_SOURCE, resultFunction, selectFeature, selectFeatureAtCoordinates, showFeaturePopup, type Selection } from './popup.js';
+import { pulseImage, reducedMotion } from './motion.js';
 import { mapRegistry } from './registry.js';
 import { ResetViewControl } from './reset-control.js';
 import type { TargetingMap } from './reset-control.js';
@@ -192,7 +193,9 @@ function setMapCover(status: boolean) {
   }
 }
 
-/** Adds the asset source, the boundary and point layers, and the selected-marker layer. */
+const SELECTED_PULSE = 'assets-selected-pulse';
+
+/** Adds the asset source, the boundary and point layers, and the selected-marker layer with its pulsing ring. */
 export function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPaint, layerOnZoom: LayerOnZoomService | undefined, cluster: ClusterService | undefined) {
   const fg: FeatureCollection = {
     'type': 'FeatureCollection',
@@ -254,6 +257,20 @@ export function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPai
     type: 'geojson',
     data: { type: 'FeatureCollection', features: [] }
   });
+  if (!reducedMotion()) {
+    map.addImage(SELECTED_PULSE, pulseImage(map, paint.markerPulseColor), { pixelRatio: 2 });
+    map.addLayer({
+      'id': SELECTED_PULSE,
+      'type': 'symbol',
+      'source': SELECTED_SOURCE,
+      'layout': {
+        'icon-image': SELECTED_PULSE,
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true
+      },
+      'filter': ['==', '$type', 'Point']
+    });
+  }
   map.addLayer({
     'id': SELECTED_LAYER,
     'type': 'symbol',

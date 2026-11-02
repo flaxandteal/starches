@@ -244,6 +244,10 @@
       "selected-icon-color": {
         "$type": "color",
         "$value": "#09549f"
+      },
+      "pulse-color": {
+        "$type": "color",
+        "$value": "#09549f"
       }
     },
     "cluster": {
