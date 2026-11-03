@@ -1,5 +1,5 @@
 import { Popup } from 'maplibre-gl';
-import type { Map as MLMap, MapMouseEvent } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MLMap, MapMouseEvent } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { brand } from '@starches/contracts';
 import { callSwappable } from '@starches/core';
@@ -32,10 +32,10 @@ export function selectFeature(map: MLMap, feature?: GeoJSON.Feature | null) {
 }
 
 /** Select the nearest asset feature at the given coordinates and return it. */
-export function selectFeatureAtCoordinates(map: MLMap, lng: number, lat: number): GeoJSON.Feature | null {
-  const source = map.getSource('assets');
-  if (!source || !('_data' in source)) return null;
-  const data = (source as any)._data as FeatureCollection;
+export async function selectFeatureAtCoordinates(map: MLMap, lng: number, lat: number): Promise<GeoJSON.Feature | null> {
+  const source = map.getSource<GeoJSONSource>('assets');
+  if (!source) return null;
+  const data = await source.getData() as FeatureCollection;
   if (!data?.features) return null;
 
   let best: GeoJSON.Feature | null = null;
