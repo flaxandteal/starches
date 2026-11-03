@@ -91,7 +91,7 @@ describe('init', () => {
     expect(single).toContain(`<${brand.elementPrefix}-page-header heading="{{ .Title }}"`);
     expect(single).toContain(`trail="{{ partial "${brand.slug}/trail.html" . | jsonify }}"`);
     expect(readFileSync(join(site, 'layouts/_default/home.html'), 'utf8')).toContain(`partial "${brand.slug}/map.html"`);
-    expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('includeSearch: true\nmap: home\n');
+    expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('title: Heritage register\nincludeSearch: true\nmap: home\n');
     expect(readFileSync(join(site, 'content/asset.md'), 'utf8')).toContain('layout: asset');
     expect(readFileSync(join(site, 'hugo.toml'), 'utf8')).toBe('title = "x"\n');
   });

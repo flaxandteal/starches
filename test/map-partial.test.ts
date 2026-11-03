@@ -18,6 +18,7 @@ interface SiteExtras {
   params?: string;
   partials?: Record<string, string>;
   strings?: Record<string, string>;
+  withHeader?: boolean;
 }
 
 // Builds a one-page site from the adapter's layouts whose home page is the map partial; `extraFrontMatter` is added to the page, `extras` to the site.
@@ -34,7 +35,8 @@ function build(name: string, extraFrontMatter = '', extras: SiteExtras = {}): st
   writeFileSync(stringsFile, strings);
   mkdirSync(path.join(site, 'data'), { recursive: true });
   cpSync(path.join(root, 'data/brand.json'), path.join(site, 'data/brand.json'));
-  writeFileSync(path.join(site, 'layouts/index.html'), `{{ partial "${brand.projectFolder}/map.html" . }}`);
+  const header = extras.withHeader ? `{{ partial "${brand.projectFolder}/site-header.html" . }}` : '';
+  writeFileSync(path.join(site, 'layouts/index.html'), `${header}{{ partial "${brand.projectFolder}/map.html" . }}`);
   mkdirSync(path.join(site, 'content'), { recursive: true });
   writeFileSync(path.join(site, 'content/_index.md'), `---\ncenter: "[144, -22.5]"\nzoom: 4.5\nmobileZoom: 3\n${extraFrontMatter}---\n`);
   writeFileSync(
@@ -108,6 +110,29 @@ describe.skipIf(!hasHugo)('map partial', () => {
     expect(page).toContain('<p>Search above to find assets.</p>');
     expect(page).not.toContain('map-offcanvas');
     expect(page).toContain('-theme.css');
+  }, 120000);
+
+  it('moves the search box and filters into the site header, once, when the page has the header', () => {
+    const page = build('header-search', 'title: Ravensfold register\nincludeSearch: true\n', { withHeader: true });
+    const header = page.slice(page.indexOf(`<${brand.elementPrefix}-site-header`), page.indexOf(`</${brand.elementPrefix}-site-header>`));
+    expect(header).toContain('heading="Ravensfold register"');
+    expect(header).toContain('search-position="start"');
+    expect(header).not.toContain('search-href=');
+    expect(header).toMatch(/<div slot="search">\s*<div id="search"><\/div>[\s\S]*id="filterContent"/);
+    expect(page.match(/id="search"/g)).toHaveLength(1);
+    expect(page.match(/id="filterContent"/g)).toHaveLength(1);
+    expect(page.slice(page.indexOf('id="search-column"'))).toContain('<div id="result-count"');
+  }, 120000);
+
+  it("leaves a site's search partial in the results column, with no search in the header", () => {
+    const page = build('header-site-search', 'includeSearch: true\n', {
+      withHeader: true,
+      params: `  ${brand.slug}:\n    map:\n      searchPartial: site-search.html\n`,
+      partials: { 'site-search.html': '<div class="site-search"><input id="search" type="text"></div>' },
+    });
+    expect(page).not.toContain('slot="search"');
+    expect(page.match(/id="search"/g)).toHaveLength(1);
+    expect(page.slice(page.indexOf('id="search-column"'))).toContain('<div class="site-search">');
   }, 120000);
 
 });

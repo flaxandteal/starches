@@ -18,10 +18,10 @@ Literal values. A site rarely overrides these.
 | `--{{ product_slug }}-brand-green` | `color` | `#2e6b4f` |  |
 | `--{{ product_slug }}-brand-ink` | `color` | `#1d2a29` |  |
 | `--{{ product_slug }}-brand-madder` | `color` | `#a8362c` |  |
-| `--{{ product_slug }}-brand-mint` | `color` | `#cfe2dd` |  |
-| `--{{ product_slug }}-brand-mist` | `color` | `#e1ebe7` |  |
+| `--{{ product_slug }}-brand-mint` | `color` | `#d2ddd9` |  |
+| `--{{ product_slug }}-brand-mist` | `color` | `#ebf0ee` |  |
 | `--{{ product_slug }}-brand-night` | `color` | `#0f1c1b` |  |
-| `--{{ product_slug }}-brand-paper` | `color` | `#f1f7f5` |  |
+| `--{{ product_slug }}-brand-paper` | `color` | `#f7f9f8` |  |
 | `--{{ product_slug }}-brand-purple` | `color` | `#4c2c92` |  |
 | `--{{ product_slug }}-brand-red` | `color` | `#b3261e` |  |
 | `--{{ product_slug }}-brand-slate` | `color` | `#6b807c` |  |
@@ -64,9 +64,11 @@ Literal values. A site rarely overrides these.
 | `--{{ product_slug }}-scale-font-size-4` | `dimension` | `1.3125rem` |  |
 | `--{{ product_slug }}-scale-font-size-5` | `dimension` | `1.5rem` |  |
 | `--{{ product_slug }}-scale-font-size-6` | `dimension` | `2.25rem` |  |
-| `--{{ product_slug }}-scale-line-height-base` | `number` | `1.55` |  |
+| `--{{ product_slug }}-scale-font-size-7` | `dimension` | `2.75rem` |  |
+| `--{{ product_slug }}-scale-line-height-base` | `number` | `1.6` |  |
 | `--{{ product_slug }}-scale-line-height-tight` | `number` | `1.2` |  |
 | `--{{ product_slug }}-scale-radius-base` | `dimension` | `4px` |  |
+| `--{{ product_slug }}-scale-radius-large` | `dimension` | `12px` |  |
 | `--{{ product_slug }}-scale-space-1` | `dimension` | `0.25rem` |  |
 | `--{{ product_slug }}-scale-space-2` | `dimension` | `0.5rem` |  |
 | `--{{ product_slug }}-scale-space-3` | `dimension` | `1rem` |  |
@@ -78,8 +80,8 @@ Literal values. A site rarely overrides these.
 | `--{{ product_slug }}-scale-stroke-hairline` | `dimension` | `1px` |  |
 | `--{{ product_slug }}-scale-width-aside` | `dimension` | `20rem` |  |
 | `--{{ product_slug }}-scale-width-page` | `dimension` | `1140px` |  |
-| `--{{ product_slug }}-typeface-heading` | `fontFamily` | `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif` |  |
-| `--{{ product_slug }}-typeface-sans` | `fontFamily` | `"Kumbh Sans", "Segoe UI", system-ui, sans-serif` |  |
+| `--{{ product_slug }}-typeface-heading` | `fontFamily` | `"Iowan Old Style", "Palatino Linotype", Palatino, P052, "URW Palladio L", Georgia, serif` |  |
+| `--{{ product_slug }}-typeface-text` | `fontFamily` | `Charter, "Bitstream Charter", "Sitka Text", Cambria, "Noto Serif", Georgia, serif` |  |
 ## Semantic tokens
 
 What a value means. Each aliases a primitive token. This is the tier a site overrides.
@@ -90,11 +92,11 @@ What a value means. Each aliases a primitive token. This is the tier a site over
 | `--{{ product_slug }}-color-action-primary-hover` | `color` | `#183f43` | `brand.teal-dark` |
 | `--{{ product_slug }}-color-action-primary-text` | `color` | `#ffffff` | `brand.white` |
 | `--{{ product_slug }}-color-border-control` | `color` | `#6b807c` | `brand.slate` |
-| `--{{ product_slug }}-color-border-default` | `color` | `#cfe2dd` | `brand.mint` |
+| `--{{ product_slug }}-color-border-default` | `color` | `#d2ddd9` | `brand.mint` |
 | `--{{ product_slug }}-color-border-strong` | `color` | `#24575c` | `brand.teal` |
 | `--{{ product_slug }}-color-chrome-accent` | `color` | `#e5c869` | `brand.flax` |
 | `--{{ product_slug }}-color-chrome-background` | `color` | `#132e31` | `brand.deep` |
-| `--{{ product_slug }}-color-chrome-link` | `color` | `#cfe2dd` | `brand.mint` |
+| `--{{ product_slug }}-color-chrome-link` | `color` | `#d2ddd9` | `brand.mint` |
 | `--{{ product_slug }}-color-chrome-text` | `color` | `#ffffff` | `brand.white` |
 | `--{{ product_slug }}-color-focus-outline` | `color` | `#1d2a29` | `brand.ink` |
 | `--{{ product_slug }}-color-focus-ring` | `color` | `#e5c869` | `brand.flax` |
@@ -104,9 +106,10 @@ What a value means. Each aliases a primitive token. This is the tier a site over
 | `--{{ product_slug }}-color-status-info` | `color` | `#24575c` | `brand.teal` |
 | `--{{ product_slug }}-color-status-success` | `color` | `#2e6b4f` | `brand.green` |
 | `--{{ product_slug }}-color-status-warning` | `color` | `#8a5a00` | `brand.amber` |
-| `--{{ product_slug }}-color-surface-default` | `color` | `#f1f7f5` | `brand.paper` |
+| `--{{ product_slug }}-color-surface-card` | `color` | `#ffffff` | `brand.white` |
+| `--{{ product_slug }}-color-surface-default` | `color` | `#f7f9f8` | `brand.paper` |
 | `--{{ product_slug }}-color-surface-inverse` | `color` | `#24575c` | `brand.teal` |
-| `--{{ product_slug }}-color-surface-raised` | `color` | `#e1ebe7` | `brand.mist` |
+| `--{{ product_slug }}-color-surface-raised` | `color` | `#ebf0ee` | `brand.mist` |
 | `--{{ product_slug }}-color-text-default` | `color` | `#1d2a29` | `brand.ink` |
 | `--{{ product_slug }}-color-text-inverse` | `color` | `#ffffff` | `brand.white` |
 | `--{{ product_slug }}-color-text-link` | `color` | `#24575c` | `brand.teal` |
@@ -114,16 +117,17 @@ What a value means. Each aliases a primitive token. This is the tier a site over
 | `--{{ product_slug }}-color-text-link-visited` | `color` | `#4c2c92` | `brand.purple` |
 | `--{{ product_slug }}-color-text-muted` | `color` | `#4f6461` | `brand.teal-muted` |
 | `--{{ product_slug }}-focus-ring-width` | `dimension` | `3px` | `scale.stroke.focus` |
-| `--{{ product_slug }}-font-family-body` | `fontFamily` | `"Kumbh Sans", "Segoe UI", system-ui, sans-serif` | `typeface.sans` |
-| `--{{ product_slug }}-font-family-heading` | `fontFamily` | `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif` | `typeface.heading` |
+| `--{{ product_slug }}-font-family-body` | `fontFamily` | `Charter, "Bitstream Charter", "Sitka Text", Cambria, "Noto Serif", Georgia, serif` | `typeface.text` |
+| `--{{ product_slug }}-font-family-heading` | `fontFamily` | `"Iowan Old Style", "Palatino Linotype", Palatino, P052, "URW Palladio L", Georgia, serif` | `typeface.heading` |
 | `--{{ product_slug }}-font-size-base` | `dimension` | `1rem` | `scale.font-size.3` |
 | `--{{ product_slug }}-font-size-lg` | `dimension` | `1.3125rem` | `scale.font-size.4` |
 | `--{{ product_slug }}-font-size-sm` | `dimension` | `0.875rem` | `scale.font-size.2` |
 | `--{{ product_slug }}-font-size-xl` | `dimension` | `1.5rem` | `scale.font-size.5` |
 | `--{{ product_slug }}-font-size-xxl` | `dimension` | `2.25rem` | `scale.font-size.6` |
+| `--{{ product_slug }}-font-size-xxxl` | `dimension` | `2.75rem` | `scale.font-size.7` |
 | `--{{ product_slug }}-layout-aside` | `dimension` | `20rem` | `scale.width.aside` |
 | `--{{ product_slug }}-layout-content-max` | `dimension` | `1140px` | `scale.width.page` |
-| `--{{ product_slug }}-line-height-body` | `number` | `1.55` | `scale.line-height.base` |
+| `--{{ product_slug }}-line-height-body` | `number` | `1.6` | `scale.line-height.base` |
 | `--{{ product_slug }}-line-height-heading` | `number` | `1.2` | `scale.line-height.tight` |
 | `--{{ product_slug }}-map-default-asset-flat-circle-color` | `color` | `#a8362c` | `map-raw.asset-flat.circle-color` |
 | `--{{ product_slug }}-map-default-asset-flat-circle-radius` | `number` | `9` | `map-raw.asset-flat.circle-radius` |
@@ -155,6 +159,7 @@ What a value means. Each aliases a primitive token. This is the tier a site over
 | `--{{ product_slug }}-map-default-register-stroke-color` | `color` | `rgba(0, 0, 0, 0)` | `map-raw.register.stroke-color` |
 | `--{{ product_slug }}-map-default-register-stroke-width` | `number` | `10` | `map-raw.register.stroke-width` |
 | `--{{ product_slug }}-radius-default` | `dimension` | `4px` | `scale.radius.base` |
+| `--{{ product_slug }}-radius-large` | `dimension` | `12px` | `scale.radius.large` |
 | `--{{ product_slug }}-space-lg` | `dimension` | `1.5rem` | `scale.space.4` |
 | `--{{ product_slug }}-space-md` | `dimension` | `1rem` | `scale.space.3` |
 | `--{{ product_slug }}-space-sm` | `dimension` | `0.5rem` | `scale.space.2` |
@@ -172,7 +177,7 @@ What one component reads. Each aliases a semantic token.
 | `--{{ product_slug }}-accordion-border` | `color` | `#6b807c` | `color.border.control` |
 | `--{{ product_slug }}-accordion-icon` | `color` | `#24575c` | `color.action.primary` |
 | `--{{ product_slug }}-accordion-padding` | `dimension` | `1rem` | `space.md` |
-| `--{{ product_slug }}-accordion-summary-background` | `color` | `#e1ebe7` | `color.surface.raised` |
+| `--{{ product_slug }}-accordion-summary-background` | `color` | `#ebf0ee` | `color.surface.raised` |
 | `--{{ product_slug }}-accordion-summary-text` | `color` | `#1d2a29` | `color.text.default` |
 | `--{{ product_slug }}-breadcrumb-gap` | `dimension` | `0.5rem` | `space.sm` |
 | `--{{ product_slug }}-breadcrumb-link` | `color` | `#24575c` | `color.text.link` |
@@ -184,22 +189,26 @@ What one component reads. Each aliases a semantic token.
 | `--{{ product_slug }}-button-primary-hover` | `color` | `#183f43` | `color.action.primary-hover` |
 | `--{{ product_slug }}-button-primary-text` | `color` | `#ffffff` | `color.action.primary-text` |
 | `--{{ product_slug }}-button-radius` | `dimension` | `4px` | `radius.default` |
-| `--{{ product_slug }}-button-secondary-background` | `color` | `#f1f7f5` | `color.surface.default` |
+| `--{{ product_slug }}-button-secondary-background` | `color` | `#f7f9f8` | `color.surface.default` |
 | `--{{ product_slug }}-button-secondary-border` | `color` | `#24575c` | `color.action.primary` |
 | `--{{ product_slug }}-button-secondary-text` | `color` | `#24575c` | `color.action.primary` |
-| `--{{ product_slug }}-card-border` | `color` | `#cfe2dd` | `color.border.default` |
+| `--{{ product_slug }}-card-background` | `color` | `#ffffff` | `color.surface.card` |
+| `--{{ product_slug }}-card-border` | `color` | `#d2ddd9` | `color.border.default` |
 | `--{{ product_slug }}-card-gap` | `dimension` | `0.5rem` | `space.sm` |
 | `--{{ product_slug }}-card-padding` | `dimension` | `1rem` | `space.md` |
+| `--{{ product_slug }}-card-radius` | `dimension` | `12px` | `radius.large` |
 | `--{{ product_slug }}-footer-background` | `color` | `#132e31` | `color.chrome.background` |
 | `--{{ product_slug }}-footer-border` | `color` | `#e5c869` | `color.chrome.accent` |
 | `--{{ product_slug }}-footer-border-width` | `dimension` | `4px` | `stroke.accent` |
-| `--{{ product_slug }}-footer-link` | `color` | `#cfe2dd` | `color.chrome.link` |
+| `--{{ product_slug }}-footer-link` | `color` | `#d2ddd9` | `color.chrome.link` |
 | `--{{ product_slug }}-footer-padding` | `dimension` | `2rem` | `space.xl` |
 | `--{{ product_slug }}-footer-text` | `color` | `#ffffff` | `color.chrome.text` |
 | `--{{ product_slug }}-header-background` | `color` | `#132e31` | `color.chrome.background` |
 | `--{{ product_slug }}-header-border` | `color` | `#e5c869` | `color.chrome.accent` |
 | `--{{ product_slug }}-header-border-width` | `dimension` | `4px` | `stroke.accent` |
-| `--{{ product_slug }}-header-link` | `color` | `#cfe2dd` | `color.chrome.link` |
+| `--{{ product_slug }}-header-link` | `color` | `#d2ddd9` | `color.chrome.link` |
+| `--{{ product_slug }}-header-lower-background` | `color` | `#ebf0ee` | `color.surface.raised` |
+| `--{{ product_slug }}-header-lower-text` | `color` | `#1d2a29` | `color.text.default` |
 | `--{{ product_slug }}-header-padding` | `dimension` | `1rem` | `space.md` |
 | `--{{ product_slug }}-header-text` | `color` | `#ffffff` | `color.chrome.text` |
 | `--{{ product_slug }}-map-asset-flat-circle-color` | `color` | `#a8362c` | `map-default.asset-flat.circle-color` |
@@ -233,22 +242,23 @@ What one component reads. Each aliases a semantic token.
 | `--{{ product_slug }}-map-register-stroke-width` | `number` | `10` | `map-default.register.stroke-width` |
 | `--{{ product_slug }}-media-backdrop-background` | `color` | `#0f1c1b` | `color.overlay.background` |
 | `--{{ product_slug }}-media-backdrop-text` | `color` | `#ffffff` | `color.overlay.text` |
-| `--{{ product_slug }}-media-caption-background` | `color` | `#f1f7f5` | `color.surface.default` |
+| `--{{ product_slug }}-media-caption-background` | `color` | `#f7f9f8` | `color.surface.default` |
 | `--{{ product_slug }}-media-caption-text` | `color` | `#4f6461` | `color.text.muted` |
 | `--{{ product_slug }}-media-overlay-background` | `color` | `#0f1c1b` | `color.overlay.background` |
 | `--{{ product_slug }}-media-overlay-text` | `color` | `#ffffff` | `color.overlay.text` |
-| `--{{ product_slug }}-page-header-background` | `color` | `#e1ebe7` | `color.surface.raised` |
+| `--{{ product_slug }}-page-header-background` | `color` | `#ebf0ee` | `color.surface.raised` |
 | `--{{ product_slug }}-page-header-border` | `color` | `#24575c` | `color.action.primary` |
 | `--{{ product_slug }}-page-header-border-width` | `dimension` | `4px` | `stroke.accent` |
 | `--{{ product_slug }}-page-header-lead` | `color` | `#4f6461` | `color.text.muted` |
 | `--{{ product_slug }}-page-header-padding` | `dimension` | `1.5rem` | `space.lg` |
+| `--{{ product_slug }}-page-header-padding-inline` | `dimension` | `1rem` | `space.md` |
 | `--{{ product_slug }}-page-header-text` | `color` | `#1d2a29` | `color.text.default` |
-| `--{{ product_slug }}-tabs-active-background` | `color` | `#e1ebe7` | `color.surface.raised` |
+| `--{{ product_slug }}-tabs-active-background` | `color` | `#ebf0ee` | `color.surface.raised` |
 | `--{{ product_slug }}-tabs-active-text` | `color` | `#1d2a29` | `color.text.default` |
 | `--{{ product_slug }}-tabs-gap` | `dimension` | `0.25rem` | `space.xs` |
 | `--{{ product_slug }}-tabs-indicator-color` | `color` | `#24575c` | `color.action.primary` |
 | `--{{ product_slug }}-tabs-indicator-width` | `dimension` | `4px` | `stroke.accent` |
-| `--{{ product_slug }}-tabs-tab-background` | `color` | `#f1f7f5` | `color.surface.default` |
+| `--{{ product_slug }}-tabs-tab-background` | `color` | `#f7f9f8` | `color.surface.default` |
 | `--{{ product_slug }}-tabs-tab-border` | `color` | `#6b807c` | `color.border.control` |
 | `--{{ product_slug }}-tabs-tab-text` | `color` | `#24575c` | `color.text.link` |
 ## Themes and contrast
@@ -259,46 +269,51 @@ A theme overrides semantic tokens only, and the build checks every pair below ag
 
 | Foreground | Value | Background | Value | Ratio | Minimum |
 |---|---|---|---|---|---|
-| `color.text.default` | `#1d2a29` | `color.surface.default` | `#f1f7f5` | 13.67:1 | 4.5:1 |
-| `color.text.default` | `#1d2a29` | `color.surface.raised` | `#e1ebe7` | 12.17:1 | 4.5:1 |
-| `color.text.muted` | `#4f6461` | `color.surface.default` | `#f1f7f5` | 5.81:1 | 4.5:1 |
-| `color.text.link` | `#24575c` | `color.surface.default` | `#f1f7f5` | 7.46:1 | 4.5:1 |
-| `color.text.link-hover` | `#183f43` | `color.surface.default` | `#f1f7f5` | 10.57:1 | 4.5:1 |
-| `color.text.link-visited` | `#4c2c92` | `color.surface.default` | `#f1f7f5` | 9.29:1 | 4.5:1 |
+| `color.text.default` | `#1d2a29` | `color.surface.default` | `#f7f9f8` | 14.03:1 | 4.5:1 |
+| `color.text.default` | `#1d2a29` | `color.surface.raised` | `#ebf0ee` | 12.88:1 | 4.5:1 |
+| `color.text.muted` | `#4f6461` | `color.surface.default` | `#f7f9f8` | 5.96:1 | 4.5:1 |
+| `color.text.link` | `#24575c` | `color.surface.default` | `#f7f9f8` | 7.65:1 | 4.5:1 |
+| `color.text.link-hover` | `#183f43` | `color.surface.default` | `#f7f9f8` | 10.84:1 | 4.5:1 |
+| `color.text.link-visited` | `#4c2c92` | `color.surface.default` | `#f7f9f8` | 9.53:1 | 4.5:1 |
 | `color.text.inverse` | `#ffffff` | `color.surface.inverse` | `#24575c` | 8.09:1 | 4.5:1 |
 | `color.focus.ring` | `#e5c869` | `color.focus.outline` | `#1d2a29` | 9.04:1 | 3:1 |
-| `color.border.strong` | `#24575c` | `color.surface.default` | `#f1f7f5` | 7.46:1 | 3:1 |
-| `color.status.info` | `#24575c` | `color.surface.default` | `#f1f7f5` | 7.46:1 | 3:1 |
-| `color.status.warning` | `#8a5a00` | `color.surface.default` | `#f1f7f5` | 5.46:1 | 3:1 |
-| `color.status.error` | `#b3261e` | `color.surface.default` | `#f1f7f5` | 6.02:1 | 3:1 |
-| `color.status.success` | `#2e6b4f` | `color.surface.default` | `#f1f7f5` | 5.81:1 | 3:1 |
+| `color.border.strong` | `#24575c` | `color.surface.default` | `#f7f9f8` | 7.65:1 | 3:1 |
+| `color.status.info` | `#24575c` | `color.surface.default` | `#f7f9f8` | 7.65:1 | 3:1 |
+| `color.status.warning` | `#8a5a00` | `color.surface.default` | `#f7f9f8` | 5.60:1 | 3:1 |
+| `color.status.error` | `#b3261e` | `color.surface.default` | `#f7f9f8` | 6.18:1 | 3:1 |
+| `color.status.success` | `#2e6b4f` | `color.surface.default` | `#f7f9f8` | 5.96:1 | 3:1 |
 | `map.cluster.text-color` | `#ffffff` | `map.cluster.circle-color` | `#24575c` | 8.09:1 | 4.5:1 |
 | `header.text` | `#ffffff` | `header.background` | `#132e31` | 14.35:1 | 4.5:1 |
-| `header.link` | `#cfe2dd` | `header.background` | `#132e31` | 10.64:1 | 4.5:1 |
+| `header.link` | `#d2ddd9` | `header.background` | `#132e31` | 10.31:1 | 4.5:1 |
 | `header.border` | `#e5c869` | `header.background` | `#132e31` | 8.74:1 | 3:1 |
+| `header.lower.text` | `#1d2a29` | `header.lower.background` | `#ebf0ee` | 12.88:1 | 4.5:1 |
+| `color.border.control` | `#6b807c` | `header.lower.background` | `#ebf0ee` | 3.64:1 | 3:1 |
 | `footer.text` | `#ffffff` | `footer.background` | `#132e31` | 14.35:1 | 4.5:1 |
-| `footer.link` | `#cfe2dd` | `footer.background` | `#132e31` | 10.64:1 | 4.5:1 |
+| `footer.link` | `#d2ddd9` | `footer.background` | `#132e31` | 10.31:1 | 4.5:1 |
 | `footer.border` | `#e5c869` | `footer.background` | `#132e31` | 8.74:1 | 3:1 |
-| `breadcrumb.text` | `#4f6461` | `color.surface.default` | `#f1f7f5` | 5.81:1 | 4.5:1 |
-| `breadcrumb.link` | `#24575c` | `color.surface.default` | `#f1f7f5` | 7.46:1 | 4.5:1 |
-| `breadcrumb.separator` | `#6b807c` | `color.surface.default` | `#f1f7f5` | 3.86:1 | 3:1 |
-| `page-header.text` | `#1d2a29` | `page-header.background` | `#e1ebe7` | 12.17:1 | 4.5:1 |
-| `page-header.lead` | `#4f6461` | `page-header.background` | `#e1ebe7` | 5.18:1 | 4.5:1 |
-| `page-header.border` | `#24575c` | `page-header.background` | `#e1ebe7` | 6.64:1 | 3:1 |
-| `tabs.tab.text` | `#24575c` | `tabs.tab.background` | `#f1f7f5` | 7.46:1 | 4.5:1 |
-| `tabs.tab.border` | `#6b807c` | `tabs.tab.background` | `#f1f7f5` | 3.86:1 | 3:1 |
-| `tabs.active.text` | `#1d2a29` | `tabs.active.background` | `#e1ebe7` | 12.17:1 | 4.5:1 |
-| `tabs.indicator.color` | `#24575c` | `tabs.active.background` | `#e1ebe7` | 6.64:1 | 3:1 |
-| `accordion.summary.text` | `#1d2a29` | `accordion.summary.background` | `#e1ebe7` | 12.17:1 | 4.5:1 |
-| `accordion.icon` | `#24575c` | `accordion.summary.background` | `#e1ebe7` | 6.64:1 | 3:1 |
-| `accordion.border` | `#6b807c` | `color.surface.default` | `#f1f7f5` | 3.86:1 | 3:1 |
-| `media.caption.text` | `#4f6461` | `media.caption.background` | `#f1f7f5` | 5.81:1 | 4.5:1 |
+| `breadcrumb.text` | `#4f6461` | `color.surface.default` | `#f7f9f8` | 5.96:1 | 4.5:1 |
+| `breadcrumb.link` | `#24575c` | `color.surface.default` | `#f7f9f8` | 7.65:1 | 4.5:1 |
+| `breadcrumb.separator` | `#6b807c` | `color.surface.default` | `#f7f9f8` | 3.96:1 | 3:1 |
+| `page-header.text` | `#1d2a29` | `page-header.background` | `#ebf0ee` | 12.88:1 | 4.5:1 |
+| `page-header.lead` | `#4f6461` | `page-header.background` | `#ebf0ee` | 5.47:1 | 4.5:1 |
+| `page-header.border` | `#24575c` | `page-header.background` | `#ebf0ee` | 7.03:1 | 3:1 |
+| `tabs.tab.text` | `#24575c` | `tabs.tab.background` | `#f7f9f8` | 7.65:1 | 4.5:1 |
+| `tabs.tab.border` | `#6b807c` | `tabs.tab.background` | `#f7f9f8` | 3.96:1 | 3:1 |
+| `tabs.active.text` | `#1d2a29` | `tabs.active.background` | `#ebf0ee` | 12.88:1 | 4.5:1 |
+| `tabs.indicator.color` | `#24575c` | `tabs.active.background` | `#ebf0ee` | 7.03:1 | 3:1 |
+| `accordion.summary.text` | `#1d2a29` | `accordion.summary.background` | `#ebf0ee` | 12.88:1 | 4.5:1 |
+| `accordion.icon` | `#24575c` | `accordion.summary.background` | `#ebf0ee` | 7.03:1 | 3:1 |
+| `accordion.border` | `#6b807c` | `color.surface.default` | `#f7f9f8` | 3.96:1 | 3:1 |
+| `media.caption.text` | `#4f6461` | `media.caption.background` | `#f7f9f8` | 5.96:1 | 4.5:1 |
 | `media.overlay.text` | `#ffffff` | `media.overlay.background` | `#0f1c1b` | 17.46:1 | 4.5:1 |
 | `media.backdrop.text` | `#ffffff` | `media.backdrop.background` | `#0f1c1b` | 17.46:1 | 4.5:1 |
 | `button.primary.text` | `#ffffff` | `button.primary.background` | `#24575c` | 8.09:1 | 4.5:1 |
 | `button.primary.text` | `#ffffff` | `button.primary.hover` | `#183f43` | 11.46:1 | 4.5:1 |
-| `button.primary.background` | `#24575c` | `color.surface.default` | `#f1f7f5` | 7.46:1 | 3:1 |
-| `button.secondary.text` | `#24575c` | `button.secondary.background` | `#f1f7f5` | 7.46:1 | 4.5:1 |
-| `button.secondary.border` | `#24575c` | `button.secondary.background` | `#f1f7f5` | 7.46:1 | 3:1 |
+| `button.primary.background` | `#24575c` | `color.surface.default` | `#f7f9f8` | 7.65:1 | 3:1 |
+| `button.secondary.text` | `#24575c` | `button.secondary.background` | `#f7f9f8` | 7.65:1 | 4.5:1 |
+| `button.secondary.border` | `#24575c` | `button.secondary.background` | `#f7f9f8` | 7.65:1 | 3:1 |
+| `color.text.default` | `#1d2a29` | `card.background` | `#ffffff` | 14.83:1 | 4.5:1 |
+| `color.text.link` | `#24575c` | `card.background` | `#ffffff` | 8.09:1 | 4.5:1 |
+| `color.text.link-visited` | `#4c2c92` | `card.background` | `#ffffff` | 10.08:1 | 4.5:1 |
 | `map.marker.icon-color` | `#ffffff` | `map.marker.color` | `#a8362c` | 6.50:1 | 3:1 |
 | `map.marker.selected-icon-color` | `#a8362c` | `map.marker.selected-color` | `#ffffff` | 6.50:1 | 3:1 |

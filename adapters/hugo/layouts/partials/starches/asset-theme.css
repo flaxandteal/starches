@@ -88,8 +88,9 @@
 
 #map {
   margin-block: var({{ $p }}-space-md);
+  overflow: hidden;
   border: var({{ $p }}-stroke-default) solid var({{ $p }}-color-border-default);
-  border-radius: var({{ $p }}-radius-default);
+  border-radius: var({{ $p }}-radius-large);
 }
 
 #dfc-registry ul {
@@ -145,8 +146,29 @@ dialog {
 
 #map-row {
   box-sizing: border-box;
+  max-width: var({{ $p }}-layout-content-max);
+  margin-inline: auto;
   gap: var({{ $p }}-space-md);
   padding: var({{ $p }}-space-md);
+}
+
+#map-container,
+#map-container .map {
+  overflow: hidden;
+  border: 0;
+  border-radius: var({{ $p }}-radius-large);
+}
+
+/* The header's second row sits above the map, so on a wide screen the map and results take the height left below it, and a focused map is wholly in view. */
+@media screen and (min-width: 991.98px) {
+  #map-container .map,
+  .search-column {
+    height: max(24rem, calc(100vh - 17rem));
+  }
+}
+
+{{ site.Data.brand.elementPrefix }}-site-header .search-filter ul {
+  margin: 0;
 }
 
 /* Swiper's `.swiper { display: block }` outranks the browser's own [hidden] rule, so a record with no images showed an empty gallery. */

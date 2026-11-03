@@ -59,4 +59,84 @@ describe('site header', () => {
   it('passes axe', async () => {
     await expectNoAxeViolations(await header());
   });
+
+  const twoRows = `name="Ravensfold" links='${JSON.stringify([{ label: 'Home', url: '/' }])}' heading="Ravensfold register"`;
+
+  it('has the name and navigation in its top row, and the register heading in a second row below', async () => {
+    const root = (await header(twoRows)).shadowRoot!;
+    const top = root.querySelector('div[part="top"]')!;
+    const lower = root.querySelector('div[part="lower"]')!;
+    expect(top.querySelector('a[part="home"]')!.textContent).toBe('Ravensfold');
+    expect([...top.querySelectorAll('nav a')].map((a) => a.textContent)).toEqual(['Home']);
+    expect(lower.querySelector('h1[part="heading"]')!.textContent).toBe('Ravensfold register');
+    expect(lower.getBoundingClientRect().top).toBeGreaterThanOrEqual(top.getBoundingClientRect().bottom);
+  });
+
+  it('has no second row without a heading', async () => {
+    const root = (await header()).shadowRoot!;
+    expect(root.querySelector('div[part="top"]')).not.toBeNull();
+    expect(root.querySelector('div[part="lower"]')).toBeNull();
+  });
+
+  it('makes the heading a link home, not a heading, from other pages', async () => {
+    const root = (await header(`${twoRows} heading-href="/"`)).shadowRoot!;
+    expect(root.querySelector('h1')).toBeNull();
+    const link = root.querySelector('p[part="heading"] a')!;
+    expect([link.textContent, link.getAttribute('href')]).toEqual(['Ravensfold register', '/']);
+  });
+
+  it('puts the page\'s own search, and its filters, in the second row', async () => {
+    const el = await header(twoRows, '<div slot="search"><input id="search" aria-label="Search"><div id="filterContent">Filters</div></div>');
+    const slot = el.shadowRoot!.querySelector<HTMLSlotElement>('div[part="lower"] slot[name="search"]')!;
+    expect(slot.assignedElements()[0].querySelector('#search')).not.toBeNull();
+    const input = el.querySelector('#search')!.getBoundingClientRect();
+    const filters = el.querySelector('#filterContent')!.getBoundingClientRect();
+    expect(filters.top).toBeGreaterThanOrEqual(input.bottom);
+    expect(el.shadowRoot!.querySelector('form')).toBeNull();
+  });
+
+  it('searches the home page for the searchTerm from a form when given search-href', async () => {
+    const root = (await header(`${twoRows} search-href="/"`)).shadowRoot!;
+    const form = root.querySelector<HTMLFormElement>('form[role="search"]')!;
+    expect(form.getAttribute('action')).toBe('/');
+    expect(form.method).toBe('get');
+    const input = form.querySelector('input')!;
+    expect(input.name).toBe('searchTerm');
+    expect(form.querySelector(`label[for="${input.id}"]`)!.textContent).toBe('Search the records');
+    await expectNoAxeViolations(root.host as HTMLElement);
+  });
+
+  it('places the search at the start, centre or end of the row', async () => {
+    document.body.style.width = '1000px';
+    const offsets: Record<string, number[]> = {};
+    for (const position of ['start', 'center', 'end', 'sideways']) {
+      const el = await header(`${twoRows} search-href="/" search-position="${position}"`);
+      const row = el.shadowRoot!.querySelector('div[part="register"]')!.getBoundingClientRect();
+      const search = el.shadowRoot!.querySelector('div[part="search"]')!.getBoundingClientRect();
+      offsets[position] = [Math.round(search.left - row.left), Math.round(row.right - search.right)];
+      el.remove();
+    }
+    document.body.style.width = '';
+    const [startLeft, startRight] = offsets.start;
+    expect(startRight).toBeGreaterThan(100);
+    expect(Math.abs(offsets.center[0] - offsets.center[1])).toBeLessThanOrEqual(1);
+    expect(offsets.center[0]).toBeGreaterThan(startLeft + 50);
+    expect(offsets.end).toEqual([startRight, startLeft]);
+    expect(offsets.sideways).toEqual(offsets.start);
+  });
+
+  it('keeps the search form inside a narrow row', async () => {
+    document.body.style.width = '220px';
+    const el = await header(`${twoRows} search-href="/"`);
+    const row = el.shadowRoot!.querySelector<HTMLElement>('div[part="register"]')!;
+    const contentRight = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight);
+    const button = el.shadowRoot!.querySelector('form button')!.getBoundingClientRect();
+    document.body.style.width = '';
+    expect(button.width).toBeGreaterThan(0);
+    expect(button.right).toBeLessThanOrEqual(contentRight);
+  });
+
+  it('passes axe with both rows and the search', async () => {
+    await expectNoAxeViolations(await header(`${twoRows} search-href="/"`));
+  });
 });

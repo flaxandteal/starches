@@ -48,10 +48,10 @@ Text pairs need 4.5:1, and focus, border and status colours need 3:1 (WCAG 2.2 A
 
 The default theme is the look a site gets before it changes anything. It is built for the main view, the map with search: a calm page that lets the map and its markers carry the colour.
 
-- **Colour.** A deep loch teal for the page chrome and actions, on Flax & Teal's pale mist page with deeper green-grey panels. One warm accent, flax, draws the rule under the header and above the footer and fills the focus ring. Map markers are madder red, the one strong colour on the map, so a found place is easy to pick out on a pale basemap.
-- **Type.** Headings use a book serif stack (Iowan Old Style, Palatino, Georgia), which suits record titles and place names. Body text uses Kumbh Sans, the Flax & Teal font, falling back to the system sans. The tokens name the fonts but do not bundle them; a site that wants Kumbh Sans loads it. The size scale is the classic 14, 16, 21, 24 and 36 pixel steps (`font.size.sm` to `font.size.xxl`).
+- **Colour.** A deep loch teal for the page chrome and actions, on a near-white page with pale grey-green panels and white cards. One warm accent, flax, draws the rule under the header and above the footer and fills the focus ring. Map markers are madder red, the one strong colour on the map, so a found place is easy to pick out on a pale basemap.
+- **Type.** Serif throughout. Headings use a book serif stack (Iowan Old Style, Palatino, P052, Georgia), which suits record titles and place names. Body text uses a sturdier screen serif (Charter, Sitka Text, Cambria, Noto Serif, Georgia), with a little more line height than a sans would need. The tokens name system fonts and bundle none, so no font is downloaded. The size scale is the classic 14, 16, 21, 24, 36 and 44 pixel steps (`font.size.sm` to `font.size.xxxl`).
 - **Focus.** A 3px ring width (`focus.ring-width`), an ink outline (`color.focus.outline`) and a flax fill (`color.focus.ring`). Drawn as the outline inside a flax halo, the ring shows on the light page and on the dark header alike.
-- **Shape.** A small 4px radius, hairline dividers, and a 4px accent rule where something needs weight (the header and footer rule, the page header's left edge, the active tab).
+- **Shape.** A small 4px radius on controls and a 12px one on the map and cards (`radius.large`), hairline dividers, and a 4px accent rule where something needs weight (the header and footer rule, the page header's left edge, the active tab).
 
 ### Page chrome tokens
 
@@ -59,10 +59,10 @@ The kit components read these component tokens. Each colour is checked against i
 
 | Group | Tokens | Default |
 |---|---|---|
-| `header.*` | `background`, `text`, `link`, `border`, `border-width`, `padding` | Deep teal band, white text, mint links, flax rule |
+| `header.*` | `background`, `text`, `link`, `border`, `border-width`, `padding`, `lower.background`, `lower.text` | Deep teal top row, white text, mint links, flax rule; the second row (register heading and search) on the pale panel |
 | `footer.*` | the same as `header.*` | The same band as the header, with more padding |
 | `breadcrumb.*` | `text`, `link`, `separator`, `gap` | Muted text, link colour, slate separator |
-| `page-header.*` | `background`, `text`, `lead`, `border`, `border-width`, `padding` | Pale panel with a teal left rule |
+| `page-header.*` | `background`, `text`, `lead`, `border`, `border-width`, `padding`, `padding-inline` | Pale panel with a teal left rule |
 | `tabs.*` | `tab.text`, `tab.background`, `tab.border`, `active.text`, `active.background`, `indicator.color`, `indicator.width`, `gap` | Link-coloured tabs; the active one on the pale panel with a teal bar |
 | `accordion.*` | `summary.background`, `summary.text`, `border`, `icon`, `padding` | Pale summary row, slate border, teal icon |
 | `media.*` | `caption.text`, `caption.background`, `overlay.background`, `overlay.text`, `backdrop.background`, `backdrop.text` | Muted captions; near-black overlay badge and image viewer backdrop |
@@ -83,9 +83,10 @@ The palette starts from Flax & Teal's teal and flax, deepened so that every pair
 | `brand.teal-dark` | `#183f43` | link hover, primary action hover |
 | `brand.teal-muted` | `#4f6461` | muted text |
 | `brand.slate` | `#6b807c` | control borders, breadcrumb separator |
-| `brand.paper` | `#f1f7f5` | page surface |
-| `brand.mist` | `#e1ebe7` | raised surface |
-| `brand.mint` | `#cfe2dd` | default border, header and footer links |
+| `brand.paper` | `#f7f9f8` | page surface |
+| `brand.mist` | `#ebf0ee` | raised surface |
+| `brand.mint` | `#d2ddd9` | default border, header and footer links |
+| `brand.white` | `#ffffff` | cards (`color.surface.card`) |
 | `brand.flax` | `#e5c869` | focus fill, header and footer rule |
 | `brand.madder` | `#a8362c` | map markers |
 | `brand.purple` | `#4c2c92` | link visited (`adapters/hugo/static/css/w3c-treegrid.css:73`) |

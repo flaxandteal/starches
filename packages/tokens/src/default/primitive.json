@@ -30,15 +30,15 @@
     },
     "paper": {
       "$type": "color",
-      "$value": "#f1f7f5"
+      "$value": "#f7f9f8"
     },
     "mist": {
       "$type": "color",
-      "$value": "#e1ebe7"
+      "$value": "#ebf0ee"
     },
     "mint": {
       "$type": "color",
-      "$value": "#cfe2dd"
+      "$value": "#d2ddd9"
     },
     "flax": {
       "$type": "color",
@@ -120,12 +120,16 @@
       "6": {
         "$type": "dimension",
         "$value": "2.25rem"
+      },
+      "7": {
+        "$type": "dimension",
+        "$value": "2.75rem"
       }
     },
     "line-height": {
       "base": {
         "$type": "number",
-        "$value": 1.55
+        "$value": 1.6
       },
       "tight": {
         "$type": "number",
@@ -136,6 +140,10 @@
       "base": {
         "$type": "dimension",
         "$value": "4px"
+      },
+      "large": {
+        "$type": "dimension",
+        "$value": "12px"
       }
     },
     "stroke": {
@@ -164,13 +172,13 @@
     }
   },
   "typeface": {
-    "sans": {
+    "text": {
       "$type": "fontFamily",
-      "$value": "\"Kumbh Sans\", \"Segoe UI\", system-ui, sans-serif"
+      "$value": "Charter, \"Bitstream Charter\", \"Sitka Text\", Cambria, \"Noto Serif\", Georgia, serif"
     },
     "heading": {
       "$type": "fontFamily",
-      "$value": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif"
+      "$value": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, P052, \"URW Palladio L\", Georgia, serif"
     }
   },
   "map-raw": {

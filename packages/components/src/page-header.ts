@@ -14,11 +14,12 @@ export class PageHeader extends LitElement {
       :host { container-type: inline-size; }
       div[part="header"] {
         display: flex; flex-wrap: wrap; align-items: end; gap: ${token('space.lg')};
-        padding: ${token('page-header.padding')}; border-inline-start: ${token('page-header.border-width')} solid ${token('page-header.border')};
+        padding: ${token('page-header.padding')} ${token('page-header.padding-inline')}; border-inline-start: ${token('page-header.border-width')} solid ${token('page-header.border')};
         border-radius: ${token('radius.default')}; background: ${token('page-header.background')}; color: ${token('page-header.text')};
       }
       div[part="text"] { flex: 1 1 20rem; }
       h1 { margin: 0; font-family: ${token('font.family.heading')}; font-size: ${token('font.size.xxl')}; line-height: ${token('line-height.heading')}; }
+      @container (min-width: 40rem) { h1 { font-size: ${token('font.size.xxxl')}; } }
       p { max-inline-size: 60ch; margin: ${token('space.sm')} 0 0; color: ${token('page-header.lead')}; }
       slot { display: flex; flex-wrap: wrap; gap: ${token('space.sm')}; }
     `,

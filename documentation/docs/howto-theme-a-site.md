@@ -49,7 +49,7 @@ color.txt.default is not a token; did you mean color.text.default?
 Every pair of text and background the theme declares must still meet WCAG AA. If an override breaks one, the build stops and names the pair and the ratio:
 
 ```
-theme default: color.text.default #949494 on color.surface.default #f1f7f5 is 2.79:1, needs 4.5:1
+theme default: color.text.default #949494 on color.surface.default #f7f9f8 is 2.86:1, needs 4.5:1
 ```
 
 Darken the text colour (or lighten the background) until the ratio reaches the number shown, then build again.

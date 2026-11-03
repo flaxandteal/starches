@@ -54,6 +54,6 @@ describe('buildUi theme', () => {
   });
 
   it('fails the build when an override drops text below contrast', async () => {
-    await expect(buildUi({ siteDir: siteWithTokens('contrast'), outDir: outDir() })).rejects.toThrow(/color\.text\.default #949494 on color\.surface\.default.*is 2\.79:1, needs 4\.5:1/);
+    await expect(buildUi({ siteDir: siteWithTokens('contrast'), outDir: outDir() })).rejects.toThrow(/color\.text\.default #949494 on color\.surface\.default.*is 2\.86:1, needs 4\.5:1/);
   });
 });

@@ -1,6 +1,16 @@
-{{- /* The skip link and the site header; the main content it skips to needs id="main" and tabindex="-1". */ -}}
+{{- /* The skip link and the site header; the main content it skips to needs id="main" and tabindex="-1". A page with the map's own search puts it in the header, and the map partial then leaves it out; other pages get a form that searches from the home page. */ -}}
 {{- $prefix := site.Data.brand.elementPrefix -}}
-{{- $chrome := partialCached (printf "%s/site-chrome.html" site.Data.brand.slug) . "site-chrome" -}}
+{{- $slug := site.Data.brand.slug -}}
+{{- $chrome := partialCached (printf "%s/site-chrome.html" $slug) . "site-chrome" -}}
 {{- $logo := $chrome.logo -}}
+{{- $search := and .Params.includeSearch (not (partial (printf "%s/map-settings.html" $slug) .).searchPartial) -}}
+{{- if $search }}{{ .Page.Store.Set "header-search" true }}{{ end -}}
 {{ printf "<%s-skip-link></%s-skip-link>" $prefix $prefix | safeHTML }}
-{{ printf "<%s-site-header" $prefix | safeHTML }} name="{{ $chrome.name }}" href="{{ "/" | relURL }}"{{ with $logo.src }} logo="{{ . | relURL }}"{{ end }}{{ with $logo.alt }} logo-alt="{{ . }}"{{ end }} links="{{ $chrome.nav | jsonify | string }}">{{ printf "</%s-site-header>" $prefix | safeHTML }}
+{{ printf "<%s-site-header" $prefix | safeHTML }} name="{{ $chrome.name }}" href="{{ "/" | relURL }}"{{ with $logo.src }} logo="{{ . | relURL }}"{{ end }}{{ with $logo.alt }} logo-alt="{{ . }}"{{ end }} links="{{ $chrome.nav | jsonify | string }}" heading="{{ $chrome.heading }}"{{ if not .IsHome }} heading-href="{{ "/" | relURL }}"{{ end }}{{ if not .Params.includeSearch }} search-href="{{ "/" | relURL }}"{{ end }} search-position="{{ $chrome.searchPosition }}">
+{{- if $search }}
+<div slot="search">
+<div id="search"></div>
+{{ partial (printf "%s/map-filters.html" $slug) . }}
+</div>
+{{- end -}}
+{{ printf "</%s-site-header>" $prefix | safeHTML }}

@@ -1,0 +1,12 @@
+{{- /* The map page's featureList, searchPartial and bottomSheet: front matter, then site params, then the site config, each key matched in any case. */ -}}
+{{- $slug := site.Data.brand.slug -}}
+{{- $settings := dict "featureList" false "searchPartial" "" "bottomSheet" false -}}
+{{- $siteMap := index (partialCached (printf "%s/site-config.html" $slug) "site-config") "map" | default dict -}}
+{{- range slice (.Params.map_config | default dict) (index (index site.Params $slug | default dict) "map" | default dict) (index (index .Params $slug | default dict) "map" | default dict) $siteMap -}}
+{{- range $key, $value := . -}}
+{{- if eq (lower $key) "featurelist" }}{{ $settings = merge $settings (dict "featureList" $value) }}{{ end -}}
+{{- if eq (lower $key) "searchpartial" }}{{ $settings = merge $settings (dict "searchPartial" $value) }}{{ end -}}
+{{- if eq (lower $key) "bottomsheet" }}{{ $settings = merge $settings (dict "bottomSheet" $value) }}{{ end -}}
+{{- end -}}
+{{- end -}}
+{{- return $settings -}}

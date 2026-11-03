@@ -11,6 +11,14 @@
     "padding": {
       "$type": "dimension",
       "$value": "{space.md}"
+    },
+    "background": {
+      "$type": "color",
+      "$value": "{color.surface.card}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.large}"
     }
   },
   "map": {
@@ -169,6 +177,16 @@
     "padding": {
       "$type": "dimension",
       "$value": "{space.md}"
+    },
+    "lower": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.surface.raised}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.default}"
+      }
     }
   },
   "footer": {
@@ -239,6 +257,10 @@
     "padding": {
       "$type": "dimension",
       "$value": "{space.lg}"
+    },
+    "padding-inline": {
+      "$type": "dimension",
+      "$value": "{space.md}"
     }
   },
   "tabs": {

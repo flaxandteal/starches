@@ -181,7 +181,7 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
   };
 
   it('gives the header and footer the site key\'s name, logo and links', () => {
-    const yaml = 'site:\n  name: Ravensfold\n  logo: { src: /logo.svg, alt: Ravensfold crest }\n  nav: [{ label: About, url: /about/ }]\n  footer: [{ label: Privacy, url: /privacy/ }]\n';
+    const yaml = 'site:\n  name: Ravensfold\n  logo: { src: /logo.svg, alt: Ravensfold crest }\n  nav: [{ label: About, url: /about/ }]\n  footer: [{ label: Privacy, url: /privacy/ }]\n  search: { position: end }\n';
     const { page } = build({ 'site.yaml': yaml, 'layouts/_default/single.html': CHROME }, 'title: Hugo title\nmenus:\n  main: [{ name: Menu, url: /menu/ }]');
     expect(page).toContain(`<${brand.elementPrefix}-skip-link>`);
     expect(attr(page, 'site-header', 'name')).toBe('Ravensfold');
@@ -189,6 +189,9 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
     expect(attr(page, 'site-header', 'logo-alt')).toBe('Ravensfold crest');
     expect(JSON.parse(attr(page, 'site-header', 'links')!)).toEqual([{ label: 'About', url: '/about/' }]);
     expect(JSON.parse(attr(page, 'site-footer', 'links')!)).toEqual([{ label: 'Privacy', url: '/privacy/' }]);
+    expect(attr(page, 'site-header', 'search-position')).toBe('end');
+    expect(attr(page, 'site-header', 'search-href')).toBe('/');
+    expect(attr(page, 'site-header', 'heading-href')).toBe('/');
   });
 
   it('falls back to the Hugo title and menus, then to the accessibility page for the footer', () => {
@@ -200,7 +203,9 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
     expect(JSON.parse(attr(withMenus, 'site-header', 'links')!)).toEqual([{ label: 'Menu', url: '/menu/' }]);
     expect(JSON.parse(attr(withMenus, 'site-footer', 'links')!)).toEqual([{ label: 'Contact', url: '/contact/' }]);
     const bare = build({ ...statement, 'layouts/_default/single.html': CHROME }, 'title: Hugo title').page;
-    expect(JSON.parse(attr(bare, 'site-header', 'links')!)).toEqual([]);
+    expect(JSON.parse(attr(bare, 'site-header', 'links')!)).toEqual([{ label: 'Home', url: '/' }]);
+    expect(attr(bare, 'site-header', 'search-position')).toBe('start');
+    expect(attr(bare, 'site-header', 'heading')).toBe('Hugo title');
     expect(JSON.parse(attr(bare, 'site-footer', 'links')!)).toEqual([{ label: 'Accessibility statement', url: '/accessibility/' }]);
   });
 

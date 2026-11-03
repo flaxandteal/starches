@@ -70,7 +70,7 @@ const HOME = `{{ define "main" }}
 `;
 
 const HOME_CONTENT = `---
-title: Search
+title: Heritage register
 includeSearch: true
 map: home
 ---

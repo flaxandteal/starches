@@ -97,8 +97,10 @@ The page chrome: the site's name, logo and the header and footer links. Hugo fal
 | `logo` | `object` |  | Logo shown in the header in place of the name. |
 | `logo.src` | `string` |  | Image URL. |
 | `logo.alt` | `string` |  | Alternative text; the site name if missing. |
-| `nav` | `object`[] |  | Header navigation links; Hugo falls back to menus.main. |
+| `nav` | `object`[] |  | Header navigation links; Hugo falls back to menus.main, then a Home link. |
 | `footer` | `object`[] |  | Footer links; Hugo falls back to menus.footer, then the accessibility page. |
+| `search` | `object` |  | The search box in the header's second row. |
+| `search.position` | `"start" or "center" or "end"` | `"start"` | Where the search box sits in the row. |
 
 ## `map`
 

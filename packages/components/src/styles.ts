@@ -33,7 +33,8 @@ export const structure = css`
 export const card = css`
   article {
     display: flex; flex-direction: column; gap: ${token('card.gap')}; padding: ${token('card.padding')};
-    border: 1px solid ${token('card.border')}; color: ${token('color.text.default')};
+    border: 1px solid ${token('card.border')}; border-radius: ${token('card.radius')};
+    background: ${token('card.background')}; color: ${token('color.text.default')};
   }
   a { color: ${token('color.text.link')}; }
   a:hover { color: ${token('color.text.link-hover')}; }

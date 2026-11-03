@@ -10,18 +10,10 @@
 {{ partial (printf "%s/page-scripts.html" site.Data.brand.slug) (dict "page" . "type" "map") }}
 {{- .Page.Store.Set "notice-style-loaded-flag" true -}}
 {{- end -}}
-{{- $slug := site.Data.brand.slug -}}
-{{- $featureList := false -}}
-{{- $searchPartial := "" -}}
-{{- $bottomSheet := false -}}
-{{- $siteMap := index (partialCached (printf "%s/site-config.html" $slug) "site-config") "map" | default dict -}}
-{{- range slice (.Params.map_config | default dict) (index (index site.Params $slug | default dict) "map" | default dict) (index (index .Params $slug | default dict) "map" | default dict) $siteMap -}}
-{{- range $key, $value := . -}}
-{{- if eq (lower $key) "featurelist" }}{{ $featureList = $value }}{{ end -}}
-{{- if eq (lower $key) "searchpartial" }}{{ $searchPartial = $value }}{{ end -}}
-{{- if eq (lower $key) "bottomsheet" }}{{ $bottomSheet = $value }}{{ end -}}
-{{- end -}}
-{{- end -}}
+{{- $settings := partial (printf "%s/map-settings.html" site.Data.brand.slug) . -}}
+{{- $featureList := $settings.featureList -}}
+{{- $searchPartial := $settings.searchPartial -}}
+{{- $bottomSheet := $settings.bottomSheet -}}
 {{- if $featureList }}{{ .Page.Store.Set "map-feature-list" true }}{{ end -}}
 <div id="map-row">
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
@@ -32,8 +24,10 @@
         {{ with $searchPartial }}
         {{ partial . $ }}
         {{ else }}
+        {{ if not (.Page.Store.Get "header-search") }}
         <div id="search"></div>
         {{ partial "starches/map-filters.html" . }}
+        {{ end }}
         <div id="result-count" class="result-count"></div>
         {{ with $helpContent }}
         <button id="help-toggle" class="starches-help-toggle" aria-expanded="true" aria-controls="help-content">

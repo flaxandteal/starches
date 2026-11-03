@@ -197,8 +197,8 @@ export class ResultList extends LitElement {
     css`
       ol { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: ${token('card.gap')}; }
       li { min-height: 6rem; }
-      li[data-pending] { border: 1px solid ${token('card.border')}; }
-      li[aria-current] { outline: 3px solid ${token('color.border.strong')}; outline-offset: -3px; }
+      li[data-pending] { border: 1px solid ${token('card.border')}; border-radius: ${token('card.radius')}; }
+      li[aria-current] { outline: 3px solid ${token('color.border.strong')}; outline-offset: -3px; border-radius: ${token('card.radius')}; }
       li[data-leaving] { position: absolute; margin: 0; pointer-events: none; }
     `,
   ];

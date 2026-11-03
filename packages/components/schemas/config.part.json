@@ -118,7 +118,7 @@
               "url"
             ]
           },
-          "description": "Header navigation links; Hugo falls back to menus.main."
+          "description": "Header navigation links; Hugo falls back to menus.main, then a Home link."
         },
         "footer": {
           "type": "array",
@@ -141,6 +141,23 @@
             ]
           },
           "description": "Footer links; Hugo falls back to menus.footer, then the accessibility page."
+        },
+        "search": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The search box in the header's second row.",
+          "properties": {
+            "position": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ],
+              "default": "start",
+              "description": "Where the search box sits in the row."
+            }
+          }
         }
       }
     }

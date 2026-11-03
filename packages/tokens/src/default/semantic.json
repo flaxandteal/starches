@@ -38,6 +38,10 @@
       "inverse": {
         "$type": "color",
         "$value": "{brand.teal}"
+      },
+      "card": {
+        "$type": "color",
+        "$value": "{brand.white}"
       }
     },
     "border": {
@@ -155,7 +159,7 @@
     "family": {
       "body": {
         "$type": "fontFamily",
-        "$value": "{typeface.sans}"
+        "$value": "{typeface.text}"
       },
       "heading": {
         "$type": "fontFamily",
@@ -182,6 +186,10 @@
       "xxl": {
         "$type": "dimension",
         "$value": "{scale.font-size.6}"
+      },
+      "xxxl": {
+        "$type": "dimension",
+        "$value": "{scale.font-size.7}"
       }
     }
   },
@@ -199,6 +207,10 @@
     "default": {
       "$type": "dimension",
       "$value": "{scale.radius.base}"
+    },
+    "large": {
+      "$type": "dimension",
+      "$value": "{scale.radius.large}"
     }
   },
   "focus": {

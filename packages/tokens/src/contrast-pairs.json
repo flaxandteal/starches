@@ -16,6 +16,8 @@
   ["header.text", "header.background", 4.5],
   ["header.link", "header.background", 4.5],
   ["header.border", "header.background", 3],
+  ["header.lower.text", "header.lower.background", 4.5],
+  ["color.border.control", "header.lower.background", 3],
   ["footer.text", "footer.background", 4.5],
   ["footer.link", "footer.background", 4.5],
   ["footer.border", "footer.background", 3],
@@ -40,6 +42,9 @@
   ["button.primary.background", "color.surface.default", 3],
   ["button.secondary.text", "button.secondary.background", 4.5],
   ["button.secondary.border", "button.secondary.background", 3],
+  ["color.text.default", "card.background", 4.5],
+  ["color.text.link", "card.background", 4.5],
+  ["color.text.link-visited", "card.background", 4.5],
   ["map.marker.icon-color", "map.marker.color", 3],
   ["map.marker.selected-icon-color", "map.marker.selected-color", 3]
 ]
