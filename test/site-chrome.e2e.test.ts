@@ -15,7 +15,7 @@ describe.skipIf(reason !== null && !process.env.SITE_E2E_REQUIRED)('a fresh init
   let browser: Browser;
 
   beforeAll(async () => {
-    const site = await serve(buildSite());
+    const site = await serve(await buildSite());
     base = site.url;
     close = site.close;
     browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

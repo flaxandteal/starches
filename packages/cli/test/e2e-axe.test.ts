@@ -76,7 +76,7 @@ describe.skipIf(skip)('built site, axe and keyboard', { timeout: 120000 }, () =>
   let close: (() => Promise<void>) | undefined;
 
   beforeAll(async () => {
-    const site = await serve(buildSite());
+    const site = await serve(await buildSite());
     base = site.url;
     close = site.close;
   }, 600000);

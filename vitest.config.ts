@@ -19,6 +19,7 @@ export default defineConfig({
   test: {
     // The crew gate and close script cap workers so parallel task sessions don't exhaust the machine.
     maxWorkers: process.env.VITEST_MAX_WORKERS || undefined,
+    globalSetup: ['./packages/cli/test/e2e-site-run.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
