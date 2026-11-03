@@ -87,7 +87,9 @@ describe('init', () => {
     expect(created).toHaveLength(15);
     const baseof = readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8');
     for (const part of [`partial "${brand.slug}/head.html"`, `partial "${brand.slug}/site-header.html"`, '<main id="main" tabindex="-1">', `partial "${brand.slug}/site-footer.html"`, `${brand.slug}-chrome.js`]) expect(baseof).toContain(part);
-    expect(readFileSync(join(site, 'layouts/_default/single.html'), 'utf8')).toContain(`<${brand.elementPrefix}-page-header heading="{{ .Title }}"`);
+    const single = readFileSync(join(site, 'layouts/_default/single.html'), 'utf8');
+    expect(single).toContain(`<${brand.elementPrefix}-page-header heading="{{ .Title }}"`);
+    expect(single).toContain(`trail="{{ partial "${brand.slug}/trail.html" . | jsonify }}"`);
     expect(readFileSync(join(site, 'layouts/_default/home.html'), 'utf8')).toContain(`partial "${brand.slug}/map.html"`);
     expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('includeSearch: true\nmap: home\n');
     expect(readFileSync(join(site, 'content/asset.md'), 'utf8')).toContain('layout: asset');

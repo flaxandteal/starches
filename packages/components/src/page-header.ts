@@ -10,6 +10,7 @@ export class PageHeader extends LitElement {
   static styles = [
     structure,
     css`
+      :host([hidden]) { display: none; }
       :host { container-type: inline-size; }
       div[part="header"] {
         display: flex; flex-wrap: wrap; align-items: end; gap: ${token('space.lg')};

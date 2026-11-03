@@ -18,21 +18,6 @@
   display: none;
 }
 
-/* The asset title is filled in by script, so it takes the page header's look rather than its element. */
-#asset-title,
-#graph-name {
-  margin: var({{ $p }}-space-lg) 0 0;
-  padding: var({{ $p }}-page-header-padding);
-  border-inline-start: var({{ $p }}-page-header-border-width) solid var({{ $p }}-page-header-border);
-  border-radius: var({{ $p }}-radius-default);
-  background: var({{ $p }}-page-header-background);
-  color: var({{ $p }}-page-header-text);
-  font-family: var({{ $p }}-font-family-heading);
-  font-size: var({{ $p }}-font-size-xxl);
-  font-weight: bold;
-  line-height: var({{ $p }}-line-height-heading);
-}
-
 .asset-model-subtitle {
   margin: var({{ $p }}-space-sm) 0 var({{ $p }}-space-md);
   color: var({{ $p }}-page-header-lead);
@@ -40,10 +25,6 @@
   font-weight: normal;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-}
-
-#asset-title:empty {
-  display: none;
 }
 
 .button {
@@ -128,6 +109,21 @@
   font-size: var({{ $p }}-font-size-sm);
   font-weight: bold;
   text-transform: uppercase;
+}
+
+.summary-list > div {
+  display: flex;
+  gap: var({{ $p }}-space-md);
+  padding-block: var({{ $p }}-space-xs);
+}
+
+.summary-list dt {
+  min-inline-size: 10rem;
+  font-weight: bold;
+}
+
+.summary-list dd {
+  margin: 0;
 }
 
 #legacy-record-container {

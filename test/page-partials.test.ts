@@ -102,8 +102,14 @@ describe.skipIf(!hasHugo)('the page partials', () => {
     expect(JSON.parse(trail.replaceAll('&#34;', '"')).at(-1)).toEqual({ label: page });
   });
 
-  it('asset-list titles the page with the page header', () => {
-    expect(pages['asset-list']).toContain(`<${brand.elementPrefix}-page-header heading="asset-list"></${brand.elementPrefix}-page-header>`);
+  // The page header renders the one h1, so the partial itself must have none.
+  it.each([
+    ['asset-list', 'heading="asset-list"'],
+    ['asset', 'id="asset-title" hidden'],
+    ['graph-detail', 'id="graph-name" heading="graph-detail"'],
+  ])('%s titles the page with the page header and no h1 of its own', (page, attributes) => {
+    expect(pages[page]).toContain(`<${brand.elementPrefix}-page-header ${attributes}></${brand.elementPrefix}-page-header>`);
+    expect(pages[page]).not.toMatch(/<h1\b/);
   });
 
   it.each(['map', 'asset', 'asset-list'])("%s links MapLibre's stylesheet from the site's own files", (page) => {

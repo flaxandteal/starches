@@ -27,6 +27,14 @@ describe('page header', () => {
     expect(slot.assignedElements().map((el) => el.textContent)).toEqual(['Download PDF']);
   });
 
+  it('takes no space while hidden, and shows once unhidden', async () => {
+    const el = await header();
+    el.hidden = true;
+    expect(el.getBoundingClientRect().height).toBe(0);
+    el.hidden = false;
+    expect(el.getBoundingClientRect().height).toBeGreaterThan(0);
+  });
+
   it('leaves out the lead when there is none', async () => {
     expect((await header('')).shadowRoot!.querySelector('p')).toBeNull();
   });

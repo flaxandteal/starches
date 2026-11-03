@@ -47,16 +47,6 @@
 }
 
 /* --- Theme alignment with the asset page --- */
-/* Full-width title bar, mirroring #asset-title on the asset page. */
-#graph-name {
-  background-color: #004B7A;
-  padding: 1rem 0.4rem;
-  margin: 0;
-  color: #ffffff;
-  font-size: 2rem;
-  font-weight: 500;
-}
-
 /* Body content sits at the same horizontal inset as the title bar. */
 .graph-detail-content {
   padding: 1rem 0.4rem;
@@ -91,9 +81,4 @@
 
 .model-resources-more {
   margin-top: 1rem;
-}
-
-/* GOV.UK Back Link Override */
-.govuk-back-link {
-  margin-bottom: 20px;
 }

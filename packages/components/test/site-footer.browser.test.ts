@@ -39,6 +39,17 @@ describe('site footer', () => {
     expect(getComputedStyle(credit.shadowRoot!.querySelector('a')!).color).toBe('rgb(1, 2, 3)');
   });
 
+  it('keeps the credit on one line beside the links at desktop width', async () => {
+    const el = await footer();
+    el.style.width = '1280px';
+    const credit = el.shadowRoot!.querySelector(`${brand.elementPrefix}-credit`)!;
+    await (credit as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
+    const p = credit.shadowRoot!.querySelector('p')!;
+    const { height } = p.getBoundingClientRect();
+    expect(height).toBeGreaterThan(0);
+    expect(height).toBeLessThan(2 * parseFloat(getComputedStyle(p).fontSize));
+  });
+
   it('takes the site\'s own links and credit in their slots', async () => {
     const el = await footer('<ul slot="links"><li><a href="/c/">Contact</a></li></ul><p slot="credit">Data from the Ravensfold HER</p>');
     const assigned = (name: string) => el.shadowRoot!.querySelector<HTMLSlotElement>(`slot[name="${name}"]`)!.assignedElements().map((n) => n.textContent);

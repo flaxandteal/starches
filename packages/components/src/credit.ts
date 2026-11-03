@@ -13,7 +13,6 @@ export class Credit extends LitElement {
     structure,
     css`
       :host([hidden]) { display: none; }
-      :host { container-type: inline-size; }
       p { margin: 0; color: ${token('color.text.muted')}; font-size: ${token('font.size.sm')}; }
       a { color: ${token('color.text.link')}; }
       a:hover { color: ${token('color.text.link-hover')}; }

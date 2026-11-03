@@ -670,11 +670,16 @@ async function setupBackLinks(currentSlug: string): Promise<void> {
   }
 }
 
+/** Sets the page header's heading and shows it; a theme that overrides the partial with a plain `h1` gets the text instead. */
+function setHeading(el: HTMLElement, heading: string): void {
+  if ('heading' in el) el.heading = heading;
+  else el.innerText = heading;
+  el.hidden = false;
+}
+
 function setupAssetTitle(title: string, modelName?: string, resourceId?: string, graphId?: string, publicView: boolean = true): void {
   const titleEl = document.getElementById("asset-title");
-  if (titleEl) {
-    titleEl.innerText = title;
-  }
+  if (titleEl) setHeading(titleEl, title);
   const modelEl = document.getElementById("asset-model-name");
   if (modelEl && modelName) {
     modelEl.innerText = modelName;

@@ -151,7 +151,7 @@ function renderActiveTree(): void {
 
   if (!data.rows.length) {
     const what = currentView === 'cards' ? 'cards' : 'nodes';
-    treeContainer.innerHTML = `<p class="govuk-body">No ${what} to display for this model.</p>`;
+    treeContainer.innerHTML = `<p>No ${what} to display for this model.</p>`;
     return;
   }
 
@@ -197,6 +197,12 @@ function populateGraphSelector(gm: GraphManager, currentGraphId: string | null):
   debug(`Populated graph selector with ${wkrms.length} graphs`);
 }
 
+/** Sets the page header's heading; a theme that overrides the partial with a plain `h1` gets the text instead. */
+function setHeading(el: HTMLElement, heading: string): void {
+  if ('heading' in el) el.heading = heading;
+  else el.textContent = heading;
+}
+
 async function renderGraph(gm: GraphManager, graphId: string | null): Promise<void> {
   const graphNameElement = document.getElementById('graph-name');
   const wkrmInfoElement = document.getElementById('wkrm-info');
@@ -206,9 +212,9 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
   if (wkrmInfoElement) wkrmInfoElement.innerHTML = '';
 
   if (!graphId) {
-    if (graphNameElement) graphNameElement.textContent = 'Select a graph';
+    if (graphNameElement) setHeading(graphNameElement, 'Select a graph');
     if (treeContainer) {
-      treeContainer.innerHTML = '<p class="govuk-body">Choose a resource model above to view its structure.</p>';
+      treeContainer.innerHTML = '<p>Choose a resource model above to view its structure.</p>';
     }
     currentGraphId = null;
     builtViews = null;
@@ -226,9 +232,9 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
   const wkrm: WKRM | undefined = [...gm.wkrms.values()].find((w: WKRM) => w.graphId === graphId);
 
   if (!wkrm) {
-    if (graphNameElement) graphNameElement.textContent = 'Graph not found';
+    if (graphNameElement) setHeading(graphNameElement, 'Graph not found');
     if (treeContainer) {
-      treeContainer.innerHTML = `<p class="govuk-body">Graph not found: ${graphId}</p>`;
+      treeContainer.innerHTML = `<p>Graph not found: ${graphId}</p>`;
     }
     return;
   }
@@ -237,7 +243,7 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
 
   // Update page title and info
   if (graphNameElement) {
-    graphNameElement.textContent = meta?.name || wkrm.modelClassName || 'Unknown Graph';
+    setHeading(graphNameElement, meta?.name || wkrm.modelClassName || 'Unknown Graph');
   }
 
   const modelWrapper: ResourceModelWrapper<any> = await gm.get(wkrm.modelClassName);
@@ -250,15 +256,15 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
     const subtitle = meta?.subtitle || graph?.subtitle;
     const description = meta?.description || graph?.description;
     const info = ["<h3>Model</h3>"];
-    if (name) info.push(`<p class="govuk-body">Name: ${name}</p>`);
-    if (wkrm.modelClassName) info.push(`<p class="govuk-body">Class: ${wkrm.modelClassName}</p>`);
-    if (subtitle) info.push(`<p class="govuk-body">${subtitle}</p>`);
-    if (description) info.push(`<p class="govuk-body">${description}</p>`);
-    info.push(`<dl class="govuk-summary-list govuk-summary-list--no-border">
-      ${graph?.nodes ? `<div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Nodes</dt><dd class="govuk-summary-list__value">${graph.nodes.length}</dd></div>` : ''}
-      ${graph?.nodegroups ? `<div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Node Groups</dt><dd class="govuk-summary-list__value">${graph.nodegroups.length}</dd></div>` : ''}
-      ${graph?.cards ? `<div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Cards</dt><dd class="govuk-summary-list__value">${graph.cards.length}</dd></div>` : ''}
-      ${graph?.edges ? `<div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Edges</dt><dd class="govuk-summary-list__value">${graph.edges.length}</dd></div>` : ''}
+    if (name) info.push(`<p>Name: ${name}</p>`);
+    if (wkrm.modelClassName) info.push(`<p>Class: ${wkrm.modelClassName}</p>`);
+    if (subtitle) info.push(`<p>${subtitle}</p>`);
+    if (description) info.push(`<p>${description}</p>`);
+    info.push(`<dl class="summary-list">
+      ${graph?.nodes ? `<div><dt>Nodes</dt><dd>${graph.nodes.length}</dd></div>` : ''}
+      ${graph?.nodegroups ? `<div><dt>Node Groups</dt><dd>${graph.nodegroups.length}</dd></div>` : ''}
+      ${graph?.cards ? `<div><dt>Cards</dt><dd>${graph.cards.length}</dd></div>` : ''}
+      ${graph?.edges ? `<div><dt>Edges</dt><dd>${graph.edges.length}</dd></div>` : ''}
     </dl>`);
     wkrmInfoElement.innerHTML = info.join('');
   }
@@ -268,13 +274,13 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
     return;
   }
 
-  treeContainer.innerHTML = '<p class="govuk-body">Loading graph structure…</p>';
+  treeContainer.innerHTML = '<p>Loading graph structure…</p>';
 
   // Use getRoot() to get a NodeViewModel with built-in child support
   const rootNodeVM: NodeViewModel = modelWrapper.getRoot();
 
   if (!rootNodeVM) {
-    treeContainer.innerHTML = '<p class="govuk-body">No root node found</p>';
+    treeContainer.innerHTML = '<p>No root node found</p>';
     return;
   }
 
@@ -442,7 +448,7 @@ async function startModelSearch(): Promise<void> {
   } catch (error) {
     debugError('Model resource search failed', error);
     const results = document.getElementById('model-resources-results');
-    if (results) results.innerHTML = '<p class="govuk-body">Search failed — see console for details.</p>';
+    if (results) results.innerHTML = '<p>Search failed — see console for details.</p>';
   } finally {
     setResourceSearchBusy(false);
   }
@@ -470,7 +476,7 @@ function renderModelResults(): void {
   container.innerHTML = '';
 
   const status = document.createElement('p');
-  status.className = 'govuk-body model-resources-status';
+  status.className = 'model-resources-status';
   container.appendChild(status);
 
   if (modelSearchResults.length === 0) {
@@ -497,7 +503,7 @@ function renderModelResults(): void {
     const more = document.createElement('button');
     more.type = 'button';
     more.id = 'model-resources-more';
-    more.className = 'govuk-button govuk-button--secondary model-resources-more';
+    more.className = 'button button--secondary model-resources-more';
     more.textContent = 'Load more';
     more.addEventListener('click', loadMoreModelResults);
     container.appendChild(more);

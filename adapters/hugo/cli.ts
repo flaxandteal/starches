@@ -56,11 +56,8 @@ const BASEOF = `<!doctype html>
 
 // A content page such as the accessibility statement: breadcrumbs, the page header, then the text.
 const SINGLE = `{{ define "main" }}
-{{- $trail := slice -}}
-{{- range .Ancestors.Reverse }}{{ $trail = $trail | append (dict "label" .LinkTitle "url" .RelPermalink) }}{{ end -}}
-{{- $trail = $trail | append (dict "label" .LinkTitle) }}
 <div data-area="content">
-<${brand.elementPrefix}-breadcrumbs trail="{{ $trail | jsonify }}"></${brand.elementPrefix}-breadcrumbs>
+<${brand.elementPrefix}-breadcrumbs trail="{{ partial "${brand.slug}/trail.html" . | jsonify }}"></${brand.elementPrefix}-breadcrumbs>
 <${brand.elementPrefix}-page-header heading="{{ .Title }}"{{ with .Description }} lead="{{ . }}"{{ end }}></${brand.elementPrefix}-page-header>
 {{ .Content }}
 </div>

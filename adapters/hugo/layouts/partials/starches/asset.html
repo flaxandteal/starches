@@ -44,7 +44,7 @@
 
 <div data-area="main">
 {{ partial (printf "%s/image-gallery.html" $slug) . }}
-<h1 id="asset-title"></h1>
+{{ printf "<%s-page-header id=\"asset-title\" hidden></%s-page-header>" $prefix $prefix | safeHTML }}
 <h4 id="asset-model-name" class="asset-model-subtitle"></h4>
 
 <div id="asset">
