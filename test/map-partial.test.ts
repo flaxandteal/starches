@@ -101,13 +101,13 @@ describe.skipIf(!hasHugo)('map partial', () => {
     expect(themed).toContain(`<link rel="stylesheet" href="/${brand.slug}-theme.css">`);
   });
 
-  it('keeps its own search box and prompt, with no bottom sheet or theme link, when none is configured', () => {
+  it('keeps its own search box and prompt, with no bottom sheet, and links the theme, when none is configured', () => {
     const page = build('searching', 'includeSearch: true\n');
     expect(page).toContain('<div id="search"></div>');
     expect(page).toContain('<div id="instructions">');
     expect(page).toContain('<p>Search above to find assets.</p>');
     expect(page).not.toContain('map-offcanvas');
-    expect(page).not.toContain('-theme.css');
+    expect(page).toContain('-theme.css');
   }, 120000);
 
 });

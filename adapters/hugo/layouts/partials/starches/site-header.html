@@ -1,0 +1,6 @@
+{{- /* The skip link and the site header; the main content it skips to needs id="main" and tabindex="-1". */ -}}
+{{- $prefix := site.Data.brand.elementPrefix -}}
+{{- $chrome := partialCached (printf "%s/site-chrome.html" site.Data.brand.slug) . "site-chrome" -}}
+{{- $logo := $chrome.logo -}}
+{{ printf "<%s-skip-link></%s-skip-link>" $prefix $prefix | safeHTML }}
+{{ printf "<%s-site-header" $prefix | safeHTML }} name="{{ $chrome.name }}" href="{{ "/" | relURL }}"{{ with $logo.src }} logo="{{ . | relURL }}"{{ end }}{{ with $logo.alt }} logo-alt="{{ . }}"{{ end }} links="{{ $chrome.nav | jsonify | string }}">{{ printf "</%s-site-header>" $prefix | safeHTML }}

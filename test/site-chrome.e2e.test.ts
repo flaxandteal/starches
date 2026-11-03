@@ -1,0 +1,45 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { chromium, type Browser } from 'playwright';
+import { brand } from '@starches/contracts';
+import { buildSite, missingForSite, serve } from '../packages/cli/test/e2e-site';
+
+const PAGES = ['', '?searchTerm=Quill', 'asset/?slug=PLACE_PUBLIC_quill-chapel-45c962', 'asset-list/?model=Place'];
+
+const reason = missingForSite();
+if (reason && process.env.SITE_E2E_REQUIRED) throw new Error(`site chrome test cannot run in CI: ${reason}`);
+
+describe.skipIf(reason !== null && !process.env.SITE_E2E_REQUIRED)('a fresh init site', { timeout: 120000 }, () => {
+  let base: string;
+  let close: (() => Promise<void>) | undefined;
+  let browser: Browser;
+
+  beforeAll(async () => {
+    const site = await serve(buildSite());
+    base = site.url;
+    close = site.close;
+    browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  }, 600000);
+  afterAll(async () => {
+    await browser?.close();
+    await close?.();
+  });
+
+  for (const path of PAGES) {
+    it(`/${path} has the skip link, the site header, one main and the footer`, async () => {
+      const page = await browser.newPage();
+      await page.goto(base + path);
+      const header = page.locator(`${brand.elementPrefix}-site-header header`);
+      await header.waitFor();
+      expect(await header.locator('a[part="home"]').innerText()).toBe('My New Hugo Site');
+      expect(await page.locator('main#main').count()).toBe(1);
+      expect(await page.locator(`${brand.elementPrefix}-site-footer footer ${brand.elementPrefix}-credit`).count()).toBe(1);
+      await page.keyboard.press('Tab');
+      const skip = page.locator(`${brand.elementPrefix}-skip-link a`);
+      expect(await skip.evaluate((a) => a.matches(':focus'))).toBe(true);
+      await page.keyboard.press('Enter');
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe('main');
+      await page.close();
+    });
+  }
+});

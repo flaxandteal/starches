@@ -87,6 +87,19 @@ Look of the site.
 |---|---|---|---|
 | `name` | `string` | `"default"` | Built-in theme to use; a site adjusts it with tokens in site.yaml. |
 
+## `site`
+
+The page chrome: the site's name, logo and the header and footer links. Hugo falls back to its own title and menus.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `name` | `string` |  | Site name in the header; Hugo falls back to its title. |
+| `logo` | `object` |  | Logo shown in the header in place of the name. |
+| `logo.src` | `string` |  | Image URL. |
+| `logo.alt` | `string` |  | Alternative text; the site name if missing. |
+| `nav` | `object`[] |  | Header navigation links; Hugo falls back to menus.main. |
+| `footer` | `object`[] |  | Footer links; Hugo falls back to menus.footer, then the accessibility page. |
+
 ## `map`
 
 Map settings.

@@ -44,7 +44,7 @@ const run = (site: string, adapter = pickAdapter(site), options: InitOptions = {
 
 const root = (site: string) => join(site, brand.projectFolder);
 
-const hugoFiles = ['layouts/_default/baseof.html', 'layouts/_default/home.html', 'content/_index.md', 'content/asset.md', 'content/accessibility.md'];
+const hugoFiles = ['layouts/_default/baseof.html', 'layouts/_default/home.html', 'layouts/_default/single.html', 'content/_index.md', 'content/asset.md', 'content/accessibility.md'];
 
 describe('pickAdapter', () => {
   it('follows the flag over the site config', async () => {
@@ -84,8 +84,10 @@ describe('init', () => {
     const site = fixtureSite();
     writeFileSync(join(site, 'hugo.toml'), 'title = "x"\n');
     const { created } = await run(site);
-    expect(created).toHaveLength(14);
-    expect(readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8')).toContain(`partial "${brand.slug}/head.html"`);
+    expect(created).toHaveLength(15);
+    const baseof = readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8');
+    for (const part of [`partial "${brand.slug}/head.html"`, `partial "${brand.slug}/site-header.html"`, '<main id="main" tabindex="-1">', `partial "${brand.slug}/site-footer.html"`, `${brand.slug}-chrome.js`]) expect(baseof).toContain(part);
+    expect(readFileSync(join(site, 'layouts/_default/single.html'), 'utf8')).toContain(`<${brand.elementPrefix}-page-header heading="{{ .Title }}"`);
     expect(readFileSync(join(site, 'layouts/_default/home.html'), 'utf8')).toContain(`partial "${brand.slug}/map.html"`);
     expect(readFileSync(join(site, 'content/_index.md'), 'utf8')).toContain('includeSearch: true\nmap: home\n');
     expect(readFileSync(join(site, 'content/asset.md'), 'utf8')).toContain('layout: asset');

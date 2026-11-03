@@ -31,7 +31,7 @@ describe('page bundles', () => {
   it('writes one bundle per page type, with shared chunks, and the draw add-on in the map page by default', async () => {
     const out = outDir();
     const built = await buildUi({ siteDir: siteFrom(), outDir: out, components: ['result-card'] });
-    for (const page of ['map', 'asset', 'asset-list', 'graph-detail']) {
+    for (const page of ['map', 'asset', 'asset-list', 'graph-detail', 'chrome']) {
       expect(existsSync(join(out, `${slug}-${page}.js`))).toBe(true);
     }
     expect(readdirSync(out).filter((file) => file.startsWith(`${slug}-chunk-`)).length).toBeGreaterThan(0);
@@ -49,6 +49,9 @@ describe('page bundles', () => {
     for (const name of ['"map"', '"map-features"', '"map-popup"', '"result-list"']) expect(text(built.pages.map.files)).toContain(name);
     for (const name of ['"asset-page"', '"image-gallery"', '"pdf-export"']) expect(text(built.pages.asset.files)).toContain(name);
     expect(text(built.pages.asset.files)).not.toContain('related-resources-banner');
+    // Every page loads the chrome too, so it shares Lit with the page bundle rather than shipping its own.
+    for (const name of ['"skip-link"', '"site-header"', '"breadcrumbs"', '"page-header"', '"site-footer"']) expect(text(built.pages.chrome.files)).toContain(name);
+    expect(built.pages.chrome.files.filter((file) => built.pages.map.files.includes(file) && basename(file).startsWith(`${slug}-chunk-`)).length).toBeGreaterThan(0);
     expect(text(built.pages.map.files)).not.toContain('maplibre-arcgis');
     expect(readdirSync(out).filter((file) => /-(draw|arcgis|relations)\.js$/.test(file))).toEqual([]);
   });

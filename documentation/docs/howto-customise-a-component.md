@@ -67,6 +67,18 @@ A section template places its groups with `data-pass`, and leaves out HTML block
 
 A group's data is `title`, `icon` and `rows`, each row `{ items }`; an item is a field (`label`, `values`), a text (`values`) or an HTML block (`html`). The light-DOM template takes on the page's ids, so give it none that repeat. The structure styles (focus outline, screen-reader-only text) do not apply there; the theme supplies them.
 
+The page chrome takes the same route. This `site-header.html` draws the banner with the page's own header classes; the data is `name`, `href`, `logo` (`src`, `alt`), `links` and `navLabel`:
+
+```html
+<!-- site-header.html -->
+<header class="masthead" data-light-dom>
+  <a class="masthead__home" data-field="href" data-attr="href"><span data-field="name"></span></a>
+  <nav data-field="navLabel" data-attr="aria-label">
+    <a data-each="links" data-field="url" data-attr="href"><span data-field="label"></span></a>
+  </nav>
+</header>
+```
+
 ## Add a new presentational component
 
 A `.html` whose name has no default component becomes the element `<elementPrefix>-<name>`. It renders only your markup, bound from the element's `data`. A `.css` with no matching default component and no `.html` fails the build, because it would do nothing.

@@ -37,13 +37,34 @@ const BASEOF = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ .Title }}</title>
 {{ partial "${brand.slug}/head.html" . }}
+{{ partial "${brand.slug}/theme-link.html" . }}
+{{ partial "${brand.slug}/page-style.html" . }}
+<script type="module" src="{{ "${brand.slug}-chrome.js" | relURL }}"></script>
 </head>
 <body>
+{{ partial "${brand.slug}/site-header.html" . }}
+<main id="main" tabindex="-1">
 {{ block "main" . }}{{ end }}
+</main>
+{{ partial "${brand.slug}/site-footer.html" . }}
 </body>
 </html>
+`;
+
+// A content page such as the accessibility statement: breadcrumbs, the page header, then the text.
+const SINGLE = `{{ define "main" }}
+{{- $trail := slice -}}
+{{- range .Ancestors.Reverse }}{{ $trail = $trail | append (dict "label" .LinkTitle "url" .RelPermalink) }}{{ end -}}
+{{- $trail = $trail | append (dict "label" .LinkTitle) }}
+<div data-area="content">
+<${brand.elementPrefix}-breadcrumbs trail="{{ $trail | jsonify }}"></${brand.elementPrefix}-breadcrumbs>
+<${brand.elementPrefix}-page-header heading="{{ .Title }}"{{ with .Description }} lead="{{ . }}"{{ end }}></${brand.elementPrefix}-page-header>
+{{ .Content }}
+</div>
+{{ end }}
 `;
 
 const HOME = `{{ define "main" }}
@@ -73,6 +94,7 @@ function scaffoldHugo(siteDir: string, result: WriteResult): void {
   }
   writeIfMissing(result, join(siteDir, 'layouts', '_default', 'baseof.html'), BASEOF);
   writeIfMissing(result, join(siteDir, 'layouts', '_default', 'home.html'), HOME);
+  writeIfMissing(result, join(siteDir, 'layouts', '_default', 'single.html'), SINGLE);
   writeIfMissing(result, join(siteDir, 'content', '_index.md'), HOME_CONTENT);
   writeIfMissing(result, join(siteDir, 'content', 'asset.md'), ASSET_CONTENT);
   writeIfMissing(result, join(siteDir, 'content', 'accessibility.md'), accessibilityStatement());

@@ -1,0 +1,45 @@
+{{- $p := site.Data.brand.cssPrefix -}}
+/* The pages init scaffolds: the body on the theme's surface and type, and a content page's column. */
+/* `html > body` outranks cleangov.css, which the map and asset pages link later, so the header band stays flush. */
+html > body {
+  margin: 0;
+  padding: 0;
+  background: var({{ $p }}-color-surface-default);
+  color: var({{ $p }}-color-text-default);
+  font-family: var({{ $p }}-font-family-body);
+  font-size: var({{ $p }}-font-size-base);
+  line-height: var({{ $p }}-line-height-body);
+}
+
+main:focus {
+  outline: none;
+}
+
+[data-area="content"] {
+  display: flex;
+  flex-direction: column;
+  gap: var({{ $p }}-space-md);
+  box-sizing: border-box;
+  max-width: var({{ $p }}-layout-content-max);
+  margin-inline: auto;
+  padding: var({{ $p }}-space-lg) var({{ $p }}-space-md) var({{ $p }}-space-xxl);
+}
+
+[data-area="content"] :is(h2, h3) {
+  margin: var({{ $p }}-space-md) 0 0;
+  font-family: var({{ $p }}-font-family-heading);
+  line-height: var({{ $p }}-line-height-heading);
+}
+
+[data-area="content"] :is(p, ul, ol) {
+  margin: 0;
+  max-width: 70ch;
+}
+
+[data-area="content"] a {
+  color: var({{ $p }}-color-text-link);
+}
+
+[data-area="content"] a:hover {
+  color: var({{ $p }}-color-text-link-hover);
+}

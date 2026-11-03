@@ -4,12 +4,13 @@ import { loadSiteFile } from '@starches/contracts/site-file';
 import { build, type BuildOptions, type Metafile, type Plugin } from 'esbuild';
 import { componentModules } from './resolve-overrides.js';
 
-/** Each page type: its entry files under `assets/`, and the components its template places. */
+/** Each page type: its entry files under `assets/`, and the components its template places; every page also loads `chrome`. */
 export const pages: Record<string, { entries: string[]; components: string[] }> = {
   map: { entries: ['map-page'], components: ['map', 'map-features', 'result-card', 'result-list', 'map-popup'] },
   asset: { entries: ['asset'], components: ['asset-page', 'record-tabs', 'search-trail', 'result-pager', 'image-gallery', 'relations', 'pdf-export'] },
   'asset-list': { entries: ['asset-list', 'search'], components: [] },
   'graph-detail': { entries: ['graph-detail'], components: [] },
+  chrome: { entries: [], components: ['skip-link', 'site-header', 'breadcrumbs', 'page-header', 'site-footer'] },
 };
 
 export interface PageScripts {
@@ -145,7 +146,7 @@ export async function buildPages(siteDir: string, outDir: string, packagesDir: s
   Object.assign(metafile.outputs, classic.metafile!.outputs);
 
   const output = (name: string) => Object.keys(metafile.outputs).find((path) => basename(path) === `${brand.slug}-${name}.js`)!;
-  const pageClassic: Record<string, string[]> = { map: classicNames, asset: ['csp-actions'], 'asset-list': classicNames, 'graph-detail': [] };
+  const pageClassic: Record<string, string[]> = { map: classicNames, asset: ['csp-actions'], 'asset-list': classicNames, 'graph-detail': [], chrome: [] };
   const written = (path: string) => join(outDir, basename(path));
   const result: Record<string, PageScripts> = {};
   for (const [page, classic] of Object.entries(pageClassic)) {

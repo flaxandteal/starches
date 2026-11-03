@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 const NAMED = 'red|green|blue|black|white|gray|grey|orange|yellow|purple|pink|brown|silver|gold|navy|teal|cyan|magenta|lime|maroon|olive|aqua|fuchsia';
 const COLOUR = new RegExp(`#[0-9a-fA-F]{3,8}\\b|\\b(?:rgba?|hsla?)\\(|:\\s*(?:${NAMED})\\s*[;}]|\\s(?:${NAMED})\\s*[;}]`);
 const MEDIA = /@media[^{]*\((?:min|max)-width/;
-const TOKEN_CALL = /\btoken\(\s*'([^']+)'\s*\)/g;
+const TOKEN_CALL = /\btoken\(\s*'([^']+)'/g;
 const CSS_TEMPLATE = /css`([^`]*)`/g;
 
 function sources(dir: string, skip: string): string[] {

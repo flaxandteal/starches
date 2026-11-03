@@ -36,13 +36,18 @@ export const componentModules: Record<string, string> = {
   figure: 'components/figure',
   'image-grid': 'components/image-grid',
   video: 'components/video',
+  'skip-link': 'components/skip-link',
+  'site-header': 'components/site-header',
+  breadcrumbs: 'components/breadcrumbs',
+  'page-header': 'components/page-header',
+  'site-footer': 'components/site-footer',
 };
 
 /** Libraries the site installs itself, so the components bundle leaves them out. */
 export const siteProvided = ['html-to-pdfmake', '@mapbox/mapbox-gl-draw', 'swiper', 'swiper/*', '@esri/maplibre-arcgis'];
 
 /** Components shipped when a site lists none; the map is left out because it brings MapLibre. */
-export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'accordion', 'nodegroup', 'field', 'asset-page', 'record-content', 'record-tabs', 'record-section', 'search-trail', 'result-pager', 'figure', 'image-grid', 'video'];
+export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'accordion', 'nodegroup', 'field', 'asset-page', 'record-content', 'record-tabs', 'record-section', 'search-trail', 'result-pager', 'figure', 'image-grid', 'video', 'skip-link', 'site-header', 'breadcrumbs', 'page-header', 'site-footer'];
 
 const VALID_NAME = /^[a-z][a-z0-9-]*$/;
 

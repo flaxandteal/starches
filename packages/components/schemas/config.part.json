@@ -70,6 +70,79 @@
           "description": "Built-in theme to use; a site adjusts it with tokens in site.yaml."
         }
       }
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The page chrome: the site's name, logo and the header and footer links. Hugo falls back to its own title and menus.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Site name in the header; Hugo falls back to its title."
+        },
+        "logo": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Logo shown in the header in place of the name.",
+          "properties": {
+            "src": {
+              "type": "string",
+              "description": "Image URL."
+            },
+            "alt": {
+              "type": "string",
+              "description": "Alternative text; the site name if missing."
+            }
+          },
+          "required": [
+            "src"
+          ]
+        },
+        "nav": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "Link text."
+              },
+              "url": {
+                "type": "string",
+                "description": "Where the link goes."
+              }
+            },
+            "required": [
+              "label",
+              "url"
+            ]
+          },
+          "description": "Header navigation links; Hugo falls back to menus.main."
+        },
+        "footer": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "Link text."
+              },
+              "url": {
+                "type": "string",
+                "description": "Where the link goes."
+              }
+            },
+            "required": [
+              "label",
+              "url"
+            ]
+          },
+          "description": "Footer links; Hugo falls back to menus.footer, then the accessibility page."
+        }
+      }
     }
   }
 }

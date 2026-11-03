@@ -1,0 +1,64 @@
+import { brand } from '@starches/contracts';
+import { LitElement, css, html, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { safeUrl } from './bind.js';
+import { define } from './define.js';
+import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout, rendersInLight } from './layout.js';
+import { structure, token } from './styles.js';
+
+/** A link in the page chrome: a breadcrumb, or a header or footer link. */
+export interface PageLink {
+  label: string;
+  url?: string;
+}
+
+/** The page's place in the site, from the `trail` attribute (JSON); the last entry is the current page. */
+export class Breadcrumbs extends LitElement {
+  static styles = [
+    structure,
+    css`
+      :host { container-type: inline-size; }
+      ol {
+        display: flex; flex-wrap: wrap; gap: ${token('breadcrumb.gap')}; margin: 0; padding: 0; list-style: none;
+        color: ${token('breadcrumb.text')}; font-size: ${token('font.size.sm')};
+      }
+      li + li::before { content: "/" / ""; margin-inline-end: ${token('breadcrumb.gap')}; color: ${token('breadcrumb.separator')}; }
+      a { color: ${token('breadcrumb.link')}; }
+    `,
+  ];
+
+  @property() accessor label: string = 'Breadcrumb';
+  @property({ type: Array }) accessor trail: PageLink[] = [];
+
+  createRenderRoot() {
+    return rendersInLight('breadcrumbs') ? this : super.createRenderRoot();
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    adoptLayoutSheet(this, 'breadcrumbs');
+  }
+
+  render() {
+    const earlier = this.trail.slice(0, -1);
+    const current = this.trail.at(-1);
+    const layout = pageTemplate('breadcrumbs');
+    if (layout && hasMarkup(layout)) return renderLayout(layout, { label: this.label, earlier, current });
+
+    return html`<nav part="nav" aria-label=${this.label}>
+      <ol part="list">
+        ${earlier.map((link) => html`<li><a href=${ifDefined(link.url && safeUrl(link.url))}>${link.label}</a></li>`)}
+        ${current ? html`<li aria-current="page">${current.label}</li>` : nothing}
+      </ol>
+    </nav>`;
+  }
+}
+
+define('breadcrumbs', Breadcrumbs);
+
+type BreadcrumbsTag = Record<`${typeof brand.elementPrefix}-breadcrumbs`, Breadcrumbs>;
+
+declare global {
+  interface HTMLElementTagNameMap extends BreadcrumbsTag {}
+}

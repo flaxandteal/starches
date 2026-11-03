@@ -73,7 +73,7 @@ describe('build', () => {
     try {
       await build({ siteDir: site, out, adapter: pickAdapter(site) });
       const printed = log.mock.calls.map(([line]) => String(line)).filter((line) => line.startsWith('page bundle: '));
-      const pages = ['map', 'asset', 'asset-list', 'graph-detail'].map((page) => join(out, `${brand.slug}-${page}.js`));
+      const pages = ['map', 'asset', 'asset-list', 'graph-detail', 'chrome'].map((page) => join(out, `${brand.slug}-${page}.js`));
       expect(printed).toEqual(pages.map((file) => `page bundle: ${file}`));
       for (const file of pages) expect(existsSync(file)).toBe(true);
     } finally {

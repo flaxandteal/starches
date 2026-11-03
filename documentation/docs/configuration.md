@@ -101,6 +101,17 @@ asset:
   defaultShowFull: false
   collapsedNodes: [history-asset-overview]
 
+# The page chrome. Each key is optional: Hugo falls back to its title, menus.main and
+# menus.footer, and the footer then to the accessibility page.
+site:
+  name: Ravensfold Heritage Records
+  logo: { src: /img/logo.svg, alt: Ravensfold Heritage Records }
+  nav:
+    - { label: Search the map, url: / }
+    - { label: About, url: /about/ }
+  footer:
+    - { label: Accessibility, url: /accessibility/ }
+
 # Look: the default theme, adjusted by the site's design token overrides.
 theme:
   name: default

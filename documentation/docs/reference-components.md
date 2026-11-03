@@ -54,7 +54,7 @@ Every page type loads its components in one bundle, so Lit loads once. `build` w
 {% endraw %}
 ```
 
-A site template that places a component its page type does not list gets no code for it: add the component to that page in `pages.ts`, or use a page template (`<projectFolder>/components/<name>.html`), whose support is in the map and asset bundles.
+Every page also loads `<slug>-chrome.js`, the page chrome (below), from `baseof.html`. A site template that places a component its page type does not list gets no code for it: add the component to that page in `pages.ts`, or use a page template (`<projectFolder>/components/<name>.html`), whose support is in the map and asset bundles.
 
 ## The result list
 
@@ -105,6 +105,24 @@ Parts: `notice`, `message`. Slot: the default slot holds the action. Tokens: `co
 | `label` | `label` | Text before the company name; default `Built by`. |
 
 Parts: `credit`, `link`. Tokens: `color.text.muted`, `color.text.link`, `color.text.link-hover`, `color.text.link-visited`, `font.size.sm`. Events: none. Page template name: `credit`, bound to `label`, `name` and `url`.
+
+## The page chrome
+
+Five components draw the parts every page shares. Their module is `components/<name>`, and each is overridable with `<projectFolder>/components/<name>.html|css`, `data-light-dom` included (see [Customise a component](howto-customise-a-component.md)). `build` bundles them as their own page type, `<slug>-chrome.js`, which the `baseof.html` that `init` writes loads on every page; its Lit code is shared with the page bundles. Each draws from the chrome tokens (`header`, `footer`, `breadcrumb`, `page-header`) and is laid out by container width, never the viewport. Events: none.
+
+Lists of links (`links`, `trail`) are JSON attributes of `{ "label", "url" }` objects. A URL whose scheme is not http(s) or mailto is dropped. In Hugo, the `site-header.html` and `site-footer.html` partials fill them from `site` in the site config (see [Configuration](configuration.md#one-siteyaml)). Without that key they fall back to Hugo's `title`, `menus.main` and `menus.footer`, and the footer then falls back to the accessibility page. A plain site writes the same attributes in its own HTML.
+
+| Component | Attributes | Slots | Parts | Page template data |
+|---|---|---|---|---|
+| `<slug>-skip-link` | `target` (id, default `main`), `label` (default `Skip to main content`) | none | `link` | `href`, `label` |
+| `<slug>-site-header` | `name`, `href` (default `/`), `logo` (image URL, shown in place of the name), `logo-alt` (default the name), `links`, `nav-label` (default `Main`) | `nav` | `header`, `bar`, `home`, `logo`, `nav` | `name`, `href`, `logo` (`src`, `alt`), `links`, `navLabel` |
+| `<slug>-breadcrumbs` | `trail`, the last entry being the current page; `label` (default `Breadcrumb`) | none | `nav`, `list` | `label`, `earlier`, `current` |
+| `<slug>-page-header` | `heading` (the page's `h1`), `lead` | `actions` | `header`, `text`, `heading`, `lead` | `heading`, `lead` |
+| `<slug>-site-footer` | `links`, `nav-label` (default `Footer`) | `links`, `credit` (default `<slug>-credit`) | `footer`, `bar`, `nav` | `links`, `navLabel` |
+
+- The skip link stays hidden until it has focus. The element it names needs `tabindex="-1"` to take focus; the scaffolded `baseof.html` has `<main id="main" tabindex="-1">`.
+- The header and footer are the page's `banner` and `contentinfo` landmarks, and their links sit in a labelled `nav`. Inside the footer, the link and muted-text tokens point at the footer's, so the credit reads on the dark band.
+- The breadcrumbs mark the current page with `aria-current="page"` and give it no link. The separator is drawn by CSS, so screen readers do not announce it.
 
 ## The asset sections
 

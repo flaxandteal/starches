@@ -1,0 +1,3 @@
+{{- $prefix := site.Data.brand.elementPrefix -}}
+{{- $chrome := partialCached (printf "%s/site-chrome.html" site.Data.brand.slug) . "site-chrome" -}}
+{{ printf "<%s-site-footer" $prefix | safeHTML }} links="{{ $chrome.footer | jsonify | string }}">{{ printf "</%s-site-footer>" $prefix | safeHTML }}

@@ -19,7 +19,7 @@ theme:
   name: default
 ```
 
-`default` is the only built-in theme, and the build uses it whether or not `theme` is set. Setting `theme.name` is what makes the page partials link the stylesheet (see below). A name that is not a theme fails the build and suggests the nearest one.
+`default` is the only built-in theme, and the build uses it whether or not `theme` is set. The page partials always link the stylesheet (see below). A name that is not a theme fails the build and suggests the nearest one.
 
 A site with a look of its own (a state or organisation design system) keeps its colours as `tokens` in its own config, not as a built-in theme.
 
@@ -58,7 +58,7 @@ Darken the text colour (or lighten the background) until the ratio reaches the n
 
 `build` writes `<slug>-theme.css` next to the components bundle. In Hugo, the `theme.html` partial outputs the `<link rel="stylesheet">` for it. It is a stylesheet link, not an inline style, so a strict content security policy allows it.
 
-When the site names a theme with `theme.name`, the map, asset and asset list partials link it themselves, so a Hugo theme with its own `<head>` needs nothing added there. Without `theme.name` no page links it, and the page looks as it always has. The asset page also links `asset-theme.css` when `theme.name` is set: the title banner, buttons, spacing and tabs, drawn from the theme's tokens.
+The map, asset and asset list partials link it themselves, once per page and whatever the site config says, so a Hugo theme with its own `<head>` needs nothing added there. The `baseof.html` that `init` writes links it too, through `theme-link.html`. The asset page also links `asset-theme.css` when `theme.name` is set: the title banner, buttons, spacing and tabs, drawn from the theme's tokens.
 
 ## A theme with its own page CSS
 

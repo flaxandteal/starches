@@ -55,7 +55,7 @@ Install the CLI, then run `init` in the site folder:
 - writes a starter page template for each graph under `{{ product_slug }}/pages/`;
 - writes the config folder `{{ product_slug }}/config/`, one file per section, filled in from `prebuild/`: the models, one source per business data file, a guessed name and geometry field for each graph, the public nodegroups, and a map view that frames your data;
 - adds the frontend libraries to the site's `package.json` (creating it if needed) and runs `npm install` (skip that with `--no-install`);
-- in a Hugo site, writes the layouts and content pages and adds the mounts to `hugo.yaml`.
+- in a Hugo site, writes the layouts and content pages and adds the mounts to `hugo.yaml`. Every page gets a skip link, the site header, a `main` landmark and the footer; a content page such as the accessibility statement gets breadcrumbs and a page header too. The header shows your Hugo `title` until you set `site.name` (see [Configuration](configuration.md#one-siteyaml)).
 
 `init` never overwrites a file. If your Hugo config has settings beyond the ones `hugo new site` writes, it says what it found and asks before editing it; `--yes` answers yes. Running `init` again changes nothing.
 

@@ -166,6 +166,44 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
     ].sort());
   });
 
+  it('links the theme once per page with no theme key, or only tokens', () => {
+    const twice = `THEME {{ partial "${brand.slug}/theme-link.html" . }}{{ partial "${brand.slug}/theme-link.html" . }}\n`;
+    for (const yaml of ['', 'tokens: { color: {} }\n']) {
+      const { page } = build({ 'site.yaml': yaml, 'layouts/_default/single.html': twice });
+      expect(page.match(/THEME-LINK/g), yaml).toHaveLength(1);
+    }
+  });
+
+  const CHROME = `{{ partial "${brand.slug}/site-header.html" . }}\n{{ partial "${brand.slug}/site-footer.html" . }}\n`;
+  const attr = (page: string, name: string, attribute: string) => {
+    const value = page.match(new RegExp(`<${brand.elementPrefix}-${name}[^>]* ${attribute}="([^"]*)"`))?.[1];
+    return value?.replaceAll('&#34;', '"');
+  };
+
+  it('gives the header and footer the site key\'s name, logo and links', () => {
+    const yaml = 'site:\n  name: Ravensfold\n  logo: { src: /logo.svg, alt: Ravensfold crest }\n  nav: [{ label: About, url: /about/ }]\n  footer: [{ label: Privacy, url: /privacy/ }]\n';
+    const { page } = build({ 'site.yaml': yaml, 'layouts/_default/single.html': CHROME }, 'title: Hugo title\nmenus:\n  main: [{ name: Menu, url: /menu/ }]');
+    expect(page).toContain(`<${brand.elementPrefix}-skip-link>`);
+    expect(attr(page, 'site-header', 'name')).toBe('Ravensfold');
+    expect(attr(page, 'site-header', 'logo')).toBe('/logo.svg');
+    expect(attr(page, 'site-header', 'logo-alt')).toBe('Ravensfold crest');
+    expect(JSON.parse(attr(page, 'site-header', 'links')!)).toEqual([{ label: 'About', url: '/about/' }]);
+    expect(JSON.parse(attr(page, 'site-footer', 'links')!)).toEqual([{ label: 'Privacy', url: '/privacy/' }]);
+  });
+
+  it('falls back to the Hugo title and menus, then to the accessibility page for the footer', () => {
+    const menus = 'title: Hugo title\nmenus:\n  main: [{ name: Menu, url: /menu/ }]\n  footer: [{ name: Contact, url: /contact/ }]';
+    const statement = { 'content/accessibility.md': '---\ntitle: Accessibility statement\n---\n' };
+    const withMenus = build({ ...statement, 'layouts/_default/single.html': CHROME }, menus).page;
+    expect(attr(withMenus, 'site-header', 'name')).toBe('Hugo title');
+    expect(attr(withMenus, 'site-header', 'logo')).toBeUndefined();
+    expect(JSON.parse(attr(withMenus, 'site-header', 'links')!)).toEqual([{ label: 'Menu', url: '/menu/' }]);
+    expect(JSON.parse(attr(withMenus, 'site-footer', 'links')!)).toEqual([{ label: 'Contact', url: '/contact/' }]);
+    const bare = build({ ...statement, 'layouts/_default/single.html': CHROME }, 'title: Hugo title').page;
+    expect(JSON.parse(attr(bare, 'site-header', 'links')!)).toEqual([]);
+    expect(JSON.parse(attr(bare, 'site-footer', 'links')!)).toEqual([{ label: 'Accessibility statement', url: '/accessibility/' }]);
+  });
+
   it('lists exactly the config schema keys, then the moved keys, as the runtime keys', () => {
     const schema = JSON.parse(readFileSync(join(ROOT, 'packages/contracts/schemas/config.schema.json'), 'utf8'));
     const listed = readFileSync(join(PARTIALS, 'runtime-keys.html'), 'utf8').match(/slice ((?:"\w+" ?)+)/)![1].match(/\w+/g);

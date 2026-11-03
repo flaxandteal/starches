@@ -1,0 +1,10 @@
+{{- /* The site chrome's name, logo and links: the site config's `site` key, falling back to Hugo's title and menus, and to the accessibility page for the footer. */ -}}
+{{- $site := index (partialCached (printf "%s/site-config.html" site.Data.brand.slug) "site-config") "site" | default dict -}}
+{{- $nav := slice -}}
+{{- range $site.nav | default slice }}{{ $nav = $nav | append (dict "label" .label "url" .url) }}{{ end -}}
+{{- if not $nav }}{{ range site.Menus.main }}{{ $nav = $nav | append (dict "label" .Name "url" .URL) }}{{ end }}{{ end -}}
+{{- $footer := slice -}}
+{{- range $site.footer | default slice }}{{ $footer = $footer | append (dict "label" .label "url" .url) }}{{ end -}}
+{{- if not $footer }}{{ range site.Menus.footer }}{{ $footer = $footer | append (dict "label" .Name "url" .URL) }}{{ end }}{{ end -}}
+{{- if not $footer }}{{ with site.GetPage "/accessibility" }}{{ $footer = slice (dict "label" .LinkTitle "url" .RelPermalink) }}{{ end }}{{ end -}}
+{{- return dict "name" ($site.name | default site.Title) "logo" ($site.logo | default dict) "nav" $nav "footer" $footer -}}
