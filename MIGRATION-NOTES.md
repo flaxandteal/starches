@@ -361,3 +361,4 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     - **The site instance is no longer a global.** Code that reached it through `globalThis[Symbol.for('<slug>:instance')]` uses `siteInstance()` from `<npmScope>/core` in `site.ts`, which is bundled with the page.
     - **Production builds lose Hugo's fingerprint and SRI** on these scripts. The chunks have hashed names; the four page entries do not (NEXT-CHANGES P38).
     - `init`'s mounts snippet no longer mounts the package sources or the project folder into `assets/`. A site that has those mounts can keep them: they do nothing now.
+    - **Relations need `relations` in site config.** A site that set only the Hugo param `ros_madair` now gets the `<relations>` element but none of its code, because the page bundle is built from site config. Add `relations` to `site.yaml` or `<projectFolder>/config/`.
