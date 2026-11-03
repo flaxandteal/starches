@@ -34,9 +34,18 @@ describe('buildTokens', () => {
   it('gives each map value a primitive, a semantic and a component token', () => {
     const { tokens } = buildTokens();
     const byPath = (path: string) => tokens.find((t) => t.path === path);
-    expect(byPath('map.draw.color')).toMatchObject({ tier: 'component', alias: 'map-default.draw.color', value: '#09549f' });
+    expect(byPath('map.draw.color')).toMatchObject({ tier: 'component', alias: 'map-default.draw.color', value: '#24575c' });
     expect(byPath('map-default.draw.color')?.alias).toBe('map-raw.draw.color');
     expect(byPath('map-raw.draw.color')?.tier).toBe('primitive');
+  });
+
+  it('gives every page chrome colour token a contrast pair', () => {
+    const { themes, tokens } = buildTokens();
+    const chrome = ['header', 'footer', 'breadcrumb', 'page-header', 'tabs', 'accordion', 'media', 'button'];
+    const colours = tokens.filter((t) => t.type === 'color' && chrome.includes(t.path.split('.')[0])).map((t) => t.path);
+    const paired = new Set(themes.default.contrast.flatMap((pair) => [pair.foreground, pair.background]));
+    expect(colours.length).toBeGreaterThan(25);
+    expect(colours.filter((path) => !paired.has(path))).toEqual([]);
   });
 
   it('fails on a broken alias, naming the token', () => {

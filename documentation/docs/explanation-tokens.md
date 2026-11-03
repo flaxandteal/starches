@@ -44,30 +44,56 @@ Text pairs need 4.5:1, and focus, border and status colours need 3:1 (WCAG 2.2 A
 
 `npm run build:tokens` writes `packages/tokens/dist/default.css` and `tokens.json`: the default tokens and their contrast results. `buildTokens()` returns the same without writing, and is what tests and the reference generator call.
 
+## The default look
+
+The default theme is the look a site gets before it changes anything. It is built for the main view, the map with search: a calm page that lets the map and its markers carry the colour.
+
+- **Colour.** A deep loch teal for the page chrome and actions, on Flax & Teal's pale mist page with deeper green-grey panels. One warm accent, flax, draws the rule under the header and above the footer and fills the focus ring. Map markers are madder red, the one strong colour on the map, so a found place is easy to pick out on a pale basemap.
+- **Type.** Headings use a book serif stack (Iowan Old Style, Palatino, Georgia), which suits record titles and place names. Body text uses Kumbh Sans, the Flax & Teal font, falling back to the system sans. The tokens name the fonts but do not bundle them; a site that wants Kumbh Sans loads it. The size scale is the classic 14, 16, 21, 24 and 36 pixel steps (`font.size.sm` to `font.size.xxl`).
+- **Focus.** A 3px ring width (`focus.ring-width`), an ink outline (`color.focus.outline`) and a flax fill (`color.focus.ring`). Drawn as the outline inside a flax halo, the ring shows on the light page and on the dark header alike.
+- **Shape.** A small 4px radius, hairline dividers, and a 4px accent rule where something needs weight (the header and footer rule, the page header's left edge, the active tab).
+
+### Page chrome tokens
+
+The kit components read these component tokens. Each colour is checked against its background in `contrast-pairs.json`.
+
+| Group | Tokens | Default |
+|---|---|---|
+| `header.*` | `background`, `text`, `link`, `border`, `border-width`, `padding` | Deep teal band, white text, mint links, flax rule |
+| `footer.*` | the same as `header.*` | The same band as the header, with more padding |
+| `breadcrumb.*` | `text`, `link`, `separator`, `gap` | Muted text, link colour, slate separator |
+| `page-header.*` | `background`, `text`, `lead`, `border`, `border-width`, `padding` | Pale panel with a teal left rule |
+| `tabs.*` | `tab.text`, `tab.background`, `tab.border`, `active.text`, `active.background`, `indicator.color`, `indicator.width`, `gap` | Link-coloured tabs; the active one on the pale panel with a teal bar |
+| `accordion.*` | `summary.background`, `summary.text`, `border`, `icon`, `padding` | Pale summary row, slate border, teal icon |
+| `media.*` | `caption.text`, `caption.background`, `overlay.background`, `overlay.text`, `backdrop.background`, `backdrop.text` | Muted captions; near-black overlay badge and image viewer backdrop |
+| `button.*` | `primary.background`, `primary.hover`, `primary.text`, `secondary.background`, `secondary.text`, `secondary.border`, `radius`, `padding-block`, `padding-inline` | Solid teal primary; outlined teal secondary |
+
+They alias semantic tokens a site can override: `color.chrome.*` (the header and footer band), `color.action.*` (buttons, the active tab), `color.overlay.*` (media overlays), `color.border.control` (borders that mark a control), and `stroke.*` (rule widths).
+
 ## Where the default values come from
 
-The default theme uses the Flax & Teal palette from flaxandteal.co.uk. The font stack names Kumbh Sans, which the site loads; the tokens do not bundle it. Where nothing says otherwise, a value is a starting value.
+The palette starts from Flax & Teal's teal and flax, deepened so that every pair reaches WCAG AA. Values not listed are a starting scale.
 
-| Token | Value | Source |
+| Token | Value | Used for |
 |---|---|---|
-| `brand.ink` (text, focus outline) | `#292929` | Flax & Teal palette |
-| `brand.teal-muted` (muted text) | `#5a6d70` | Flax & Teal palette |
-| `brand.teal` (link, strong border, inverse surface, info) | `#334b4e` | Flax & Teal palette |
-| `brand.teal-dark` (link hover) | `#1f3133` | Flax & Teal palette |
-| `brand.mist` (surface) | `#f1f7f5` | Flax & Teal palette |
-| `brand.mint` (raised surface, border) | `#cfe6e1` | Flax & Teal palette |
-| `brand.flax` (focus fill) | `#d9c78e` | Flax & Teal palette |
-| `brand.purple` (link visited) | `#4c2c92` | `adapters/hugo/static/css/w3c-treegrid.css:73` |
-| `brand.red`, `brand.green`, `brand.amber` (error, success, warning) | `#b3261e`, `#2e6b4f`, `#8a5a00` | chosen to reach 3:1 on the surface |
-| `typeface.sans`, `typeface.heading` | `"Kumbh Sans", sans-serif` | Flax & Teal site font |
-| `scale.radius.base` | `4px` | `custom.css:8` |
-| `scale.stroke.focus` | `2px` | `w3c-treegrid.css:83` |
+| `brand.ink` | `#1d2a29` | text, focus outline |
+| `brand.night` | `#0f1c1b` | media overlay and backdrop |
+| `brand.deep` | `#132e31` | header and footer band |
+| `brand.teal` | `#24575c` | link, primary action, strong border, info |
+| `brand.teal-dark` | `#183f43` | link hover, primary action hover |
+| `brand.teal-muted` | `#4f6461` | muted text |
+| `brand.slate` | `#6b807c` | control borders, breadcrumb separator |
+| `brand.paper` | `#f1f7f5` | page surface |
+| `brand.mist` | `#e1ebe7` | raised surface |
+| `brand.mint` | `#cfe2dd` | default border, header and footer links |
+| `brand.flax` | `#e5c869` | focus fill, header and footer rule |
+| `brand.madder` | `#a8362c` | map markers |
+| `brand.purple` | `#4c2c92` | link visited (`adapters/hugo/static/css/w3c-treegrid.css:73`) |
+| `brand.red`, `brand.green`, `brand.amber` | `#b3261e`, `#2e6b4f`, `#8a5a00` | error, success, warning, chosen to reach 3:1 on the surface |
 | `scale.width.page` | `1140px` | `adapters/hugo/static/css/cleangov.css:3` |
-| `scale.width.aside` | `20rem` | none today; a starting value for the aside area |
-| space, font size, line height | rem scale | none today; a starting scale |
-| `card.gap` | `space.sm` (`0.5rem`) | `packages/components/src/styles.ts:23` |
+| `card.gap` | `space.sm` (`0.5rem`) | `packages/components/src/styles.ts` |
 
-The map values, each the fallback the map uses when the variable is not set. The fallbacks now live in `packages/map/src/paint.ts`; a source in `assets/map.ts` is the line the value came from in the old map page script, which is gone.
+The map values. Most are the fallback the map uses when the variable is not set (the fallbacks live in `packages/map/src/paint.ts`); where the default look differs, the Source column gives the fallback it replaces:
 
 | Token | Value | Source |
 |---|---|---|
@@ -77,20 +103,22 @@ The map values, each the fallback the map uses when the variable is not set. The
 | `map.register.stroke-color` | `rgba(0, 0, 0, 0)` | `assets/map.ts:398` |
 | `map.boundary.fill-color` | `#888888` | `assets/map.ts:805` |
 | `map.boundary.fill-opacity` | `0.4` | `assets/map.ts:806` |
-| `map.asset-flat.circle-color` | `#ff8888` | `assets/map.ts:817` |
-| `map.asset-flat.circle-radius` | `12` | `assets/map.ts:818` |
-| `map.asset-flat.stroke-width` | `1` | `assets/map.ts:819` |
-| `map.asset-flat.stroke-color` | `#fff` | `assets/map.ts:820` |
+| `map.asset-flat.circle-color` | `#a8362c` | madder; was `#ff8888`, `assets/map.ts:817` |
+| `map.asset-flat.circle-radius` | `9` | was `12`, `assets/map.ts:818` |
+| `map.asset-flat.stroke-width` | `2` | was `1`, `assets/map.ts:819` |
+| `map.asset-flat.stroke-color` | `#ffffff` | `assets/map.ts:820` |
 | `map.asset.text-offset-x` | `0` | `assets/map.ts:838` |
 | `map.asset.text-offset-y` | `1.25` | `assets/map.ts:838` |
-| `map.draw.color` | `#09549f` | `assets/map.ts:660` |
+| `map.draw.color` | `#24575c` | teal; was `#09549f`, `assets/map.ts:660` |
 | `map.draw.fill-opacity` | `0.1` | `assets/map.ts:661` |
 | `map.draw.line-width` | `2` | `assets/map.ts:662` |
 | `map.draw.midpoint-radius` | `3` | `assets/map.ts:663` |
 | `map.draw.vertex-radius` | `3` | `assets/map.ts:664` |
 | `map.draw.vertex-stroke-radius` | `5` | `assets/map.ts:665` |
-| `map.draw.vertex-stroke-color` | `#fff` | `assets/map.ts:666` |
-| `map.marker.color` | `#09549f` | `packages/map/src/icons.ts:21` |
+| `map.draw.vertex-stroke-color` | `#ffffff` | `assets/map.ts:666` |
+| `map.marker.color` | `#a8362c` | madder; was `#09549f`, `packages/map/src/icons.ts:21` |
 | `map.marker.icon-color` | `#ffffff` | `packages/map/src/icons.ts:22` |
 | `map.marker.selected-color` | `#ffffff` | `packages/map/src/icons.ts:23` |
-| `map.marker.selected-icon-color` | `#09549f` | `assets/map-icons.ts:24` |
+| `map.marker.selected-icon-color` | `#a8362c` | madder; was `#09549f`, `assets/map-icons.ts:24` |
+| `map.marker.pulse-color` | `#a8362c` | madder; was `#09549f` |
+| `map.cluster.circle-color` | `#24575c` | teal; was `#09549f` |

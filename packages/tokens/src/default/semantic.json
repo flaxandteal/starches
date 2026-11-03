@@ -29,11 +29,11 @@
     "surface": {
       "default": {
         "$type": "color",
-        "$value": "{brand.mist}"
+        "$value": "{brand.paper}"
       },
       "raised": {
         "$type": "color",
-        "$value": "{brand.mint}"
+        "$value": "{brand.mist}"
       },
       "inverse": {
         "$type": "color",
@@ -48,6 +48,10 @@
       "strong": {
         "$type": "color",
         "$value": "{brand.teal}"
+      },
+      "control": {
+        "$type": "color",
+        "$value": "{brand.slate}"
       }
     },
     "focus": {
@@ -77,6 +81,48 @@
         "$type": "color",
         "$value": "{brand.green}"
       }
+    },
+    "chrome": {
+      "background": {
+        "$type": "color",
+        "$value": "{brand.deep}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{brand.white}"
+      },
+      "link": {
+        "$type": "color",
+        "$value": "{brand.mint}"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{brand.flax}"
+      }
+    },
+    "action": {
+      "primary": {
+        "$type": "color",
+        "$value": "{brand.teal}"
+      },
+      "primary-hover": {
+        "$type": "color",
+        "$value": "{brand.teal-dark}"
+      },
+      "primary-text": {
+        "$type": "color",
+        "$value": "{brand.white}"
+      }
+    },
+    "overlay": {
+      "background": {
+        "$type": "color",
+        "$value": "{brand.night}"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{brand.white}"
+      }
     }
   },
   "space": {
@@ -99,6 +145,10 @@
     "xl": {
       "$type": "dimension",
       "$value": "{scale.space.5}"
+    },
+    "xxl": {
+      "$type": "dimension",
+      "$value": "{scale.space.6}"
     }
   },
   "font": {
@@ -297,6 +347,16 @@
         "$type": "color",
         "$value": "{map-raw.cluster.text-color}"
       }
+    }
+  },
+  "stroke": {
+    "default": {
+      "$type": "dimension",
+      "$value": "{scale.stroke.hairline}"
+    },
+    "accent": {
+      "$type": "dimension",
+      "$value": "{scale.stroke.accent}"
     }
   }
 }

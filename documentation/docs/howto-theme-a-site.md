@@ -2,6 +2,14 @@
 
 There is one built-in look, `default`. A site changes it with its own design tokens: colour or space overrides in its config. `build` checks the result for contrast and writes `<slug>-theme.css`; the page links it.
 
+## Start from the default look
+
+A new site already has a finished look: the `default` theme, built for the map with search and checked against WCAG AA (see [the default look](explanation-tokens.md#the-default-look)). Make it your own in this order, and stop at the first step that is enough:
+
+1. **Change tokens.** Override a few semantic tokens in `site.yaml` (below): the header band (`color.chrome.background`, `color.chrome.accent`), the action colour (`color.action.primary`, `color.action.primary-hover`), the link colour and the fonts. The kit components read them, and `build` checks contrast for you.
+2. **Override a component.** Replace one component's markup or CSS with files in `<projectFolder>/components/` (see [Customise a component](howto-customise-a-component.md)).
+3. **Rebuild a page.** Write your own Hugo layout for the page, placing the components you need.
+
 ## Link the theme
 
 In `site.yaml`:

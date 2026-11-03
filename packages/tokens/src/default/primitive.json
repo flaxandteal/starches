@@ -2,31 +2,51 @@
   "brand": {
     "ink": {
       "$type": "color",
-      "$value": "#292929"
+      "$value": "#1d2a29"
+    },
+    "night": {
+      "$type": "color",
+      "$value": "#0f1c1b"
+    },
+    "deep": {
+      "$type": "color",
+      "$value": "#132e31"
     },
     "teal": {
       "$type": "color",
-      "$value": "#334b4e"
+      "$value": "#24575c"
     },
     "teal-dark": {
       "$type": "color",
-      "$value": "#1f3133"
+      "$value": "#183f43"
     },
     "teal-muted": {
       "$type": "color",
-      "$value": "#5a6d70"
+      "$value": "#4f6461"
     },
-    "mist": {
+    "slate": {
+      "$type": "color",
+      "$value": "#6b807c"
+    },
+    "paper": {
       "$type": "color",
       "$value": "#f1f7f5"
     },
+    "mist": {
+      "$type": "color",
+      "$value": "#e1ebe7"
+    },
     "mint": {
       "$type": "color",
-      "$value": "#cfe6e1"
+      "$value": "#cfe2dd"
     },
     "flax": {
       "$type": "color",
-      "$value": "#d9c78e"
+      "$value": "#e5c869"
+    },
+    "madder": {
+      "$type": "color",
+      "$value": "#a8362c"
     },
     "white": {
       "$type": "color",
@@ -70,6 +90,10 @@
       "5": {
         "$type": "dimension",
         "$value": "2rem"
+      },
+      "6": {
+        "$type": "dimension",
+        "$value": "3rem"
       }
     },
     "font-size": {
@@ -87,7 +111,7 @@
       },
       "4": {
         "$type": "dimension",
-        "$value": "1.25rem"
+        "$value": "1.3125rem"
       },
       "5": {
         "$type": "dimension",
@@ -95,17 +119,17 @@
       },
       "6": {
         "$type": "dimension",
-        "$value": "2rem"
+        "$value": "2.25rem"
       }
     },
     "line-height": {
       "base": {
         "$type": "number",
-        "$value": 1.5
+        "$value": 1.55
       },
       "tight": {
         "$type": "number",
-        "$value": 1.25
+        "$value": 1.2
       }
     },
     "radius": {
@@ -115,9 +139,17 @@
       }
     },
     "stroke": {
+      "hairline": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
       "focus": {
         "$type": "dimension",
-        "$value": "2px"
+        "$value": "3px"
+      },
+      "accent": {
+        "$type": "dimension",
+        "$value": "4px"
       }
     },
     "width": {
@@ -134,11 +166,11 @@
   "typeface": {
     "sans": {
       "$type": "fontFamily",
-      "$value": "\"Kumbh Sans\", sans-serif"
+      "$value": "\"Kumbh Sans\", \"Segoe UI\", system-ui, sans-serif"
     },
     "heading": {
       "$type": "fontFamily",
-      "$value": "\"Kumbh Sans\", sans-serif"
+      "$value": "\"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif"
     }
   },
   "map-raw": {
@@ -173,19 +205,19 @@
     "asset-flat": {
       "circle-color": {
         "$type": "color",
-        "$value": "#ff8888"
+        "$value": "#a8362c"
       },
       "circle-radius": {
         "$type": "number",
-        "$value": 12
+        "$value": 9
       },
       "stroke-width": {
         "$type": "number",
-        "$value": 1
+        "$value": 2
       },
       "stroke-color": {
         "$type": "color",
-        "$value": "#fff"
+        "$value": "#ffffff"
       }
     },
     "asset": {
@@ -201,7 +233,7 @@
     "draw": {
       "color": {
         "$type": "color",
-        "$value": "#09549f"
+        "$value": "#24575c"
       },
       "fill-opacity": {
         "$type": "number",
@@ -225,13 +257,13 @@
       },
       "vertex-stroke-color": {
         "$type": "color",
-        "$value": "#fff"
+        "$value": "#ffffff"
       }
     },
     "marker": {
       "color": {
         "$type": "color",
-        "$value": "#09549f"
+        "$value": "#a8362c"
       },
       "icon-color": {
         "$type": "color",
@@ -243,17 +275,17 @@
       },
       "selected-icon-color": {
         "$type": "color",
-        "$value": "#09549f"
+        "$value": "#a8362c"
       },
       "pulse-color": {
         "$type": "color",
-        "$value": "#09549f"
+        "$value": "#a8362c"
       }
     },
     "cluster": {
       "circle-color": {
         "$type": "color",
-        "$value": "#09549f"
+        "$value": "#24575c"
       },
       "circle-radius": {
         "$type": "number",

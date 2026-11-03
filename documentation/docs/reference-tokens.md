@@ -13,42 +13,47 @@ Literal values. A site rarely overrides these.
 | Property | Type | Value | Aliases |
 |---|---|---|---|
 | `--{{ product_slug }}-brand-amber` | `color` | `#8a5a00` |  |
-| `--{{ product_slug }}-brand-flax` | `color` | `#d9c78e` |  |
+| `--{{ product_slug }}-brand-deep` | `color` | `#132e31` |  |
+| `--{{ product_slug }}-brand-flax` | `color` | `#e5c869` |  |
 | `--{{ product_slug }}-brand-green` | `color` | `#2e6b4f` |  |
-| `--{{ product_slug }}-brand-ink` | `color` | `#292929` |  |
-| `--{{ product_slug }}-brand-mint` | `color` | `#cfe6e1` |  |
-| `--{{ product_slug }}-brand-mist` | `color` | `#f1f7f5` |  |
+| `--{{ product_slug }}-brand-ink` | `color` | `#1d2a29` |  |
+| `--{{ product_slug }}-brand-madder` | `color` | `#a8362c` |  |
+| `--{{ product_slug }}-brand-mint` | `color` | `#cfe2dd` |  |
+| `--{{ product_slug }}-brand-mist` | `color` | `#e1ebe7` |  |
+| `--{{ product_slug }}-brand-night` | `color` | `#0f1c1b` |  |
+| `--{{ product_slug }}-brand-paper` | `color` | `#f1f7f5` |  |
 | `--{{ product_slug }}-brand-purple` | `color` | `#4c2c92` |  |
 | `--{{ product_slug }}-brand-red` | `color` | `#b3261e` |  |
-| `--{{ product_slug }}-brand-teal` | `color` | `#334b4e` |  |
-| `--{{ product_slug }}-brand-teal-dark` | `color` | `#1f3133` |  |
-| `--{{ product_slug }}-brand-teal-muted` | `color` | `#5a6d70` |  |
+| `--{{ product_slug }}-brand-slate` | `color` | `#6b807c` |  |
+| `--{{ product_slug }}-brand-teal` | `color` | `#24575c` |  |
+| `--{{ product_slug }}-brand-teal-dark` | `color` | `#183f43` |  |
+| `--{{ product_slug }}-brand-teal-muted` | `color` | `#4f6461` |  |
 | `--{{ product_slug }}-brand-white` | `color` | `#ffffff` |  |
-| `--{{ product_slug }}-map-raw-asset-flat-circle-color` | `color` | `#ff8888` |  |
-| `--{{ product_slug }}-map-raw-asset-flat-circle-radius` | `number` | `12` |  |
-| `--{{ product_slug }}-map-raw-asset-flat-stroke-color` | `color` | `#fff` |  |
-| `--{{ product_slug }}-map-raw-asset-flat-stroke-width` | `number` | `1` |  |
+| `--{{ product_slug }}-map-raw-asset-flat-circle-color` | `color` | `#a8362c` |  |
+| `--{{ product_slug }}-map-raw-asset-flat-circle-radius` | `number` | `9` |  |
+| `--{{ product_slug }}-map-raw-asset-flat-stroke-color` | `color` | `#ffffff` |  |
+| `--{{ product_slug }}-map-raw-asset-flat-stroke-width` | `number` | `2` |  |
 | `--{{ product_slug }}-map-raw-asset-text-offset-x` | `number` | `0` |  |
 | `--{{ product_slug }}-map-raw-asset-text-offset-y` | `number` | `1.25` |  |
 | `--{{ product_slug }}-map-raw-boundary-fill-color` | `color` | `#888888` |  |
 | `--{{ product_slug }}-map-raw-boundary-fill-opacity` | `number` | `0.4` |  |
-| `--{{ product_slug }}-map-raw-cluster-circle-color` | `color` | `#09549f` |  |
+| `--{{ product_slug }}-map-raw-cluster-circle-color` | `color` | `#24575c` |  |
 | `--{{ product_slug }}-map-raw-cluster-circle-radius` | `number` | `18` |  |
 | `--{{ product_slug }}-map-raw-cluster-stroke-color` | `color` | `#ffffff` |  |
 | `--{{ product_slug }}-map-raw-cluster-stroke-width` | `number` | `2` |  |
 | `--{{ product_slug }}-map-raw-cluster-text-color` | `color` | `#ffffff` |  |
-| `--{{ product_slug }}-map-raw-draw-color` | `color` | `#09549f` |  |
+| `--{{ product_slug }}-map-raw-draw-color` | `color` | `#24575c` |  |
 | `--{{ product_slug }}-map-raw-draw-fill-opacity` | `number` | `0.1` |  |
 | `--{{ product_slug }}-map-raw-draw-line-width` | `number` | `2` |  |
 | `--{{ product_slug }}-map-raw-draw-midpoint-radius` | `number` | `3` |  |
 | `--{{ product_slug }}-map-raw-draw-vertex-radius` | `number` | `3` |  |
-| `--{{ product_slug }}-map-raw-draw-vertex-stroke-color` | `color` | `#fff` |  |
+| `--{{ product_slug }}-map-raw-draw-vertex-stroke-color` | `color` | `#ffffff` |  |
 | `--{{ product_slug }}-map-raw-draw-vertex-stroke-radius` | `number` | `5` |  |
-| `--{{ product_slug }}-map-raw-marker-color` | `color` | `#09549f` |  |
+| `--{{ product_slug }}-map-raw-marker-color` | `color` | `#a8362c` |  |
 | `--{{ product_slug }}-map-raw-marker-icon-color` | `color` | `#ffffff` |  |
-| `--{{ product_slug }}-map-raw-marker-pulse-color` | `color` | `#09549f` |  |
+| `--{{ product_slug }}-map-raw-marker-pulse-color` | `color` | `#a8362c` |  |
 | `--{{ product_slug }}-map-raw-marker-selected-color` | `color` | `#ffffff` |  |
-| `--{{ product_slug }}-map-raw-marker-selected-icon-color` | `color` | `#09549f` |  |
+| `--{{ product_slug }}-map-raw-marker-selected-icon-color` | `color` | `#a8362c` |  |
 | `--{{ product_slug }}-map-raw-register-circle-color` | `color` | `#888888` |  |
 | `--{{ product_slug }}-map-raw-register-circle-radius` | `number` | `6` |  |
 | `--{{ product_slug }}-map-raw-register-stroke-color` | `color` | `rgba(0, 0, 0, 0)` |  |
@@ -56,82 +61,95 @@ Literal values. A site rarely overrides these.
 | `--{{ product_slug }}-scale-font-size-1` | `dimension` | `0.75rem` |  |
 | `--{{ product_slug }}-scale-font-size-2` | `dimension` | `0.875rem` |  |
 | `--{{ product_slug }}-scale-font-size-3` | `dimension` | `1rem` |  |
-| `--{{ product_slug }}-scale-font-size-4` | `dimension` | `1.25rem` |  |
+| `--{{ product_slug }}-scale-font-size-4` | `dimension` | `1.3125rem` |  |
 | `--{{ product_slug }}-scale-font-size-5` | `dimension` | `1.5rem` |  |
-| `--{{ product_slug }}-scale-font-size-6` | `dimension` | `2rem` |  |
-| `--{{ product_slug }}-scale-line-height-base` | `number` | `1.5` |  |
-| `--{{ product_slug }}-scale-line-height-tight` | `number` | `1.25` |  |
+| `--{{ product_slug }}-scale-font-size-6` | `dimension` | `2.25rem` |  |
+| `--{{ product_slug }}-scale-line-height-base` | `number` | `1.55` |  |
+| `--{{ product_slug }}-scale-line-height-tight` | `number` | `1.2` |  |
 | `--{{ product_slug }}-scale-radius-base` | `dimension` | `4px` |  |
 | `--{{ product_slug }}-scale-space-1` | `dimension` | `0.25rem` |  |
 | `--{{ product_slug }}-scale-space-2` | `dimension` | `0.5rem` |  |
 | `--{{ product_slug }}-scale-space-3` | `dimension` | `1rem` |  |
 | `--{{ product_slug }}-scale-space-4` | `dimension` | `1.5rem` |  |
 | `--{{ product_slug }}-scale-space-5` | `dimension` | `2rem` |  |
-| `--{{ product_slug }}-scale-stroke-focus` | `dimension` | `2px` |  |
+| `--{{ product_slug }}-scale-space-6` | `dimension` | `3rem` |  |
+| `--{{ product_slug }}-scale-stroke-accent` | `dimension` | `4px` |  |
+| `--{{ product_slug }}-scale-stroke-focus` | `dimension` | `3px` |  |
+| `--{{ product_slug }}-scale-stroke-hairline` | `dimension` | `1px` |  |
 | `--{{ product_slug }}-scale-width-aside` | `dimension` | `20rem` |  |
 | `--{{ product_slug }}-scale-width-page` | `dimension` | `1140px` |  |
-| `--{{ product_slug }}-typeface-heading` | `fontFamily` | `"Kumbh Sans", sans-serif` |  |
-| `--{{ product_slug }}-typeface-sans` | `fontFamily` | `"Kumbh Sans", sans-serif` |  |
+| `--{{ product_slug }}-typeface-heading` | `fontFamily` | `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif` |  |
+| `--{{ product_slug }}-typeface-sans` | `fontFamily` | `"Kumbh Sans", "Segoe UI", system-ui, sans-serif` |  |
 ## Semantic tokens
 
 What a value means. Each aliases a primitive token. This is the tier a site overrides.
 
 | Property | Type | Value | Aliases |
 |---|---|---|---|
-| `--{{ product_slug }}-color-border-default` | `color` | `#cfe6e1` | `brand.mint` |
-| `--{{ product_slug }}-color-border-strong` | `color` | `#334b4e` | `brand.teal` |
-| `--{{ product_slug }}-color-focus-outline` | `color` | `#292929` | `brand.ink` |
-| `--{{ product_slug }}-color-focus-ring` | `color` | `#d9c78e` | `brand.flax` |
+| `--{{ product_slug }}-color-action-primary` | `color` | `#24575c` | `brand.teal` |
+| `--{{ product_slug }}-color-action-primary-hover` | `color` | `#183f43` | `brand.teal-dark` |
+| `--{{ product_slug }}-color-action-primary-text` | `color` | `#ffffff` | `brand.white` |
+| `--{{ product_slug }}-color-border-control` | `color` | `#6b807c` | `brand.slate` |
+| `--{{ product_slug }}-color-border-default` | `color` | `#cfe2dd` | `brand.mint` |
+| `--{{ product_slug }}-color-border-strong` | `color` | `#24575c` | `brand.teal` |
+| `--{{ product_slug }}-color-chrome-accent` | `color` | `#e5c869` | `brand.flax` |
+| `--{{ product_slug }}-color-chrome-background` | `color` | `#132e31` | `brand.deep` |
+| `--{{ product_slug }}-color-chrome-link` | `color` | `#cfe2dd` | `brand.mint` |
+| `--{{ product_slug }}-color-chrome-text` | `color` | `#ffffff` | `brand.white` |
+| `--{{ product_slug }}-color-focus-outline` | `color` | `#1d2a29` | `brand.ink` |
+| `--{{ product_slug }}-color-focus-ring` | `color` | `#e5c869` | `brand.flax` |
+| `--{{ product_slug }}-color-overlay-background` | `color` | `#0f1c1b` | `brand.night` |
+| `--{{ product_slug }}-color-overlay-text` | `color` | `#ffffff` | `brand.white` |
 | `--{{ product_slug }}-color-status-error` | `color` | `#b3261e` | `brand.red` |
-| `--{{ product_slug }}-color-status-info` | `color` | `#334b4e` | `brand.teal` |
+| `--{{ product_slug }}-color-status-info` | `color` | `#24575c` | `brand.teal` |
 | `--{{ product_slug }}-color-status-success` | `color` | `#2e6b4f` | `brand.green` |
 | `--{{ product_slug }}-color-status-warning` | `color` | `#8a5a00` | `brand.amber` |
-| `--{{ product_slug }}-color-surface-default` | `color` | `#f1f7f5` | `brand.mist` |
-| `--{{ product_slug }}-color-surface-inverse` | `color` | `#334b4e` | `brand.teal` |
-| `--{{ product_slug }}-color-surface-raised` | `color` | `#cfe6e1` | `brand.mint` |
-| `--{{ product_slug }}-color-text-default` | `color` | `#292929` | `brand.ink` |
+| `--{{ product_slug }}-color-surface-default` | `color` | `#f1f7f5` | `brand.paper` |
+| `--{{ product_slug }}-color-surface-inverse` | `color` | `#24575c` | `brand.teal` |
+| `--{{ product_slug }}-color-surface-raised` | `color` | `#e1ebe7` | `brand.mist` |
+| `--{{ product_slug }}-color-text-default` | `color` | `#1d2a29` | `brand.ink` |
 | `--{{ product_slug }}-color-text-inverse` | `color` | `#ffffff` | `brand.white` |
-| `--{{ product_slug }}-color-text-link` | `color` | `#334b4e` | `brand.teal` |
-| `--{{ product_slug }}-color-text-link-hover` | `color` | `#1f3133` | `brand.teal-dark` |
+| `--{{ product_slug }}-color-text-link` | `color` | `#24575c` | `brand.teal` |
+| `--{{ product_slug }}-color-text-link-hover` | `color` | `#183f43` | `brand.teal-dark` |
 | `--{{ product_slug }}-color-text-link-visited` | `color` | `#4c2c92` | `brand.purple` |
-| `--{{ product_slug }}-color-text-muted` | `color` | `#5a6d70` | `brand.teal-muted` |
-| `--{{ product_slug }}-focus-ring-width` | `dimension` | `2px` | `scale.stroke.focus` |
-| `--{{ product_slug }}-font-family-body` | `fontFamily` | `"Kumbh Sans", sans-serif` | `typeface.sans` |
-| `--{{ product_slug }}-font-family-heading` | `fontFamily` | `"Kumbh Sans", sans-serif` | `typeface.heading` |
+| `--{{ product_slug }}-color-text-muted` | `color` | `#4f6461` | `brand.teal-muted` |
+| `--{{ product_slug }}-focus-ring-width` | `dimension` | `3px` | `scale.stroke.focus` |
+| `--{{ product_slug }}-font-family-body` | `fontFamily` | `"Kumbh Sans", "Segoe UI", system-ui, sans-serif` | `typeface.sans` |
+| `--{{ product_slug }}-font-family-heading` | `fontFamily` | `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif` | `typeface.heading` |
 | `--{{ product_slug }}-font-size-base` | `dimension` | `1rem` | `scale.font-size.3` |
-| `--{{ product_slug }}-font-size-lg` | `dimension` | `1.25rem` | `scale.font-size.4` |
+| `--{{ product_slug }}-font-size-lg` | `dimension` | `1.3125rem` | `scale.font-size.4` |
 | `--{{ product_slug }}-font-size-sm` | `dimension` | `0.875rem` | `scale.font-size.2` |
 | `--{{ product_slug }}-font-size-xl` | `dimension` | `1.5rem` | `scale.font-size.5` |
-| `--{{ product_slug }}-font-size-xxl` | `dimension` | `2rem` | `scale.font-size.6` |
+| `--{{ product_slug }}-font-size-xxl` | `dimension` | `2.25rem` | `scale.font-size.6` |
 | `--{{ product_slug }}-layout-aside` | `dimension` | `20rem` | `scale.width.aside` |
 | `--{{ product_slug }}-layout-content-max` | `dimension` | `1140px` | `scale.width.page` |
-| `--{{ product_slug }}-line-height-body` | `number` | `1.5` | `scale.line-height.base` |
-| `--{{ product_slug }}-line-height-heading` | `number` | `1.25` | `scale.line-height.tight` |
-| `--{{ product_slug }}-map-default-asset-flat-circle-color` | `color` | `#ff8888` | `map-raw.asset-flat.circle-color` |
-| `--{{ product_slug }}-map-default-asset-flat-circle-radius` | `number` | `12` | `map-raw.asset-flat.circle-radius` |
-| `--{{ product_slug }}-map-default-asset-flat-stroke-color` | `color` | `#fff` | `map-raw.asset-flat.stroke-color` |
-| `--{{ product_slug }}-map-default-asset-flat-stroke-width` | `number` | `1` | `map-raw.asset-flat.stroke-width` |
+| `--{{ product_slug }}-line-height-body` | `number` | `1.55` | `scale.line-height.base` |
+| `--{{ product_slug }}-line-height-heading` | `number` | `1.2` | `scale.line-height.tight` |
+| `--{{ product_slug }}-map-default-asset-flat-circle-color` | `color` | `#a8362c` | `map-raw.asset-flat.circle-color` |
+| `--{{ product_slug }}-map-default-asset-flat-circle-radius` | `number` | `9` | `map-raw.asset-flat.circle-radius` |
+| `--{{ product_slug }}-map-default-asset-flat-stroke-color` | `color` | `#ffffff` | `map-raw.asset-flat.stroke-color` |
+| `--{{ product_slug }}-map-default-asset-flat-stroke-width` | `number` | `2` | `map-raw.asset-flat.stroke-width` |
 | `--{{ product_slug }}-map-default-asset-text-offset-x` | `number` | `0` | `map-raw.asset.text-offset-x` |
 | `--{{ product_slug }}-map-default-asset-text-offset-y` | `number` | `1.25` | `map-raw.asset.text-offset-y` |
 | `--{{ product_slug }}-map-default-boundary-fill-color` | `color` | `#888888` | `map-raw.boundary.fill-color` |
 | `--{{ product_slug }}-map-default-boundary-fill-opacity` | `number` | `0.4` | `map-raw.boundary.fill-opacity` |
-| `--{{ product_slug }}-map-default-cluster-circle-color` | `color` | `#09549f` | `map-raw.cluster.circle-color` |
+| `--{{ product_slug }}-map-default-cluster-circle-color` | `color` | `#24575c` | `map-raw.cluster.circle-color` |
 | `--{{ product_slug }}-map-default-cluster-circle-radius` | `number` | `18` | `map-raw.cluster.circle-radius` |
 | `--{{ product_slug }}-map-default-cluster-stroke-color` | `color` | `#ffffff` | `map-raw.cluster.stroke-color` |
 | `--{{ product_slug }}-map-default-cluster-stroke-width` | `number` | `2` | `map-raw.cluster.stroke-width` |
 | `--{{ product_slug }}-map-default-cluster-text-color` | `color` | `#ffffff` | `map-raw.cluster.text-color` |
-| `--{{ product_slug }}-map-default-draw-color` | `color` | `#09549f` | `map-raw.draw.color` |
+| `--{{ product_slug }}-map-default-draw-color` | `color` | `#24575c` | `map-raw.draw.color` |
 | `--{{ product_slug }}-map-default-draw-fill-opacity` | `number` | `0.1` | `map-raw.draw.fill-opacity` |
 | `--{{ product_slug }}-map-default-draw-line-width` | `number` | `2` | `map-raw.draw.line-width` |
 | `--{{ product_slug }}-map-default-draw-midpoint-radius` | `number` | `3` | `map-raw.draw.midpoint-radius` |
 | `--{{ product_slug }}-map-default-draw-vertex-radius` | `number` | `3` | `map-raw.draw.vertex-radius` |
-| `--{{ product_slug }}-map-default-draw-vertex-stroke-color` | `color` | `#fff` | `map-raw.draw.vertex-stroke-color` |
+| `--{{ product_slug }}-map-default-draw-vertex-stroke-color` | `color` | `#ffffff` | `map-raw.draw.vertex-stroke-color` |
 | `--{{ product_slug }}-map-default-draw-vertex-stroke-radius` | `number` | `5` | `map-raw.draw.vertex-stroke-radius` |
-| `--{{ product_slug }}-map-default-marker-color` | `color` | `#09549f` | `map-raw.marker.color` |
+| `--{{ product_slug }}-map-default-marker-color` | `color` | `#a8362c` | `map-raw.marker.color` |
 | `--{{ product_slug }}-map-default-marker-icon-color` | `color` | `#ffffff` | `map-raw.marker.icon-color` |
-| `--{{ product_slug }}-map-default-marker-pulse-color` | `color` | `#09549f` | `map-raw.marker.pulse-color` |
+| `--{{ product_slug }}-map-default-marker-pulse-color` | `color` | `#a8362c` | `map-raw.marker.pulse-color` |
 | `--{{ product_slug }}-map-default-marker-selected-color` | `color` | `#ffffff` | `map-raw.marker.selected-color` |
-| `--{{ product_slug }}-map-default-marker-selected-icon-color` | `color` | `#09549f` | `map-raw.marker.selected-icon-color` |
+| `--{{ product_slug }}-map-default-marker-selected-icon-color` | `color` | `#a8362c` | `map-raw.marker.selected-icon-color` |
 | `--{{ product_slug }}-map-default-register-circle-color` | `color` | `#888888` | `map-raw.register.circle-color` |
 | `--{{ product_slug }}-map-default-register-circle-radius` | `number` | `6` | `map-raw.register.circle-radius` |
 | `--{{ product_slug }}-map-default-register-stroke-color` | `color` | `rgba(0, 0, 0, 0)` | `map-raw.register.stroke-color` |
@@ -142,44 +160,97 @@ What a value means. Each aliases a primitive token. This is the tier a site over
 | `--{{ product_slug }}-space-sm` | `dimension` | `0.5rem` | `scale.space.2` |
 | `--{{ product_slug }}-space-xl` | `dimension` | `2rem` | `scale.space.5` |
 | `--{{ product_slug }}-space-xs` | `dimension` | `0.25rem` | `scale.space.1` |
+| `--{{ product_slug }}-space-xxl` | `dimension` | `3rem` | `scale.space.6` |
+| `--{{ product_slug }}-stroke-accent` | `dimension` | `4px` | `scale.stroke.accent` |
+| `--{{ product_slug }}-stroke-default` | `dimension` | `1px` | `scale.stroke.hairline` |
 ## Component tokens
 
 What one component reads. Each aliases a semantic token.
 
 | Property | Type | Value | Aliases |
 |---|---|---|---|
-| `--{{ product_slug }}-card-border` | `color` | `#cfe6e1` | `color.border.default` |
+| `--{{ product_slug }}-accordion-border` | `color` | `#6b807c` | `color.border.control` |
+| `--{{ product_slug }}-accordion-icon` | `color` | `#24575c` | `color.action.primary` |
+| `--{{ product_slug }}-accordion-padding` | `dimension` | `1rem` | `space.md` |
+| `--{{ product_slug }}-accordion-summary-background` | `color` | `#e1ebe7` | `color.surface.raised` |
+| `--{{ product_slug }}-accordion-summary-text` | `color` | `#1d2a29` | `color.text.default` |
+| `--{{ product_slug }}-breadcrumb-gap` | `dimension` | `0.5rem` | `space.sm` |
+| `--{{ product_slug }}-breadcrumb-link` | `color` | `#24575c` | `color.text.link` |
+| `--{{ product_slug }}-breadcrumb-separator` | `color` | `#6b807c` | `color.border.control` |
+| `--{{ product_slug }}-breadcrumb-text` | `color` | `#4f6461` | `color.text.muted` |
+| `--{{ product_slug }}-button-padding-block` | `dimension` | `0.5rem` | `space.sm` |
+| `--{{ product_slug }}-button-padding-inline` | `dimension` | `1rem` | `space.md` |
+| `--{{ product_slug }}-button-primary-background` | `color` | `#24575c` | `color.action.primary` |
+| `--{{ product_slug }}-button-primary-hover` | `color` | `#183f43` | `color.action.primary-hover` |
+| `--{{ product_slug }}-button-primary-text` | `color` | `#ffffff` | `color.action.primary-text` |
+| `--{{ product_slug }}-button-radius` | `dimension` | `4px` | `radius.default` |
+| `--{{ product_slug }}-button-secondary-background` | `color` | `#f1f7f5` | `color.surface.default` |
+| `--{{ product_slug }}-button-secondary-border` | `color` | `#24575c` | `color.action.primary` |
+| `--{{ product_slug }}-button-secondary-text` | `color` | `#24575c` | `color.action.primary` |
+| `--{{ product_slug }}-card-border` | `color` | `#cfe2dd` | `color.border.default` |
 | `--{{ product_slug }}-card-gap` | `dimension` | `0.5rem` | `space.sm` |
 | `--{{ product_slug }}-card-padding` | `dimension` | `1rem` | `space.md` |
-| `--{{ product_slug }}-map-asset-flat-circle-color` | `color` | `#ff8888` | `map-default.asset-flat.circle-color` |
-| `--{{ product_slug }}-map-asset-flat-circle-radius` | `number` | `12` | `map-default.asset-flat.circle-radius` |
-| `--{{ product_slug }}-map-asset-flat-stroke-color` | `color` | `#fff` | `map-default.asset-flat.stroke-color` |
-| `--{{ product_slug }}-map-asset-flat-stroke-width` | `number` | `1` | `map-default.asset-flat.stroke-width` |
+| `--{{ product_slug }}-footer-background` | `color` | `#132e31` | `color.chrome.background` |
+| `--{{ product_slug }}-footer-border` | `color` | `#e5c869` | `color.chrome.accent` |
+| `--{{ product_slug }}-footer-border-width` | `dimension` | `4px` | `stroke.accent` |
+| `--{{ product_slug }}-footer-link` | `color` | `#cfe2dd` | `color.chrome.link` |
+| `--{{ product_slug }}-footer-padding` | `dimension` | `2rem` | `space.xl` |
+| `--{{ product_slug }}-footer-text` | `color` | `#ffffff` | `color.chrome.text` |
+| `--{{ product_slug }}-header-background` | `color` | `#132e31` | `color.chrome.background` |
+| `--{{ product_slug }}-header-border` | `color` | `#e5c869` | `color.chrome.accent` |
+| `--{{ product_slug }}-header-border-width` | `dimension` | `4px` | `stroke.accent` |
+| `--{{ product_slug }}-header-link` | `color` | `#cfe2dd` | `color.chrome.link` |
+| `--{{ product_slug }}-header-padding` | `dimension` | `1rem` | `space.md` |
+| `--{{ product_slug }}-header-text` | `color` | `#ffffff` | `color.chrome.text` |
+| `--{{ product_slug }}-map-asset-flat-circle-color` | `color` | `#a8362c` | `map-default.asset-flat.circle-color` |
+| `--{{ product_slug }}-map-asset-flat-circle-radius` | `number` | `9` | `map-default.asset-flat.circle-radius` |
+| `--{{ product_slug }}-map-asset-flat-stroke-color` | `color` | `#ffffff` | `map-default.asset-flat.stroke-color` |
+| `--{{ product_slug }}-map-asset-flat-stroke-width` | `number` | `2` | `map-default.asset-flat.stroke-width` |
 | `--{{ product_slug }}-map-asset-text-offset-x` | `number` | `0` | `map-default.asset.text-offset-x` |
 | `--{{ product_slug }}-map-asset-text-offset-y` | `number` | `1.25` | `map-default.asset.text-offset-y` |
 | `--{{ product_slug }}-map-boundary-fill-color` | `color` | `#888888` | `map-default.boundary.fill-color` |
 | `--{{ product_slug }}-map-boundary-fill-opacity` | `number` | `0.4` | `map-default.boundary.fill-opacity` |
-| `--{{ product_slug }}-map-cluster-circle-color` | `color` | `#09549f` | `map-default.cluster.circle-color` |
+| `--{{ product_slug }}-map-cluster-circle-color` | `color` | `#24575c` | `map-default.cluster.circle-color` |
 | `--{{ product_slug }}-map-cluster-circle-radius` | `number` | `18` | `map-default.cluster.circle-radius` |
 | `--{{ product_slug }}-map-cluster-stroke-color` | `color` | `#ffffff` | `map-default.cluster.stroke-color` |
 | `--{{ product_slug }}-map-cluster-stroke-width` | `number` | `2` | `map-default.cluster.stroke-width` |
 | `--{{ product_slug }}-map-cluster-text-color` | `color` | `#ffffff` | `map-default.cluster.text-color` |
-| `--{{ product_slug }}-map-draw-color` | `color` | `#09549f` | `map-default.draw.color` |
+| `--{{ product_slug }}-map-draw-color` | `color` | `#24575c` | `map-default.draw.color` |
 | `--{{ product_slug }}-map-draw-fill-opacity` | `number` | `0.1` | `map-default.draw.fill-opacity` |
 | `--{{ product_slug }}-map-draw-line-width` | `number` | `2` | `map-default.draw.line-width` |
 | `--{{ product_slug }}-map-draw-midpoint-radius` | `number` | `3` | `map-default.draw.midpoint-radius` |
 | `--{{ product_slug }}-map-draw-vertex-radius` | `number` | `3` | `map-default.draw.vertex-radius` |
-| `--{{ product_slug }}-map-draw-vertex-stroke-color` | `color` | `#fff` | `map-default.draw.vertex-stroke-color` |
+| `--{{ product_slug }}-map-draw-vertex-stroke-color` | `color` | `#ffffff` | `map-default.draw.vertex-stroke-color` |
 | `--{{ product_slug }}-map-draw-vertex-stroke-radius` | `number` | `5` | `map-default.draw.vertex-stroke-radius` |
-| `--{{ product_slug }}-map-marker-color` | `color` | `#09549f` | `map-default.marker.color` |
+| `--{{ product_slug }}-map-marker-color` | `color` | `#a8362c` | `map-default.marker.color` |
 | `--{{ product_slug }}-map-marker-icon-color` | `color` | `#ffffff` | `map-default.marker.icon-color` |
-| `--{{ product_slug }}-map-marker-pulse-color` | `color` | `#09549f` | `map-default.marker.pulse-color` |
+| `--{{ product_slug }}-map-marker-pulse-color` | `color` | `#a8362c` | `map-default.marker.pulse-color` |
 | `--{{ product_slug }}-map-marker-selected-color` | `color` | `#ffffff` | `map-default.marker.selected-color` |
-| `--{{ product_slug }}-map-marker-selected-icon-color` | `color` | `#09549f` | `map-default.marker.selected-icon-color` |
+| `--{{ product_slug }}-map-marker-selected-icon-color` | `color` | `#a8362c` | `map-default.marker.selected-icon-color` |
 | `--{{ product_slug }}-map-register-circle-color` | `color` | `#888888` | `map-default.register.circle-color` |
 | `--{{ product_slug }}-map-register-circle-radius` | `number` | `6` | `map-default.register.circle-radius` |
 | `--{{ product_slug }}-map-register-stroke-color` | `color` | `rgba(0, 0, 0, 0)` | `map-default.register.stroke-color` |
 | `--{{ product_slug }}-map-register-stroke-width` | `number` | `10` | `map-default.register.stroke-width` |
+| `--{{ product_slug }}-media-backdrop-background` | `color` | `#0f1c1b` | `color.overlay.background` |
+| `--{{ product_slug }}-media-backdrop-text` | `color` | `#ffffff` | `color.overlay.text` |
+| `--{{ product_slug }}-media-caption-background` | `color` | `#f1f7f5` | `color.surface.default` |
+| `--{{ product_slug }}-media-caption-text` | `color` | `#4f6461` | `color.text.muted` |
+| `--{{ product_slug }}-media-overlay-background` | `color` | `#0f1c1b` | `color.overlay.background` |
+| `--{{ product_slug }}-media-overlay-text` | `color` | `#ffffff` | `color.overlay.text` |
+| `--{{ product_slug }}-page-header-background` | `color` | `#e1ebe7` | `color.surface.raised` |
+| `--{{ product_slug }}-page-header-border` | `color` | `#24575c` | `color.action.primary` |
+| `--{{ product_slug }}-page-header-border-width` | `dimension` | `4px` | `stroke.accent` |
+| `--{{ product_slug }}-page-header-lead` | `color` | `#4f6461` | `color.text.muted` |
+| `--{{ product_slug }}-page-header-padding` | `dimension` | `1.5rem` | `space.lg` |
+| `--{{ product_slug }}-page-header-text` | `color` | `#1d2a29` | `color.text.default` |
+| `--{{ product_slug }}-tabs-active-background` | `color` | `#e1ebe7` | `color.surface.raised` |
+| `--{{ product_slug }}-tabs-active-text` | `color` | `#1d2a29` | `color.text.default` |
+| `--{{ product_slug }}-tabs-gap` | `dimension` | `0.25rem` | `space.xs` |
+| `--{{ product_slug }}-tabs-indicator-color` | `color` | `#24575c` | `color.action.primary` |
+| `--{{ product_slug }}-tabs-indicator-width` | `dimension` | `4px` | `stroke.accent` |
+| `--{{ product_slug }}-tabs-tab-background` | `color` | `#f1f7f5` | `color.surface.default` |
+| `--{{ product_slug }}-tabs-tab-border` | `color` | `#6b807c` | `color.border.control` |
+| `--{{ product_slug }}-tabs-tab-text` | `color` | `#24575c` | `color.text.link` |
 ## Themes and contrast
 
 A theme overrides semantic tokens only, and the build checks every pair below against WCAG 2.2 AA. The build fails if any pair is under its minimum. A text pair needs 4.5:1; focus, border and status colours need 3:1. The focus pair is the focus fill against its outline.
@@ -188,17 +259,46 @@ A theme overrides semantic tokens only, and the build checks every pair below ag
 
 | Foreground | Value | Background | Value | Ratio | Minimum |
 |---|---|---|---|---|---|
-| `color.text.default` | `#292929` | `color.surface.default` | `#f1f7f5` | 13.41:1 | 4.5:1 |
-| `color.text.default` | `#292929` | `color.surface.raised` | `#cfe6e1` | 11.12:1 | 4.5:1 |
-| `color.text.muted` | `#5a6d70` | `color.surface.default` | `#f1f7f5` | 5.02:1 | 4.5:1 |
-| `color.text.link` | `#334b4e` | `color.surface.default` | `#f1f7f5` | 8.57:1 | 4.5:1 |
-| `color.text.link-hover` | `#1f3133` | `color.surface.default` | `#f1f7f5` | 12.52:1 | 4.5:1 |
+| `color.text.default` | `#1d2a29` | `color.surface.default` | `#f1f7f5` | 13.67:1 | 4.5:1 |
+| `color.text.default` | `#1d2a29` | `color.surface.raised` | `#e1ebe7` | 12.17:1 | 4.5:1 |
+| `color.text.muted` | `#4f6461` | `color.surface.default` | `#f1f7f5` | 5.81:1 | 4.5:1 |
+| `color.text.link` | `#24575c` | `color.surface.default` | `#f1f7f5` | 7.46:1 | 4.5:1 |
+| `color.text.link-hover` | `#183f43` | `color.surface.default` | `#f1f7f5` | 10.57:1 | 4.5:1 |
 | `color.text.link-visited` | `#4c2c92` | `color.surface.default` | `#f1f7f5` | 9.29:1 | 4.5:1 |
-| `color.text.inverse` | `#ffffff` | `color.surface.inverse` | `#334b4e` | 9.30:1 | 4.5:1 |
-| `color.focus.ring` | `#d9c78e` | `color.focus.outline` | `#292929` | 8.66:1 | 3:1 |
-| `color.border.strong` | `#334b4e` | `color.surface.default` | `#f1f7f5` | 8.57:1 | 3:1 |
-| `color.status.info` | `#334b4e` | `color.surface.default` | `#f1f7f5` | 8.57:1 | 3:1 |
+| `color.text.inverse` | `#ffffff` | `color.surface.inverse` | `#24575c` | 8.09:1 | 4.5:1 |
+| `color.focus.ring` | `#e5c869` | `color.focus.outline` | `#1d2a29` | 9.04:1 | 3:1 |
+| `color.border.strong` | `#24575c` | `color.surface.default` | `#f1f7f5` | 7.46:1 | 3:1 |
+| `color.status.info` | `#24575c` | `color.surface.default` | `#f1f7f5` | 7.46:1 | 3:1 |
 | `color.status.warning` | `#8a5a00` | `color.surface.default` | `#f1f7f5` | 5.46:1 | 3:1 |
 | `color.status.error` | `#b3261e` | `color.surface.default` | `#f1f7f5` | 6.02:1 | 3:1 |
 | `color.status.success` | `#2e6b4f` | `color.surface.default` | `#f1f7f5` | 5.81:1 | 3:1 |
-| `map.cluster.text-color` | `#ffffff` | `map.cluster.circle-color` | `#09549f` | 7.55:1 | 4.5:1 |
+| `map.cluster.text-color` | `#ffffff` | `map.cluster.circle-color` | `#24575c` | 8.09:1 | 4.5:1 |
+| `header.text` | `#ffffff` | `header.background` | `#132e31` | 14.35:1 | 4.5:1 |
+| `header.link` | `#cfe2dd` | `header.background` | `#132e31` | 10.64:1 | 4.5:1 |
+| `header.border` | `#e5c869` | `header.background` | `#132e31` | 8.74:1 | 3:1 |
+| `footer.text` | `#ffffff` | `footer.background` | `#132e31` | 14.35:1 | 4.5:1 |
+| `footer.link` | `#cfe2dd` | `footer.background` | `#132e31` | 10.64:1 | 4.5:1 |
+| `footer.border` | `#e5c869` | `footer.background` | `#132e31` | 8.74:1 | 3:1 |
+| `breadcrumb.text` | `#4f6461` | `color.surface.default` | `#f1f7f5` | 5.81:1 | 4.5:1 |
+| `breadcrumb.link` | `#24575c` | `color.surface.default` | `#f1f7f5` | 7.46:1 | 4.5:1 |
+| `breadcrumb.separator` | `#6b807c` | `color.surface.default` | `#f1f7f5` | 3.86:1 | 3:1 |
+| `page-header.text` | `#1d2a29` | `page-header.background` | `#e1ebe7` | 12.17:1 | 4.5:1 |
+| `page-header.lead` | `#4f6461` | `page-header.background` | `#e1ebe7` | 5.18:1 | 4.5:1 |
+| `page-header.border` | `#24575c` | `page-header.background` | `#e1ebe7` | 6.64:1 | 3:1 |
+| `tabs.tab.text` | `#24575c` | `tabs.tab.background` | `#f1f7f5` | 7.46:1 | 4.5:1 |
+| `tabs.tab.border` | `#6b807c` | `tabs.tab.background` | `#f1f7f5` | 3.86:1 | 3:1 |
+| `tabs.active.text` | `#1d2a29` | `tabs.active.background` | `#e1ebe7` | 12.17:1 | 4.5:1 |
+| `tabs.indicator.color` | `#24575c` | `tabs.active.background` | `#e1ebe7` | 6.64:1 | 3:1 |
+| `accordion.summary.text` | `#1d2a29` | `accordion.summary.background` | `#e1ebe7` | 12.17:1 | 4.5:1 |
+| `accordion.icon` | `#24575c` | `accordion.summary.background` | `#e1ebe7` | 6.64:1 | 3:1 |
+| `accordion.border` | `#6b807c` | `color.surface.default` | `#f1f7f5` | 3.86:1 | 3:1 |
+| `media.caption.text` | `#4f6461` | `media.caption.background` | `#f1f7f5` | 5.81:1 | 4.5:1 |
+| `media.overlay.text` | `#ffffff` | `media.overlay.background` | `#0f1c1b` | 17.46:1 | 4.5:1 |
+| `media.backdrop.text` | `#ffffff` | `media.backdrop.background` | `#0f1c1b` | 17.46:1 | 4.5:1 |
+| `button.primary.text` | `#ffffff` | `button.primary.background` | `#24575c` | 8.09:1 | 4.5:1 |
+| `button.primary.text` | `#ffffff` | `button.primary.hover` | `#183f43` | 11.46:1 | 4.5:1 |
+| `button.primary.background` | `#24575c` | `color.surface.default` | `#f1f7f5` | 7.46:1 | 3:1 |
+| `button.secondary.text` | `#24575c` | `button.secondary.background` | `#f1f7f5` | 7.46:1 | 4.5:1 |
+| `button.secondary.border` | `#24575c` | `button.secondary.background` | `#f1f7f5` | 7.46:1 | 3:1 |
+| `map.marker.icon-color` | `#ffffff` | `map.marker.color` | `#a8362c` | 6.50:1 | 3:1 |
+| `map.marker.selected-icon-color` | `#a8362c` | `map.marker.selected-color` | `#ffffff` | 6.50:1 | 3:1 |

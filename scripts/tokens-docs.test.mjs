@@ -32,6 +32,6 @@ describe("tokens-docs", () => {
         expect(page).toContain(`| \`${pair.foreground}\` | \`${pair.foregroundValue}\` | \`${pair.background}\` | \`${pair.backgroundValue}\` |`);
       }
     }
-    expect(page).toContain("| `color.focus.ring` | `#d9c78e` | `color.focus.outline` | `#292929` |");
+    expect(page).toContain("| `color.focus.ring` | `#e5c869` | `color.focus.outline` | `#1d2a29` |");
   });
 });
