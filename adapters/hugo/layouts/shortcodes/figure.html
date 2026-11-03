@@ -1,0 +1,10 @@
+{{- /* An image with its caption and credit that opens larger: {{< figure src="/images/mill.jpg" alt="..." caption="..." credit="..." original="/images/mill-full.jpg" >}}. Paths are from the site root. */ -}}
+{{- $prefix := site.Data.brand.elementPrefix -}}
+{{- $attrs := slice -}}
+{{- range $name := slice "src" "alt" "caption" "credit" "original" -}}
+  {{- with $.Get $name -}}
+    {{- $value := cond (in (slice "src" "original") $name) (relURL .) . -}}
+    {{- $attrs = $attrs | append (printf "%s=\"%s\"" $name (htmlEscape $value)) -}}
+  {{- end -}}
+{{- end -}}
+{{ printf "<%s-figure %s></%s-figure>" $prefix (delimit $attrs " ") $prefix | safeHTML }}

@@ -1,4 +1,5 @@
 import { brand } from '@starches/contracts';
+import { userEvent } from '@vitest/browser/context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AssetPage } from '../src/asset-page.js';
 import type { AssetRecord, ImageInput } from '../src/context.js';
@@ -7,12 +8,19 @@ import '../src/image-gallery.js';
 import type { ImageGallery } from '../src/image-gallery.js';
 import { expectNoAxeViolations } from './axe.js';
 
-const swipers = vi.hoisted(() => [] as { element: HTMLElement; options: Record<string, unknown>; destroy: () => void }[]);
+type FakeSwiper = { element: HTMLElement; options: Record<string, unknown>; destroy: () => void; autoplay: { running: boolean; start: () => void; stop: () => void } };
+const swipers = vi.hoisted(() => [] as FakeSwiper[]);
 
 vi.mock('swiper/bundle', () => ({
   default: class {
     destroy = vi.fn();
+    autoplay = {
+      running: false,
+      start: vi.fn(() => { this.autoplay.running = true; }),
+      stop: vi.fn(() => { this.autoplay.running = false; }),
+    };
     constructor(public element: HTMLElement, public options: Record<string, unknown>) {
+      this.autoplay.running = 'autoplay' in options;
       swipers.push(this);
     }
   },
@@ -100,35 +108,82 @@ describe('image gallery', () => {
     expect(el.hidden).toBe(true);
   });
 
-  describe('modal', () => {
-    const modal = `<div id="image-modal" style="display:none"><img id="modal-img" alt=""><video id="modal-video"></video><p id="modal-caption"></p><button id="close-modal">Close</button><button id="modal-prev">Prev</button><button id="modal-next">Next</button></div>`;
+  describe('autoplay', () => {
+    const toggle = (el: Element) => el.querySelector<HTMLButtonElement>('.autoplay-toggle');
 
-    it('opens on a slide click with its caption and closes on Escape', async () => {
-      document.body.insertAdjacentHTML('beforeend', modal);
+    it('the hero has a control that pauses and restarts the slideshow', async () => {
+      const el = await gallery('', images(3));
+      await vi.waitFor(() => expect(swipers).toHaveLength(1));
+      expect(swipers[0].autoplay.running).toBe(true);
+      expect(toggle(el)!.textContent).toBe('Pause slideshow');
+      toggle(el)!.click();
+      await el.updateComplete;
+      expect(swipers[0].autoplay.stop).toHaveBeenCalled();
+      expect(swipers[0].autoplay.running).toBe(false);
+      expect(toggle(el)!.textContent).toBe('Play slideshow');
+      toggle(el)!.click();
+      await el.updateComplete;
+      expect(swipers[0].autoplay.running).toBe(true);
+    });
+
+    it('starts paused for a visitor who asks for reduced motion', async () => {
+      const real = window.matchMedia;
+      window.matchMedia = ((query: string) => ({ matches: query.includes('reduced-motion') })) as typeof window.matchMedia;
+      try {
+        const el = await gallery('', images(2));
+        await vi.waitFor(() => expect(swipers).toHaveLength(1));
+        expect(swipers[0].autoplay.running).toBe(false);
+        expect(toggle(el)!.textContent).toBe('Play slideshow');
+      } finally {
+        window.matchMedia = real;
+      }
+    });
+
+    it('coverflow does not autoplay and has no control', async () => {
+      const el = await gallery('config="coverflow"', images(2));
+      await vi.waitFor(() => expect(swipers).toHaveLength(1));
+      expect(toggle(el)).toBeNull();
+      expect(swipers[0].autoplay.start).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('modal', () => {
+    const dialog = (el: Element) => el.querySelector(`${brand.elementPrefix}-image-modal`)?.shadowRoot?.querySelector('dialog');
+
+    it('ships its own modal: a slide button opens it on that image, and Escape closes it', async () => {
       const el = await gallery('show-modal', images(3));
       await vi.waitFor(() => expect(swipers).toHaveLength(1));
-      el.querySelectorAll<HTMLImageElement>('.swiper-slide img')[1].click();
-      const dialog = document.getElementById('image-modal')!;
-      expect(dialog.style.display).toBe('flex');
-      expect(document.getElementById('modal-caption')!.textContent).toBe('Caption 1');
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-      expect(dialog.style.display).toBe('none');
+      const opens = el.querySelectorAll<HTMLButtonElement>('.swiper-slide button.slide-open');
+      expect(opens).toHaveLength(3);
+      expect(document.getElementById('image-modal')).toBeNull();
+      opens[1].focus();
+      opens[1].click();
+      await vi.waitFor(() => expect(dialog(el)!.open).toBe(true));
+      expect(dialog(el)!.querySelector('figcaption')!.textContent).toBe('Caption 1');
+      await userEvent.keyboard('{Escape}');
+      expect(dialog(el)!.open).toBe(false);
+      expect(document.activeElement).toBe(opens[1]);
     });
 
     it('treats show-modal="false" as off', async () => {
-      document.body.insertAdjacentHTML('beforeend', modal);
       const el = await gallery('show-modal="false"', images(2));
-      await vi.waitFor(() => expect(swipers).toHaveLength(1));
-      el.querySelector<HTMLImageElement>('.swiper-slide img')!.click();
-      expect(document.getElementById('image-modal')!.style.display).toBe('none');
+      expect(el.querySelector('button.slide-open')).toBeNull();
+      expect(dialog(el)).toBeUndefined();
     });
 
-    it('does not touch the modal without show-modal', async () => {
-      document.body.insertAdjacentHTML('beforeend', modal);
-      const el = await gallery('', images(2));
-      await vi.waitFor(() => expect(swipers).toHaveLength(1));
-      el.querySelector<HTMLImageElement>('.swiper-slide img')!.click();
-      expect(document.getElementById('image-modal')!.style.display).toBe('none');
+    it('passes axe with the modal open', async () => {
+      // The page's Swiper styles size real slides; the test pixel needs the same.
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync('.swiper-slide img { width: 12rem; height: 8rem; }');
+      document.adoptedStyleSheets = [sheet];
+      try {
+        const el = await gallery('show-modal config="coverflow"', images(2));
+        el.querySelector<HTMLButtonElement>('button.slide-open')!.click();
+        await vi.waitFor(() => expect(dialog(el)!.open).toBe(true));
+        await expectNoAxeViolations(el);
+      } finally {
+        document.adoptedStyleSheets = [];
+      }
     });
   });
 

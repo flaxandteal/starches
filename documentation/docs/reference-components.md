@@ -166,9 +166,27 @@ Parts: pager `pager`, `prev`, `next`, `position`; trail `trail`, `back`, `list`.
 
 ## The image gallery
 
-`<slug>-image-gallery` (module `components/image-gallery`) shows the record's images in a Swiper carousel, with the page's `#image-modal` markup when `show-modal` is set. It reads the images from the asset page provider; outside one (the home banner) set its `images` property. It renders into the page, not a shadow root, so Swiper's stylesheet and the theme style `.swiper`, `.swiper-slide` and the classes you add on the element. With no images it hides itself.
+`<slug>-image-gallery` (module `components/image-gallery`) shows the record's images in a Swiper carousel. It reads the images from the asset page provider; outside one, set its `images` property, or its `images` attribute to a JSON list of `ImageInput`s (the `gallery` shortcode does this). It renders into the page, not a shadow root, so Swiper's stylesheet and the theme style `.swiper`, `.swiper-slide` and the classes you add on the element. With no images it hides itself.
 
-Attributes: `config` (`hero` by default, or `coverflow`), `show-modal`, `count` (show that many images, chosen at random). Swiper is provided by the site (like MapLibre's plugins, it is left out of the bundle and resolved from the site's `node_modules`); the repository installs it as a dev dependency for tests and type checks only. The element is not in the default component set: a site lists `image-gallery` in its components, and the Hugo asset template registers it for the asset page. Events: none.
+With `show-modal`, each slide is a `button.slide-open` that opens the image modal (below), which the gallery places itself; the page needs no modal markup. The `hero` config moves on every 6 seconds and has a `button.autoplay-toggle` ("Pause slideshow" / "Play slideshow"). It starts paused when the visitor prefers reduced motion.
+
+Attributes: `config` (`hero` by default, or `coverflow`), `show-modal`, `count` (show that many images, chosen at random), `images`. Swiper is provided by the site (like MapLibre's plugins, it is left out of the bundle and resolved from the site's `node_modules`); the repository installs it as a dev dependency for tests and type checks only. The element is not in the default component set: a site lists `image-gallery` in its components, and the Hugo asset template registers it for the asset page. Events: none.
+
+## The image modal
+
+`<slug>-image-modal` (module `components/image-modal`) is the larger view the gallery and the figure open. It is not placed on its own. Its `images` property is a list of `ImageInput`s, and `show(index)` opens a modal `<dialog>` on one of them: the image (or, for a `video/*` type, a video with controls), its caption, Previous and Next (with more than one image; the arrow keys step too), "Download original" and "Download reduced image", and Close. The dialog is named by the caption, which is a polite live region, so stepping announces the new caption. The rest of the page is inert while it is open. Escape, Close or a click on the backdrop closes it, and focus goes back to what opened it.
+
+Parts: `dialog`, `image`, `video`, `caption`, `actions`, `previous`, `next`, `download`, `close`. Tokens: `media.backdrop.background`, `media.backdrop.text`, `button.secondary.background`, `button.secondary.text`, `button.secondary.border`, `button.radius`, `button.padding-block`, `button.padding-inline`, `space.sm`, `space.md`, `font.size.sm`. Events: none.
+
+## Figure, image grid and video
+
+These place media in a page's content (see [Add images and video to a page](howto-add-images-and-video.md)). All three are in the default component set and need no site-provided library.
+
+`<slug>-figure` (module `components/figure`) is an image with its caption and credit. The image is a button that opens the image modal. Attributes: `src`, `alt`, `caption`, `credit`, `original` (the full-size download; `src` without it). Parts: `figure`, `open`, `image`, `caption`, `credit`. Tokens: `media.caption.background`, `media.caption.text`, `space.xs`, `font.size.sm`.
+
+`<slug>-image-grid` (module `components/image-grid`) lays out the figures placed inside it: one column, two from a 30rem container, three from 48rem. Part: `grid`. Token: `space.md`.
+
+`<slug>-video` (module `components/video`) plays a file with `controls` and a captions `<track>`, or embeds a YouTube (`youtube-nocookie.com`) or Vimeo link in an `<iframe>` titled with `label`. With `thumbnail` it shows a poster button with "Watch" and `duration` badges until activated, then shows the player, moves focus to it and starts it. Nothing plays before that. A child with `slot="transcript"` goes in a native `<details>` "Transcript" toggle. Attributes: `src`, `label` (default "Video"), `captions`, `captions-lang` (default `en`), `thumbnail`, `duration`. Parts: `frame`, `player`, `poster`, `transcript`. Tokens: `media.backdrop.background`, `media.overlay.background`, `media.overlay.text`, `accordion.border`, `accordion.padding`, `accordion.summary.background`, `accordion.summary.text`, `accordion.icon`, `radius.default`, `space.xs`, `space.sm`, `font.size.sm`, `font.size.base`. `embedUrl(src)` from the same module returns the player address for a link, or undefined for a file.
 
 ## PDF export
 

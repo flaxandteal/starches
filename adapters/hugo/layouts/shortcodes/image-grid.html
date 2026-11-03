@@ -1,0 +1,3 @@
+{{- /* A responsive grid of the figures inside it: {{< image-grid >}}{{< figure ... >}}{{< figure ... >}}{{< /image-grid >}}. */ -}}
+{{- $prefix := site.Data.brand.elementPrefix -}}
+{{ printf "<%s-image-grid>" $prefix | safeHTML }}{{ .Inner }}{{ printf "</%s-image-grid>" $prefix | safeHTML }}

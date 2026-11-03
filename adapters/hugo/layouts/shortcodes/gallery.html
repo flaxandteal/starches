@@ -1,0 +1,21 @@
+{{- /* A carousel with its own image modal. The inner text is a YAML list of images, each with src, alt, and optional caption, original and type:
+{{< gallery config="coverflow" >}}
+- src: /images/mill.jpg
+  alt: The mill from the river
+  caption: The mill in 1910.
+{{< /gallery >}}
+The site lists image-gallery in its components and installs Swiper. */ -}}
+{{- $prefix := site.Data.brand.elementPrefix -}}
+{{- $images := slice -}}
+{{- range transform.Unmarshal .Inner -}}
+  {{- $images = $images | append (dict
+    "name" (path.Base .src)
+    "alt" (.alt | default "")
+    "caption" (.caption | default "")
+    "previewUrl" (relURL .src)
+    "originalUrl" (relURL (.original | default .src))
+    "type" (.type | default "")
+  ) -}}
+{{- end -}}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css">
+{{ printf "<%s-image-gallery config=\"%s\" show-modal images=\"%s\"></%s-image-gallery>" $prefix (.Get "config" | default "coverflow" | htmlEscape) (jsonify $images | htmlEscape) $prefix | safeHTML }}

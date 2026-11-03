@@ -1,0 +1,12 @@
+{{- /* A video file or a YouTube or Vimeo link: {{< video src="..." title="..." captions="/media/tour.vtt" thumbnail="..." duration="3:20" >}}Transcript in Markdown{{< /video >}}. The transcript is optional; a file's captions are a WebVTT file. */ -}}
+{{- $prefix := site.Data.brand.elementPrefix -}}
+{{- $attrs := slice -}}
+{{- range $name, $attr := dict "src" "src" "title" "label" "captions" "captions" "lang" "captions-lang" "thumbnail" "thumbnail" "duration" "duration" -}}
+  {{- with $.Get $name -}}
+    {{- $value := cond (in (slice "src" "captions" "thumbnail") $name) (relURL .) . -}}
+    {{- $attrs = $attrs | append (printf "%s=\"%s\"" $attr (htmlEscape $value)) -}}
+  {{- end -}}
+{{- end -}}
+{{ printf "<%s-video %s>" $prefix (delimit $attrs " ") | safeHTML }}
+{{- with .Inner }}<div slot="transcript">{{ $.Page.RenderString (dict "display" "block") . }}</div>{{ end -}}
+{{ printf "</%s-video>" $prefix | safeHTML }}
