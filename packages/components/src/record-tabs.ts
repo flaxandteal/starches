@@ -18,12 +18,17 @@ export class RecordTabs extends LitElement {
   static styles = [
     structure,
     css`
-      [role='tablist'] { display: flex; flex-wrap: wrap; gap: ${token('space.sm')}; border-block-end: 1px solid ${token('color.border.strong')}; }
+      [role='tablist'] { display: flex; flex-wrap: wrap; gap: ${token('tabs.gap')}; border-block-end: 1px solid ${token('tabs.tab.border')}; }
       [role='tab'] {
-        min-block-size: 1.5rem; padding: ${token('space.sm')}; border: 0; border-block-end: 3px solid transparent;
-        background: none; color: ${token('color.text.link')}; font: inherit; cursor: pointer;
+        min-block-size: 1.5rem; padding: ${token('space.sm')} ${token('space.md')}; border: 0;
+        border-block-end: ${token('tabs.indicator.width')} solid transparent;
+        background: ${token('tabs.tab.background')}; color: ${token('tabs.tab.text')}; font: inherit; cursor: pointer;
+        text-decoration: underline; text-underline-offset: 0.18em;
       }
-      [role='tab'][aria-selected='true'] { border-block-end-color: currentColor; color: ${token('color.text.default')}; font-weight: 700; }
+      [role='tab'][aria-selected='true'] {
+        border-block-end-color: ${token('tabs.indicator.color')}; background: ${token('tabs.active.background')};
+        color: ${token('tabs.active.text')}; font-weight: 700; text-decoration: none;
+      }
       [role='tabpanel'] { padding-block: ${token('space.md')}; }
     `,
   ];

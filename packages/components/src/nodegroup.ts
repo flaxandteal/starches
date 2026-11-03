@@ -1,11 +1,15 @@
 import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import type { RenderedField, RenderedGroup, RenderedItem } from '@starches/templates/runtime/render-plan.js';
 import { define } from './define.js';
 import { formatValues, hasHandlers, renderField, renderHtml, renderValue } from './field.js';
 import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout, rendersInLight } from './layout.js';
 import { structure, token } from './styles.js';
+import './accordion.js';
+
+const accordionTag = unsafeStatic(`${brand.elementPrefix}-accordion`);
 
 /** A row's items in order: consecutive fields share one `<dl>`, since only `<dt>` and `<dd>` may sit inside it. */
 function renderRow(row: RenderedItem[]) {
@@ -37,15 +41,16 @@ async function formatGroup(group: RenderedGroup): Promise<RenderedGroup> {
   return { ...group, rows };
 }
 
-/** A planned group: an `<h3>` with its decorative icon, then each row. */
+/** A planned group as an open accordion: an `<h3>` with its decorative icon as the summary, then each row. */
 export class Nodegroup extends LitElement {
   static styles = [
     structure,
     css`
       :host { container-type: inline-size; }
-      h3 { margin: 0 0 ${token('space.sm')}; color: ${token('color.text.default')}; }
+      h3 { margin: 0; font-family: ${token('font.family.heading')}; font-size: ${token('font.size.lg')}; font-weight: 400; }
       dl, p { margin: 0 0 ${token('space.sm')}; color: ${token('color.text.default')}; }
-      dt { font-weight: 700; }
+      dl:last-child, p:last-child { margin-block-end: 0; }
+      dt { color: ${token('color.text.muted')}; font-size: ${token('font.size.sm')}; }
       dd { margin: 0; }
       a { color: ${token('color.text.link')}; }
       a:hover { color: ${token('color.text.link-hover')}; }
@@ -89,12 +94,14 @@ export class Nodegroup extends LitElement {
       return renderLayout(layout, { title: group.title, icon: group.icon, rows: group.rows.map((items) => ({ items })) });
     }
 
-    return html`
-      <h3 part="title">
-        ${group.icon ? html`<span part="icon" class="icon ${group.icon}" aria-hidden="true"></span>` : nothing}
-        ${group.title}
-      </h3>
-      ${group.rows.map(renderRow)}
+    return staticHtml`
+      <${accordionTag} open>
+        <h3 slot="summary" part="title">
+          ${group.icon ? html`<span part="icon" class="icon ${group.icon}" aria-hidden="true"></span>` : nothing}
+          ${group.title}
+        </h3>
+        ${group.rows.map(renderRow)}
+      </${accordionTag}>
     `;
   }
 }

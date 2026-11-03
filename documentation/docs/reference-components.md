@@ -112,19 +112,27 @@ Parts: `credit`, `link`. Tokens: `color.text.muted`, `color.text.link`, `color.t
 
 | Element | `data` | Renders |
 |---|---|---|
-| `section` | `RenderedSection` | A `<section>` labelled (`aria-labelledby`) by its `<h2>`, then its groups and HTML blocks. |
-| `nodegroup` | `RenderedGroup` | An `<h3>` (its `icon` class on a decorative `aria-hidden` span), then one `<dl>` per row of fields; text items are paragraphs. |
+| `section` | `RenderedSection` | A `<section>` labelled (`aria-labelledby`) by its `<h2>`, an "Open all / Close all" button when it has two groups or more, then its groups and HTML blocks. |
+| `nodegroup` | `RenderedGroup` | An open `<slug>-accordion` whose summary is an `<h3>` (its `icon` class on a decorative `aria-hidden` span), then one `<dl>` per row of fields; text items are paragraphs. |
 | `field` | `RenderedField` | A `<dl>` with the label as `<dt>` and each value as a `<dd>`. |
 
 Values by kind: `text` is plain text, `date` is a `<time datetime>`, `link` is an `<a>` through `safeUrl` (an unsafe address shows as text), and `markdown` values and HTML blocks go through DOMPurify before they reach the page.
 
 Heading levels are fixed (h2 for sections, h3 for groups) because the asset page's `h1` is the record title. A site whose layout needs other levels replaces the markup with a page template.
 
-Parts: `section`, `title` (section and group), `icon`, `row`, `text`, `field`, `label`, `value`, `list`. Tokens: `color.text.default`, `color.text.link`, `color.text.link-hover`, `color.text.link-visited`, `space.sm`. Events: none. Page template names, bound to the element's `data`:
+Parts: `section`, `title` (section and group), `open-all`, `icon`, `row`, `text`, `field`, `label`, `value`, `list`. Tokens: `color.text.default`, `color.text.muted`, `color.text.link`, `color.text.link-hover`, `color.text.link-visited`, `font.family.heading`, `font.size.lg`, `font.size.sm`, `space.sm`, and `button.*` for the open-all button. Events: none. Page template names, bound to the element's `data`:
 
 - `section`: `title` and `blocks`.
 - `nodegroup`: `title`, `icon` and `rows`; each row has `items` (a field item has `label` and `values`, each value `text`, `kind` and `href`).
 - `field`: `label` and `values`. It applies inside the `<dl>` of both `field` and `nodegroup`, so write `<dt>` and `<dd>` elements.
+
+### The accordion
+
+`<slug>-accordion` (module `components/accordion`) is one collapsible item on native `<details>` and `<summary>`, so the browser handles the keyboard (Enter and Space on the summary) and announces the open state; no script mirrors it. Put the heading in the `summary` slot and the body in the default slot. The `open` attribute opens it and reflects the item's state. The nodegroup draws each group through it, open.
+
+A section with two groups or more shows an "Open all / Close all" button above them. It opens or closes every accordion in that section, including any opened or closed by hand, and its label says what the next click does. Another component can offer the same control with `OpenAllController` from the same module: call its `toggle()` from a button, and read `open` for the label.
+
+Parts: `details`, `summary`, `body`. Tokens: `accordion.border`, `accordion.padding`, `accordion.summary.background`, `accordion.summary.text`, `accordion.icon`, `radius.default`, `space.sm`. The +/− icon turns as it changes, and stops under reduced motion. Events: none. A site restyles it with `accordion.css`; replacing the markup is done in `nodegroup.html`, as Quartz does.
 
 ## The asset page
 
@@ -134,7 +142,7 @@ The base `asset.html` puts the page in four plain areas, `data-area="header"`, `
 
 The record content comes only from `record.content`, the model's page plan rendered by `renderPlan`. `asset.render` and `asset.useCardRendering` are retired, and setting either is a config error saying so.
 
-`<slug>-record-tabs` (module `components/record-tabs`) shows each section of the plan as a tab, following the WAI-ARIA tabs pattern: the selected tab is the only tab stop, the arrow keys move between tabs and wrap at the ends, Home and End go to the first and last, and a click selects. Each panel holds a `<slug>-record-section` for its section. The base `asset.html` places it in `main`. Attributes: `label` names the tab list, and `empty-label` is the text of the `<slug>-notice` shown when the model has no page plan. Parts: `tablist`, `tab`, `panel`.
+`<slug>-record-tabs` (module `components/record-tabs`) shows each section of the plan as a tab, following the WAI-ARIA tabs pattern: the selected tab is the only tab stop, the arrow keys move between tabs and wrap at the ends, Home and End go to the first and last, and a click selects. Each panel holds a `<slug>-record-section` for its section. The base `asset.html` places it in `main`. Attributes: `label` names the tab list, and `empty-label` is the text of the `<slug>-notice` shown when the model has no page plan. Parts: `tablist`, `tab`, `panel`. Tokens: `tabs.gap`, `tabs.tab.text`, `tabs.tab.background`, `tabs.tab.border`, `tabs.active.text`, `tabs.active.background`, `tabs.indicator.color`, `tabs.indicator.width`, `space.sm`, `space.md`.
 
 `<slug>-record-section name="<section-slug>"` (module `components/record-section`) draws one section of the plan as a `<slug>-section`, so a template can place a section outside the tabs. The name is the section's title in lowercase with words joined by hyphens: `## Asset Location` is `asset-location`. It draws nothing while the record has no section of that name.
 

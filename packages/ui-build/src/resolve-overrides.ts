@@ -20,6 +20,7 @@ export const componentModules: Record<string, string> = {
   map: 'map/map-element',
   'map-features': 'map/map-features',
   section: 'components/section',
+  accordion: 'components/accordion',
   nodegroup: 'components/nodegroup',
   field: 'components/field',
   'asset-page': 'components/asset-page',
@@ -38,7 +39,7 @@ export const componentModules: Record<string, string> = {
 export const siteProvided = ['html-to-pdfmake', '@mapbox/mapbox-gl-draw', 'swiper', 'swiper/*', '@esri/maplibre-arcgis'];
 
 /** Components shipped when a site lists none; the map is left out because it brings MapLibre. */
-export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'nodegroup', 'field', 'asset-page', 'record-content', 'record-tabs', 'record-section', 'search-trail', 'result-pager'];
+export const defaultComponents = ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'accordion', 'nodegroup', 'field', 'asset-page', 'record-content', 'record-tabs', 'record-section', 'search-trail', 'result-pager'];
 
 const VALID_NAME = /^[a-z][a-z0-9-]*$/;
 
