@@ -1,8 +1,3 @@
-html.govuk-template {
-    background-color: inherit;
-    max-width: 1140px;
-}
-
 .app-back-to-top__link {
     background-color: white;
 }
@@ -26,86 +21,12 @@ time[pubdate=""]:before {
     font-weight: inherit;
 }
 
-.govuk-width-container {
-    margin: 0 auto;
-    padding: 0 1rem 0 1rem;
-}
-
 .dashboard-container {
     grid-template-columns: 0px 100%; /* TODO: once there are entries, reopen this */
 }
 
 .dashboard-nav {
     display: none; /* TODO: once there are entries, reopen this */
-}
-
-.govuk-header__logotype {
-    padding-right: 0;
-}
-
-.govuk-header .govuk-header__link--homepage {
-    font-weight: 400;
-}
-
-header.govuk-header {
-    margin: 3em 0 0;
-    background-color: white;
-}
-
-a.govuk-footer__copyright-logo {
-  background-image: none !important;
-}
-
-.govuk-footer__meta {
-    margin-left: 0;
-    margin-right: 0;
-}
-
-div.govuk-header__container {
-    border-bottom: 0.4rem solid rgba(127, 86, 197);
-    padding: 0 0 1em;
-}
-
-#asset-title + .asset-model-subtitle {
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #505a5f;
-    background-color: rgba(127, 86, 197, 0.08);
-    margin: 0 0 1em;
-    padding: 0.6rem 0.4rem;
-    line-height: 1.4;
-}
-
-#asset-title:has(+ .asset-model-subtitle) {
-    margin-bottom: 0;
-}
-
-#dfc-registry {
-    border-bottom: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    background-color: rgba(127, 86, 197, 0.9);
-}
-
-#dfc-registry ul {
-    width: 100%;
-    list-style: none;
-    display: flex;
-    flex-direction: row;
-    max-width: 90vw;
-}
-
-#dfc-registry li {
-    display: inline-block;
-    font-size: 2.4rem;
-    line-height: 2.2rem;
-    padding-top: 1.2rem;
-    padding-bottom: 1.2rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    color: white;
 }
 
 .pagefind-modular-list-thumb {
@@ -201,10 +122,6 @@ div.govuk-header__container {
     overflow-y: auto;
 }
 
-.result-links .govuk-button {
-    font-size: 90%;
-}
-
 .result-links {
     width: 100%;
     text-align: left;
@@ -292,10 +209,6 @@ div.govuk-header__container {
   display: inline-block;
 }
 
-.consent-list-inline label.govuk-checkboxes__label h3 {
-  margin-top: 0;
-}
-
 
 div.maplibregl-popup-content {
     padding: 0 0 0 0;
@@ -313,11 +226,6 @@ div.maplibregl-popup-content {
   padding-top: 1.3rem;
   padding-bottom: 0.5rem;
   font-weight: normal;
-}
-
-.maplibregl-popup-content .govuk-button {
-  margin-bottom: 0;
-  font-size: 90%;
 }
 
 .maplibregl-popup-content .maplibregl-popup-close-button {

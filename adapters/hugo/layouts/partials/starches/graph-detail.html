@@ -3,12 +3,12 @@
 {{ if hugo.IsProduction }}
   {{ $css = $css | minify | fingerprint }}
 {{ end }}
-{{/* Share the asset page's theme (title bar, fonts, colours). */}}
-<link rel="stylesheet" href="{{ "css/cleangov.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
 <link rel="stylesheet" href="{{ $css.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $css.Data.Integrity }}"{{ end }}>
 
 {{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
+{{/* After graph-detail.css, so the title takes the asset page's banner. */}}
+{{ partial (printf "%s/asset-theme-link.html" site.Data.brand.slug) . }}
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 {{ partial (printf "%s/page-scripts.html" site.Data.brand.slug) (dict "page" . "type" "graph-detail") }}
 {{- .Page.Store.Set "graph-detail-loaded-flag" true -}}
@@ -16,14 +16,17 @@
 
 {{/* Title bar mirrors the asset page's #asset-title; populated with the
      selected model's name by graph-detail.ts once a graph is chosen. */}}
+{{- $prefix := site.Data.brand.elementPrefix -}}
+<div data-area="content">
+{{ printf "<%s-breadcrumbs trail=\"%s\"></%s-breadcrumbs>" $prefix (partial (printf "%s/trail.html" site.Data.brand.slug) . | jsonify | htmlEscape) $prefix | safeHTML }}
 <h1 id="graph-name">{{ .Title }}</h1>
 
 <div class="graph-detail-content">
-  {{ with .Content }}<div class="graph-intro govuk-body">{{ . }}</div>{{ end }}
+  {{ with .Content }}<div class="graph-intro">{{ . }}</div>{{ end }}
 
   <div class="graph-selector-wrapper">
-    <label class="govuk-label" for="graph-selector">{{ i18n "starches_select_graph" | default "Resource model" }}</label>
-    <select id="graph-selector" class="govuk-select">
+    <label for="graph-selector">{{ i18n "starches_select_graph" | default "Resource model" }}</label>
+    <select id="graph-selector">
       <option value="">{{ i18n "starches_select_graph_placeholder" | default "Select a graph…" }}</option>
     </select>
   </div>
@@ -36,14 +39,15 @@
   </div>
 
   <div id="tree-container">
-    <p class="govuk-body">{{ i18n "starches_loading_graph" | default "Loading graph structure…" }}</p>
+    <p>{{ i18n "starches_loading_graph" | default "Loading graph structure…" }}</p>
   </div>
 
   <section class="graph-resource-search" hidden>
-    <h2 class="govuk-heading-m">{{ i18n "starches_model_resources_heading" | default "Resources of this model" }}</h2>
-    <button type="button" id="search-model-resources" class="govuk-button govuk-button--secondary">
+    <h2>{{ i18n "starches_model_resources_heading" | default "Resources of this model" }}</h2>
+    <button type="button" id="search-model-resources" class="button button--secondary">
       {{ i18n "starches_search_model_resources" | default "Search for Resources of this Model" }}
     </button>
     <div id="model-resources-results"></div>
   </section>
+</div>
 </div>

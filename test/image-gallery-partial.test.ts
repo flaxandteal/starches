@@ -33,7 +33,7 @@ describe.skipIf(!hasHugo)('image gallery partial', () => {
   it('places the gallery with the Swiper stylesheet', () => {
     const html = render('placed', `{{ partial "${brand.projectFolder}/image-gallery.html" . }}`);
     expect(html).toContain('swiper-bundle.min.css');
-    expect(html).toContain(`<${brand.elementPrefix}-image-gallery></${brand.elementPrefix}-image-gallery>`);
+    expect(html).toContain(`<${brand.elementPrefix}-image-gallery show-modal></${brand.elementPrefix}-image-gallery>`);
   });
 
   it('a page that does not place it has no Swiper stylesheet', () => {

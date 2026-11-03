@@ -1,0 +1,3 @@
+{{- with partial (printf "%s/asset-theme.css" site.Data.brand.slug) . | resources.FromString "css/asset-theme.css" -}}
+<link rel="stylesheet" href="{{ .RelPermalink }}">
+{{- end -}}

@@ -378,3 +378,11 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     - `init` writes a `baseof.html` with the skip link, site header, `<main id="main" tabindex="-1">` and footer, a `single.html` for content pages (breadcrumbs, page header, the text), and links `<slug>-chrome.js`. `build` writes `<slug>-chrome.js` next to the page bundles. An existing site keeps its own `baseof.html`. To adopt the chrome, copy those lines in, or place the `<elementPrefix>-…` elements in its own layout.
     - The header and footer read the new `site` key (`name`, `logo`, `nav`, `footer`). Without it they fall back to Hugo's `title`, `menus.main` and `menus.footer`, then the accessibility page.
     - The components' focus ring now comes from the focus tokens (`focus.ring-width`, `color.focus.outline`, `color.focus.ring`): an outline in the outline colour with a ring around it. A site without the theme stylesheet gets a 2px outline in the text colour.
+
+47. **The base pages drop the GOV.UK look** (task 207).
+    - `css/cleangov.css` is gone and no base partial links it. A site that kept its own `static/css/cleangov.css` only to blank the base one (note 33, step 2; Quartz) can delete it unless its own templates link it.
+    - The `govuk-*` classes are gone from the base partials. Buttons are `button` and `button button--secondary`; the plain back link is `back-link`. Theme CSS that targeted `.govuk-button` on the base asset or graph pages targets those instead.
+    - `asset-theme.css` is now linked by the map, asset, asset list and graph partials whatever the config, not only with `theme.name`. It holds the page look from the tokens; the asset and graph titles take the page header's look.
+    - The asset list page places `<elementPrefix>-breadcrumbs` and `<elementPrefix>-page-header` (the page's own title) in a `data-area="content"` column, and the graph page the breadcrumbs. Both are in the chrome bundle that `init`'s `baseof.html` loads; a site with its own base template loads `<slug>-chrome.js` too, or overrides these partials.
+    - The base asset page's gallery has `show-modal`, so its images open in the gallery's own modal.
+    - `map.css` loses its `govuk-*` rules and the asset title, subtitle and registry rules, which moved into `asset-theme.css`.

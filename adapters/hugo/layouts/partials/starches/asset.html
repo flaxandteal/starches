@@ -2,14 +2,9 @@
 <link rel="stylesheet" href="{{ "maplibre-gl.css" | relURL }}">
 <link rel="stylesheet" href="{{ "css/map.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/asset.css" | absURL }}">
-<link rel="stylesheet" href="{{ "css/cleangov.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
 {{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
-{{- $siteConfig := partialCached (printf "%s/site-config.html" site.Data.brand.slug) "site-config" -}}
-{{- with merge (index (index site.Params site.Data.brand.slug | default dict) "theme" | default dict) (index $siteConfig "theme" | default dict) }}{{ if .name }}
-{{ $theme := partial (printf "%s/asset-theme.css" site.Data.brand.slug) . | resources.FromString "css/asset-theme.css" }}
-<link rel="stylesheet" href="{{ $theme.RelPermalink }}">
-{{- end }}{{ end }}
+{{ partial (printf "%s/asset-theme-link.html" site.Data.brand.slug) . }}
 
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 {{ partial (printf "%s/page-scripts.html" site.Data.brand.slug) (dict "page" . "type" "asset") }}
@@ -25,23 +20,23 @@
   This is a front-end demo with full datasets - if you see this banner, potentially-sensitive data will be loaded, even it is not displayed (<a href="#" id="swap-link"></a>)
 </div>
 
-<div class="govuk-header__container govuk-width-container" id="dfc-registry">
+<div id="dfc-registry">
 </div>
 
 <div class="navigation-container">
   <div class="nav-back">
-    <button class="govuk-button govuk-button--secondary" data-module="govuk-button" data-action="copy-link" title="{{ i18n "starches_tooltip_copy_link" }}">
+    <button class="button button--secondary" data-action="copy-link" title="{{ i18n "starches_tooltip_copy_link" }}">
       {{ i18n "starches_copy_link" }}
     </button>
   </div>
   {{ printf "<%s-search-trail class=\"asset-breadcrumbs\">" $prefix | safeHTML }}
-    <a slot="back" href="{{ site.BaseURL }}" class="govuk-button govuk-button--secondary back-link">{{ i18n "starches_return_to_search" }}</a>
+    <a slot="back" href="{{ site.BaseURL }}" class="button button--secondary back-link">{{ i18n "starches_return_to_search" }}</a>
   {{ printf "</%s-search-trail>" $prefix | safeHTML }}
 </div>
 
 {{ printf "<%s-result-pager class=\"modern-navigation\">" $prefix | safeHTML }}
-  <a slot="prev" href="#" class="govuk-button govuk-button--secondary">{{ i18n "starches_previous" }}</a>
-  <a slot="next" href="#" class="govuk-button govuk-button--secondary">{{ i18n "starches_next" }}</a>
+  <a slot="prev" href="#" class="button button--secondary">{{ i18n "starches_previous" }}</a>
+  <a slot="next" href="#" class="button button--secondary">{{ i18n "starches_next" }}</a>
 {{ printf "</%s-result-pager>" $prefix | safeHTML }}
 
 <div id="map" class="maplibregl-map"></div>
@@ -66,15 +61,15 @@
 
 <div data-area="actions">
 {{ printf "<%s-pdf-export busy-label=\"%s\" error-label=\"%s\">" $prefix (i18n "pdf_busy") (i18n "pdf_error") | safeHTML }}
-  <button type="button" class="govuk-button govuk-button--secondary">{{ i18n "pdf_download" }}</button>
+  <button type="button" class="button button--secondary">{{ i18n "pdf_download" }}</button>
 {{ printf "</%s-pdf-export>" $prefix | safeHTML }}
 <div class="modern-navigation" id="bottom-nav-container">
   <div class="nav-back">
-    <a href="{{ site.BaseURL }}" class="govuk-back-link back-link">{{ i18n "starches_return_to_search" }}</a>
+    <a href="{{ site.BaseURL }}" class="back-link">{{ i18n "starches_return_to_search" }}</a>
   </div>
   {{ printf "<%s-result-pager label=\"Search results, end of page\">" $prefix | safeHTML }}
-    <a slot="prev" href="#" class="govuk-button govuk-button--secondary">{{ i18n "starches_previous" }}</a>
-    <a slot="next" href="#" class="govuk-button govuk-button--secondary">{{ i18n "starches_next" }}</a>
+    <a slot="prev" href="#" class="button button--secondary">{{ i18n "starches_previous" }}</a>
+    <a slot="next" href="#" class="button button--secondary">{{ i18n "starches_next" }}</a>
   {{ printf "</%s-result-pager>" $prefix | safeHTML }}
 </div>
 
@@ -85,14 +80,14 @@
 
 <div id="asset-dialog__content"></div>
 
-<button class="govuk-button dialog-cancel" type="button" id="asset-dialog__cancel"
+<button class="button dialog-cancel" type="button" id="asset-dialog__cancel"
     data-action="close-dialog" data-target="asset-dialog">{{ i18n "starches_cancel" }}</button>
 </dialog>
 
 <dialog id="geojson-dialog" aria-labelledby="geojson-dialog__heading">
   <div class="geojson-dialog__header">
     <h2 id="geojson-dialog__heading">{{ i18n "starches_geometry" }}</h2>
-    <button class="govuk-button govuk-button--secondary" type="button" id="geojson-dialog__close">{{ i18n "starches_close" }}</button>
+    <button class="button button--secondary" type="button" id="geojson-dialog__close">{{ i18n "starches_close" }}</button>
   </div>
   <div id="geojson-dialog__map"></div>
 </dialog>

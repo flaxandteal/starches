@@ -37,6 +37,7 @@ export function buildSite(): string {
   rmSync(join(site, 'prebuild/business_data/place-missing-id.json'));
   run(process.execPath, [CLI, 'init', '--link', ROOT, '--yes'], site);
   writeFileSync(join(site, 'content/asset-list.md'), '---\ntitle: Asset list\nlayout: asset-list\n---\n');
+  writeFileSync(join(site, 'content/graph.md'), '---\ntitle: Resource models\nlayout: graph-detail\n---\n');
   run(process.execPath, [CLI, 'build', '--out', 'static'], site);
   run('hugo', [], site);
   return join(site, 'public');

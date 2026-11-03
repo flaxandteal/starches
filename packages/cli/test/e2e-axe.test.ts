@@ -28,7 +28,8 @@ const PAGES: Record<string, { path: string; ready: (page: Page) => Promise<unkno
     path: 'asset/?slug=PLACE_PUBLIC_quill-chapel-45c962',
     ready: page => page.waitForFunction(() => !!document.querySelector('#asset-title')?.textContent)
   },
-  'asset-list': { path: 'asset-list/?model=Place', ready: page => page.locator('#asset-overview a').first().waitFor() }
+  'asset-list': { path: 'asset-list/?model=Place', ready: page => page.locator('#asset-overview a').first().waitFor() },
+  'graph-detail': { path: 'graph/', ready: page => page.waitForFunction(() => document.querySelectorAll('#graph-selector option').length > 1) }
 };
 
 const BROWSERS: Record<string, BrowserType> = { chromium, firefox, webkit };

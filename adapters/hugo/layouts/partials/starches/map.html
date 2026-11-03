@@ -1,11 +1,11 @@
 {{- if not (.Page.Store.Get "notice-style-loaded-flag") -}}
 <link rel="stylesheet" href="{{ "maplibre-gl.css" | relURL }}">
 <link rel="stylesheet" href="{{ "css/map.css" | absURL }}">
-<link rel="stylesheet" href="{{ "css/cleangov.css" | absURL }}">
 <link rel="stylesheet" href="{{ "pagefind/pagefind-modular-ui.css" | absURL }}" />
 <link rel="stylesheet" href="{{ "css/map-controls.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
 {{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
+{{ partial (printf "%s/asset-theme-link.html" site.Data.brand.slug) . }}
 
 {{ partial (printf "%s/page-scripts.html" site.Data.brand.slug) (dict "page" . "type" "map") }}
 {{- .Page.Store.Set "notice-style-loaded-flag" true -}}

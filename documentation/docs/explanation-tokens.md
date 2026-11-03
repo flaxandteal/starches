@@ -90,7 +90,7 @@ The palette starts from Flax & Teal's teal and flax, deepened so that every pair
 | `brand.madder` | `#a8362c` | map markers |
 | `brand.purple` | `#4c2c92` | link visited (`adapters/hugo/static/css/w3c-treegrid.css:73`) |
 | `brand.red`, `brand.green`, `brand.amber` | `#b3261e`, `#2e6b4f`, `#8a5a00` | error, success, warning, chosen to reach 3:1 on the surface |
-| `scale.width.page` | `1140px` | `adapters/hugo/static/css/cleangov.css:3` |
+| `scale.width.page` | `1140px` | the old base stylesheet's page width (`cleangov.css`, removed in task 207) |
 | `card.gap` | `space.sm` (`0.5rem`) | `packages/components/src/styles.ts` |
 
 The map values. Most are the fallback the map uses when the variable is not set (the fallbacks live in `packages/map/src/paint.ts`); where the default look differs, the Source column gives the fallback it replaces:

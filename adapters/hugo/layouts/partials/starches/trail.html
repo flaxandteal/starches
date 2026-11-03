@@ -1,0 +1,5 @@
+{{- /* The page's breadcrumb trail: its ancestors, then itself without a link. */ -}}
+{{- $trail := slice -}}
+{{- range .Ancestors.Reverse }}{{ $trail = $trail | append (dict "label" .LinkTitle "url" .RelPermalink) }}{{ end -}}
+{{- $trail = $trail | append (dict "label" .LinkTitle) -}}
+{{- return $trail -}}

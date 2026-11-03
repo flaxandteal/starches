@@ -2,10 +2,10 @@
 <link rel="stylesheet" href="{{ "maplibre-gl.css" | relURL }}">
 <link rel="stylesheet" href="{{ "css/map.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/asset-list.css" | absURL }}">
-<link rel="stylesheet" href="{{ "css/cleangov.css" | absURL }}">
 <link rel="stylesheet" href="{{ "pagefind/pagefind-modular-ui.css" | absURL }}" />
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
 {{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
+{{ partial (printf "%s/asset-theme-link.html" site.Data.brand.slug) . }}
 
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
 {{ partial (printf "%s/page-scripts.html" site.Data.brand.slug) (dict "page" . "type" "asset-list") }}
@@ -16,7 +16,10 @@
   This is a front-end demo with full datasets - if you see this banner, potentially-sensitive data will be loaded, even it is not displayed
 </div>
 
-<h1 id="asset-title"></h1>
+{{- $prefix := site.Data.brand.elementPrefix -}}
+<div data-area="content">
+{{ printf "<%s-breadcrumbs trail=\"%s\"></%s-breadcrumbs>" $prefix (partial (printf "%s/trail.html" site.Data.brand.slug) . | jsonify | htmlEscape) $prefix | safeHTML }}
+{{ printf "<%s-page-header heading=\"%s\"></%s-page-header>" $prefix (.Title | htmlEscape) $prefix | safeHTML }}
 
 <div id="resource-models"></div>
 
@@ -30,10 +33,11 @@
 
 <article id="asset-list">
 </article>
+</div>
 
 <dialog id="map-dialog" aria-labelledby="map-dialog__heading">
   <div id="map-dialog__heading"></div>
   <div id="map-dialog__content"></div>
-  <button class="govuk-button dialog-cancel" type="button" id="map-dialog__cancel"
+  <button class="button dialog-cancel" type="button" id="map-dialog__cancel"
       data-action="close-dialog" data-target="map-dialog">Cancel</button>
 </dialog>

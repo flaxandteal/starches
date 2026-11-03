@@ -1,54 +1,159 @@
 {{- $p := site.Data.brand.cssPrefix -}}
-/* Asset page chrome drawn from the theme's tokens; linked only when a site names a theme. */
+/* The map, asset, asset list and graph pages' look, drawn from the theme's tokens: the page header's banner, buttons and spacing. */
 [data-area] {
+  box-sizing: border-box;
   max-width: var({{ $p }}-layout-content-max);
   margin-inline: auto;
   padding-inline: var({{ $p }}-space-md);
 }
 
-#asset-title {
-  margin: var({{ $p }}-space-lg) 0;
-  padding: var({{ $p }}-space-lg) var({{ $p }}-space-xl);
+[data-area="content"] {
+  display: flex;
+  flex-direction: column;
+  gap: var({{ $p }}-space-md);
+  padding-block: var({{ $p }}-space-lg) var({{ $p }}-space-xxl);
+}
+
+.js-hidden {
+  display: none;
+}
+
+/* The asset title is filled in by script, so it takes the page header's look rather than its element. */
+#asset-title,
+#graph-name {
+  margin: var({{ $p }}-space-lg) 0 0;
+  padding: var({{ $p }}-page-header-padding);
+  border-inline-start: var({{ $p }}-page-header-border-width) solid var({{ $p }}-page-header-border);
   border-radius: var({{ $p }}-radius-default);
-  background: var({{ $p }}-color-surface-raised);
-  color: var({{ $p }}-color-text-default);
-  font-size: var({{ $p }}-font-size-xl);
+  background: var({{ $p }}-page-header-background);
+  color: var({{ $p }}-page-header-text);
+  font-family: var({{ $p }}-font-family-heading);
+  font-size: var({{ $p }}-font-size-xxl);
+  font-weight: bold;
+  line-height: var({{ $p }}-line-height-heading);
 }
 
 .asset-model-subtitle {
-  margin: 0 0 var({{ $p }}-space-md);
-  color: var({{ $p }}-color-text-muted);
+  margin: var({{ $p }}-space-sm) 0 var({{ $p }}-space-md);
+  color: var({{ $p }}-page-header-lead);
+  font-size: var({{ $p }}-font-size-sm);
   font-weight: normal;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-.govuk-button {
+#asset-title:empty {
+  display: none;
+}
+
+.button {
+  box-sizing: border-box;
   display: inline-block;
-  padding: var({{ $p }}-space-sm) var({{ $p }}-space-md);
-  border: 2px solid var({{ $p }}-color-surface-inverse);
-  border-radius: var({{ $p }}-radius-default);
-  background: var({{ $p }}-color-surface-inverse);
-  color: var({{ $p }}-color-text-inverse);
+  padding: var({{ $p }}-button-padding-block) var({{ $p }}-button-padding-inline);
+  border: 1px solid var({{ $p }}-button-primary-background);
+  border-radius: var({{ $p }}-button-radius);
+  background: var({{ $p }}-button-primary-background);
+  color: var({{ $p }}-button-primary-text);
   font: inherit;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.govuk-button--secondary {
-  background: var({{ $p }}-color-surface-default);
+.button:hover {
+  border-color: var({{ $p }}-button-primary-hover);
+  background: var({{ $p }}-button-primary-hover);
+}
+
+.button--secondary {
+  border-color: var({{ $p }}-button-secondary-border);
+  background: var({{ $p }}-button-secondary-background);
+  color: var({{ $p }}-button-secondary-text);
+}
+
+.button--secondary:hover {
+  border-color: var({{ $p }}-button-primary-hover);
+  background: var({{ $p }}-color-surface-raised);
+  color: var({{ $p }}-color-text-link-hover);
+}
+
+:is(.button, .back-link):focus-visible {
+  outline: var({{ $p }}-focus-ring-width) solid var({{ $p }}-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.back-link {
   color: var({{ $p }}-color-text-link);
 }
 
 [data-area='header'] .navigation-container {
   gap: var({{ $p }}-space-md);
+  padding-block-start: var({{ $p }}-space-md);
+}
+
+[data-area='header'] .modern-navigation {
+  display: block;
+  margin-block-start: var({{ $p }}-space-sm);
+}
+
+[data-area='actions'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var({{ $p }}-space-md);
+  padding-block-end: var({{ $p }}-space-xl);
 }
 
 #map {
   margin-block: var({{ $p }}-space-md);
+  border: var({{ $p }}-stroke-default) solid var({{ $p }}-color-border-default);
   border-radius: var({{ $p }}-radius-default);
+}
+
+#dfc-registry ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var({{ $p }}-space-sm);
+  margin: var({{ $p }}-space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#dfc-registry li {
+  padding: var({{ $p }}-space-xs) var({{ $p }}-space-sm);
+  border-radius: var({{ $p }}-radius-default);
+  background: var({{ $p }}-color-surface-inverse);
+  color: var({{ $p }}-color-text-inverse);
+  font-size: var({{ $p }}-font-size-sm);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+#legacy-record-container {
+  max-width: var({{ $p }}-layout-content-max);
+  margin-inline: auto;
+  padding-inline: var({{ $p }}-space-md);
+}
+
+dialog {
+  border: var({{ $p }}-stroke-default) solid var({{ $p }}-color-border-default);
+  border-radius: var({{ $p }}-radius-default);
+  background: var({{ $p }}-color-surface-default);
+  color: var({{ $p }}-color-text-default);
 }
 
 {{ site.Data.brand.elementPrefix }}-record-tabs::part(tab) {
   font-size: var({{ $p }}-font-size-base);
+}
+
+#map-row {
+  box-sizing: border-box;
+  gap: var({{ $p }}-space-md);
+  padding: var({{ $p }}-space-md);
+}
+
+/* Swiper's `.swiper { display: block }` outranks the browser's own [hidden] rule, so a record with no images showed an empty gallery. */
+{{ site.Data.brand.elementPrefix }}-image-gallery[hidden] {
+  display: none;
 }

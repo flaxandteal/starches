@@ -58,13 +58,13 @@ Darken the text colour (or lighten the background) until the ratio reaches the n
 
 `build` writes `<slug>-theme.css` next to the components bundle. In Hugo, the `theme.html` partial outputs the `<link rel="stylesheet">` for it. It is a stylesheet link, not an inline style, so a strict content security policy allows it.
 
-The map, asset and asset list partials link it themselves, once per page and whatever the site config says, so a Hugo theme with its own `<head>` needs nothing added there. The `baseof.html` that `init` writes links it too, through `theme-link.html`. The asset page also links `asset-theme.css` when `theme.name` is set: the title banner, buttons, spacing and tabs, drawn from the theme's tokens.
+The map, asset and asset list partials link it themselves, once per page and whatever the site config says, so a Hugo theme with its own `<head>` needs nothing added there. The `baseof.html` that `init` writes links it too, through `theme-link.html`. The map, asset, asset list and graph partials also link `asset-theme.css`: the title banner, breadcrumbs, buttons, spacing and tabs, drawn from the theme's tokens. It needs no setting; a site changes it by changing its tokens.
 
 ## A theme with its own page CSS
 
 A Hugo theme that lays out the page itself (QLD) can use the base partials as they are:
 
-- replace `static/css/cleangov.css` with its own file, empty if it needs none of it: that file holds the base page look (headings, column widths);
+- link its own stylesheet from its own templates: the base partials no longer link a GOV.UK-style `cleangov.css`, and their look comes from the tokens alone;
 - set `map.searchPartial` to a partial of its own to draw the search box, filters, result count and help button, keeping the ids `search`, `result-count` and `help-toggle`;
 - set `map.bottomSheet: true` if it loads Bootstrap, to show a marker's popup in a bottom sheet on touch screens;
 - give the help text with `<slug>_help_content` in its `i18n/en.yaml`, and empty `<slug>_search_prompt` and `<slug>_search_result_actions` to drop the prompt under the search box.

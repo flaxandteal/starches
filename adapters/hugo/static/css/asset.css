@@ -1,4 +1,4 @@
-/* Layout the asset page needs whatever the look; cleangov.css loads after and wins where a site keeps it. */
+/* Layout the asset page needs whatever the look. */
 #map {
   height: 24rem;
 }

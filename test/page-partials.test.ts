@@ -31,7 +31,7 @@ beforeAll(() => {
     mkdirSync(dirname(join(site, path)), { recursive: true });
     writeFileSync(join(site, path), text);
   };
-  write('site.yaml', 'theme: { name: public-sector }\n');
+  write('site.yaml', 'title: Test\n');
   for (const page of Object.keys(PAGES)) {
     write(`layouts/_default/${page}-page.html`, `{{ partial "${brand.slug}/${page}.html" . }}`);
     write(`content/${page}.md`, `---\ntitle: ${page}\nlayout: ${page}-page\nincludeSearch: true\n---\n`);
@@ -85,6 +85,25 @@ describe.skipIf(!hasHugo)('the page partials', () => {
       expect(html).not.toMatch(/\sstyle=/);
       expect(html).not.toContain('unpkg');
     });
+  });
+
+  it.each(Object.keys(PAGES))('%s links the page look with no theme named, and nothing of GOV.UK', (page) => {
+    expect(pages[page]).toMatch(/<link rel="stylesheet" href="\/css\/asset-theme\.css">/);
+    expect(pages[page]).not.toContain('govuk');
+    expect(pages[page]).not.toContain('cleangov');
+  });
+
+  it.each(['asset', 'graph-detail'])('%s styles its buttons with the page look', (page) => {
+    expect(pages[page]).toContain('class="button button--secondary"');
+  });
+
+  it.each(['asset-list', 'graph-detail'])('%s places the breadcrumbs, ending at the page', (page) => {
+    const trail = pages[page].match(new RegExp(`<${brand.elementPrefix}-breadcrumbs trail="([^"]+)">`))?.[1] ?? '';
+    expect(JSON.parse(trail.replaceAll('&#34;', '"')).at(-1)).toEqual({ label: page });
+  });
+
+  it('asset-list titles the page with the page header', () => {
+    expect(pages['asset-list']).toContain(`<${brand.elementPrefix}-page-header heading="asset-list"></${brand.elementPrefix}-page-header>`);
   });
 
   it.each(['map', 'asset', 'asset-list'])("%s links MapLibre's stylesheet from the site's own files", (page) => {

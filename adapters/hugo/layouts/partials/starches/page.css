@@ -1,7 +1,6 @@
 {{- $p := site.Data.brand.cssPrefix -}}
 /* The pages init scaffolds: the body on the theme's surface and type, and a content page's column. */
-/* `html > body` outranks cleangov.css, which the map and asset pages link later, so the header band stays flush. */
-html > body {
+body {
   margin: 0;
   padding: 0;
   background: var({{ $p }}-color-surface-default);
