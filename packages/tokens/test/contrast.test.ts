@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { checkTheme } from '../src/contrast';
-import { brand } from '@starches/contracts';
-import { buildTokens } from '@starches/tokens';
 
 const onWhite = (colour: string) => checkTheme({ fg: colour, bg: '#ffffff' }, [['fg', 'bg', 4.5]])[0];
 
@@ -36,17 +34,5 @@ describe('checkTheme', () => {
 
   it('throws on a pair that names a token the theme does not have', () => {
     expect(() => checkTheme({ fg: '#000' }, [['fg', 'nope', 3]])).toThrow(/unknown token nope/);
-  });
-});
-
-describe('built-in qld and fira themes', () => {
-  it('build with every contrast pair passing, and carry their source colours', () => {
-    const { themes } = buildTokens();
-    expect(themes.qld.css).toContain(`${brand.cssPrefix}-color-text-link: #09549f;`);
-    expect(themes.fira.css).toContain(`${brand.cssPrefix}-color-text-link: #0066a4;`);
-    for (const name of ['qld', 'fira']) {
-      expect(themes[name].contrast.length).toBeGreaterThan(5);
-      expect(themes[name].contrast.filter((pair) => pair.problem)).toEqual([]);
-    }
   });
 });

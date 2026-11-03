@@ -13,8 +13,8 @@ describe('buildTheme', () => {
   });
 
   it('a site override replaces the theme value and nothing else', () => {
-    const plain = buildTheme('public-sector').css;
-    const { css } = buildTheme('public-sector', link('#aa0000'));
+    const plain = buildTheme('default').css;
+    const { css } = buildTheme('default', link('#aa0000'));
     expect(linkLine(css)).toContain('#aa0000');
     expect(linkLine(plain)).not.toContain('#aa0000');
   });

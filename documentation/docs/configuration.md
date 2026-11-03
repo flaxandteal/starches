@@ -101,9 +101,9 @@ asset:
   defaultShowFull: false
   collapsedNodes: [history-asset-overview]
 
-# Look: a built-in theme, adjusted by design token overrides.
+# Look: the default theme, adjusted by the site's design token overrides.
 theme:
-  name: public-sector
+  name: default
 tokens: {}
 
 # Components to ship; an empty list ships them all.

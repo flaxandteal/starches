@@ -1,17 +1,19 @@
 # Theme a site
 
-A site picks a built-in theme in its config and adjusts it with one file of colour or space overrides. `build` checks the result for contrast and writes `<slug>-theme.css`; the page links it.
+There is one built-in look, `default`. A site changes it with its own design tokens: colour or space overrides in its config. `build` checks the result for contrast and writes `<slug>-theme.css`; the page links it.
 
-## Pick a theme
+## Link the theme
 
 In `site.yaml`:
 
 ```yaml
 theme:
-  name: public-sector
+  name: default
 ```
 
-The built-in themes are `default` and `public-sector`. Leave `theme` out for `default`. A name that is not a theme fails the build and suggests the nearest one.
+`default` is the only built-in theme, and the build uses it whether or not `theme` is set. Setting `theme.name` is what makes the page partials link the stylesheet (see below). A name that is not a theme fails the build and suggests the nearest one.
+
+A site with a look of its own (a state or organisation design system) keeps its colours as `tokens` in its own config, not as a built-in theme.
 
 ## Change two colours
 

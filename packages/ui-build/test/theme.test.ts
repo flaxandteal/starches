@@ -27,7 +27,7 @@ describe('buildUi theme', () => {
   });
 
   it("merges the site's overrides into the named theme", async () => {
-    const { theme } = await buildUi({ siteDir: siteWithTokens('good'), outDir: outDir(), theme: 'public-sector' });
+    const { theme } = await buildUi({ siteDir: siteWithTokens('good'), outDir: outDir(), theme: 'default' });
     const css = readFileSync(theme, 'utf8');
     expect(css).toContain(`${prefix}-color-text-link: #aa0000;`);
     expect(css).toContain(`${prefix}-color-text-link-hover: #7a0000;`);
@@ -37,12 +37,12 @@ describe('buildUi theme', () => {
     const siteDir = siteFrom();
     const tokens = readFileSync(join(here, 'fixtures', 'site-theme', 'good', 'tokens.json'), 'utf8');
     writeFileSync(join(siteDir, 'site.yaml'), `tokens: ${tokens}`);
-    const { theme } = await buildUi({ siteDir, outDir: outDir(), theme: 'public-sector' });
+    const { theme } = await buildUi({ siteDir, outDir: outDir(), theme: 'default' });
     expect(readFileSync(theme, 'utf8')).toContain(`${prefix}-color-text-link: #aa0000;`);
   });
 
   it('names an unknown theme and suggests the nearest', async () => {
-    await expect(buildUi({ siteDir: siteWithTokens(), outDir: outDir(), theme: 'public-sectr' })).rejects.toThrow('did you mean "public-sector"?');
+    await expect(buildUi({ siteDir: siteWithTokens(), outDir: outDir(), theme: 'defualt' })).rejects.toThrow('did you mean "default"?');
   });
 
   it('suggests the token a mistyped override was meant for', async () => {

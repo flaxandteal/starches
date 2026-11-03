@@ -234,6 +234,7 @@ Check first, on the Quartz test copy: delete `ids.json` and count `.pf_fragment`
 - **182** No page loads Handlebars: the runtime, helpers, pre-helpers partial and precompiled templates are gone from `head.html`, the builder's `precompileTemplates` command is retired (it stops with a message), `build` no longer writes `js/precompiled-templates.js`, `result-card-template.html` is deleted, and `handlebars` leaves every `package.json`. `template convert` stays as the migration tool.
 
 - **192** The asset page looks right on the base template with `theme.name: qld` and no overrides: a working Swiper carousel (stylesheet linked by the new `image-gallery.html` partial), the map's height from `asset.css`, and title banner, buttons, spacing and tabs from a generated `asset-theme.css` that uses the theme's tokens. The demo asset page is unchanged.
+- **208** One built-in theme, `default`. The `qld`, `fira` and `public-sector` token folders are gone; a site keeps its own look as `tokens` in its config. The Quartz test copy's QLD colours moved to its `config/tokens.yaml` with `theme.name: default`. See MIGRATION-NOTES 43.
 
 ## Needs a person / not yet proven
 - The map page check (`test/map-page.e2e.test.ts`, run by hand against the Quartz copy and the demo; see `TESTING.md`) is not in CI because it needs a served site. Its expected counts were taken from the sites as they stand (Quartz "house" 189, polygon 152, box 130; demo "Quill" 4), not the 126 / 35 in the task spec, so check they match what you expect.

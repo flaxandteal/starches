@@ -362,3 +362,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     - **Production builds lose Hugo's fingerprint and SRI** on these scripts. The chunks have hashed names; the four page entries do not (NEXT-CHANGES P38).
     - `init`'s mounts snippet no longer mounts the package sources or the project folder into `assets/`. A site that has those mounts can keep them: they do nothing now.
     - **Relations need `relations` in site config.** A site that set only the Hugo param `ros_madair` now gets the `<relations>` element but none of its code, because the page bundle is built from site config. Add `relations` to `site.yaml` or `<projectFolder>/config/`.
+
+44. **One built-in theme** (task 208). Only `default` ships; `theme.name: qld`, `fira` and `public-sector` now fail the build with a suggestion. A site that named one keeps its look with its own tokens:
+    - set `theme.name: default` (it still turns on the stylesheet link in the map, asset and asset list partials);
+    - add the colours as `tokens` (in `site.yaml`, or `<projectFolder>/config/tokens.yaml`), as semantic overrides on the default. The QLD values, for example, are the old `packages/tokens/src/qld/semantic.json` pasted in as they were; the build checks their contrast as before.

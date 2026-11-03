@@ -23,8 +23,8 @@ describe("tokens-docs", () => {
     expect(page).not.toContain(readBrand(".").cssPrefix);
   });
 
-  it("lists every pair's ratio for each theme", () => {
-    expect(Object.keys(themes)).toEqual(["default", "fira", "public-sector", "qld"]);
+  it("lists every pair's ratio for the default theme", () => {
+    expect(Object.keys(themes)).toEqual(["default"]);
     for (const [name, theme] of Object.entries(themes)) {
       expect(page).toContain(`### ${name} theme`);
       expect(theme.contrast.length).toBeGreaterThan(5);
@@ -32,6 +32,6 @@ describe("tokens-docs", () => {
         expect(page).toContain(`| \`${pair.foreground}\` | \`${pair.foregroundValue}\` | \`${pair.background}\` | \`${pair.backgroundValue}\` |`);
       }
     }
-    expect(page).toContain("| `color.focus.ring` | `#ffdd00` | `color.focus.outline` | `#0b0c0c` |");
+    expect(page).toContain("| `color.focus.ring` | `#d9c78e` | `color.focus.outline` | `#292929` |");
   });
 });

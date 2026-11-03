@@ -26,17 +26,13 @@ The map reads 23 variables. Each has three tokens: a primitive (`map-raw.*`) hol
 
 ## Themes
 
-A theme is a set of semantic overrides on the default, in `packages/tokens/src/<theme>/semantic.json`. A theme value is a literal or an alias to a primitive token. A theme file that holds a primitive or a component token, or a semantic token the default does not have, fails the build.
+There is one built-in theme, `default`. A site changes the look with its own `tokens`: semantic overrides on the default, held in the site's config (see [how to theme a site](howto-theme-a-site.md)). An override value is a literal or an alias to a primitive token. An override that names a primitive or a component token, or a semantic token the default does not have, fails the build.
 
-The build resolves each theme in full and writes one complete CSS file for it, so a page loads exactly one theme file. Four ship: `default` (Flax & Teal); `public-sector`, which uses the colour palette published by GOV.UK Frontend (MIT licence) and does not use the GOV.UK name, crown or Transport font, which are restricted to central government services; `qld`; and `fira`.
-
-`qld` takes its colours from the Queensland theme's `static/css/theme.css`: the light-mode text, link, background, border, focus and action values. `fira` takes its colours from the Fira site's `static/css/cleangov.css` and `custom.css` (page background, headings, links, panel borders), with the GOV.UK focus pair because that site sets none of its own. Both are read-only copies of values; neither source repo is changed. Dark mode is not carried by either. Roles the source has no colour for (warning and error for both, success for `fira`) keep the default theme's value.
-
-Every value that differs from its source: none. All 13 contrast pairs pass for both themes with the source colours as they are, so no substitution was needed.
+The build resolves the default plus the site's overrides in full and writes one complete CSS file, so a page loads exactly one theme file.
 
 ## Contrast
 
-`packages/tokens/src/contrast-pairs.json` declares the pairs to check, as `[foreground, background, minimum]` token paths. The build measures each pair for every theme and fails with one line per pair under its minimum, naming both tokens, both values and the ratio:
+`packages/tokens/src/contrast-pairs.json` declares the pairs to check, as `[foreground, background, minimum]` token paths. The build measures each pair for the theme and fails with one line per pair under its minimum, naming both tokens, both values and the ratio:
 
 ```
 theme grey: color.text.muted #999999 on color.surface.default #ffffff is 2.84:1, needs 4.5:1
@@ -46,7 +42,7 @@ Text pairs need 4.5:1, and focus, border and status colours need 3:1 (WCAG 2.2 A
 
 ## Building
 
-`npm run build:tokens` writes `packages/tokens/dist/<theme>.css` for every theme, and `tokens.json`: the default tokens, and each theme's contrast results. `buildTokens()` returns the same without writing, and is what tests and the reference generator call.
+`npm run build:tokens` writes `packages/tokens/dist/default.css` and `tokens.json`: the default tokens and their contrast results. `buildTokens()` returns the same without writing, and is what tests and the reference generator call.
 
 ## Where the default values come from
 

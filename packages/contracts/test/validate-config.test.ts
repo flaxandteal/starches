@@ -71,7 +71,7 @@ describe('validateConfig', () => {
   });
 
   it('accepts a theme name and rejects a name that is not a string', () => {
-    expect(validateConfig({ theme: { name: 'public-sector' } }).errors).toEqual([]);
+    expect(validateConfig({ theme: { name: 'default' } }).errors).toEqual([]);
     expect(validateConfig({ theme: { name: 3 } }).errors).toEqual(['theme.name: must be string']);
   });
 

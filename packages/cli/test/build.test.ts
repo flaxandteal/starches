@@ -81,10 +81,10 @@ describe('build', () => {
     }
   });
 
-  it('builds from site.yaml alone, taking its sources, theme and components', async () => {
+  it('builds from site.yaml alone, taking its sources, tokens and components', async () => {
     const site = tempDir();
     const yaml = 'sources:\n  - { resources: prebuild/business_data/a.json, slugPrefix: A_ }\n';
-    writeFileSync(join(site, 'site.yaml'), `${yaml}theme: { name: public-sector }\n`);
+    writeFileSync(join(site, 'site.yaml'), `${yaml}tokens: { color: { text: { link: { $type: color, $value: '#aa0000' } } } }\n`);
     const out = join(tempDir(), 'out');
     await build({ siteDir: site, out, adapter: pickAdapter(site) });
     const calls = readFileSync(log, 'utf8').trim().split('\n');
@@ -104,15 +104,15 @@ describe('build', () => {
     mkdirSync(join(site, brand.projectFolder));
     const siteJson = join(site, brand.projectFolder, 'site.json');
     const out = join(tempDir(), 'out');
-    writeFileSync(siteJson, '{"theme":{"name":"public-sector"}}');
+    writeFileSync(siteJson, '{"theme":{"name":"default"},"tokens":{"color":{"text":{"link":{"$type":"color","$value":"#aa0000"}}}}}');
     await build({ siteDir: site, out, adapter: pickAdapter(site) });
     const plain = join(tempDir(), 'out');
     writeFileSync(siteJson, '{}');
     await build({ siteDir: site, out: plain, adapter: pickAdapter(site) });
     const css = (dir: string) => readFileSync(join(dir, `${brand.slug}-theme.css`), 'utf8');
     expect(css(out)).not.toBe(css(plain));
-    writeFileSync(siteJson, '{"theme":{"name":"public-sectr"}}');
-    await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/ui bundle failed.*did you mean "public-sector"/);
+    writeFileSync(siteJson, '{"theme":{"name":"defualt"}}');
+    await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/ui bundle failed.*did you mean "default"/);
   });
 
   it('bundles only the components site.json lists, and rejects a bad site.json', async () => {

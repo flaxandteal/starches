@@ -56,7 +56,7 @@ beforeAll(() => {
   html = build('plain');
   listed = build('listed', 'map_config:\n  featureList: true\n');
   themed = build('themed', 'includeSearch: true\n', {
-    params: `  ${brand.slug}:\n    theme:\n      name: qld\n    map:\n      searchPartial: site-search.html\n      bottomSheet: true\n`,
+    params: `  ${brand.slug}:\n    theme:\n      name: default\n    map:\n      searchPartial: site-search.html\n      bottomSheet: true\n`,
     partials: { 'site-search.html': '<div class="site-search"><input id="search" type="text"><div id="result-count"></div></div>' },
     strings: { [`${brand.slug}_help_content`]: 'Site help', [`${brand.slug}_search_prompt`]: '', [`${brand.slug}_search_result_actions`]: '' },
   });

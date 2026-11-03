@@ -57,12 +57,16 @@ describe('buildTokens', () => {
     expect(() => buildTokens({ ...bare, primitive: { c: lit('{n}') , n: lit(1, 'number') }, semantic: {}, component: {} })).toThrow(/token c: a primitive token must hold a literal/);
   });
 
+  it('ships the default theme only', () => {
+    expect(Object.keys(buildTokens().themes)).toEqual(['default']);
+  });
+
   it('builds every theme as a complete file that differ only in values', () => {
-    const { themes } = buildTokens();
+    const { themes } = buildTokens({ themes: { fixture: { color: { text: { default: lit('#0b0c0c') } } } } });
     const names = (css: string) => [...css.matchAll(/^ {2}(--[\w-]+):/gm)].map((m) => m[1]);
-    expect(Object.keys(themes)).toEqual(['default', 'fira', 'public-sector', 'qld']);
-    expect(names(themes['public-sector'].css)).toEqual(names(themes.default.css));
-    expect(themes['public-sector'].css).toContain(`  ${brand.cssPrefix}-color-text-default: #0b0c0c;`);
+    expect(Object.keys(themes)).toEqual(['default', 'fixture']);
+    expect(names(themes.fixture.css)).toEqual(names(themes.default.css));
+    expect(themes.fixture.css).toContain(`  ${brand.cssPrefix}-color-text-default: #0b0c0c;`);
     expect(themes.default.css).toContain(`  ${brand.cssPrefix}-color-text-default: var(${brand.cssPrefix}-brand-ink);`);
     for (const theme of Object.values(themes)) {
       expect(theme.contrast.length).toBeGreaterThan(5);

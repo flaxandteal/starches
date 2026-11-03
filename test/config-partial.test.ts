@@ -27,7 +27,7 @@ const BUILD_KEYS = {
 
 const SITE_YAML = `
 search: { minSearchZoom: 7 }
-theme: { name: public-sector }
+theme: { name: default }
 map: { searchPartial: my-search.html, plugins: [map/marker.ts] }
 presets:
   map:
@@ -46,7 +46,7 @@ THEME {{ partial "${brand.slug}/theme-link.html" . }}
 // The same config as SITE_YAML, as the config folder holds it.
 const FOLDER = {
   [`${CONFIG_FOLDER}/search.yaml`]: 'search: { minSearchZoom: 7 }\n',
-  [`${CONFIG_FOLDER}/theme.yaml`]: 'theme: { name: public-sector }\n',
+  [`${CONFIG_FOLDER}/theme.yaml`]: 'theme: { name: default }\n',
   [`${CONFIG_FOLDER}/map.yaml`]: 'map: { searchPartial: my-search.html, plugins: [map/marker.ts] }\n',
   [`${CONFIG_FOLDER}/presets.yaml`]: 'presets:\n  map:\n    wide-view: { center: [144, -22.5], zoom: 4.5, mobileZoom: 3, basemaps: [osm] }\n',
   [`${CONFIG_FOLDER}/tokens.yaml`]: 'tokens: { color: {} }\n',
@@ -119,7 +119,7 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
     expect(single.siteData).toMatchObject({ ...BUILD_KEYS, search: { minSearchZoom: 7 }, presets: { map: { 'wide-view': { zoom: 4.5 } } } });
     const config = configBlock(folder.page);
     expect(config.search.minSearchZoom).toBe(7);
-    expect(config.theme).toEqual({ name: 'public-sector' });
+    expect(config.theme).toEqual({ name: 'default' });
     for (const key of [...Object.keys(BUILD_KEYS), 'presets', 'tokens', 'pages']) expect(config).not.toHaveProperty(key);
     expect(folder.page).not.toContain('secret_notes');
     const preset = build({ 'site.yaml': '', ...FOLDER, 'content/page.md': '---\ntitle: Page\nmap: wide-view\n---\n' });
@@ -148,7 +148,7 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
       'site.yaml': '',
       'content/page.md': '---\ntitle: Page\ncenter: "[1, 2]"\nzoom: 3\nmap_config: { pitch: 30 }\n---\n',
       'content/other.md': '---\ntitle: Other\ncenter: "[1, 2]"\n---\n',
-    }, `params:\n  ${brand.slug}:\n    theme: { name: public-sector }\n  ${brand.slug}_config:\n    minSearchZoom: 6\n  nodeConfig: { collapsedNodes: [a] }\n  default_show_full_asset: "false"`);
+    }, `params:\n  ${brand.slug}:\n    theme: { name: default }\n  ${brand.slug}_config:\n    minSearchZoom: 6\n  nodeConfig: { collapsedNodes: [a] }\n  default_show_full_asset: "false"`);
     expect(page).toContain('center="[1, 2]" zoom="3"');
     expect(page).toContain('THEME-LINK');
     const config = configBlock(page);
