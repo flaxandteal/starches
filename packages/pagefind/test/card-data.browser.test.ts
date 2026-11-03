@@ -1,12 +1,7 @@
-import { beforeEach, expect, it } from 'vitest';
-import { brand } from '@starches/contracts/runtime';
+import { expect, it } from 'vitest';
 import { siteInstance } from '@starches/core';
 import { bind } from '@starches/components';
 import { loadCard } from '../src/card-data.js';
-
-beforeEach(() => {
-  delete (globalThis as any)[Symbol.for(`${brand.slug}:instance`)];
-});
 
 it('shows markup in a swapped card title as text', async () => {
   const evil = '<img src=x onerror=alert(1)>';

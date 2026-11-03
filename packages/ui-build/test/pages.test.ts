@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { brand } from '@starches/contracts';
 import { buildUi } from '../src/bundle.js';
@@ -15,15 +15,27 @@ function siteWith(yaml: string): string {
 
 const text = (files: string[]) => files.map((file) => readFileSync(file, 'utf8')).join('\n');
 
+// An output and the chunks it imports statically, which evaluate before it.
+function staticFiles(file: string): string[] {
+  const seen = [file];
+  for (const current of seen) {
+    for (const [, name] of readFileSync(current, 'utf8').matchAll(/(?:from|import)\s*"\.\/([^"]+)"/g)) {
+      const path = join(dirname(file), name);
+      if (!seen.includes(path)) seen.push(path);
+    }
+  }
+  return seen;
+}
+
 describe('page bundles', () => {
-  it('writes one bundle per page type, with shared chunks, and the draw add-on ahead of the map page by default', async () => {
+  it('writes one bundle per page type, with shared chunks, and the draw add-on in the map page by default', async () => {
     const out = outDir();
-    const built = await buildUi({ siteDir: siteFrom(), outDir: out, components: ['map', 'result-card', 'result-list'] });
+    const built = await buildUi({ siteDir: siteFrom(), outDir: out, components: ['result-card'] });
     for (const page of ['map', 'asset', 'asset-list', 'graph-detail']) {
       expect(existsSync(join(out, `${slug}-${page}.js`))).toBe(true);
     }
     expect(readdirSync(out).filter((file) => file.startsWith(`${slug}-chunk-`)).length).toBeGreaterThan(0);
-    expect(built.pages.map.modules.map((file) => basename(file))).toEqual([`${slug}-draw.js`, `${slug}-map.js`]);
+    expect(basename(built.pages.map.module)).toBe(`${slug}-map.js`);
     expect(built.pages.map.classic.map((file) => basename(file))).toEqual([`${slug}-csp-actions.js`, `${slug}-pagefind-wasm-fallback.js`]);
     expect(text(built.pages.map.files)).toContain('mapbox-gl-draw');
     // The page code itself, which a bare import loses if the package's `sideEffects` list is applied to it.
@@ -33,11 +45,26 @@ describe('page bundles', () => {
     expect(text(built.pages.asset.files)).toContain('"tree-grid"');
     expect(text(built.pages['asset-list'].files)).toContain('"asset-overview"');
     expect(text(built.pages['graph-detail'].files)).toContain('"graph-selector"');
-    expect(existsSync(join(out, `${slug}-arcgis.js`))).toBe(false);
-    expect(existsSync(join(out, `${slug}-relations.js`))).toBe(false);
+    // The components each page template places, whatever the site lists.
+    for (const name of ['"map"', '"map-features"', '"map-popup"', '"result-list"']) expect(text(built.pages.map.files)).toContain(name);
+    for (const name of ['"asset-page"', '"image-gallery"', '"pdf-export"']) expect(text(built.pages.asset.files)).toContain(name);
+    expect(text(built.pages.asset.files)).not.toContain('related-resources-banner');
+    expect(text(built.pages.map.files)).not.toContain('maplibre-arcgis');
+    expect(readdirSync(out).filter((file) => /-(draw|arcgis|relations)\.js$/.test(file))).toEqual([]);
   });
 
-  it('a listed PDF export joins the asset page bundle, and an ArcGIS basemap and relations get their add-ons', async () => {
+  it('bundles a site-provided library from the site\'s own node_modules', async () => {
+    const siteDir = siteFrom();
+    const draw = join(siteDir, 'node_modules/@mapbox/mapbox-gl-draw');
+    mkdirSync(draw, { recursive: true });
+    writeFileSync(join(draw, 'package.json'), JSON.stringify({ name: '@mapbox/mapbox-gl-draw', type: 'module', main: 'index.js' }));
+    writeFileSync(join(draw, 'index.js'), "export default class MapboxDraw { constructor() { console.log('SITE-DRAW-MARKER'); } }\n");
+    const { pages } = await buildUi({ siteDir, outDir: outDir() });
+    expect(text(pages.map.files)).toContain('SITE-DRAW-MARKER');
+    expect(text(pages.map.files)).not.toContain('"@mapbox/mapbox-gl-draw"');
+  });
+
+  it('an ArcGIS basemap and relations get their add-ons and the relations element', async () => {
     const yaml = [
       'map:',
       '  basemaps:',
@@ -47,11 +74,34 @@ describe('page bundles', () => {
       '  indexBaseUrl: /relations/',
       '',
     ].join('\n');
-    const built = await buildUi({ siteDir: siteWith(yaml), outDir: outDir(), components: ['asset-page', 'pdf-export', 'map'] });
-    expect(text(built.pages.asset.files)).toContain('html-to-pdfmake');
-    expect(built.pages.asset.modules.map((file) => basename(file))).toEqual([`${slug}-relations.js`, `${slug}-asset.js`]);
-    expect(built.pages.map.modules.map((file) => basename(file))).toEqual([`${slug}-draw.js`, `${slug}-arcgis.js`, `${slug}-map.js`]);
-    expect(readFileSync(built.pages.map.modules[1], 'utf8')).toContain('@esri/maplibre-arcgis');
+    const built = await buildUi({ siteDir: siteWith(yaml), outDir: outDir() });
+    expect(text(built.pages.asset.files)).toContain('related-resources-banner');
+    expect(text(built.pages.asset.files)).toContain('relationsMetaSink');
+    expect(text(built.pages['graph-detail'].files)).toContain('relationsMetaSink');
+    expect(text(built.pages.map.files)).toContain('@esri/maplibre-arcgis');
+    expect(text(built.pages.map.files)).toContain('mapbox-gl-draw');
     expect(text(built.pages.map.files)).not.toContain('html-to-pdfmake');
+  });
+
+  it("loads the page code with the entry, then site.ts, then the components; the map plugins on the map page, and page-template support where the template places components", async () => {
+    const siteDir = siteFrom('new-component');
+    cpSync(new URL('../../map/test/fixtures/plugin-site', import.meta.url).pathname, join(siteDir, brand.projectFolder), { recursive: true });
+    writeFileSync(join(siteDir, brand.projectFolder, 'site.ts'), "console.log('SITE-TS-MARKER');");
+    // Relative, as the CLI passes it.
+    const { pages } = await buildUi({ siteDir: relative(process.cwd(), siteDir), outDir: outDir(), plugins: ['map/centre-marker.ts'] });
+    // The page code registers DOMContentLoaded listeners, so it must not wait behind the awaited site.ts.
+    expect(text(staticFiles(pages.map.module))).toContain('"result-count"');
+    expect(text(staticFiles(pages.asset.module))).toContain('"legacy-record"');
+    for (const page of ['map', 'asset', 'asset-list', 'graph-detail']) {
+      // The entry awaits site.ts, then imports the components.
+      const imports = [...readFileSync(pages[page].module, 'utf8').matchAll(/import\("\.\/([^"]+)"\)/g)].map((m) => m[1]);
+      expect(imports, page).toHaveLength(2);
+      expect(readFileSync(join(dirname(pages[page].module), imports[0]), 'utf8'), page).toContain('SITE-TS-MARKER');
+    }
+    expect(text(pages.map.files)).toContain('"centreMarker"');
+    expect(text(pages.asset.files)).not.toContain('"centreMarker"');
+    expect(text(pages.map.files)).toMatch(/template\[data-[^"\]]*\]/);
+    expect(text(pages.asset.files)).toMatch(/template\[data-[^"\]]*\]/);
+    expect(text(pages['asset-list'].files)).not.toMatch(/template\[data-[^"\]]*\]/);
   });
 });

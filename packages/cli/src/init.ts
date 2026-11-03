@@ -129,7 +129,7 @@ function addSiteLibraries(siteDir: string, result: InitResult, install: boolean)
   if (npm.status !== 0) throw new Error(`npm install exited with ${npm.status ?? npm.signal}`);
 }
 
-/** Links `checkout` as node_modules/<slug>, and each of its node_modules entries the site lacks, because Hugo's js.Build resolves from the site's own node_modules. */
+/** Links `checkout` as node_modules/<slug>, and each of its node_modules entries the site lacks, because the Hugo mounts (the Alizarin wasm) read from the site's own node_modules. */
 function linkCheckout(siteDir: string, checkout: string, result: InitResult): void {
   const modules = join(siteDir, 'node_modules');
   const self = join(modules, brand.slug);

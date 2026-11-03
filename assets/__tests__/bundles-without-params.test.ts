@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import { build } from "esbuild";
 import { SITE_PROVIDED, workspaceAliases } from "../../scripts/verify.mjs";
 
-const ENTRIES = ["asset", "asset-list", "map", "graph-detail", "csp-actions", "pagefind-wasm-fallback"];
+const ENTRIES = ["asset", "asset-list", "map-page", "graph-detail", "csp-actions", "pagefind-wasm-fallback"];
 
 describe("page bundles", () => {
   it.each(ENTRIES)("%s bundles with plain esbuild and no @params alias", async (name) => {

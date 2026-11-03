@@ -29,6 +29,19 @@ your-site/layouts/partials/starches/map.html
 | Map dialog | `layouts/partials/starches/map-dialog.html` | The `<dialog>` the asset page opens; the touch popup sheet is `map.bottomSheet` |
 | Map filters | `layouts/partials/starches/map-filters.html` | Filter controls layout |
 
+### What a page partial loads
+
+The partials build no JavaScript. The CLI's `build --out static` writes one bundle per page type (`<slug>-map.js`, `<slug>-asset.js`, `<slug>-asset-list.js`, `<slug>-graph-detail.js`), the chunks they share, the two classic scripts (`<slug>-csp-actions.js`, `<slug>-pagefind-wasm-fallback.js`) and MapLibre's stylesheet (`maplibre-gl.css`). Run it before `hugo`, and again when your config, components or `site.ts` change.
+
+A page partial, and an override of one, holds:
+
+- the config block: `{{ partial "<slug>/config.html" . }}`;
+- the component templates and the theme link: `{{ partial "<slug>/component-templates.html" . }}` and `{{ partial "<slug>/theme-link.html" . }}`;
+- the page's elements;
+- its scripts: `{{ partial "<slug>/page-scripts.html" (dict "page" . "type" "map") }}`, with the page type as `type`. It links the classic scripts that page needs and then its bundle, one `<script type="module" src>`.
+
+Each bundle holds the components its page template places, whatever `components` lists, and the site's `site.ts` and map plugins, so an override that places a component the base partial does not place gets it only if that component is in the same page's bundle. Draw, ArcGIS basemaps and relations are in a page's bundle when config turns them on. MapLibre's stylesheet is linked with `<link rel="stylesheet" href="{{ "maplibre-gl.css" | relURL }}">`.
+
 ## Template Customization
 
 Search result cards, the map popup and the asset page are components. Override one with an HTML file under `components/` in your project folder, or write a page template for the asset page. The one plain template is `static/templates/filter-list-template.html` (one filter option); place your own at the same path in your site to replace it.

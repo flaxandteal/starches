@@ -44,7 +44,7 @@ export function bundleOptions(entry) {
   };
 }
 
-// Options for the one components bundle of a page, built from a stdin entry listing its modules like components-bundle.html does.
+// Options for the one components bundle of a page, built from a stdin entry listing its modules.
 export function pageComponentsOptions(page, modules) {
   const { npmScope } = readBrand(".");
   const contents = modules.map((module) => `import '${npmScope}/${module}.ts';`).join("\n");

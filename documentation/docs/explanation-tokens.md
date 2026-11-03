@@ -71,7 +71,7 @@ The default theme uses the Flax & Teal palette from flaxandteal.co.uk. The font 
 | space, font size, line height | rem scale | none today; a starting scale |
 | `card.gap` | `space.sm` (`0.5rem`) | `packages/components/src/styles.ts:23` |
 
-The map values, each the fallback the map uses when the variable is not set:
+The map values, each the fallback the map uses when the variable is not set. The fallbacks now live in `packages/map/src/paint.ts`; a source in `assets/map.ts` is the line the value came from in the old map page script, which is gone.
 
 | Token | Value | Source |
 |---|---|---|

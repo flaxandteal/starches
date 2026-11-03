@@ -41,21 +41,20 @@ define('greeting', Greeting);
 
 - An `accessor` cannot be optional (`note?: string`); write `string | undefined` instead.
 - The tag comes from the configurable element prefix, so a component registers through `define()` and not `@customElement`. Each module also adds an `HTMLElementTagNameMap` entry keyed by that prefix.
-- The decorators are lowered by esbuild, so every bundle builds with `target: 'es2022'` or lower (Hugo `js.Build`, `buildUi` and Vitest all do). A target of `esnext` leaves `accessor` in the output and browsers reject it.
+- The decorators are lowered by esbuild, so every bundle builds with `target: 'es2022'` or lower (`buildUi` and Vitest both do). A target of `esnext` leaves `accessor` in the output and browsers reject it.
 - When one function makes several classes with decorators, make each in its own function call (see `layoutOnlyElement` in `layout.ts`). In a loop, esbuild shares the lowered private field between the classes.
 
 ## One components bundle per page
 
-Every page type loads its components in one bundle, so Lit loads once. Each partial that places an element registers its module, and the page template ends with the bundle partial:
+Every page type loads its components in one bundle, so Lit loads once. `build` writes the bundle, `<slug>-<page>.js`, with the components that page's template places (`packages/ui-build/src/pages.ts` lists them), and the page partial links it:
 
 ```go-html-template
 {% raw %}
-{{ .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "components/result-card") }}
-{{ partial "<slug>/components-bundle.html" . }}
+{{ partial "<slug>/page-scripts.html" (dict "page" . "type" "map") }}
 {% endraw %}
 ```
 
-A module is the folder and file stem under `assets/<npmScope>/` (the map elements use `map/map-element`). The partial builds one script from the deduplicated list, outputs nothing for an empty list, and outputs its script at most once per page, so it may be called from inside another partial. A site template adds its own components the same way.
+A site template that places a component its page type does not list gets no code for it: add the component to that page in `pages.ts`, or use a page template (`<projectFolder>/components/<name>.html`), whose support is in the map and asset bundles.
 
 ## The result list
 

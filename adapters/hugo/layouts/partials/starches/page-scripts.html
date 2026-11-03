@@ -1,0 +1,5 @@
+{{- /* The page bundle `build` wrote for this page type, after the classic scripts it needs. Call with (dict "page" . "type" "map"). */ -}}
+{{- $slug := site.Data.brand.slug -}}
+{{- if in (slice "map" "asset-list") .type }}{{ partial (printf "%s/pagefind-wasm-fallback.html" $slug) .page }}{{ end -}}
+{{- if ne .type "graph-detail" }}{{ partial (printf "%s/csp-actions.html" $slug) .page }}{{ end }}
+<script type="module" src="{{ printf "%s-%s.js" $slug .type | relURL }}"></script>

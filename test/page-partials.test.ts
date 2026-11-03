@@ -1,0 +1,93 @@
+// @vitest-environment node
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { brand } from '@starches/contracts/brand';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const hasHugo = spawnSync('hugo', ['version']).status === 0;
+if (!hasHugo && process.env.CI) throw new Error('hugo is required in CI to test the page partials');
+
+const work = mkdtempSync(join(tmpdir(), 'page-partials-'));
+afterAll(() => rmSync(work, { recursive: true, force: true }));
+
+// Each page type, the element its partial places, and the classic scripts ahead of its bundle.
+const PAGES: Record<string, { element: string; classic: string[] }> = {
+  map: { element: `<${brand.elementPrefix}-map `, classic: ['pagefind-wasm-fallback', 'csp-actions'] },
+  asset: { element: `<${brand.elementPrefix}-asset-page>`, classic: ['csp-actions'] },
+  'asset-list': { element: '<article id="asset-list">', classic: ['pagefind-wasm-fallback', 'csp-actions'] },
+  'graph-detail': { element: '<select id="graph-selector"', classic: [] },
+};
+
+const pages: Record<string, string> = {};
+
+beforeAll(() => {
+  if (!hasHugo) return;
+  const site = join(work, 'site');
+  const write = (path: string, text: string) => {
+    mkdirSync(dirname(join(site, path)), { recursive: true });
+    writeFileSync(join(site, path), text);
+  };
+  write('site.yaml', 'theme: { name: public-sector }\n');
+  for (const page of Object.keys(PAGES)) {
+    write(`layouts/_default/${page}-page.html`, `{{ partial "${brand.slug}/${page}.html" . }}`);
+    write(`content/${page}.md`, `---\ntitle: ${page}\nlayout: ${page}-page\nincludeSearch: true\n---\n`);
+  }
+  const mounts = [
+    ['layouts', 'layouts'],
+    [join(ROOT, 'adapters/hugo/layouts'), 'layouts'],
+    [join(ROOT, 'adapters/hugo/i18n'), 'i18n'],
+    [join(ROOT, 'data'), 'data'],
+    [join(ROOT, 'adapters/hugo/config/legacy-aliases.json'), 'data/legacyaliases.json'],
+    ['site.yaml', 'data/site.yaml'],
+    [join(ROOT, 'assets'), 'assets'],
+    ['content', 'content'],
+  ];
+  write('hugo.yaml', [
+    'baseURL: /',
+    'disableKinds: [taxonomy, term, home, rss, sitemap]',
+    // Hugo would otherwise write jsconfig.json into the repo's assets/ folder, which this site mounts.
+    'build: { noJSConfigInAssets: true }',
+    'module:',
+    '  mounts:',
+    ...mounts.map(([source, target]) => `    - { source: "${source}", target: "${target}" }`),
+  ].join('\n'));
+  const out = spawnSync('hugo', ['--source', site, '--destination', join(site, 'public')], { encoding: 'utf8' });
+  expect(out.status, out.stdout + out.stderr).toBe(0);
+  for (const page of Object.keys(PAGES)) pages[page] = readFileSync(join(site, `public/${page}/index.html`), 'utf8');
+}, 120000);
+
+describe.skipIf(!hasHugo)('the page partials', () => {
+  describe.each(Object.entries(PAGES))('%s', (page, { element, classic }) => {
+    it('places its element and loads one module script, the page bundle, after its classic scripts', () => {
+      const html = pages[page];
+      expect(html).toContain(element);
+      const modules = [...html.matchAll(/<script type="module" src="([^"]+)">/g)].map((m) => m[1]);
+      expect(modules).toEqual([`/${brand.slug}-${page}.js`]);
+      const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+      expect(scripts).toEqual([...classic.map((name) => `/${brand.slug}-${name}.js`), `/${brand.slug}-${page}.js`]);
+    });
+
+    it('has the config block and the theme link', () => {
+      const html = pages[page];
+      expect(html).toMatch(new RegExp(`<script type="application/json" id="${brand.configElementId}">\\{`));
+      expect(html).toContain(`<link rel="stylesheet" href="/${brand.slug}-theme.css">`);
+    });
+
+    it('has no inline script, no style attribute and nothing from unpkg', () => {
+      const html = pages[page];
+      const tags = [...html.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]);
+      expect(tags.length).toBeGreaterThan(1);
+      expect(tags.filter((tag) => !tag.includes(' src=') && !tag.includes('type="application/json"'))).toEqual([]);
+      expect(html).not.toMatch(/\sstyle=/);
+      expect(html).not.toContain('unpkg');
+    });
+  });
+
+  it.each(['map', 'asset', 'asset-list'])("%s links MapLibre's stylesheet from the site's own files", (page) => {
+    expect(pages[page]).toContain('<link rel="stylesheet" href="/maplibre-gl.css">');
+  });
+});

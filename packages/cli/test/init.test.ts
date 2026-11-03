@@ -145,7 +145,7 @@ describe('init', () => {
     expect(kept).toContain(join(site, 'content/_index.md'));
   });
 
-  it('prints mounts for the site, the root package, the wasm and the project folder', async () => {
+  it('prints mounts for the site, the root package and the wasm, and none for JavaScript sources, which build bundles', async () => {
     const snippet = mountsSnippet();
     expect(snippet).toContain('noJSConfigInAssets: true');
     for (const folder of ['layouts', 'static', 'assets', 'i18n', 'data']) {
@@ -158,10 +158,8 @@ describe('init', () => {
       expect(snippet).toContain(`- source: node_modules/${brand.slug}/adapters/hugo/${folder}\n      target: ${folder}`);
     }
     expect(snippet).toContain('target: static/wasm/alizarin_bg.wasm');
-    for (const name of ['contracts', 'core', 'pagefind', 'map', 'components']) {
-      expect(snippet).toContain(`- source: node_modules/${brand.slug}/packages/${name}/src\n      target: assets/${brand.npmScope}/${name}`);
-    }
-    expect(snippet).toContain(`- source: ${brand.projectFolder}\n      target: assets/${brand.projectFolder}`);
+    expect(snippet).not.toContain(`/packages/`);
+    expect(snippet).not.toContain(`target: assets/${brand.projectFolder}`);
   });
 
   it('running init twice creates, edits and asks nothing, and leaves bytes and mtimes alone', async () => {

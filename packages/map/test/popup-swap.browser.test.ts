@@ -1,10 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brand } from '@starches/contracts/runtime';
+import { brand, type CoreApi } from '@starches/contracts/runtime';
 import { siteInstance } from '@starches/core';
 import { MapPopup } from '@starches/components/map-popup.js';
 void MapPopup; // registers the element
 import { showFeaturePopup } from '../src/popup.js';
 import { defaultPopupFields } from '../src/index.js';
+
+// A fresh site instance per test; the page's one instance is module state.
+const fresh = vi.hoisted(() => ({ instance: undefined as CoreApi | undefined }));
+vi.mock(import('@starches/core/create-instance.js'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, siteInstance: () => (fresh.instance ??= actual.createSiteInstance()) };
+});
 
 const host = {} as any;
 const feature = {
@@ -17,7 +24,7 @@ let content: HTMLElement;
 const root = () => content.querySelector(`${brand.elementPrefix}-map-popup`)!.shadowRoot!;
 
 beforeEach(() => {
-  delete (globalThis as any)[Symbol.for(`${brand.slug}:instance`)];
+  fresh.instance = undefined;
   // A touch device shows the popup in the offcanvas, which needs no map.
   (window as any).ontouchstart = null;
   (globalThis as any).bootstrap = { Offcanvas: { getOrCreateInstance: () => ({ show() {}, hide() {} }) } };

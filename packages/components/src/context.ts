@@ -1,10 +1,9 @@
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
-import { brand, eventName, type CoreApi } from '@starches/contracts';
+import { eventName, type CoreApi } from '@starches/contracts';
 import type { ReactiveControllerHost } from 'lit';
 import type { RenderedPage } from '@starches/templates/runtime/render-plan.js';
 
-// Symbol.for so separate bundles that each evaluate this module still match.
-export const instanceContext = createContext<CoreApi>(Symbol.for(`${brand.slug}:instance`));
+export const instanceContext = createContext<CoreApi>(Symbol('instance'));
 
 /** Makes `instance` available to every component below `element`; `setValue` on the result replaces it. */
 export function provideInstance(element: HTMLElement, instance: CoreApi): ContextProvider<typeof instanceContext> {
@@ -56,4 +55,4 @@ export interface AssetRecord {
   content?: RenderedPage;
 }
 
-export const recordContext = createContext<AssetRecord | undefined>(Symbol.for(`${brand.slug}:record`));
+export const recordContext = createContext<AssetRecord | undefined>(Symbol('record'));

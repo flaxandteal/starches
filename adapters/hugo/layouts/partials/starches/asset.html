@@ -1,5 +1,5 @@
 {{- if not (.Page.Store.Get "asset-style-loaded-flag") -}}
-<link href="https://unpkg.com/maplibre-gl@^5.3.1/dist/maplibre-gl.css" rel="stylesheet" />
+<link rel="stylesheet" href="{{ "maplibre-gl.css" | relURL }}">
 <link rel="stylesheet" href="{{ "css/map.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/asset.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/cleangov.css" | absURL }}">
@@ -11,33 +11,14 @@
 <link rel="stylesheet" href="{{ $theme.RelPermalink }}">
 {{- end }}{{ end }}
 
-{{ partial "starches/csp-actions.html" . }}
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
-
-{{ with or site.Params.ros_madair $siteConfig.relations }}{{ partial (printf "%s/relations.html" site.Data.brand.slug) $ }}{{ end }}
-
-{{ $baseAssets := (slice "asset.ts") }}
-{{ range $baseAssets }}
-{{- $js := resources.Get . -}}
-{{ $sourceMap := cond hugo.IsProduction "" "inline" }}
-{{ $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2022" }}
-{{ $js = $js | js.Build $opts }}
-{{ if hugo.IsProduction }}
-  {{ $js = $js | fingerprint }}
-{{ end }}
-<script
-  src="{{ $js.RelPermalink }}"
-  {{ if hugo.IsProduction }}integrity="{{ $js.Data.Integrity }}"{{ end }}
-  type="module">
-</script>
-{{ end }}
+{{ partial (printf "%s/page-scripts.html" site.Data.brand.slug) (dict "page" . "type" "asset") }}
 {{- .Page.Store.Set "asset-style-loaded-flag" true -}}
 {{- end -}}
 
 {{- $slug := site.Data.brand.slug -}}
 {{- $tag := printf "%s-asset-page" site.Data.brand.elementPrefix -}}
 {{- $prefix := site.Data.brand.elementPrefix -}}
-{{- .Page.Store.Add (printf "%s-modules" $slug) (slice "components/asset-page" "components/record-tabs" "components/search-trail" "components/result-pager" "components/image-gallery" "components/pdf-export") -}}
 {{ printf "<%s>" $tag | safeHTML }}
 <div data-area="header">
 <div id="demo-warning">
@@ -79,7 +60,6 @@
 
 <div data-area="aside">
 {{- with or site.Params.ros_madair (partialCached (printf "%s/site-config.html" $slug) "site-config").relations }}
-{{- $.Page.Store.Add (printf "%s-modules" $slug) (slice "components/relations") -}}
 {{ printf "<%s-relations label=\"%s\"></%s-relations>" $prefix (i18n "starches_related_resources" | htmlEscape) $prefix | safeHTML }}
 {{- end }}
 </div>
@@ -125,4 +105,4 @@
 </div>
 {{ printf "</%s>" $tag | safeHTML }}
 
-{{ partial (printf "%s/components-bundle.html" $slug) . }}
+{{ partial (printf "%s/component-templates.html" $slug) . }}

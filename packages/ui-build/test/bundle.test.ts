@@ -44,6 +44,17 @@ describe('buildUi', () => {
     expect(code).toContain('"image-gallery"');
   });
 
+  it('keeps a listed map-features element, which the package sideEffects list would drop', async () => {
+    const { file } = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['map', 'map-features'] });
+    expect(readFileSync(file, 'utf8')).toContain('"map-features"');
+  });
+
+  it("copies MapLibre's stylesheet beside the bundles", async () => {
+    const out = outDir();
+    await buildUi({ siteDir: siteFrom(), outDir: out });
+    expect(readFileSync(join(out, 'maplibre-gl.css'), 'utf8')).toContain('.maplibregl-map');
+  });
+
   it('an unknown component name fails and names the available ones', async () => {
     await expect(buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['no-such'] })).rejects.toThrow(
       'Unknown component "no-such"; available: result-card, result-list, result-count, notice, credit, map, map-features',

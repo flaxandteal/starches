@@ -29,7 +29,6 @@ async function loadConfig() {
 describe('config reader', () => {
   beforeEach(() => {
     vi.resetModules();
-    delete globals[Symbol.for(`${brand.slug}:instance`) as unknown as string];
     delete globals[baseConfigGlobal];
     debugWarn.mockClear();
     document.body.innerHTML = '';

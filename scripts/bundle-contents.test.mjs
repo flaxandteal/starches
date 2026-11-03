@@ -18,7 +18,7 @@ export function litCopies(bundles) {
 }
 
 describe("pages that must not load Alizarin", () => {
-  it.each(["search", "map"])("%s bundle", async (entry) => {
+  it.each(["search", "map-glue"])("%s bundle", async (entry) => {
     const inputs = await inputsOf(entry);
     expect(inputs).toContain(`assets/${entry}.ts`);
     expect(inputs.filter((path) => path.includes("alizarin"))).toEqual([]);
@@ -27,7 +27,7 @@ describe("pages that must not load Alizarin", () => {
 
 describe("Node-only output validation", () => {
   it("no page bundle includes it or ajv", async () => {
-    for (const entry of ["asset", "asset-list", "map", "search"]) {
+    for (const entry of ["asset", "asset-list", "map-glue", "search"]) {
       const inputs = await inputsOf(entry);
       expect(inputs).toContain(`assets/${entry}.ts`);
       expect(inputs.filter((path) => path.includes("validate-outputs.ts") || path.includes("node_modules/ajv/"))).toEqual([]);
@@ -38,7 +38,7 @@ describe("Node-only output validation", () => {
 describe("the relations engine package", () => {
   const inPackage = (path) => path.includes("packages/ros-madair");
 
-  it.each(["search", "map", "asset", "graph-detail"])("%s bundle does not include it", async (entry) => {
+  it.each(["search", "map-glue", "asset", "graph-detail"])("%s bundle does not include it", async (entry) => {
     const inputs = await inputsOf(entry);
     expect(inputs).toContain(`assets/${entry}.ts`);
     expect(inputs.filter(inPackage)).toEqual([]);
@@ -59,14 +59,14 @@ describe("the map libraries", () => {
   }, 60000);
 
   it("the map bundle includes the polygon filter", async () => {
-    const inputs = await inputsOf("map");
+    const inputs = await inputsOf("map-glue");
     expect(inputs.filter((path) => path.includes("node_modules/@turf")).length).toBeGreaterThan(0);
   }, 60000);
 });
 
 describe("the Node-only indexers", () => {
   it("no page bundle includes them", async () => {
-    for (const entry of ["asset", "asset-list", "map", "search"]) {
+    for (const entry of ["asset", "asset-list", "map-glue", "search"]) {
       const inputs = await inputsOf(entry);
       expect(inputs).toContain(`assets/${entry}.ts`);
       expect(inputs.filter((path) => path.includes("/indexer/"))).toEqual([]);
@@ -84,7 +84,7 @@ describe("a page's components bundle", () => {
 });
 
 describe("the map page", () => {
-  it.each(["map", "search"])("the %s bundle holds no Lit", async (entry) => {
+  it.each(["map-glue", "search"])("the %s bundle holds no Lit", async (entry) => {
     const inputs = await inputsOf(entry);
     expect(inputs).toContain(`assets/${entry}.ts`);
     expect(inputs.filter((path) => /node_modules\/(lit|lit-html|lit-element|@lit\/reactive-element)\//.test(path))).toEqual([]);
@@ -94,7 +94,7 @@ describe("the map page", () => {
     const result = await build({ ...pageComponentsOptions("map", PAGE_COMPONENTS.map), write: false });
     const components = Object.keys(result.metafile.inputs);
     expect(components).toContain("packages/map/src/map-element.ts");
-    const pages = await Promise.all(["map", "search"].map(inputsOf));
+    const pages = await Promise.all(["map-glue", "search"].map(inputsOf));
     expect(litCopies([components, ...pages])).toBe(1);
   }, 60000);
 
@@ -197,22 +197,32 @@ describe("the page bundles buildUi writes", () => {
   // Lit registers its version once per copy it evaluates.
   const litVersions = (files) => text(files).split("litHtmlVersions").length - 1;
 
-  it("a site with no optional feature gets none of the four optional libraries in any output", async () => {
+  it("a site with no optional feature gets no draw or ArcGIS code, and only the asset page, whose template places the gallery and PDF export, gets their libraries", async () => {
     const siteDir = mkdtempSync(join(tmpdir(), "page-bundles-"));
     writeFileSync(join(siteDir, "site.yaml"), "map:\n  features: {}\n");
-    const out = mkdtempSync(join(tmpdir(), "page-bundles-out-"));
-    await buildUi({ siteDir, outDir: out, components: ["map", "map-features", "result-card", "result-list", "asset-page", "record-tabs"] });
-    const files = readdirSync(out).filter((file) => file.endsWith(".js"));
-    expect(files.length).toBeGreaterThan(4);
-    const all = text(files.map((file) => join(out, file)));
+    const { pages } = await buildUi({ siteDir, outDir: mkdtempSync(join(tmpdir(), "page-bundles-out-")) });
+    const others = text([...pages.map.files, ...pages["asset-list"].files, ...pages["graph-detail"].files]);
+    expect(others).toContain('"result-list"');
+    for (const library of ["html-to-pdfmake", "mapbox-gl-draw", "swiper", "maplibre-arcgis"]) expect(others).not.toContain(library);
+    const asset = text(pages.asset.files);
+    expect(asset).toContain("swiper");
+    expect(asset).toContain("html-to-pdfmake");
+    for (const library of ["mapbox-gl-draw", "maplibre-arcgis"]) expect(asset).not.toContain(library);
+  }, 60000);
+
+  it("no page shares the site instance through a global", async () => {
+    const { pages } = await buildUi({ siteDir: mkdtempSync(join(tmpdir(), "page-bundles-")), outDir: mkdtempSync(join(tmpdir(), "page-bundles-out-")) });
+    const all = text([...new Set(Object.values(pages).flatMap((page) => page.files))]);
     expect(all).toContain('"result-list"');
-    for (const library of ["html-to-pdfmake", "mapbox-gl-draw", "swiper", "maplibre-arcgis"]) expect(all).not.toContain(library);
+    expect(all).not.toMatch(/Symbol\.for\([^)]*:instance/);
+    const source = ["packages/core/src/create-instance.ts", "packages/components/src/context.ts"].map((file) => readFileSync(file, "utf8")).join("\n");
+    expect(source).toContain("createContext");
+    expect(source).not.toContain(":instance");
   }, 60000);
 
   it("each page loads one copy of Lit, and the pages with no components none", async () => {
     const siteDir = mkdtempSync(join(tmpdir(), "page-bundles-"));
-    const components = ["map", "map-popup", "result-card", "result-list", "asset-page", "record-tabs", "image-gallery", "pdf-export"];
-    const { pages } = await buildUi({ siteDir, outDir: mkdtempSync(join(tmpdir(), "page-bundles-out-")), components });
+    const { pages } = await buildUi({ siteDir, outDir: mkdtempSync(join(tmpdir(), "page-bundles-out-")) });
     expect(litVersions(pages.map.files)).toBe(1);
     expect(litVersions(pages.asset.files)).toBe(1);
     expect(litVersions(pages["asset-list"].files)).toBe(0);

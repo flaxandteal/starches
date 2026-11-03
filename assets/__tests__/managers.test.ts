@@ -1,16 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { getMapManager, getSiteInstance, resolveMapManagerWith } from '../managers';
 
 describe('managers', () => {
-  it('two copies of the module share one instance and its providers', async () => {
-    vi.resetModules();
-    const first = await import('../managers');
-    vi.resetModules();
-    const second = await import('../managers');
-    expect(second).not.toBe(first);
-    expect(second.getSiteInstance()).toBe(first.getSiteInstance());
-
+  it('hands the map manager to whoever asks for it on the one site instance', async () => {
+    expect(getSiteInstance()).toBe(getSiteInstance());
     const manager = { blankExcept: async () => {}, ensureRegister: async () => true };
-    first.resolveMapManagerWith(manager as never);
-    expect(await second.getMapManager()).toBe(manager);
+    resolveMapManagerWith(manager as never);
+    expect(await getMapManager()).toBe(manager);
   });
 });

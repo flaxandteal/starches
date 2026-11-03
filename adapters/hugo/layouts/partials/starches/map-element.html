@@ -1,10 +1,3 @@
-{{- .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "map/map-element") -}}
-{{- $plugins := slice -}}
-{{- $siteMap := index (partialCached (printf "%s/site-config.html" site.Data.brand.slug) "site-config") "map" | default dict -}}
-{{- range slice (index (index site.Params site.Data.brand.slug | default dict) "map" | default dict) (index (index .Params site.Data.brand.slug | default dict) "map" | default dict) $siteMap -}}
-{{- with index . "plugins" }}{{ $plugins = . }}{{ end -}}
-{{- end -}}
-{{- .Page.Store.Set (printf "%s-map-plugins" site.Data.brand.slug) $plugins -}}
 {{- $tag := printf "%s-map" site.Data.brand.elementPrefix -}}
 {{- $label := i18n (printf "%s_map_toolbar" site.Data.brand.slug) -}}
 {{- $preset := partial (printf "%s/map-preset.html" site.Data.brand.slug) . -}}

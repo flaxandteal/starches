@@ -1,5 +1,5 @@
 {{- if not (.Page.Store.Get "asset-style-loaded-flag") -}}
-<link href="https://unpkg.com/maplibre-gl@^5.3.1/dist/maplibre-gl.css" rel="stylesheet" />
+<link rel="stylesheet" href="{{ "maplibre-gl.css" | relURL }}">
 <link rel="stylesheet" href="{{ "css/map.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/asset-list.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/cleangov.css" | absURL }}">
@@ -7,25 +7,8 @@
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
 {{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
 
-{{ partial "starches/pagefind-wasm-fallback.html" . }}
-{{ partial "starches/csp-actions.html" . }}
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
-
-{{ $baseAssets := (slice "asset-list.ts" "search.ts") }}
-{{ range $baseAssets }}
-{{- $js := resources.Get . -}}
-{{ $sourceMap := cond hugo.IsProduction "" "inline" }}
-{{ $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2020" }}
-{{ $js = $js | js.Build $opts }}
-{{ if hugo.IsProduction }}
-  {{ $js = $js | fingerprint }}
-{{ end }}
-<script
-  src="{{ $js.RelPermalink }}"
-  {{ if hugo.IsProduction }}integrity="{{ $js.Data.Integrity }}"{{ end }}
-  type="module">
-</script>
-{{ end }}
+{{ partial (printf "%s/page-scripts.html" site.Data.brand.slug) (dict "page" . "type" "asset-list") }}
 {{- .Page.Store.Set "asset-style-loaded-flag" true -}}
 {{- end -}}
 

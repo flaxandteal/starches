@@ -6,7 +6,7 @@ The `{{ cli }}` command is installed by the CLI package. Every command takes `--
 
 The CLI does the data side of `init` and `build`; an adapter adds what a site generator needs. `--adapter hugo|plain` picks one. Without the flag it is `hugo` when the site has a Hugo config, otherwise `plain` (an empty folder or plain JavaScript). A site with `astro.config.{mjs,ts,js,cjs}` and no flag stops with "Astro isn't supported yet; use `--adapter plain` for the bundle only." `init` prints which generator it found.
 
-- `hugo`: `init` writes the layouts and content pages and adds the mounts to the Hugo config. `build` has no bundling step, because `js.Build` in the partials bundles the components.
+- `hugo`: `init` writes the layouts and content pages and adds the mounts to the Hugo config. `build` writes the page bundles, their shared chunks, the classic scripts and MapLibre's stylesheet to `--out`; the partials link them and build nothing, so run `build --out static` before `hugo`.
 - `plain`: `build` bundles the components with your overrides, as the site config lists them.
 
 ## `{{ cli }} init`
@@ -15,7 +15,7 @@ Sets up an existing site, ready to build. Run it after creating the site (`hugo 
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--link <checkout>` | none | For development until there is an npm package: links the checkout as `node_modules/{{ product_slug }}`, and each of the checkout's `node_modules` entries the site lacks, because Hugo's `js.Build` resolves from the site's own `node_modules`. |
+| `--link <checkout>` | none | For development until there is an npm package: links the checkout as `node_modules/{{ product_slug }}`, and each of the checkout's `node_modules` entries the site lacks, because the Hugo mounts (the Alizarin wasm) and the site-provided libraries are read from the site's own `node_modules`. |
 | `--yes`, `-y` | off | Answers yes to the question before editing a Hugo config. |
 | `--no-install` | off | Writes the libraries into `package.json` without running `npm install`. |
 

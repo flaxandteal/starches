@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
-import { brand } from '@starches/contracts';
+import { brand, eventName } from '@starches/contracts';
 import cases from './map-page-cases.json';
 
 // Drives an already-served map page; set MAP_PAGE_URL (the page) and MAP_PAGE_CASE (quartz or demo).
@@ -36,11 +36,16 @@ type Selection = { selected: string[]; inView: boolean; cards: number; glow: num
 
 /** Records every `select` the site instance publishes, so a test can see the selection was never cleared mid-flight. */
 async function watchSelect(page: Page) {
-  await page.evaluate((key) => {
-    const w = window as unknown as { selects: (string | null)[] } & Record<symbol, { on(name: string, fn: (id: string | null) => void): void }>;
+  await page.evaluate((type) => {
+    const w = window as unknown as { selects: (string | null)[] };
     w.selects = [];
-    w[Symbol.for(key)].on('select', (id) => w.selects.push(id));
-  }, `${brand.slug}:instance`);
+    // The instance is module state in the page bundle; its events still pass through dispatchEvent.
+    const dispatch = EventTarget.prototype.dispatchEvent;
+    EventTarget.prototype.dispatchEvent = function (event) {
+      if (event.type === type) w.selects.push((event as CustomEvent<string | null>).detail);
+      return dispatch.call(this, event);
+    };
+  }, eventName('select'));
 }
 
 /** The selected cards, whether the first is inside the list's scrolling box and the window, and the marker glow. */

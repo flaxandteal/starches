@@ -1,8 +1,7 @@
-import { ContextProvider, createContext } from '@lit/context';
 import { brand, eventName, type CoreApi } from '@starches/contracts';
 import { LitElement, html } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
-import { consumeInstance, instanceContext, provideInstance } from '../src/context.js';
+import { consumeInstance, provideInstance } from '../src/context.js';
 
 const tag = `${brand.elementPrefix}-context-probe`;
 
@@ -69,14 +68,6 @@ describe('site instance context', () => {
     provider.setValue(fake(true));
     await el.updateComplete;
     expect(text(el)).toBe('has x');
-  });
-
-  it('matches a provider made from a second copy of the context', async () => {
-    const copy = createContext<CoreApi>(Symbol.for(`${brand.slug}:instance`));
-    expect(copy).toBe(instanceContext);
-    const wrapper = host();
-    new ContextProvider(wrapper, { context: copy, initialValue: fake(true) });
-    expect(text(await probe(wrapper))).toBe('has x');
   });
 
   it('reads an instance provided on body', async () => {

@@ -8,23 +8,9 @@
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
 <link rel="stylesheet" href="{{ $css.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $css.Data.Integrity }}"{{ end }}>
 
-<script>window.STARCHES_IS_PRODUCTION = {{ hugo.IsProduction }};</script>
+{{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
-
-{{ with or site.Params.ros_madair (partialCached (printf "%s/site-config.html" site.Data.brand.slug) "site-config").relations }}{{ partial (printf "%s/relations.html" site.Data.brand.slug) $ }}{{ end }}
-
-{{ $js := resources.Get "graph-detail.ts" -}}
-{{ $sourceMap := cond hugo.IsProduction "" "inline" }}
-{{ $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2022" }}
-{{ $js = $js | js.Build $opts }}
-{{ if hugo.IsProduction }}
-  {{ $js = $js | fingerprint }}
-{{ end }}
-<script
-  src="{{ $js.RelPermalink }}"
-  {{ if hugo.IsProduction }}integrity="{{ $js.Data.Integrity }}"{{ end }}
-  type="module">
-</script>
+{{ partial (printf "%s/page-scripts.html" site.Data.brand.slug) (dict "page" . "type" "graph-detail") }}
 {{- .Page.Store.Set "graph-detail-loaded-flag" true -}}
 {{- end -}}
 

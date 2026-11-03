@@ -103,7 +103,7 @@ starches/
 ├── archetypes/           # Hugo archetypes
 ├── assets/               # Frontend TypeScript code
 │   ├── asset.ts          # Asset detail page logic
-│   ├── map.ts            # Map page glue (map code is in packages/map)
+│   ├── map-glue.ts       # Map page glue (map code is in packages/map)
 │   ├── searchContext.ts  # Navigation context handling
 │   └── ...
 ├── content/              # Hugo content files

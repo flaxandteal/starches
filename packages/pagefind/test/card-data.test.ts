@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { brand } from '@starches/contracts/runtime';
+import type { CoreApi } from '@starches/contracts/runtime';
 import { siteInstance } from '@starches/core';
 import { defaultCardData, loadCard } from '../src/card-data.js';
+
+// A fresh site instance per test; the page's one instance is module state.
+const fresh = vi.hoisted(() => ({ instance: undefined as CoreApi | undefined }));
+vi.mock(import('@starches/core/create-instance.js'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, siteInstance: () => (fresh.instance ??= actual.createSiteInstance()) };
+});
 
 const record = { title: 'A chapel', url: '/asset/?slug=a_1', slug: 'a_1', rawContent: ' By the quay ', location: '{"lat":1}', registerId: 'R7' };
 const cards = { get: vi.fn(async (_hash: string) => record) };
@@ -9,7 +16,7 @@ const searchQuery = async (path: string) => `/search${path}`;
 const card = () => loadCard('h1', cards, searchQuery);
 
 beforeEach(() => {
-  delete (globalThis as any)[Symbol.for(`${brand.slug}:instance`)];
+  fresh.instance = undefined;
 });
 
 describe('defaultCardData', () => {

@@ -1,5 +1,5 @@
 {{- if not (.Page.Store.Get "notice-style-loaded-flag") -}}
-<link href="https://unpkg.com/maplibre-gl@^5.3.1/dist/maplibre-gl.css" rel="stylesheet" />
+<link rel="stylesheet" href="{{ "maplibre-gl.css" | relURL }}">
 <link rel="stylesheet" href="{{ "css/map.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/cleangov.css" | absURL }}">
 <link rel="stylesheet" href="{{ "pagefind/pagefind-modular-ui.css" | absURL }}" />
@@ -7,24 +7,7 @@
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
 {{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
 
-{{ partial "starches/pagefind-wasm-fallback.html" . }}
-{{ partial "starches/csp-actions.html" . }}
-
-{{ $baseAssets := (slice "map.ts" "search.ts") }}
-{{ range $baseAssets }}
-{{- $js := resources.Get . -}}
-{{ $sourceMap := cond hugo.IsProduction "" "inline" }}
-{{ $opts := dict "sourceMap" $sourceMap "minify" hugo.IsProduction "target" "es2022" }}
-{{ $js = $js | js.Build $opts }}
-{{ if hugo.IsProduction }}
-  {{ $js = $js | fingerprint }}
-{{ end }}
-<script
-  src="{{ $js.RelPermalink }}"
-  {{ if hugo.IsProduction }}integrity="{{ $js.Data.Integrity }}"{{ end }}
-  type="module">
-</script>
-{{ end }}
+{{ partial (printf "%s/page-scripts.html" site.Data.brand.slug) (dict "page" . "type" "map") }}
 {{- .Page.Store.Set "notice-style-loaded-flag" true -}}
 {{- end -}}
 {{- $slug := site.Data.brand.slug -}}
@@ -42,9 +25,7 @@
 {{- if $featureList }}{{ .Page.Store.Set "map-feature-list" true }}{{ end -}}
 <div id="map-row">
 {{ partial (printf "%s/config.html" site.Data.brand.slug) . }}
-{{- .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "components/map-popup") -}}
 {{ if .Params.includeSearch }}
-    {{- .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "components/result-card" "components/result-list") -}}
     <div id="starches-has-search" hidden></div>
     <div id="search-column" class="search-column">
         {{ $helpContent := i18n "starches_help_content" }}
@@ -104,4 +85,4 @@
     </div>
 </div>
 {{ end }}
-{{ partial (printf "%s/components-bundle.html" site.Data.brand.slug) . }}
+{{ partial (printf "%s/component-templates.html" site.Data.brand.slug) . }}

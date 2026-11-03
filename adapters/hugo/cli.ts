@@ -15,10 +15,7 @@ const MOUNTED_FOLDERS = ['layouts', 'static', 'assets', 'i18n', 'data'];
 // Folders the Hugo adapter holds: where they sit inside the package, and where they mount.
 const ADAPTER_FOLDERS = ['layouts', 'i18n', 'static/css', 'static/js'];
 
-/** The Hugo mounts that take the packages from node_modules, as an alternative to the Hugo module. */
-// Must match the package mounts in the root hugo.toml (035): bundles import these by scope name.
-const BROWSER_PACKAGES = ['contracts', 'core', 'pagefind', 'map', 'components', 'templates', 'ros-madair'];
-
+/** The Hugo mounts that take the layouts and files from node_modules, as an alternative to the Hugo module; `build --out static` writes the page bundles where the `static` mount publishes them. */
 export function mountsSnippet(): string {
   const mount = (source: string, target: string) => [`    - source: ${source}`, `      target: ${target}`];
   return [
@@ -29,12 +26,10 @@ export function mountsSnippet(): string {
     ...MOUNTED_FOLDERS.flatMap((folder) => mount(folder, folder)),
     ...MOUNTED_FOLDERS.filter((folder) => !ADAPTER_FOLDERS.includes(folder)).flatMap((folder) => mount(`node_modules/${brand.slug}/${folder}`, folder)),
     ...ADAPTER_FOLDERS.flatMap((folder) => mount(`node_modules/${brand.slug}/adapters/hugo/${folder}`, folder)),
-    ...BROWSER_PACKAGES.flatMap((name) => mount(`node_modules/${brand.slug}/packages/${name}/src`, `assets/${brand.npmScope}/${name}`)),
     ...mount('node_modules/alizarin/dist/alizarin_bg.wasm', 'static/wasm/alizarin_bg.wasm'),
     ...mount(SITE_FILE, `data/${SITE_FILE}`),
     ...mount(CONFIG_FOLDER, 'data/siteconfig'),
     ...mount(`node_modules/${brand.slug}/adapters/hugo/config/legacy-aliases.json`, 'data/legacyaliases.json'),
-    ...mount(brand.projectFolder, `assets/${brand.projectFolder}`),
   ].join('\n');
 }
 
@@ -176,7 +171,7 @@ function hugoPlugins(siteDir: string): string[] | undefined {
   return setting(siteDir, (config) => config.map?.plugins);
 }
 
-/** Hugo sites still get the CLI's component bundle until the partials build it (108). */
+/** Hugo sites get their page bundles from the CLI's build; the partials only link them. */
 export const hugoAdapter: Adapter = {
   name: 'hugo',
   components: hugoComponents,
