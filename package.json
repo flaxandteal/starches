@@ -70,7 +70,7 @@
     "verify": "node scripts/check-next-tags.mjs && node scripts/check-package-boundaries.mjs && node scripts/verify.mjs && npm test -- --passWithNoTests && npm run typecheck && npm test -w packages/fixtures && npm run build -w packages/fixtures && node scripts/check-name.mjs"
   },
   "author": "Phil Weir",
-  "license": "Apache-2.0",
+  "license": "AGPL-3.0-only",
   "devDependencies": {
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
