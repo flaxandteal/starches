@@ -79,7 +79,8 @@ describe('selected marker pulse', () => {
     const repaint = vi.spyOn(map, 'triggerRepaint');
     await frames(5);
     expect(repaint).not.toHaveBeenCalled();
+    const pulsing = new Promise<void>((resolve) => map.on('render', () => repaint.mock.calls.length > 10 && resolve()));
     selectFeature(map, { type: 'Feature', geometry: { type: 'Point', coordinates: [144, -22] }, properties: {} });
-    await vi.waitFor(() => expect(repaint.mock.calls.length).toBeGreaterThan(10));
+    await pulsing;
   });
 });

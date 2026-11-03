@@ -63,6 +63,8 @@ export default defineConfig({
           name: 'browser',
           include: ['**/*.browser.test.ts'],
           exclude: configDefaults.exclude,
+          // Tests wait on map events, not time; under SwiftShader on a loaded machine a map mount alone can pass 5 s.
+          testTimeout: 30000,
           browser: {
             enabled: true,
             headless: true,

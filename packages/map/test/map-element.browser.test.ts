@@ -4,7 +4,7 @@ import { provideInstance } from '@starches/components/context.js';
 import { MapPopup } from '@starches/components/map-popup.js';
 void MapPopup; // registers the element
 import { userEvent } from '@vitest/browser/context';
-import type { Map as MLMap } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -88,11 +88,12 @@ describe('map element', () => {
     };
     const fb = { pointOf: (id: string) => located[id] };
     const fg = await buildMarkers({ type: 'FeatureCollection', features: [] }, [{ id: 'a' }, { id: 'b' }], fb as any, 300, { get: async () => ({}) }, async (p) => p, () => {});
-    (map.getSource('assets') as any).setData(fg);
-    await vi.waitFor(() => {
-      const hashes = map.querySourceFeatures('assets').map((f) => f.properties.hash);
-      expect(new Set(hashes)).toEqual(new Set(['a', 'b']));
-    }, { timeout: 5000 });
+    const hashes = () => new Set(map.querySourceFeatures('assets').map((f) => f.properties.hash));
+    // Waits on this source alone: waiting for the whole map to go idle hung under full-suite load.
+    const placed = new Promise<void>((resolve) => map.on('sourcedata', (e) => e.sourceId === 'assets' && hashes().size === 2 && resolve()));
+    map.getSource<GeoJSONSource>('assets')!.setData(fg);
+    await placed;
+    expect(hashes()).toEqual(new Set(['a', 'b']));
   });
 
   it('limits the spatial index to the map bounds when the zoom ends', async () => {
