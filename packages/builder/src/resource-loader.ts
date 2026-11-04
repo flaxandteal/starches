@@ -164,10 +164,12 @@ export class ResourceLoader {
 
     // Load Registry graph schema (may not be in modelFiles) — needed so
     // alizarin can resolve record_or_registry resource-instance references.
-    display.log("Loading Registry graph...");
-    await graphManager.loadGraph("Registry", includePrivate);
-    const RegistryModel = await graphManager.get("Registry", includePrivate);
-    await this.permissionManager.applyPermissions(RegistryModel, "Registry", includePrivate);
+    if (graphManager.wkrms.has("Registry")) {
+      display.log("Loading Registry graph...");
+      await graphManager.loadGraph("Registry", includePrivate);
+      const RegistryModel = await graphManager.get("Registry", includePrivate);
+      await this.permissionManager.applyPermissions(RegistryModel, "Registry", includePrivate);
+    }
     display.log("Graph schemas loaded");
 
     // Phase 2: Load resources via WASM loadFromBusinessDataBytes.

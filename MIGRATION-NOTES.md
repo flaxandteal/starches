@@ -392,3 +392,4 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     - Other pages get a search form in the header that opens the home page with `searchTerm`.
     - `init` scaffolds the home page with `title: Heritage register`; change it to the register's name.
     - The default look: serif type throughout (a system stack, no web font), a near-white page (`#f7f9f8`), white result cards with a 12px radius, a larger asset title, and no white frame round the map (in `asset-theme.css`; `map.css` keeps its border for themes that link only it).
+49. **A `Registry` graph is optional** (task 215). The builder loads it only when the site's graphs include one named `Registry`. A site that sets `registries` without one gets an error naming the setting.

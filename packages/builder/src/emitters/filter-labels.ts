@@ -28,6 +28,9 @@ async function generateFilterLabels(
     await initAlizarin(businessDataFiles, modelFiles);
     await graphManager.initialize({ graphs: null, eagerLoadGraphs: false, defaultAllowAllNodegroups: includePrivate });
 
+    if (!graphManager.wkrms.has("Registry")) {
+        throw new Error(`The search definition sets "registries" (found ${[...registriesSet].join(', ')}), but the site has no graph named Registry to name them from`);
+    }
     await graphManager.loadGraph("Registry", includePrivate);
     const RegistryModel = await graphManager.get("Registry", includePrivate);
     const registryGraphId = RegistryModel.wkrm.graphId;
