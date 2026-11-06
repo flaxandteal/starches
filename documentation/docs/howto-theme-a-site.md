@@ -38,6 +38,18 @@ Add `tokens` to `site.yaml`, holding [design tokens](reference-tokens.md) in the
 }
 ```
 
+In an override, `$type` is optional: the type comes from the default token. A bare value works too, so this is the same as the block above in `site.yaml`:
+
+```yaml
+tokens:
+  color:
+    text:
+      link: "#aa0000"
+      link-hover: { $value: "#7a0000" }
+```
+
+A `$type` that is given must still match the default token's type.
+
 Only semantic tokens (the ones the reference lists as `semantic`) can be overridden. A primitive or component token fails the build, because a site that edits primitives breaks the tier rule and the contrast proof. A token name that does not exist fails too, with a suggestion:
 
 ```

@@ -71,20 +71,28 @@ function aliasTarget(value: string | number): string | null {
   return match ? match[1] : null;
 }
 
-function flatten(tier: Tier, node: unknown, trail: string[], out: Map<string, Raw>): void {
+// With `defaults`, reads a site override: a bare value or a missing `$type` takes the default token's type.
+function flatten(tier: Tier, node: unknown, trail: string[], out: Map<string, Raw>, defaults?: Map<string, Raw>): void {
+  const isLeaf = typeof node !== 'object' || node === null;
   const group = node as Record<string, unknown>;
+  if (defaults && isLeaf) {
+    const path = trail.join('.');
+    out.set(path, { tier, type: String(defaults.get(path)?.type), value: node as string | number });
+    return;
+  }
   if ('$value' in group) {
     const path = trail.join('.');
     if (out.has(path)) throw new Error(`token ${path}: defined twice`);
+    const type = group.$type ?? defaults?.get(path)?.type;
     out.set(path, {
       tier,
-      type: String(group.$type),
+      type: String(type),
       value: group.$value as string | number,
       description: group.$description as string | undefined,
     });
     return;
   }
-  for (const key of Object.keys(group).sort()) flatten(tier, group[key], [...trail, key], out);
+  for (const key of Object.keys(group).sort()) flatten(tier, group[key], [...trail, key], out, defaults);
 }
 
 function resolve(path: string, raw: Map<string, Raw>, trail: string[] = []): string | number {
@@ -115,10 +123,13 @@ function emit(raw: Map<string, Raw>): { css: string; tokens: Token[] } {
 
 function applyTheme(name: string, raw: Map<string, Raw>, tree: unknown): Map<string, Raw> {
   const overrides = new Map<string, Raw>();
-  flatten('semantic', tree, [], overrides);
+  flatten('semantic', tree, [], overrides, raw);
   const themed = new Map(raw);
   for (const [path, override] of overrides) {
     const base = raw.get(path);
+    if (!base && [...raw.keys()].some((key) => key.startsWith(`${path}.`))) {
+      throw new Error(`theme ${name}: ${path} is a group, not a token; override the tokens inside it`);
+    }
     if (!base) {
       const near = closest(path, [...raw.keys()].filter((key) => raw.get(key)?.tier === 'semantic'));
       throw new Error(`theme ${name}: ${path} is not a token${near ? `; did you mean ${near}?` : ''}`);
