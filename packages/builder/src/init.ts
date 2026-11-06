@@ -9,7 +9,7 @@ const SAMPLE_SITE_YAML = `# All of this site's config. Runtime keys (map, search
 
 # Runtime settings.
 search:
-  minSearchZoom: 10
+  minSearchZoom: 6
 # map:
 #   basemaps: [openfreemap-liberty]
 # theme:

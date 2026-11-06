@@ -224,13 +224,13 @@ describe('init', () => {
     const site = dataSite();
     await run(site);
     const folder = join(site, CONFIG_FOLDER);
-    expect(readdirSync(folder).sort()).toEqual(['components.yaml', 'data.yaml', 'graphs', 'map.yaml', 'permissions.yaml', 'presets.yaml', 'search.yaml', 'theme.yaml']);
+    expect(readdirSync(folder).sort()).toEqual(['components.yaml', 'data.yaml', 'graphs', 'indexes.yaml', 'map.yaml', 'permissions.yaml', 'presets.yaml', 'search.yaml', 'theme.yaml']);
     expect(Object.keys(parse(readFileSync(join(folder, 'data.yaml'), 'utf8')))).toEqual(['models', 'sources']);
     expect(readFileSync(join(folder, 'map.yaml'), 'utf8')).toContain('# map:\n#   basemaps: [openfreemap-liberty]');
     const { config, warnings } = readSiteFile(site);
     expect(readdirSync(join(folder, 'graphs'))).toContain('Place.yaml');
     expect(readdirSync(join(folder, 'graphs')).sort()).toEqual(Object.keys(config.graphs).map((name) => `${name}.yaml`).sort());
-    expect(config.search).toEqual({ minSearchZoom: 10 });
+    expect(config.search).toEqual({ minSearchZoom: 6 });
     expect(warnings).toEqual([]);
   });
 
@@ -443,10 +443,10 @@ describe('prefill', () => {
 
     const hand = legacy.graphs.Place;
     expect(config.graphs.Place).toEqual({
-      fields: { names: hand.fields.names, geometry: hand.fields.geometry },
+      fields: { names: hand.fields.names, excerpt: 'description, the first', geometry: hand.fields.geometry },
       geometry: hand.geometry,
-      text: hand.text,
-      card: ['names'],
+      text: { index: ['names', 'excerpt'] },
+      card: ['names', 'excerpt'],
     });
     expect(config.graphs.Person).toEqual({ fields: { names: 'person_name, all' }, text: { index: ['names'] }, card: ['names'] });
 
@@ -461,6 +461,37 @@ describe('prefill', () => {
     expect(config.presets.map.home).toEqual({ center: [-6.813, 54.497], zoom: 11 });
     expect(homeFor(undefined)).toEqual({ center: [0, 20], zoom: 2 });
     expect(homeFor([1, 2, 1, 2])).toEqual({ center: [1, 2], zoom: 14 });
+  });
+
+  it('takes names and excerpt from the descriptors, with no guess comment, and the map join and zoom 6', async () => {
+    const site = dataSite();
+    const file = join(site, 'prebuild/graphs/resource_models/Person.json');
+    const json = JSON.parse(readFileSync(file, 'utf8'));
+    const graph = json.graph?.[0] ?? json;
+    const nodegroup = (alias: string) => graph.nodes.find((node: any) => node.alias === alias).nodegroup_id;
+    graph.functions_x_graphs = [
+      {
+        config: {
+          descriptor_types: {
+            name: { nodegroup_id: nodegroup('person_role'), string_template: '<Person Role>' },
+            description: { nodegroup_id: nodegroup('person_name'), string_template: '<Person Name>' },
+          },
+        },
+      },
+    ];
+    writeFileSync(file, JSON.stringify(json));
+    await run(site);
+    const { config } = readSiteFile(site);
+    expect(config.graphs.Person).toEqual({
+      fields: { names: 'person_role, all', excerpt: 'person_name, the first' },
+      text: { index: ['names', 'excerpt'] },
+      card: ['names', 'excerpt'],
+    });
+    const text = readFileSync(join(site, CONFIG_FOLDER, 'graphs/Person.yaml'), 'utf8');
+    expect(text).toContain('names: person_role, all\n');
+    expect(text).not.toMatch(/names:.*# a guess/);
+    expect(config.indexes).toEqual({ map: { join: 'pagefind' } });
+    expect(config.search).toEqual({ minSearchZoom: 6 });
   });
 
   it('comments every guessed field as a guess', async () => {

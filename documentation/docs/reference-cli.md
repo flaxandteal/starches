@@ -26,7 +26,8 @@ It writes, each only if missing:
 - the [config folder](configuration.md#the-config-folder) `<projectFolder>/config/`, unless the site already has it or a `site.yaml`, or has a legacy `prebuild/prebuild.json`. It is filled in from `prebuild/`, one file per key: `models` and `sources` in `data.yaml`, each graph in `graphs/<model>.yaml`, and `permissions.yaml`, `presets.yaml`, `search.yaml` and `components.yaml`, with `map.yaml` and `theme.yaml` holding commented examples:
     - `models`: each graph's id and model file name.
     - `sources`: one per `prebuild/business_data/*.json`, with `searchFor` set to the graphs its resources belong to and a `slugPrefix` from the file name (`place-public.json` gives `PLACE_PUBLIC_`).
-    - `graphs.<model>`: a guess at each graph's name field (the first string node of its first nodegroup, else one whose alias ends in `name` or `name_value`) as `text.index` and `card`, and its first geometry node as `geometry`. Each guessed field is commented `# a guess`.
+    - `graphs.<model>`: `names` from the model's name descriptor (else a guess: the first string node of its first nodegroup, or one whose alias ends in `name` or `name_value`), `excerpt` from its description descriptor or a `description` node, both as `text.index` and `card`, and the first geometry node as `geometry`. A guessed field is commented `# a guess`.
+    - `indexes.map.join: pagefind`, so map-only results can look up their cards, and `search.minSearchZoom: 6`.
     - `permissions.<ModelClassName>`: the model root and each nodegroup a page template or `graphs` field uses, with the parents a nested nodegroup is reached through. Nodegroups nothing uses are left out, so they stay private. The key is the name the builder applies permissions under: the graph's slug, else its name, in PascalCase.
     - `presets.map.home`: a centre and zoom that frame the geometry in the business data, or `[0, 20]` at zoom 2 without any.
 

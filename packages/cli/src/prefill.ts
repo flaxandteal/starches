@@ -21,6 +21,21 @@ export function modelClassName(graph: GraphJson & { slug?: string }): string {
     .join('');
 }
 
+type Descriptors = Record<string, { nodegroup_id?: string; string_template?: string }>;
+
+/** The node a model's `name` or `description` descriptor shows: its first `<Node Name>` within the descriptor's nodegroup. */
+function descriptorNode(graph: GraphJson, kind: 'name' | 'description'): GraphNode | undefined {
+  const functions: { config?: { descriptor_types?: Descriptors } }[] = (graph as Json).functions_x_graphs ?? [];
+  for (const { config } of functions) {
+    const descriptor = config?.descriptor_types?.[kind];
+    const label = descriptor?.string_template?.match(/<([^>]+)>/)?.[1];
+    if (!label) continue;
+    const found = graph.nodes.find((node: Json) => node.alias && node.datatype === 'string' && node.nodegroup_id === descriptor?.nodegroup_id && node.name === label);
+    if (found) return found;
+  }
+  return undefined;
+}
+
 function nameNode(graph: GraphJson): GraphNode | undefined {
   const isString = (node: GraphNode) => node.datatype === 'string' && Boolean(node.alias);
   const firstGroup = graph.nodegroups.find((group) => !group.parentnodegroup_id);
@@ -30,20 +45,33 @@ function nameNode(graph: GraphJson): GraphNode | undefined {
 
 const geometryNode = (graph: GraphJson) => graph.nodes.find((node) => node.datatype === GEOMETRY_DATATYPE && node.alias);
 
+// The fields of each guessed graph entry that init is unsure of, to comment `# a guess`.
+const guessedFields = new WeakMap<Json, string[]>();
+
 /** A best guess at `graphs.<name>` for one graph: its name node for the search text and card, and its geometry. */
 export function guessGraph(graph: GraphJson): Json | undefined {
-  const name = nameNode(graph);
+  const described = descriptorNode(graph, 'name');
+  const name = described ?? nameNode(graph);
   const geometry = geometryNode(graph);
   if (!name && !geometry) return undefined;
   const entry: Json = { fields: {} };
-  if (name) entry.fields.names = `${name.alias}, all`;
+  const guessed: string[] = [];
+  guessedFields.set(entry, guessed);
+  if (name) {
+    entry.fields.names = `${name.alias}, all`;
+    if (!described) guessed.push('names');
+  }
   if (geometry) {
     entry.fields.geometry = geometry.alias;
     entry.geometry = 'geometry';
+    guessed.push('geometry');
   }
   if (name) {
-    entry.text = { index: ['names'] };
-    entry.card = ['names'];
+    const description = descriptorNode(graph, 'description') ?? graph.nodes.find((node) => node.alias === 'description' && node.datatype === 'string');
+    if (description) entry.fields.excerpt = `${description.alias}, the first`;
+    const shown = () => (description ? ['names', 'excerpt'] : ['names']);
+    entry.text = { index: shown() };
+    entry.card = shown();
   }
   return entry;
 }
@@ -168,7 +196,8 @@ export function prefillSiteConfig(siteDir: string, graphs: SiteGraph[]): Json {
     if (entry) graphEntries[file] = entry;
   }
   return {
-    search: { minSearchZoom: 10 },
+    search: { minSearchZoom: 6 },
+    indexes: { map: { join: 'pagefind' } },
     components: [],
     presets: { map: { home: homeFor(box) } },
     models,
@@ -186,7 +215,8 @@ const KEY_COMMENTS: Record<string, string> = {
   components: ' Components to ship; an empty list ships them all.',
   presets: ' Named map settings a page picks with `map: <name>` in its front matter. home frames the geometry in prebuild/business_data.',
   data: ' The data to build from, filled in by init from prebuild/. Never reaches a page.\n models: graph id to its model file in prebuild/graphs/resource_models/.\n sources: the business data, one entry per file.',
-  graphs: ' How this graph is indexed. A guess: names is a string node, geometry the first geometry node. Check them.',
+  graphs: ' How this graph is indexed. names comes from the model\'s name descriptor; a field marked "a guess" is not from the model, so check it.',
+  indexes: ' How the indexes join. join: pagefind keys map points on the search index, so a map-only search can look up each point\'s card.',
   permissions: ' Which nodegroups of each graph are public: the ones a page file or graphs entry uses. Anything left out stays private. Never reaches a page.',
 };
 
@@ -217,7 +247,7 @@ export function writeSiteConfig(folder: string, config: Json): void {
       data[key] = value;
     } else if (key === 'graphs') {
       for (const [name, entry] of Object.entries<Json>(value)) {
-        const guesses = Object.keys(entry.fields ?? {}).map((field) => ['fields', field]);
+        const guesses = (guessedFields.get(entry) ?? []).map((field) => ['fields', field]);
         writeFileSync(join(folder, 'graphs', `${name}.yaml`), yamlText(entry, KEY_COMMENTS.graphs, guesses));
       }
     } else {
