@@ -469,6 +469,7 @@ describe('prefill', () => {
     const json = JSON.parse(readFileSync(file, 'utf8'));
     const graph = json.graph?.[0] ?? json;
     const nodegroup = (alias: string) => graph.nodes.find((node: any) => node.alias === alias).nodegroup_id;
+    graph.nodes.find((node: any) => node.alias === 'person_role').datatype = 'string';
     graph.functions_x_graphs = [
       {
         config: {

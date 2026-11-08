@@ -4,7 +4,6 @@ import { GraphManager, RDM, parseSkosXmlToCollection, staticStore, staticTypes, 
 import { safeJsonParseFile } from './safe-utils';
 import { getProgressDisplay } from './progress';
 import { getFilesForRegex } from './utils';
-import { assertSomePublic } from './private-only';
 import type { ModelEntry } from "./types";
 import type { PermissionManager } from "./permissions";
 
@@ -179,7 +178,6 @@ export class ResourceLoader {
     // Falls back to JS JSON.parse for older alizarin builds.
     display.log(`Loading resources from ${filenames.length} file(s)...`);
     let resourceRefs: ResourceRef[] = [];
-    let loadedCount = 0;
     const useWasmLoader = typeof staticStore.registry.loadFromBusinessDataBytes === 'function';
 
     if (useWasmLoader) {
@@ -193,7 +191,6 @@ export class ResourceLoader {
         }
         const filtered = includePrivate ? refs : refs.filter(r => r.isPublic);
         resourceRefs.push(...filtered);
-        loadedCount += refs.length;
         display.log(`Loaded ${refs.length} resources via WASM from ${filename} (${filtered.length} after scope filter)`);
       }
       if (VERBOSE) {
@@ -213,7 +210,6 @@ export class ResourceLoader {
       for (const filename of filenames) {
         const resourceFile = await safeJsonParseFile(filename);
         let resourceList = resourceFile.business_data.resources;
-        loadedCount += resourceList.length;
         if (!includePrivate) {
           resourceList = resourceList.filter((resource: any) => {
             if (resource.__scopes && resource.__scopes.includes("public")) {
@@ -237,7 +233,6 @@ export class ResourceLoader {
       display.log(`Found ${resourceRefs.length} resources via JS fallback`);
     }
 
-    assertSomePublic(loadedCount, resourceRefs.length);
     const graphs = new Set(resourceRefs.map(r => r.graph_id));
 
     if (referenceSources?.length) {

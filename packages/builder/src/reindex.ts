@@ -1,3 +1,4 @@
+import { assertSomePublic } from "./private-only";
 import type { IndexContext, IndexEntry } from "@starches/contracts";
 import { validateOutputs } from "@starches/contracts/node";
 
@@ -26,6 +27,7 @@ export async function reindex(
     console.log(`Reindex mode: ${FOR_ARCHES ? 'FOR_ARCHES (chunked Arches-importable output)' : 'normal (pagefind + FlatGeoBuf)'}`);
 
     const preindex = await loadPreindex(files, includePrivate);
+    assertSomePublic(files?.length ?? 0, preindex.assetMetadata.length, includePrivate);
     await assetFunctions.initialize();
     const config = assetFunctions.config;
     checkIdentities(preindex.assetMetadata, allowMissingIds || config?.allowMissingIds === true);
