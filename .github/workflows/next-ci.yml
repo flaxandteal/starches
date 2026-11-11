@@ -136,4 +136,4 @@ jobs:
           extended: true
       - run: npm run pretest -w packages/builder
       - run: npm run build:cli
-      - run: npx vitest run --project packages packages/cli/test/e2e-axe.test.ts
+      - run: npx vitest run --project packages packages/cli/test/e2e-axe.test.ts packages/cli/test/e2e-hugo.test.ts

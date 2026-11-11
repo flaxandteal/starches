@@ -33,6 +33,7 @@ nav:
   - Home: index.md
   - Tutorials:
       - Getting Started: getting-started.md
+      - Install into a Hugo site: tutorial-install-into-a-hugo-site.md
   - How-to:
       - Customization: customization.md
       - Customise a component: howto-customise-a-component.md

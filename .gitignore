@@ -15,3 +15,8 @@ bench-results.json
 packages/builder/tests/integration/output/*-manifest.json
 packages/builder/tests/integration/output/indexes.json
 **/__screenshots__/
+
+.claude/tasks/
+.claude/plans/
+.claude/crew/work/
+.claude/crew/log.jsonl
