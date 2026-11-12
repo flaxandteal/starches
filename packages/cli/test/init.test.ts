@@ -3,12 +3,12 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { brand } from '@starches/contracts';
-import { CONFIG_FOLDER, readSiteFile } from '@starches/contracts/site-file';
+import { CONFIG_FOLDER, readSiteFile } from '@starches/contracts/node';
 import { describe, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
 import { STATEMENT_HEADINGS } from '../src/accessibility-statement.js';
 import { pickAdapter } from '../src/adapter.js';
-import { init, siteGraphs, SITE_LIBRARIES, whatToUpdate, type InitOptions } from '../src/init.js';
+import { init, siteDependencies, siteGraphs, SITE_LIBRARIES, whatToUpdate, type InitOptions } from '../src/init.js';
 import { graphPermissions, homeFor, sitePermissions } from '../src/prefill.js';
 import { mountsSnippet } from '@starches/hugo-adapter';
 import { spawnSync } from 'node:child_process';
@@ -403,12 +403,22 @@ describe('Hugo config', () => {
 });
 
 describe('site libraries and --link', () => {
-  it('creates package.json with the site libraries', async () => {
+  it('creates package.json with the packages and site libraries', async () => {
     const site = tempDir();
     const { created } = await run(site);
     expect(created).toContain(join(site, 'package.json'));
-    expect(JSON.parse(readFileSync(join(site, 'package.json'), 'utf8')).dependencies).toEqual(SITE_LIBRARIES);
-    expect(SITE_LIBRARIES['maplibre-gl']).toBe('~5.24.0');
+    const dependencies = JSON.parse(readFileSync(join(site, 'package.json'), 'utf8')).dependencies;
+    expect(Object.keys(dependencies)).toEqual([...['cli', 'core', 'components', 'pagefind', 'map'].map((name) => `${brand.npmScope}/${name}`), ...Object.keys(SITE_LIBRARIES)]);
+    expect(dependencies['maplibre-gl']).toBe('~5.24.0');
+  });
+
+  it('leaves the map packages and libraries out when indexes.map is false, and adds the relations package when relations is set', () => {
+    const names = Object.keys(siteDependencies({ indexes: { map: false }, relations: { wasmModule: '/ros.js' } }));
+    expect(names).toEqual([...['cli', 'core', 'components', 'pagefind', 'ros-madair'].map((name) => `${brand.npmScope}/${name}`), 'swiper', 'html-to-pdfmake']);
+  });
+
+  it('writes only the site libraries for a linked checkout, which provides the packages', () => {
+    expect(siteDependencies({}, true)).toEqual(SITE_LIBRARIES);
   });
 
   it('adds only the missing libraries to an existing package.json, keeping its own versions', async () => {
@@ -418,7 +428,7 @@ describe('site libraries and --link', () => {
     expect(edited).toEqual([join(site, 'package.json')]);
     const pkg = JSON.parse(readFileSync(join(site, 'package.json'), 'utf8'));
     expect(pkg.name).toBe('mine');
-    expect(pkg.dependencies).toEqual({ ...SITE_LIBRARIES, swiper: '^11.0.0', lodash: '^4.0.0' });
+    expect(pkg.dependencies).toEqual({ ...siteDependencies({}), swiper: '^11.0.0', lodash: '^4.0.0' });
   });
 
   it('links the checkout as its package and each of its packages the site lacks, but not npm files', async () => {

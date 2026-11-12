@@ -1,0 +1,26 @@
+{
+  "name": "@starches/hugo-adapter",
+  "version": "3.0.0-next.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": {
+      "source": "./cli.ts"
+    },
+    "./config": {
+      "source": "./config/normalise-config.ts"
+    }
+  },
+  "dependencies": {
+    "@starches/contracts": "3.0.0-next.0",
+    "@starches/plain-adapter": "3.0.0-next.0",
+    "yaml": "^2.8.2"
+  },
+  "peerDependencies": {
+    "@starches/cli": "3.0.0-next.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

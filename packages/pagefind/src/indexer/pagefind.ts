@@ -1,10 +1,8 @@
 import fs from "fs";
 import * as pagefind from "pagefind";
 import { slugify } from 'alizarin/inline';
-import { addRegistries } from "@starches/builder/utils";
-import { DEFAULT_LANGUAGE } from "@starches/builder/config";
-import { safeJsonParse } from '@starches/builder/safe-utils';
-import type { Asset } from '@starches/builder/types';
+import { safeJsonParse } from "@starches/contracts/node";
+import { addRegistries, type Asset, DEFAULT_LANGUAGE } from "@starches/builder/indexer";
 
 export async function buildPagefind(
     { assetMetadata, registriesSet }: { assetMetadata: Asset[]; registriesSet: Set<string> },

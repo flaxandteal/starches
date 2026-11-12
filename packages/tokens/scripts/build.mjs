@@ -18,8 +18,7 @@ export async function loadBuildTokens() {
     bundle: true,
     platform: "node",
     format: "esm",
-    packages: "external",
-    tsconfig: join(root, "tsconfig.json"),
+    conditions: ["source"],
     logLevel: "error",
   });
   const { buildTokens } = await import(outfile);

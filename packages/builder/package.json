@@ -21,6 +21,13 @@
   "author": "Phil Weir <phil.weir@flaxandteal.co.uk>",
   "type": "module",
   "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./indexer": {
+      "source": "./src/indexer.ts",
+      "default": "./dist/indexer.js"
+    }
+  },
   "files": [
     "dist",
     "*.node",
@@ -63,7 +70,11 @@
     "@eslint/js": "^9.24.0",
     "@jest/globals": "^30.0.5",
     "@napi-rs/cli": "^3.4.1",
+    "@starches/contracts": "3.0.0-next.0",
     "@starches/fixtures": "*",
+    "@starches/map": "3.0.0-next.0",
+    "@starches/pagefind": "3.0.0-next.0",
+    "@starches/templates": "3.0.0-next.0",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^22.14.0",
     "eslint": "^9.24.0",
@@ -76,7 +87,6 @@
     "typescript-eslint": "^8.29.0"
   },
   "dependencies": {
-    "gray-matter": "^4.0.3",
     "@alizarin/clm": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.120/alizarin-clm-2.0.0-alpha.120.tgz",
     "@alizarin/filelist": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.120/alizarin-filelist-2.0.0-alpha.120.tgz",
     "@alizarin/napi": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.120/alizarin-napi-2.0.0-alpha.120.tgz",
@@ -84,10 +94,12 @@
     "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.120/alizarin-2.0.0-alpha.120.tgz",
     "flatbush": "^4.5.0",
     "flatgeobuf": "^4.1.1",
+    "gray-matter": "^4.0.3",
     "marked": "^17.0.1",
     "marked-plaintify": "^1.1.1",
     "pagefind": "https://github.com/flaxandteal/pagefind/releases/download/v1.3.0-map-compatibility.5/pagefind-node-wrapper-v1.3.0-map-compatibility.5.tar.gz",
     "tar-stream": "^3.1.7",
-    "yaml": "^2.8.2"
+    "yaml": "^2.8.2",
+    "yargs": "^17.7.2"
   }
 }

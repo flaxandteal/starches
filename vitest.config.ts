@@ -1,14 +1,11 @@
+import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { configDefaults, defineConfig } from 'vitest/config';
-import path from 'path';
-import { readBrand } from './scripts/name-patterns.mjs';
-import { workspaceAliases } from './scripts/verify.mjs';
 import { loadBuildTokens } from './packages/tokens/scripts/build.mjs';
 
-const alias = {
-  ...workspaceAliases(),
-  [`${readBrand('.').npmScope}/hugo-adapter`]: path.resolve(__dirname, './adapters/hugo/cli.ts'),
-  [`${readBrand('.').npmScope}/plain-adapter`]: path.resolve(__dirname, './adapters/plain/cli.ts'),
-  '@': path.resolve(__dirname, './assets')
+// Workspace packages resolve to their TypeScript sources through the "source" export condition; Vite replaces its defaults when given a list.
+const conditions = {
+  resolve: { conditions: ['source', ...defaultClientConditions] },
+  ssr: { resolve: { conditions: ['source', ...defaultServerConditions] } },
 };
 
 // The builder uses jest; the other packages run in the packages and browser projects.
@@ -32,7 +29,7 @@ export default defineConfig({
     },
     projects: [
       {
-        resolve: { alias },
+        ...conditions,
         esbuild: { target: 'es2022' },
         test: {
           name: 'unit',
@@ -44,7 +41,7 @@ export default defineConfig({
         }
       },
       {
-        resolve: { alias },
+        ...conditions,
         esbuild: { target: 'es2022' },
         test: {
           name: 'packages',
@@ -55,7 +52,7 @@ export default defineConfig({
         }
       },
       {
-        resolve: { alias },
+        ...conditions,
         esbuild: { target: 'es2022' },
         test: {
           name: 'browser',

@@ -1,6 +1,64 @@
 # Packages
 
-Browser code shared by pages lives in plain folders under `packages/`: sources and tests only, with no `package.json` of their own. Each is imported by its npm scope and folder name, such as `@<scope>/core`, where `<scope>` is the brand's `npmScope`. The import resolves through the root `tsconfig.json` `paths`, the esbuild and Vitest aliases (`workspaceAliases()` in `scripts/verify.mjs`) and the Hugo mounts. Their tests run in the root Vitest `packages` project.
+Each folder under `packages/` and `adapters/` is an npm workspace package named `@<scope>/<folder>`, where `<scope>` is the brand's `npmScope` (the adapters are `@<scope>/hugo-adapter` and `@<scope>/plain-adapter`). npm links them into `node_modules`, and every tool resolves them from there. Their tests run in the root Vitest projects.
+
+## Doors
+
+A package's `package.json` `exports` lists its doors: the only paths another package, `assets/` or a site may import. Anything else fails to resolve (`scripts/verify.test.mjs` checks). Inside a package, import by relative path.
+
+| Package | Doors | Why more than one |
+|---|---|---|
+| `contracts` | `.`, `/runtime`, `/node` | `/runtime` loads nothing generated, for core and the browser; `/node` needs Node, ajv and flatgeobuf |
+| `core` | `.`, `/alizarin` | the records runtime, only for pages with detail records |
+| `pagefind` | `.`, `/indexer` | the indexer runs in the builder, in Node |
+| `map` | `.`, `/indexer`, `/map-element`, `/map-features`, `/draw`, `/arcgis`, `/markers`, `/marker-image` | the indexer runs in Node; the rest are below |
+| `templates` | `.`, `/runtime` | the runtime runs in the browser, with no parser |
+| `components` | `.`, one per element (`/result-card`, ...), `/page-components` | below |
+| `tokens`, `ui-build`, `ros-madair` | `.` | |
+| `builder` | `.` (its bin), `/indexer` | what the map and Pagefind indexers use from the builder that runs them, sharing its registry state |
+| `cli` | `.` | the `Adapter` type and init helpers the adapters implement against |
+| `hugo-adapter` | `.`, `/config` | `/config` is the Hugo config normaliser, bundled into the browser config runtime |
+| `plain-adapter` | `.` | |
+
+- **Each element has a door.** An element's module registers its tag when it is imported, and a page bundles only the elements its template places (`componentModules` in `ui-build`). Behind a shared door every page would ship every element. The `components` barrel holds the helpers (`bind`, `define`, the contexts, `structure`, `reducedMotion`) and exports the element classes as types only. `/map-element` and `/map-features` are the map's elements.
+- **Add-ons that import a site-provided library** (`/draw`, `/arcgis`) stay out of the map barrel, so a page without them never resolves the library.
+- **`/markers` and `/marker-image` keep MapLibre out of pages that draw no map.** The map barrel reaches MapLibre (through the popup), and in the page build's code splitting a page that imports it shares a chunk with MapLibre. The search code builds markers through `/markers`; the asset page's detail map adds its marker image through `/marker-image`.
+- A package's `sideEffects` lists the modules that register elements, so a bundler drops the parts of a barrel a page does not use.
+
+## How imports resolve
+
+Each door in `exports` has three conditions: `source` (the TypeScript under `src/`), then `types` and `default` (the built `dist/`). Workspace tools ask for `source`, so nothing is built first; anything else, such as a site that installed a published package, gets `dist/`. npm ignores `exports` inside `publishConfig`, so a condition does that job.
+
+The `source` condition is the one resolution setting, in each tool that needs it:
+- TypeScript: `customConditions` in the root and builder `tsconfig.json`;
+- esbuild: `conditions` in `scripts/verify.mjs` (`SOURCE`), `scripts/build-cli.mjs`, `ui-build`, the builder's `tsup.config.ts`, the tokens and config-runtime bundlers and `scripts/validate-site-config.mjs`;
+- Vitest: `resolve.conditions` and `ssr.resolve.conditions` in `vitest.config.ts` (Vite replaces its defaults when given a list, so both are spelled out);
+- Jest (the builder): `testEnvironmentOptions.customExportConditions`.
+
+Hugo resolves the browser packages through its mounts (`assets/@<scope>/<folder>`), which ignore `exports`.
+
+Code that runs in Node from a bundle (the CLI, and `ui-build` in `verify`) bundles the workspace packages and leaves every other package external (`bundleWorkspace()` in `scripts/verify.mjs`).
+
+## Dependencies
+
+A package declares every package its source imports: `dependencies` for what it needs at run time; `peerDependencies` for what the site installs (MapLibre, Alizarin, Swiper, html-to-pdfmake, draw, ArcGIS) and the sibling a part needs only in one place, optional where a site may not need it; `devDependencies` for build tools and for the workspace packages the builder and the CLI bundle in. `scripts/check-package-boundaries.mjs`, run by `verify`, fails when a package imports a package its `package.json` does not declare, or imports outside itself by relative path. Tests are not checked: they run with the root's tooling.
+
+The root `package.json` keeps the workspace tooling and the libraries `assets/` imports (`scripts/root-imports.test.mjs` checks), because the page code is still root code.
+
+To add a dependency: `npm install <name> -w packages/<folder>`.
+
+## Publishing
+
+Nothing is published yet. `npm run build:packages` (`scripts/build-packages.mjs`) builds each publishable package's doors to `dist/`: JavaScript, with the chunks they share, and `.d.ts`. The builder builds with tsup and the CLI with `npm run build:cli`. `npm pack --dry-run -w packages/<folder>` then lists what would be published: `package.json` and `dist/`, plus the schemas for `contracts` and the token files for `tokens`. Never run `npm publish`.
+
+`ui-build` still bundles the page code from `assets/` beside the packages, so it works only from this repository until that code becomes a package.
+
+## Adding a package
+
+1. Make `packages/<folder>/` with `src/index.ts`.
+2. Write its `package.json`: `name` `@<scope>/<folder>`, its siblings' version, `type: module`, the licence, `sideEffects` (`false` unless it registers elements), `exports` with a `source`, `types` and `default` entry per door, `files: ["dist"]`, and its dependencies.
+3. Run `npm install`, so npm links it.
+4. Add its tests to the root Vitest `packages` project in `vitest.config.ts`.
 
 ## Contracts
 
@@ -13,7 +71,8 @@ Types, JSON Schemas and validators that the builder and the frontend must agree 
 - `src/builder.ts` holds `Source`, `Stage`, `Indexer`, `BuildContext`, `SourceRecord` and `IndexEntry`: types only. See [builder interfaces](reference-builder-interfaces.md).
 - `normaliseConfig(raw)` (`src/normalise-config.ts`) takes canonical config only: it drops nulls, applies the defaults and lists keys that are not in the schema, by exact name. It knows nothing of Hugo.
 - `validateConfig(config)` returns `{config, errors, warnings}`. It takes canonical camelCase config (`schemas/config.schema.json`), applies the defaults, resolves basemap presets and reports each problem as `<key.path>: <message>`. `gen-types.mjs` compiles the schema to ajv standalone code, so it needs no runtime compiler and runs under a strict CSP. The reference page is generated by `npm run docs:config`. `scripts/validate-site-config.mjs` bundles it in memory for Node and runs the Hugo adapter's `normaliseHugoConfig` first.
-- `src/validate-outputs.ts` (`validateManifest`, `validateOutputs(dir)`) needs ajv, `flatgeobuf` and Node. Only the builder imports it, as `@<scope>/contracts/node`, which its `tsconfig.json` `paths` and `jest.config.js` map to that file. No page bundle may include it or ajv; `scripts/bundle-contents.test.mjs` checks.
+- `src/node.ts` is the `/node` door: `validate-outputs.ts` (`validateManifest`, `validateOutputs(dir)`), the site file reader (`site-file.ts`) and the JSON file helpers the builder and the indexers share (`build-helpers.ts`: `safeJsonParse`, `safeJsonParseFile`, `safeJsonParseFileSync`, `sharedResult`). It needs ajv, `flatgeobuf` and Node. No page bundle may include it or ajv; `scripts/bundle-contents.test.mjs` checks.
+- The main entry also exports the canonical config normaliser (`normaliseConfig`, `movedKeys` and its helpers) and the generated key tables (`configDefaults`, `configShape`), which the Hugo adapter's normaliser builds on.
 - Its tests are in the root `packages` project; the type-level tests (`test/runtime.test.ts`, `test/builder.test.ts`) are compiled by `npm run typecheck`.
 
 ## Core
@@ -26,7 +85,7 @@ It imports only the contracts package's runtime subpath (never its barrel).
 
 - Exports: `CORE_CONTRACTS_VERSION`, `slugify`.
 - `createSiteInstance({ target })` returns the instance: `provide`/`get` for providers (first `provide` per name wins) and `on`/`emit` for typed events on `target`.
-- Subpaths (`/spatial`, `/alizarin`) are added by the providers that need them.
+- Its one subpath door is `/alizarin`.
 
 ### The `alizarin` subpath
 
@@ -42,7 +101,7 @@ The tool owns the `search` config key (`schemas/config.part.json`), which holds 
 
 The Pagefind tool's client: `createSearch` (the search decision) and `pagefind.ts` (the text search, the fragment loader and the `.txt` fetch fallback). Moved unchanged out of core. Core does not import it. The map-facing types `Viewport` and `PolygonFilter` live in `@<scope>/contracts/runtime`, so the map does not depend on this package.
 
-The Pagefind indexer (Node only) is in `src/indexer/`: `pagefind.ts` builds the index, `emitter.ts` is the `Indexer` the builder runs. It reaches builder modules through `@<scope>/builder/*`. The client entry never imports it; a bundle test checks that no page bundle contains an `/indexer/` path.
+The Pagefind indexer (Node only) is the `/indexer` door (`src/indexer/`): `pagefind.ts` builds the index, `emitter.ts` is the `Indexer` the builder runs. It reaches the builder through `@<scope>/builder/indexer`. The client entry never imports it; a bundle test checks that no page bundle contains an `/indexer/` path.
 
 ## Map (`map`)
 
@@ -51,16 +110,16 @@ The map owns the `map` config key (`maxMapPoints` included) and the basemap and 
 The map logic the add-on carries, so core imports no flatbush, flatgeobuf or Turf. A search-only page bundle contains none of them (tested in `scripts/bundle-contents.test.mjs`).
 
 The map page's configuration code lives here too:
-- `basemaps/` holds the basemap loaders: `raster.ts`, `style.ts`, `arcgis.ts` (the only file that imports `@esri/maplibre-arcgis`; the barrel never exports it), `arcgis-request.ts` (the `f=json` request rewrite) and `index.ts` (`registerBuiltInBasemaps`, `getBasemapLoader`).
+- `basemaps/` holds the basemap loaders: `raster.ts`, `style.ts`, `arcgis.ts` (the `/arcgis` door, the only file that imports `@esri/maplibre-arcgis`; the barrel never exports it), `arcgis-request.ts` (the `f=json` request rewrite) and `index.ts` (`registerBuiltInBasemaps`, `getBasemapLoader`).
 - `config.ts` has the config types, preset expansion and API-key substitution (`resolveMapConfig(raw, warn)`).
 - `overlays.ts` has `loadOverlay` and the built-in overlay types.
-- `feature.ts` has the `MapFeature` interface. `features.ts` has `runFeatures`, which sets up each feature named in `map.features` that is registered on the `map-feature` point and returns one teardown. `draw.ts` (not in the barrel, as it imports the site-provided library) is the polygon selection feature (`drawFeature`); it provides `mapDraw` on the site instance and reads the page's polygon through `selectionPolygon`, which `assets/map-glue.ts` provides. The map's other controls are features in `features/` (also outside the barrel): `basemapSwitcher` and `overlayToggles` add `controls.ts`' controls from the `mapLoad` state the page provides, `geolocate` adds MapLibre's locate-me button, `layerOnZoom` provides `layerOnZoom` (the layer names and switch zoom) for the page and `LayerManager` to read, and `cluster` provides `cluster` (radius and max zoom), from which the page draws the asset points through `addClusterLayers`: a clustered `assets-clustered` source that copies the points written to `assets` (a clustered source drops polygons, so boundaries stay on `assets`).
+- `feature.ts` has the `MapFeature` interface. `features.ts` has `runFeatures`, which sets up each feature named in `map.features` that is registered on the `map-feature` point and returns one teardown. `draw.ts` (the `/draw` door, not the barrel, as it imports the site-provided library) is the polygon selection feature (`drawFeature`); it provides `mapDraw` on the site instance and reads the page's polygon through `selectionPolygon`, which `assets/map-glue.ts` provides. The map's other controls are features in `features/` (also outside the barrel): `basemapSwitcher` and `overlayToggles` add `controls.ts`' controls from the `mapLoad` state the page provides, `geolocate` adds MapLibre's locate-me button, `layerOnZoom` provides `layerOnZoom` (the layer names and switch zoom) for the page and `LayerManager` to read, and `cluster` provides `cluster` (radius and max zoom), from which the page draws the asset points through `addClusterLayers`: a clustered `assets-clustered` source that copies the points written to `assets` (a clustered source drops polygons, so boundaries stay on `assets`).
 - `host.ts` has `MapHost`, the one object `assets/map-glue.ts` builds (and provides as `mapHost`, with the URL's saved bounds added) from the page's search links, fragment loader, manifest URLs, popup template and logging. The moved page modules take it (or the site instance) instead of importing from `assets/`.
-- `map-element.ts` is the map element and `map-controller.ts` its `MapController`, which creates the MapLibre map and registers the built-in basemaps, overlays and features (see the components reference). They import Lit, so they are only in the bundles that place them, never in the barrel; `assets/map-glue.ts` keeps only the page glue (the host, `selectionPolygon`, `polygonFilter`), and the ArcGIS loader and the draw feature, which need site-provided libraries, are add-ons of the map page bundle.
-- The page's helper modules are imported by path, not from the barrel, apart from `FlatbushManager`: `controls.ts` (basemap switcher, overlay toggles), `icons.ts` and `icons-svg-bundle.ts` (category icons; `npm run generate-icon-bundle` rewrites the bundle), `marker-image.ts`, `touch.ts`, `paint.ts` (layer paint values from the `map.*` design tokens), `popup.ts` (feature selection and popups), `reset-control.ts` (the toolbar and `addButton`) and `layer-manager.ts` (register layers).
+- `map-element.ts` is the map element and `map-controller.ts` its `MapController`, which creates the MapLibre map and registers the built-in basemaps, overlays and features (see the components reference). They import Lit, so they are only in the bundles that place them, through their own doors, never in the barrel; `assets/map-glue.ts` keeps only the page glue (the host, `selectionPolygon`, `polygonFilter`), and the ArcGIS loader and the draw feature, which need site-provided libraries, are add-ons of the map page bundle.
+- The page's helper modules are used inside the package; the page code reaches `FlatbushManager` and the `MapPageHost` type through the barrel, `buildMarkers` through `/markers` and `addMarkerImage` through `/marker-image`: `controls.ts` (basemap switcher, overlay toggles), `icons.ts` and `icons-svg-bundle.ts` (category icons; `npm run generate-icon-bundle` rewrites the bundle), `marker-image.ts`, `touch.ts`, `paint.ts` (layer paint values from the `map.*` design tokens), `popup.ts` (feature selection and popups), `reset-control.ts` (the toolbar and `addButton`) and `layer-manager.ts` (register layers).
 - `flatbush-manager.ts` has `FlatbushManager`, built with the site instance and the host; the map controller creates and provides it as `flatbushManager`. `markers.ts` has `buildMarkers`, which takes the search-link function and the error logger as arguments.
 
-The spatial indexer (Node only) is in `src/indexer/`: `locations.ts`, `flatbush.ts` and `spatial.ts` (the `Indexer`, which requires `pagefind`). `flatbush.ts` writes FlatGeobuf through the builder's `native-reindex`.
+The spatial indexer (Node only) is the `/indexer` door (`src/indexer/`): `locations.ts`, `flatbush.ts` and `spatial.ts` (the `Indexer`, which requires `pagefind`). `flatbush.ts` writes FlatGeobuf through the builder's `reindexFgb`, from `@<scope>/builder/indexer`.
 
 ```ts
 import { loadSpatial, createViewport, clipToPolygon, createPolygonFilter } from '@<scope>/map';
@@ -104,7 +163,7 @@ Web components for the search UI, and the plain-HTML binding they share. Their t
 
 The folder is mounted for Hugo at `assets/<npmScope>/components`, and components read the site instance through context: see the [components reference](reference-components.md).
 
-The structure styles (focus-visible, screen-reader-only text, reduced motion) always apply, with or without a page template. The root `package.json` lists `packages/components/src/**` in `sideEffects`, so the bundle that imports the components only for their registration is not tree-shaken to nothing.
+The structure styles (focus-visible, screen-reader-only text, reduced motion) always apply, with or without a page template. The package's `sideEffects` lists the element modules (and all of `dist/`, where shared chunks hold registrations), so a bundle that imports an element only for its registration is not tree-shaken to nothing.
 
 ## UI build (`ui-build`)
 
@@ -114,7 +173,7 @@ Build step that bundles the shipped components and turns a site's component file
 - `buildUi` also writes one ES module per page type, `<outDir>/<slug>-<page>.js` for `map`, `asset`, `asset-list` and `graph-detail`, with the chunks they share, the classic scripts `<slug>-csp-actions.js` and `<slug>-pagefind-wasm-fallback.js`, and `<outDir>/maplibre-gl.css`. Each page bundle holds the components its template places (whatever `components` lists), the add-ons config turns on (draw, ArcGIS basemaps, relations), the site's `site.ts`, awaited first, its map plugins (map page only) and page-template support. `pages[page]` gives its `classic` scripts, its `module` and every `files` entry it loads. Site-provided libraries are bundled from the site's `node_modules` and stay external only when the site has not installed them.
 - `buildUi({components})` bundles one entry per listed name (`result-card`, ...); an empty or missing list bundles every default component, and an unknown name fails the build and names the valid ones. The page-template support (`page-components.ts`, which defines an element for each site-written template) is bundled only when the site has a component of its own. The CLI reads the list from site config, not `prebuild.json`: the plain adapter from `components` in `<projectFolder>/site.json` (validated with the config schema), the Hugo adapter from `params.<slug>.components` in the config `hugo config --format json` resolves (every component, with a message, if `hugo` is not installed). `components` is a build-time key; the Hugo config partial passes it to the browser block with the rest of `params.<slug>`, where nothing reads it.
 - A file containing `</template>` is refused. A `.css` with no `.html` and no default component of that name is an error.
-- `buildUi` gives esbuild an explicit alias to the components and contracts sources, found from the file's own location. It cannot use the root `tsconfig.json` `paths`: esbuild ignores them for files under a site's `node_modules`. The same code runs from source in tests and inside the bundled CLI.
+- `buildUi` imports each component through its door by package name (`componentModules`), resolved from the folder holding the packages, found from the file's own location; the site's own code resolves the packages from the site's `node_modules`. The same code runs from source in tests and inside the bundled CLI. MapLibre's stylesheet is copied only when MapLibre is installed.
 - The CSP spike (`test/csp.spike.test.ts`) loads the page under the strictest policy we ship in chromium, firefox and webkit. A missing browser skips its case unless `CI` is set.
 
 See [customising a component](howto-customise-a-component.md).
@@ -133,7 +192,7 @@ Parses the Markdown page format into a typed, JSON-plain AST. It is type-checked
 - `convertHb(source, {model})` converts a Handlebars `*-hb.md` template and returns `{markdown, report}`. What it cannot convert becomes a `<!-- TODO -->` comment in the markdown and an entry in `report.todo`. The result parses with no errors but is not promised to render the same as the original.
 - `renderPlan(resource, plan)` from the `/runtime` subpath resolves only the fields a plan names on a loaded Alizarin resource and returns sections, groups, rows, fields and values as plain data. `renderSection` renders one section, and `resolveField(resource, rule, tileId?)` resolves one field (the builder reuses it). The runtime imports nothing from Alizarin: it calls methods on the resource it is given, so any Alizarin version works.
 
-The builder bundles templates with tsup and its jest tests map it to the source, both through the builder's own `tsconfig.json` `paths` and `jest.config.js`.
+The builder bundles templates with tsup; it and its jest tests reach the source through the `source` condition.
 
 ## CLI
 
@@ -143,7 +202,9 @@ The installable command. Its name comes from `brand.cliName`.
 npm run build:cli
 ```
 
-`scripts/build-cli.mjs` bundles `packages/cli/src/bin.ts` into `packages/cli/dist/bin.js` with esbuild and the workspace aliases, so Node runs it without the other folders being packages (npm dependencies stay external). It also writes `bin` into the CLI's `package.json`, the only package file left; a test checks the two agree. `npm test` builds it first, because the CLI tests spawn `dist/bin.js`.
+`scripts/build-cli.mjs` bundles `packages/cli/src/bin.ts` into `packages/cli/dist/bin.js` with esbuild, the workspace packages bundled in and every other package external. It also writes `bin` into the CLI's `package.json`; a test checks the two agree. `npm test` builds it first, because the CLI tests spawn `dist/bin.js`.
+
+- `init` writes into the site's `package.json` what its config needs (`siteDependencies`): the CLI, core, components and Pagefind packages, the map package and the map libraries unless `indexes.map` is `false`, and the relations package when `relations` is set. With `--link`, the checkout provides the packages, so only the libraries are written.
 
 - `init` sets up the project folder and never overwrites a file.
 - `build` runs the builder's `etl` per source and `index`, then bundles the UI.

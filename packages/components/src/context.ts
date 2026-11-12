@@ -1,7 +1,7 @@
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
 import { eventName, type CoreApi } from '@starches/contracts';
 import type { ReactiveControllerHost } from 'lit';
-import type { RenderedPage } from '@starches/templates/runtime/render-plan.js';
+import type { RenderedPage } from '@starches/templates/runtime';
 
 export const instanceContext = createContext<CoreApi>(Symbol('instance'));
 

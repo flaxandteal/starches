@@ -1,5 +1,5 @@
 import { brand } from '@starches/contracts';
-import type { RenderedPage } from '@starches/templates/runtime/render-plan.js';
+import type { RenderedPage } from '@starches/templates/runtime';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../src/section.js';
 import type { Section } from '../src/section.js';

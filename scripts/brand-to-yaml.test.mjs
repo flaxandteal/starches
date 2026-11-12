@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { brand } from "../packages/contracts/src/brand.ts";
+import { brand } from "@starches/contracts/runtime";
 import { brandToJson, brandToTs, brandToYaml } from "./brand-to-yaml.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");

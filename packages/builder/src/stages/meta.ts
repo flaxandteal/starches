@@ -1,7 +1,7 @@
 import { version, tracing } from 'alizarin/inline';
 import { brand } from '@starches/contracts';
 import { assetFunctions } from '../assets';
-import { safeJsonParse } from '../safe-utils';
+import { safeJsonParse } from '@starches/contracts/node';
 import type { RecordStage } from '../types';
 
 const tracer = tracing.getTracer(`${brand.slug}-builder`, version);

@@ -1,6 +1,6 @@
 import { brand } from '@starches/contracts';
 import { userEvent } from '@vitest/browser/context';
-import type { RenderedPage } from '@starches/templates/runtime/render-plan.js';
+import type { RenderedPage } from '@starches/templates/runtime';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../src/asset-page.js';
 import type { AssetPage } from '../src/asset-page.js';

@@ -2,8 +2,8 @@
 import type { StyleDictionary, TDocumentDefinitions } from "pdfmake/interfaces";
 // @ts-expect-error site-provided and not installed here, so it has no types
 import htmlToPdfmake from "html-to-pdfmake";
-import type { Html } from "@starches/templates/ast.js";
-import type { RenderedGroup, RenderedPage, Value } from "@starches/templates/runtime/render-plan.js";
+import type { Html } from "@starches/templates";
+import type { RenderedGroup, RenderedPage, Value } from "@starches/templates/runtime";
 import { markdownToSafeHtml } from "./bind.js";
 import type { AssetRecord, ImageInput } from "./context.js";
 import { formatValues } from "./field.js";

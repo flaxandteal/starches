@@ -5,7 +5,7 @@ import type { Indexer } from "@starches/contracts";
 
 import { assetFunctions } from "../assets";
 import { FOR_ARCHES } from "../config";
-import { safeJsonParseFile } from "../safe-utils";
+import { safeJsonParseFile } from "@starches/contracts/node";
 
 /** What the graphs emitter leaves in `ctx.shared.graphs` for later emitters and the manifest. */
 export interface GraphsResult {

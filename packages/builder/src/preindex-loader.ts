@@ -2,7 +2,7 @@ import fs from "fs";
 import type { BuildContext } from "@starches/contracts";
 
 import { assetFunctions } from "./assets";
-import { safeJsonParse, safeJsonParseFile, sharedResult } from "./safe-utils";
+import { safeJsonParse, safeJsonParseFile, sharedResult } from "@starches/contracts/node";
 import type { Asset } from "./types";
 
 /** What `loadPreindex` leaves in `ctx.shared.preindex` for the emitters. */

@@ -1,22 +1,21 @@
 import "../../scripts/setup-pagefind-env.js";
 import path from "path";
 import { pathToFileURL } from "url";
-import { configFileFor } from "@starches/contracts/node";
+import { configFileFor, sharedResult } from "@starches/contracts/node";
 import type { BuildContext, Indexer, PrebuildConfig } from "@starches/contracts";
 
 import { archesBusinessDataEmitter } from "./arches-business-data";
 import { cardsEmitter } from "./cards";
 import { filterLabelsEmitter } from "./filter-labels";
 import { graphsEmitter, type GraphsResult } from "./graphs";
-import { sharedResult } from "../safe-utils";
 import { pagePlansEmitter } from "./page-plans";
 import { referenceDataEmitter } from "./reference-data";
 import type { CardField } from "../search-definition";
 import { resourceIndexesEmitter } from "./resource-indexes";
-import { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer/spatial";
-import { pagefindEmitter } from "@starches/pagefind/indexer/emitter";
+import { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer";
+import { pagefindEmitter } from "@starches/pagefind/indexer";
 
-export { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer/spatial";
+export { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer";
 
 /** An indexer with its options from `indexes.<key>` in the site config (`{}` for the core emitters). */
 export interface PlannedIndexer {

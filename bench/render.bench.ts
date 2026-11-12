@@ -6,8 +6,8 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 import v8 from "v8";
 import vm from "vm";
-import { parse, plan } from "../packages/templates/src/index.js";
-import { renderPlan, renderSection } from "../packages/templates/src/runtime/index.js";
+import { parse, plan } from "@starches/templates";
+import { renderPlan, renderSection } from "@starches/templates/runtime";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const prebuild = path.join(root, "packages/fixtures/data/prebuild") + "/";

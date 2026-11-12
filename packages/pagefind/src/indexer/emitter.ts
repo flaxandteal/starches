@@ -2,8 +2,8 @@ import type { BuildContext, Indexer } from "@starches/contracts";
 import * as pagefind from "pagefind";
 
 import { buildPagefind } from "./pagefind";
-import { safeJsonParse, sharedResult } from "@starches/builder/safe-utils";
-import type { Asset } from "@starches/builder/types";
+import { safeJsonParse, sharedResult } from "@starches/contracts/node";
+import type { Asset } from "@starches/builder/indexer";
 
 /** What the pagefind emitter leaves in `ctx.shared.pagefind` for later emitters and `reindex`. */
 export interface PagefindResult {

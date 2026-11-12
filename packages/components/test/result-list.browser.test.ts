@@ -1,6 +1,6 @@
 import { brand } from '@starches/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import '../src/index.js';
+import '../src/result-list.js';
 import type { ResultList } from '../src/index.js';
 import { expectNoAxeViolations } from './axe.js';
 

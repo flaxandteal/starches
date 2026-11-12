@@ -2,12 +2,11 @@ FROM node:23.10.0 as node
 ARG STARCHES_INCLUDE_PRIVATE=0
 
 WORKDIR /app
-COPY package.json package.json
-# COPY package-lock.json package-lock.json
+# The workspace packages' package.json files must be in place before npm installs.
+COPY . .
 
 RUN npm install --include=dev
 
-COPY . .
 COPY pagefind-bin pagefind-bin
 RUN chmod +x pagefind-bin
 RUN curl -O -L https://github.com/gohugoio/hugo/releases/download/v0.147.7/hugo_0.147.7_linux-amd64.tar.gz && tar -xzf hugo_0.147.7_linux-amd64.tar.gz

@@ -3,7 +3,7 @@ import type { ExpressionSpecification, FilterSpecification, StyleSpecification }
 import type { FeatureCollection } from 'geojson';
 import type { ReactiveController } from 'lit';
 import type { CoreApi } from '@starches/contracts/runtime';
-import { consumeInstance } from '@starches/components/context.js';
+import { consumeInstance, reducedMotion } from '@starches/components';
 import { arcgisTransformRequest } from './basemaps/arcgis-request.js';
 import { getBasemapLoader, registerBuiltInBasemaps } from './basemaps/index.js';
 import { resolveMapConfig } from './config.js';
@@ -29,7 +29,6 @@ import { loadOverlay, registerBuiltInOverlays } from './overlays.js';
 import { readPaint } from './paint.js';
 import type { MapPaint } from './paint.js';
 import { SELECTED_LAYER, SELECTED_SOURCE, resultFunction, selectFeature, selectFeatureAtCoordinates, showFeaturePopup, type Selection } from './popup.js';
-import { reducedMotion } from '@starches/components/reduced-motion.js';
 import { pulseImage } from './motion.js';
 import { mapRegistry } from './registry.js';
 import { ResetViewControl } from './reset-control.js';

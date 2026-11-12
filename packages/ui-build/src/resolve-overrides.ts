@@ -11,7 +11,7 @@ export interface FoundOverride {
   isNew: boolean;
 }
 
-/** Each component a site can list, to its module as `<package folder>/<file stem under src>`. */
+/** Each component a site can list, to the door that registers it, as `<package>/<door>` under the npm scope. */
 export const componentModules: Record<string, string> = {
   'result-card': 'components/result-card',
   'result-list': 'components/result-list',
@@ -64,7 +64,7 @@ export function findOverrides(siteDir: string): FoundOverride[] {
     if (!VALID_NAME.test(name)) {
       throw new Error(`${join(dir, file)}: "${name}" is not a valid component name (use lowercase letters, digits and hyphens, starting with a letter)`);
     }
-    const found = byName.get(name) ?? { name, isNew: !(name in componentModules) };
+    const found = byName.get(name) ?? { name, isNew: !Object.hasOwn(componentModules, name) };
     found[ext === '.html' ? 'html' : 'css'] = readFileSync(join(dir, file), 'utf8');
     byName.set(name, found);
   }

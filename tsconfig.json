@@ -20,28 +20,8 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
 
-    /* Browser packages are plain folders, imported by scope */
-    "paths": {
-      "@starches/hugo-adapter": ["./adapters/hugo/cli.ts"],
-      "@starches/plain-adapter": ["./adapters/plain/cli.ts"],
-      "@starches/cli/*": ["./packages/cli/src/*"],
-      "@starches/contracts": ["./packages/contracts/src/index.ts"],
-      "@starches/contracts/*": ["./packages/contracts/src/*"],
-      "@starches/core": ["./packages/core/src/index.ts"],
-      "@starches/core/*": ["./packages/core/src/*"],
-      "@starches/pagefind": ["./packages/pagefind/src/index.ts"],
-      "@starches/pagefind/*": ["./packages/pagefind/src/*"],
-      "@starches/map": ["./packages/map/src/index.ts"],
-      "@starches/map/*": ["./packages/map/src/*"],
-      "@starches/components": ["./packages/components/src/index.ts"],
-      "@starches/components/*": ["./packages/components/src/*"],
-      "@starches/ros-madair": ["./packages/ros-madair/src/index.ts"],
-      "@starches/templates": ["./packages/templates/src/index.ts"],
-      "@starches/templates/*": ["./packages/templates/src/*"],
-      "@starches/tokens": ["./packages/tokens/src/index.ts"],
-      "@starches/tokens/*": ["./packages/tokens/src/*"],
-      "@starches/ui-build": ["./packages/ui-build/src/index.ts"]
-    }
+    /* Workspace packages resolve to their TypeScript sources; published ones to dist/ */
+    "customConditions": ["source"]
   },
   "include": ["assets"],
   "exclude": ["assets/__tests__"]

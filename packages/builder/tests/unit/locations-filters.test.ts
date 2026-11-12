@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import { buildFeatureFilters, featureProperties } from "@starches/map/indexer/locations";
+import { buildFeatureFilters, featureProperties } from "@starches/map/indexer";
 import { filterNames } from "../../src/search-definition";
 
 const asset: any = {

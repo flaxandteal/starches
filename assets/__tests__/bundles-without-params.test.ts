@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { build } from "esbuild";
-import { SITE_PROVIDED, workspaceAliases } from "../../scripts/verify.mjs";
+import { SITE_PROVIDED, SOURCE } from "../../scripts/verify.mjs";
 
 const ENTRIES = ["asset", "asset-list", "map-page", "graph-detail", "csp-actions", "pagefind-wasm-fallback"];
 
@@ -12,7 +12,7 @@ describe("page bundles", () => {
       bundle: true,
       format: "esm",
       write: false,
-      alias: workspaceAliases(),
+      conditions: SOURCE,
       external: SITE_PROVIDED,
       logLevel: "silent",
     });

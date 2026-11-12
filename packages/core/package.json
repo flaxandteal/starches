@@ -1,0 +1,33 @@
+{
+  "name": "@starches/core",
+  "version": "3.0.0-next.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./alizarin": {
+      "source": "./src/alizarin.ts",
+      "types": "./dist/alizarin.d.ts",
+      "default": "./dist/alizarin.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@starches/contracts": "3.0.0-next.0"
+  },
+  "peerDependencies": {
+    "alizarin": ">=2.0.0-alpha.120"
+  },
+  "peerDependenciesMeta": {
+    "alizarin": {
+      "optional": true
+    }
+  }
+}

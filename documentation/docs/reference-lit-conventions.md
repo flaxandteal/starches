@@ -25,7 +25,7 @@ packages/components/src/
   - `context/` → it is shared state;
   - `utils/` → it is a plain function;
   - `components/` → it is an element.
-- **Other packages import only from `@<scope>/components`,** never from a path inside it. `package.json` `exports` lists that one entry. Inside the package, import by relative path.
+- **Other packages import only through the package's doors,** never from a path inside it. `package.json` `exports` lists `@<scope>/components`, for everything except the elements, and one door per element (`@<scope>/components/result-card`), because importing an element's module registers its tag and a page bundles only the elements it places. Inside the package, import by relative path.
 - **Group by feature, not by kind.** A new component goes in the feature folder a reader would look in first. A controller or context used by only one feature still lives in `controllers/` or `context/`, so readers always know where that kind of code is.
 
 ## A component file

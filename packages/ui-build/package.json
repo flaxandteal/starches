@@ -1,0 +1,37 @@
+{
+  "name": "@starches/ui-build",
+  "version": "3.0.0-next.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@starches/contracts": "3.0.0-next.0",
+    "@starches/templates": "3.0.0-next.0",
+    "@starches/tokens": "3.0.0-next.0",
+    "esbuild": "^0.25.12"
+  },
+  "peerDependencies": {
+    "@starches/components": "3.0.0-next.0",
+    "@starches/core": "3.0.0-next.0",
+    "@starches/map": "3.0.0-next.0",
+    "maplibre-gl": "^5.11.0"
+  },
+  "peerDependenciesMeta": {
+    "@starches/map": {
+      "optional": true
+    },
+    "maplibre-gl": {
+      "optional": true
+    }
+  }
+}

@@ -3,10 +3,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse, parseDocument } from 'yaml';
 import { brand } from '@starches/contracts';
-import { CONFIG_FOLDER, loadSiteFile, SITE_FILE } from '@starches/contracts/site-file';
-import type { Adapter } from '@starches/cli/adapter.js';
-import { accessibilityStatement } from '@starches/cli/accessibility-statement.js';
-import { writeIfMissing, type InitOptions, type InitResult, type WriteResult } from '@starches/cli/init.js';
+import { CONFIG_FOLDER, loadSiteFile, SITE_FILE } from '@starches/contracts/node';
+import { accessibilityStatement, writeIfMissing, type Adapter, type InitOptions, type InitResult, type WriteResult } from '@starches/cli';
 import { plainAdapter } from '@starches/plain-adapter';
 import { normaliseHugoConfig } from './config/normalise-config.js';
 

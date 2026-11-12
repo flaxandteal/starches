@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { brand } from '@starches/contracts';
-import { loadSiteFile } from '@starches/contracts/site-file';
+import { loadSiteFile } from '@starches/contracts/node';
 import { buildTheme } from '@starches/tokens';
 
 /** Writes `<outDir>/<slug>-theme.css` for the named theme plus the site's `tokens`; throws on a bad token or a contrast failure. */

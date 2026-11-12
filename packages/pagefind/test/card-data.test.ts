@@ -5,8 +5,9 @@ import { defaultCardData, loadCard } from '../src/card-data.js';
 
 // A fresh site instance per test; the page's one instance is module state.
 const fresh = vi.hoisted(() => ({ instance: undefined as CoreApi | undefined }));
-vi.mock(import('@starches/core/create-instance.js'), async (importOriginal) => {
-  const actual = await importOriginal();
+// By file path: core's own callSwappable reads the instance from this module, which no door can reach.
+vi.mock('/packages/core/src/create-instance.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@starches/core')>();
   return { ...actual, siteInstance: () => (fresh.instance ??= actual.createSiteInstance()) };
 });
 

@@ -1,6 +1,6 @@
 import { bench, vi } from "vitest";
 import Flatbush from "flatbush";
-import { buildMarkers } from "@starches/map/markers.js";
+import { buildMarkers } from "@starches/map/markers";
 import { FlatbushManager, createSpatial, createPolygonFilter } from "@starches/map";
 import { createSearch } from "@starches/pagefind";
 import { gzipSync } from "node:zlib";

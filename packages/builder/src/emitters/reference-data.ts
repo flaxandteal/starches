@@ -4,7 +4,7 @@ import type { ResourceModelWrapper } from "alizarin/inline";
 import type { Indexer } from "@starches/contracts";
 
 import { FOR_ARCHES } from "../config";
-import { safeJsonParseFile, sharedResult } from "../safe-utils";
+import { safeJsonParseFile, sharedResult } from "@starches/contracts/node";
 import type { GraphsResult } from "./graphs";
 
 /**

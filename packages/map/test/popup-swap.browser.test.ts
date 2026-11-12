@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brand, type CoreApi } from '@starches/contracts/runtime';
 import { siteInstance } from '@starches/core';
-import { MapPopup } from '@starches/components/map-popup.js';
+import { MapPopup } from '@starches/components/map-popup';
 void MapPopup; // registers the element
 import { showFeaturePopup } from '../src/popup.js';
 import { defaultPopupFields } from '../src/index.js';
 
 // A fresh site instance per test; the page's one instance is module state.
 const fresh = vi.hoisted(() => ({ instance: undefined as CoreApi | undefined }));
-vi.mock(import('@starches/core/create-instance.js'), async (importOriginal) => {
-  const actual = await importOriginal();
+// By file path: core's own callSwappable reads the instance from this module, which no door can reach.
+vi.mock('/packages/core/src/create-instance.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@starches/core')>();
   return { ...actual, siteInstance: () => (fresh.instance ??= actual.createSiteInstance()) };
 });
 

@@ -9,14 +9,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export async function validateSiteConfig(raw) {
   const result = await build({
     stdin: {
-      contents: `export { validateConfig } from "./packages/contracts/src/validate-config.ts";
-export { normaliseHugoConfig } from "./adapters/hugo/config/normalise-config.ts";`,
+      contents: `export { validateConfig } from "@starches/contracts";
+export { normaliseHugoConfig } from "@starches/hugo-adapter/config";`,
       resolveDir: root,
       loader: "ts",
     },
     bundle: true,
     format: "esm",
     platform: "node",
+    conditions: ["source"],
     write: false,
   });
   const { validateConfig, normaliseHugoConfig } = await import(`data:text/javascript,${encodeURIComponent(result.outputFiles[0].text)}`);

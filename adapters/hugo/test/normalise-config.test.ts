@@ -2,9 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { brand } from '@starches/contracts/brand';
-import { validateConfig } from '@starches/contracts';
-import { movedKeys } from '@starches/contracts/normalise-config';
+import { brand, movedKeys, validateConfig } from '@starches/contracts';
 import legacyAliases from '../config/legacy-aliases.json';
 import { normaliseConfig, normaliseHugoConfig } from '../config/normalise-config.js';
 

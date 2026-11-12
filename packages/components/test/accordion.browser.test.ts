@@ -1,6 +1,6 @@
 import { brand } from '@starches/contracts';
 import { cdp, commands, userEvent } from '@vitest/browser/context';
-import type { RenderedSection } from '@starches/templates/runtime/render-plan.js';
+import type { RenderedSection } from '@starches/templates/runtime';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import '../src/section.js';
 import type { Accordion } from '../src/accordion.js';

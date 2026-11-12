@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFil
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { brand } from '@starches/contracts';
-import { CONFIG_FOLDER, LEGACY_WARNED_ENV, SITE_FILE } from '@starches/contracts/site-file';
+import { CONFIG_FOLDER, LEGACY_WARNED_ENV, readSiteFile, SITE_FILE } from '@starches/contracts/node';
 import type { Adapter } from './adapter.js';
 import { pageSlug, scaffold, scaffoldSearch, type ScaffoldGraph } from '@starches/templates';
 import { prefillSiteConfig, writeSiteConfig } from './prefill.js';
@@ -83,6 +83,24 @@ export const SITE_LIBRARIES: Record<string, string> = {
   'html-to-pdfmake': '^2.5.32',
 };
 
+const MAP_LIBRARIES = ['maplibre-gl', '@mapbox/mapbox-gl-draw', '@esri/maplibre-arcgis'];
+// Read beside the source and beside dist/bin.js alike.
+const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+
+/** What a site with this config installs: the CLI, the packages its pages use and the site libraries; the map's only while `indexes.map` is not false. A linked checkout provides the packages. */
+export function siteDependencies(config: Record<string, any>, linked = false): Record<string, string> {
+  const map = config.indexes?.map !== false;
+  const dependencies: Record<string, string> = {};
+  if (!linked) {
+    const packages = ['cli', 'core', 'components', 'pagefind', ...(map ? ['map'] : []), ...(config.relations ? ['ros-madair'] : [])];
+    for (const name of packages) dependencies[`${brand.npmScope}/${name}`] = version;
+  }
+  for (const [name, version] of Object.entries(SITE_LIBRARIES)) {
+    if (map || !MAP_LIBRARIES.includes(name)) dependencies[name] = version;
+  }
+  return dependencies;
+}
+
 const README = `Put component overrides here. To ship only some of the default components, list them as components: [result-card] in config/components.yaml; an empty list ships them all. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
 
 const SITE_TS = `// Your own code, bundled into every page before the components start. Use only the public API:
@@ -104,23 +122,23 @@ graphs
 fgb
 `;
 
-/** Adds the site libraries the site's package.json lacks, creating it if missing, then installs any not in node_modules. */
-function addSiteLibraries(siteDir: string, result: InitResult, install: boolean): void {
+/** Adds the dependencies the site's package.json lacks, creating it if missing, then installs any not in node_modules. */
+function addSiteLibraries(siteDir: string, result: InitResult, install: boolean, wanted: Record<string, string>): void {
   const file = join(siteDir, 'package.json');
   const existed = existsSync(file);
   const pkg = existed
     ? JSON.parse(readFileSync(file, 'utf8'))
     : { name: basename(resolve(siteDir)).toLowerCase().replace(/[^a-z0-9._-]+/g, '-'), private: true };
   pkg.dependencies ??= {};
-  const missing = Object.keys(SITE_LIBRARIES).filter((name) => !pkg.dependencies[name]);
-  for (const name of missing) pkg.dependencies[name] = SITE_LIBRARIES[name];
+  const missing = Object.keys(wanted).filter((name) => !pkg.dependencies[name]);
+  for (const name of missing) pkg.dependencies[name] = wanted[name];
   if (missing.length > 0) {
     writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
     (existed ? result.edited : result.created).push(file);
   } else {
     result.kept.push(file);
   }
-  if (!install || Object.keys(SITE_LIBRARIES).every((name) => existsSync(join(siteDir, 'node_modules', name, 'package.json')))) return;
+  if (!install || Object.keys(wanted).every((name) => existsSync(join(siteDir, 'node_modules', name, 'package.json')))) return;
   const npm = spawnSync('npm', ['install', '--no-audit', '--no-fund'], { cwd: siteDir, stdio: 'inherit' });
   if (npm.status !== 0) throw new Error(`npm install exited with ${npm.status ?? npm.signal}`);
 }
@@ -190,7 +208,8 @@ export async function init(siteDir: string, adapter: Adapter, options: InitOptio
     result.created.push(folder);
   }
 
-  addSiteLibraries(siteDir, result, options.install ?? true);
+  const config = existsSync(siteFile) || existsSync(folder) ? readSiteFile(siteDir).config : {};
+  addSiteLibraries(siteDir, result, options.install ?? true, siteDependencies(config, options.link !== undefined));
   if (options.link) linkCheckout(siteDir, options.link, result);
   await adapter.init?.(siteDir, result, options);
   return result;

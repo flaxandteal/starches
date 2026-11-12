@@ -1,6 +1,5 @@
 import type { Map as MLMap } from 'maplibre-gl';
-import { basemapPresets, defaultBasemapPreset } from '@starches/contracts/basemap-presets.js';
-import { ownedMapOption } from '@starches/contracts/validate-config.js';
+import { basemapPresets, defaultBasemapPreset, ownedMapOption } from '@starches/contracts';
 
 export interface RasterBasemapConfig {
   type: 'raster';

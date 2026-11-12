@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +36,16 @@ export interface BuildUiResult {
 // This file sits two levels below the folder holding `components/` and `contracts/`, both as source and inside the bundled CLI.
 const packagesDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** Bundles the components, the site's `site.ts` if it has one, and its map plugins to `<outDir>/<slug>-components.js`, one bundle per page type (see `buildPages`), writes the site's component files as `<outDir>/<slug>-templates.html`, the theme as `<outDir>/<slug>-theme.css`, and copies MapLibre's stylesheet to `<outDir>/maplibre-gl.css`. */
+// A site without a map does not install MapLibre.
+function mapLibreDir(): string | undefined {
+  try {
+    return dirname(createRequire(import.meta.url).resolve('maplibre-gl/package.json'));
+  } catch {
+    return undefined;
+  }
+}
+
+/** Bundles the components, the site's `site.ts` if it has one, and its map plugins to `<outDir>/<slug>-components.js`, one bundle per page type (see `buildPages`), writes the site's component files as `<outDir>/<slug>-templates.html`, the theme as `<outDir>/<slug>-theme.css`, and copies MapLibre's stylesheet, when it is installed, to `<outDir>/maplibre-gl.css`. */
 export async function buildUi({ siteDir, outDir, manifest, components = [], theme, plugins = [] }: BuildUiOptions): Promise<BuildUiResult> {
   // The entries import site.ts and the plugins by path; a relative one would be read as a package name.
   siteDir = resolve(siteDir);
@@ -44,15 +53,12 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
   if (manifest) checkCardFields(siteDir, overrides, manifest);
   const names = components.length > 0 ? components : defaultComponents;
   for (const name of names) {
-    if (!(name in componentModules)) {
+    if (!Object.hasOwn(componentModules, name)) {
       throw new Error(`Unknown component "${name}"; available: ${Object.keys(componentModules).join(', ')}`);
     }
   }
-  const imports = names.map((name) => {
-    const [folder, stem] = componentModules[name].split('/');
-    return join(packagesDir, folder, 'src', `${stem}.ts`);
-  });
-  const pageComponents = overrides.some((o) => o.isNew) ? join(packagesDir, 'components', 'src', 'page-components.ts') : undefined;
+  const imports = names.map((name) => `${brand.npmScope}/${componentModules[name]}`);
+  const pageComponents = overrides.some((o) => o.isNew) ? `${brand.npmScope}/components/page-components` : undefined;
   if (pageComponents) imports.push(pageComponents);
   const pluginImports = plugins.map((plugin) => {
     const path = join(siteDir, brand.projectFolder, plugin);
@@ -64,18 +70,12 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
   const staticImports = imports.map((path) => `import ${JSON.stringify(path)};`).join('\n');
   const entry = existsSync(sitePath) ? siteEntry(sitePath, imports) : staticImports;
   const siteModules = join(siteDir, 'node_modules');
-  const maplibre = dirname(createRequire(join(packagesDir, 'map', 'src', 'index.ts')).resolve('maplibre-gl/package.json'));
+  const maplibre = mapLibreDir();
   const shared: BuildOptions = {
-    // An explicit alias, because esbuild ignores tsconfig `paths` for files under a site's `node_modules`.
-    alias: {
-      ...Object.fromEntries(
-        readdirSync(packagesDir, { withFileTypes: true })
-          .filter((entry) => entry.isDirectory())
-          .map((entry) => [`${brand.npmScope}/${entry.name}`, join(packagesDir, entry.name, 'src')]),
-      ),
-      // A plugin's own import of MapLibre must reach the copy the map element uses, not one in the site's node_modules.
-      'maplibre-gl': maplibre,
-    },
+    // A plugin's own import of MapLibre must reach the copy the map element uses, not one in the site's node_modules.
+    alias: maplibre ? { 'maplibre-gl': maplibre } : {},
+    // Workspace packages resolve to their TypeScript sources; installed ones to their dist/.
+    conditions: ['source'],
     bundle: true,
     // A browser cannot load a bare import, so the libraries the site has installed are bundled from its node_modules, as Hugo's js.Build did.
     nodePaths: [siteModules],
@@ -91,7 +91,7 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
     outdir: outDir,
   });
   const pages = await buildPages(siteDir, outDir, packagesDir, shared, { sitePath: existsSync(sitePath) ? sitePath : undefined, pluginImports, pageComponents });
-  copyFileSync(join(maplibre, 'dist', 'maplibre-gl.css'), join(outDir, 'maplibre-gl.css'));
+  if (maplibre) copyFileSync(join(maplibre, 'dist', 'maplibre-gl.css'), join(outDir, 'maplibre-gl.css'));
   const templates = join(outDir, `${brand.slug}-templates.html`);
   writeFileSync(templates, `${templatesHtml(overrides)}\n`);
   return { file, templates, theme: writeTheme(siteDir, outDir, theme), overrides, pages };

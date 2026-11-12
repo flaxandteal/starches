@@ -5,9 +5,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { brand } from '@starches/contracts/brand';
-import { movedKeys } from '@starches/contracts/normalise-config';
-import { CONFIG_FOLDER } from '@starches/contracts/site-file';
+import { brand, movedKeys } from '@starches/contracts';
+import { CONFIG_FOLDER } from '@starches/contracts/node';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PARTIALS = join(ROOT, 'adapters/hugo/layouts/partials', brand.slug);

@@ -61,6 +61,10 @@ describe('buildUi', () => {
     );
   });
 
+  it('an inherited key such as constructor is not a component', async () => {
+    await expect(buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['constructor'] })).rejects.toThrow('Unknown component "constructor"');
+  });
+
   it('a list naming the map bundles its element and not the result components', async () => {
     const { file } = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['map'] });
     const code = readFileSync(file, 'utf8');

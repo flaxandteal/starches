@@ -1,6 +1,6 @@
 import { brand } from '@starches/contracts';
 import { createSiteInstance } from '@starches/core';
-import { provideInstance } from '@starches/components/context.js';
+import { provideInstance } from '@starches/components';
 import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import 'maplibre-gl/dist/maplibre-gl.css';

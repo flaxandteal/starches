@@ -4,10 +4,9 @@ import type { FeatureCollection } from "geojson";
 import type { Indexer } from "@starches/contracts";
 
 import { buildFlatbush } from "./flatbush";
-import { safeJsonParseFileSync } from "@starches/builder/safe-utils";
-import { registriesToRegcode } from "@starches/builder/utils";
-import { pagefindResult } from "@starches/pagefind/indexer/emitter";
-import type { Asset } from "@starches/builder/types";
+import { safeJsonParseFileSync } from "@starches/contracts/node";
+import { type Asset, registriesToRegcode } from "@starches/builder/indexer";
+import { pagefindResult } from "@starches/pagefind/indexer";
 import { getLocations } from "./locations";
 
 /** The `indexes.map` block of the site config: `join: "pagefind"` keys features on Pagefind hashes instead of record ids; `category` names the filter whose first value is a point's category; `slimFgb` writes slim features when joined (both read in locations.ts). */

@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { basemapPresets } from '@starches/contracts/basemap-presets.js';
+import { basemapPresets, OWNED_MAP_OPTIONS } from '@starches/contracts';
 import { createSiteInstance } from '@starches/core';
 import { loadOverlay, registerBuiltInOverlays } from '../src/overlays.js';
 import { mapRegistry } from '../src/registry.js';
 import { resolveMapConfig, substituteApiKeys, DEFAULT_FEATURES, type MapConfig } from '../src/config.js';
-import { OWNED_MAP_OPTIONS } from '@starches/contracts/validate-config.js';
 import part from '../schemas/config.part.json';
 
 const warn = vi.fn();

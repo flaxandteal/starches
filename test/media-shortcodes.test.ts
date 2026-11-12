@@ -9,7 +9,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import type { AxeResults } from 'axe-core';
 import { buildTokens } from '@starches/tokens';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { workspaceAliases } from '../scripts/verify.mjs';
+import { SOURCE } from '../scripts/verify.mjs';
 
 const root = path.resolve(__dirname, '..');
 const hasHugo = spawnSync('hugo', ['version']).status === 0;
@@ -82,10 +82,10 @@ describe.skipIf(!hasHugo)('media shortcodes', { timeout: 120000 }, () => {
     execFileSync('hugo', ['--source', site, '--destination', out, '--quiet']);
 
     // Swiper is bundled here because no site provides it in this test.
-    const modules = ['figure', 'image-grid', 'video', 'image-gallery'].map((name) => `import '${brand.npmScope}/components/${name}.ts';`).join('\n');
+    const modules = ['figure', 'image-grid', 'video', 'image-gallery'].map((name) => `import '${brand.npmScope}/components/${name}';`).join('\n');
     await build({
       stdin: { contents: modules, resolveDir: root, loader: 'ts' },
-      bundle: true, format: 'esm', target: 'es2022', alias: workspaceAliases(), logLevel: 'error',
+      bundle: true, format: 'esm', target: 'es2022', conditions: SOURCE, logLevel: 'error',
       outfile: path.join(out, 'media.js'),
     });
 

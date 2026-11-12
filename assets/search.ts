@@ -2,7 +2,7 @@ import { slugify } from '@starches/core';
 import { createSearch } from '@starches/pagefind';
 import type { Search, SearchOutcome, SearchResult, SearchSettings, SearchFilters } from '@starches/pagefind';
 import type { FeatureCollection } from 'geojson';
-import type { FlatbushManager } from '@starches/map/flatbush-manager.js';
+import type { FlatbushManager } from '@starches/map';
 import type { PolygonFilter } from '@starches/contracts/runtime';
 import { getConfig } from './managers';
 import { getFilters, getTerm, makeSearchQuery, updateSearchParams, getSelectionPolygon } from './searchContext';
@@ -11,7 +11,7 @@ import { buildPagefind, slugOfResult } from './pagefind';
 import { loadManifest } from './manifest';
 import { getMap, getMapManager, getFlatbushManager, getNavigationContext, getSiteInstance } from './managers';
 import { cards } from './card-store';
-import { buildMarkers } from '@starches/map/markers.js';
+import { buildMarkers } from '@starches/map/markers';
 
 /** Shows the "search to begin" text while there are no results, and hides it once there are. */
 export function toggleInstructions(hasResults: boolean) {

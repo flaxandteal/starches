@@ -3,7 +3,7 @@ import type { Indexer } from "@starches/contracts";
 import { assetFunctions } from "../assets";
 import { compilePagePlans } from "../page-plans";
 import type { GraphsResult } from "./graphs";
-import { sharedResult } from "../safe-utils";
+import { sharedResult } from "@starches/contracts/node";
 
 /** Compiles the page templates into plans and leaves the written graph ids in `ctx.shared.pagePlans`. */
 export const pagePlansEmitter: Indexer = {

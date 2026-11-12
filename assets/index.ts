@@ -1,6 +1,5 @@
 import { brand } from '@starches/contracts';
-import type { ImageInput } from '@starches/components/context.js';
-import type { ImageGallery } from '@starches/components/image-gallery.js';
+import type { ImageGallery, ImageInput } from '@starches/components';
 import * as params from '@params';
 
 interface BannerImagesConfig {

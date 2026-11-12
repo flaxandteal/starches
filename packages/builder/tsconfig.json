@@ -21,15 +21,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
-    "paths": {
-      "@starches/contracts": ["../contracts/src/index.ts"],
-      "@starches/contracts/node": ["../contracts/src/validate-outputs.ts"],
-      "@starches/builder/*": ["./src/*"],
-      "@starches/pagefind/*": ["../pagefind/src/*"],
-      "@starches/map/*": ["../map/src/*"],
-      "@starches/templates": ["../templates/src/index.ts"],
-      "@starches/templates/runtime": ["../templates/src/runtime/index.ts"]
-    }
+    "customConditions": ["source"]
   },
   "include": ["src", "tests", "../pagefind/src/indexer", "../map/src/indexer"]
 }

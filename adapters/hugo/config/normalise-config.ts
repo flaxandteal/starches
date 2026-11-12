@@ -1,6 +1,4 @@
-import { brand } from '@starches/contracts/brand';
-import { configDefaults, configShape } from '@starches/contracts/generated/config-runtime';
-import { dropNulls, isObject, merge, movedKeys, normaliseConfig, type NormalisedConfig } from '@starches/contracts/normalise-config';
+import { brand, configDefaults, configShape, dropNulls, isObject, merge, movedKeys, normaliseConfig, type NormalisedConfig } from '@starches/contracts';
 import legacyAliases from './legacy-aliases.json';
 
 type Json = Record<string, any>;

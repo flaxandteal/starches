@@ -1,7 +1,7 @@
 import { brand, type CoreApi } from '@starches/contracts';
 import { createSiteInstance, siteInstance } from '@starches/core';
-import { provideInstance } from '@starches/components/context.js';
-import { MapPopup } from '@starches/components/map-popup.js';
+import { provideInstance } from '@starches/components';
+import { MapPopup } from '@starches/components/map-popup';
 void MapPopup; // registers the element
 import { userEvent } from '@vitest/browser/context';
 import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';

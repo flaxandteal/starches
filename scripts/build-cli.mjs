@@ -1,9 +1,8 @@
 // Bundles the CLI into one file and writes its package.json `bin` from brand.cliName.
 import { chmodSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { build } from "esbuild";
 import { readBrand } from "./name-patterns.mjs";
-import { workspaceAliases } from "./verify.mjs";
+import { SOURCE, bundleWorkspace } from "./verify.mjs";
 
 const bin = "packages/cli/dist/bin.js";
 await build({
@@ -12,12 +11,8 @@ await build({
   bundle: true,
   platform: "node",
   format: "esm",
-  packages: "external",
-  alias: {
-    ...workspaceAliases(),
-    "@starches/hugo-adapter": resolve("adapters/hugo/cli.ts"),
-    "@starches/plain-adapter": resolve("adapters/plain/cli.ts"),
-  },
+  conditions: SOURCE,
+  plugins: [bundleWorkspace()],
   logLevel: "error",
 });
 chmodSync(bin, 0o755);

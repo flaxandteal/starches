@@ -7,9 +7,11 @@ import { describe, expect, it } from "vitest";
 import { buildUi } from "@starches/ui-build";
 import { PAGE_COMPONENTS, bundleOptions, pageComponentsOptions } from "./verify.mjs";
 
+// The files that put code in the bundle: a door parses its whole package, but tree-shaking drops what the entry does not use.
 async function inputsOf(entry) {
   const result = await build({ ...bundleOptions(entry), write: false });
-  return Object.keys(result.metafile.inputs);
+  const [output] = Object.values(result.metafile.outputs);
+  return Object.entries(output.inputs).filter(([, { bytesInOutput }]) => bytesInOutput > 0).map(([path]) => path);
 }
 
 // How many copies of Lit a page's bundles carry between them; the page-components cases expect 1.
@@ -76,7 +78,7 @@ describe("the Node-only indexers", () => {
 
 describe("a page's components bundle", () => {
   it("carries one copy of Lit for several components", async () => {
-    const result = await build({ ...pageComponentsOptions("test", ["components/result-card", "components/context"]), write: false });
+    const result = await build({ ...pageComponentsOptions("test", ["components/result-card", "components/notice"]), write: false });
     const inputs = Object.keys(result.metafile.inputs);
     expect(inputs.filter((path) => path.includes("packages/components/src/result-card.ts"))).toHaveLength(1);
     expect(litCopies([inputs])).toBe(1);

@@ -1,8 +1,7 @@
 import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
 import { createPolygonFilter } from '@starches/map';
-import type { MapPageHost } from '@starches/map/map-controller.js';
-import type { SelectionPolygonService } from '@starches/map';
-import { provideInstance } from '@starches/components/context.js';
+import type { MapPageHost, SelectionPolygonService } from '@starches/map';
+import { provideInstance } from '@starches/components';
 import { getSiteInstance, getSearchManager } from './managers';
 import { debugWarn, debugError } from './debug';
 import { loadManifest, outputUrl } from './manifest';

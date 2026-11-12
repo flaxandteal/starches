@@ -393,3 +393,16 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     - `init` scaffolds the home page with `title: Heritage register`; change it to the register's name.
     - The default look: serif type throughout (a system stack, no web font), a near-white page (`#f7f9f8`), white result cards with a 12px radius, a larger asset title, and no white frame round the map (in `asset-theme.css`; `map.css` keeps its border for themes that link only it).
 49. **A `Registry` graph is optional** (task 215). The builder loads it only when the site's graphs include one named `Registry`. A site that sets `registries` without one gets an error naming the setting.
+50. **Import packages only through their doors** (task 223). Every package under `packages/` now has a `package.json` whose `exports` lists the paths you may import; anything else fails to resolve. If your site code (`<projectFolder>/site.ts`, map plugins) imports a file inside a package, import the door instead:
+    | Was | Now |
+    |---|---|
+    | `@<scope>/contracts/brand`, `/basemap-presets.js`, `/validate-config.js`, `/normalise-config` | `@<scope>/contracts` (`brand` also from `/runtime`) |
+    | `@<scope>/contracts/site-file` | `@<scope>/contracts/node` |
+    | `@<scope>/components/context.js`, `/define.js`, `/styles.js`, `/reduced-motion.js` | `@<scope>/components` |
+    | `@<scope>/components/<element>.js` | `@<scope>/components/<element>` (one door per element) |
+    | `@<scope>/map/markers.js`, `/marker-image.js`, `/draw.js`, `/basemaps/arcgis.js` | `@<scope>/map/markers`, `/marker-image`, `/draw`, `/arcgis` |
+    | `@<scope>/map/flatbush-manager.js`, `/map-controller.js` (types) | `@<scope>/map` |
+    | `@<scope>/pagefind/pagefind` | `@<scope>/pagefind` |
+    | `@<scope>/templates/runtime/render-plan.js`, `/ast.js` | `@<scope>/templates/runtime`, `@<scope>/templates` |
+
+    Site code now resolves the packages from the site's own `node_modules`: `init` adds them to its `package.json` (with `--link`, it links them from the checkout as before). A site with `indexes.map: false` gets no map package and no MapLibre.

@@ -1,6 +1,6 @@
 import { basename, join } from 'node:path';
 import { brand } from '@starches/contracts';
-import { loadSiteFile } from '@starches/contracts/site-file';
+import { loadSiteFile } from '@starches/contracts/node';
 import { build, type BuildOptions, type Metafile, type Plugin } from 'esbuild';
 import { componentModules } from './resolve-overrides.js';
 
@@ -42,7 +42,7 @@ function addOns(config: Json, packagesDir: string): Record<string, string> {
     found.draw = [
       `import { siteInstance } from ${core};`,
       `import { mapRegistry } from ${map};`,
-      `import { drawFeature } from ${JSON.stringify(`${brand.npmScope}/map/draw.js`)};`,
+      `import { drawFeature } from ${JSON.stringify(`${brand.npmScope}/map/draw`)};`,
       `mapRegistry(siteInstance()).extend('map-feature', drawFeature);`,
     ].join('\n');
   }
@@ -50,7 +50,7 @@ function addOns(config: Json, packagesDir: string): Record<string, string> {
   if (basemapLists.some((list) => Array.isArray(list) && list.some(isArcgis))) {
     found.arcgis = [
       `import { siteInstance } from ${core};`,
-      `import { registerArcgisBasemaps } from ${JSON.stringify(`${brand.npmScope}/map/basemaps/arcgis.js`)};`,
+      `import { registerArcgisBasemaps } from ${JSON.stringify(`${brand.npmScope}/map/arcgis`)};`,
       `registerArcgisBasemaps(siteInstance());`,
     ].join('\n');
   }
@@ -65,7 +65,7 @@ export function generatedEntries(contents: Record<string, string>, resolveDir: s
     setup(build) {
       build.onResolve({ filter: /^entry:/ }, (args) => ({ path: args.path.slice('entry:'.length), namespace: 'entry' }));
       build.onLoad({ filter: /.*/, namespace: 'entry' }, (args) => ({ contents: contents[args.path], resolveDir, loader: 'js' }));
-      // The root package.json `sideEffects` list would drop these bare imports (the page code, the treegrid scripts, components such as map-features); Hugo's js.Build never applied it, so neither do these bundles.
+      // The root package.json `sideEffects` list would drop these bare imports (the page code, the treegrid scripts); Hugo's js.Build never applied it, so neither do these bundles.
       build.onResolve({ filter: /^[./]/ }, async (args) => {
         if (args.pluginData || (args.namespace !== 'entry' && !args.importer.startsWith(assetsDir))) return undefined;
         const resolved = await build.resolve(args.path, { kind: args.kind, importer: args.importer, resolveDir: args.resolveDir, pluginData: true });
@@ -107,14 +107,13 @@ export async function buildPages(siteDir: string, outDir: string, packagesDir: s
   const pageAddOns: Record<string, string[]> = { map: ['draw', 'arcgis'], asset: ['relations'], 'graph-detail': ['relations'] };
   const contents: Record<string, string> = { ...extras };
   for (const [page, { entries, components }] of Object.entries(pages)) {
-    const paths: string[] = [];
+    const modules: string[] = [];
     for (const name of components) {
       if (name === 'relations' && !extras.relations) continue;
-      const [folder, stem] = componentModules[name].split('/');
-      paths.push(join(packagesDir, folder, 'src', `${stem}.ts`));
+      modules.push(`${brand.npmScope}/${componentModules[name]}`);
     }
-    if (site.pageComponents && components.length > 0) paths.push(site.pageComponents);
-    const body = paths.map((path) => `import ${JSON.stringify(path)};`);
+    if (site.pageComponents && components.length > 0) modules.push(site.pageComponents);
+    const body = modules.map((module) => `import ${JSON.stringify(module)};`);
     if (page === 'map') body.push(...site.pluginImports);
     contents[`${page}-body`] = body.join('\n');
     // Add-ons first, so they register before the map connects. The page code is imported statically, as Hugo's separate scripts were, so it runs before DOMContentLoaded; only the components wait for site.ts.

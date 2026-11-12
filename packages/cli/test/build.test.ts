@@ -29,10 +29,14 @@ function useStub(): void {
   process.env[binEnv] = file;
 }
 
+// Inside the repo, so a site's own code resolves the workspace packages as it would from its install.
+const sites = new URL('../../../node_modules/.cache/', import.meta.url).pathname;
+
 /** A temp site seeded with the fixture prebuild/. */
 function fixtureSite(): string {
   const fixtures = dirname(createRequire(import.meta.url).resolve(`${brand.npmScope}/fixtures/package.json`));
-  const site = tempDir();
+  mkdirSync(sites, { recursive: true });
+  const site = mkdtempSync(join(sites, 'cli-site-'));
   cpSync(join(fixtures, 'data', 'prebuild'), join(site, 'prebuild'), { recursive: true });
   return site;
 }

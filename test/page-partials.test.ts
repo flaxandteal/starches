@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { brand } from '@starches/contracts/brand';
+import { brand } from '@starches/contracts/runtime';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const hasHugo = spawnSync('hugo', ['version']).status === 0;

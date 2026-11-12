@@ -1,3 +1,4 @@
+import { brand } from '@starches/contracts/runtime';
 import { createSiteInstance } from '@starches/core';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -8,7 +9,7 @@ describe('relations-entry', () => {
     const provider = { related: vi.fn() };
     vi.doMock('../managers', () => ({ getSiteInstance: () => instance }));
     vi.doMock('../config-block', () => ({ readConfigBlock: () => (relations ? { relations } : {}) }));
-    vi.doMock('../../packages/ros-madair/src/index', () => ({ createRelations: () => provider }));
+    vi.doMock(`${brand.npmScope}/ros-madair`, () => ({ createRelations: () => provider }));
     await import('../relations-entry');
     return { instance, provider };
   };

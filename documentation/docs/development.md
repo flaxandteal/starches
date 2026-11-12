@@ -137,11 +137,12 @@ VITE_DEBUG=true
 STARCHES_INCLUDE_PRIVATE=0
 ```
 
-### Path Aliases
+### Packages
 
-When working with TypeScript imports:
-- `@` resolves to `./assets/` (in starches and quartz-starches)
-- `@utils` resolves to `./utils/` (in starches)
+Each folder under `packages/` and `adapters/` is an npm workspace package, imported by its name (`@<scope>/core`) and only through the doors its `package.json` `exports` lists. There are no path aliases: npm links the packages into `node_modules`, and the tools resolve them to their TypeScript sources through the `source` export condition. See [packages](reference-packages.md).
+
+- Add a dependency to the package that imports it: `npm install <name> -w packages/<folder>`. `npm run verify` fails when a package imports something its `package.json` does not declare.
+- `npm run build:packages` builds every package's `dist/`, and `npm pack --dry-run -w packages/<folder>` shows what would be published. Never run `npm publish`.
 
 ## Code Style
 

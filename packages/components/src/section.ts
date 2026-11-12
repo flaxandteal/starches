@@ -2,7 +2,7 @@ import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
-import type { RenderedSection } from '@starches/templates/runtime/render-plan.js';
+import type { RenderedSection } from '@starches/templates/runtime';
 import { OpenAllController } from './accordion.js';
 import { define } from './define.js';
 import { renderHtml } from './field.js';

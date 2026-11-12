@@ -1,0 +1,214 @@
+{
+  "name": "@starches/components",
+  "version": "3.0.0-next.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "sideEffects": [
+    "./src/accordion.ts",
+    "./src/asset-page.ts",
+    "./src/breadcrumbs.ts",
+    "./src/credit.ts",
+    "./src/field.ts",
+    "./src/figure.ts",
+    "./src/image-gallery.ts",
+    "./src/image-grid.ts",
+    "./src/image-modal.ts",
+    "./src/map-popup.ts",
+    "./src/nodegroup.ts",
+    "./src/notice.ts",
+    "./src/page-components.ts",
+    "./src/page-header.ts",
+    "./src/pdf-export.ts",
+    "./src/record-content.ts",
+    "./src/record-section.ts",
+    "./src/record-tabs.ts",
+    "./src/relations.ts",
+    "./src/result-card.ts",
+    "./src/result-count.ts",
+    "./src/result-list.ts",
+    "./src/result-pager.ts",
+    "./src/search-trail.ts",
+    "./src/section.ts",
+    "./src/site-footer.ts",
+    "./src/site-header.ts",
+    "./src/skip-link.ts",
+    "./src/video.ts",
+    "./dist/**/*.js"
+  ],
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./result-card": {
+      "source": "./src/result-card.ts",
+      "types": "./dist/result-card.d.ts",
+      "default": "./dist/result-card.js"
+    },
+    "./result-list": {
+      "source": "./src/result-list.ts",
+      "types": "./dist/result-list.d.ts",
+      "default": "./dist/result-list.js"
+    },
+    "./result-count": {
+      "source": "./src/result-count.ts",
+      "types": "./dist/result-count.d.ts",
+      "default": "./dist/result-count.js"
+    },
+    "./notice": {
+      "source": "./src/notice.ts",
+      "types": "./dist/notice.d.ts",
+      "default": "./dist/notice.js"
+    },
+    "./credit": {
+      "source": "./src/credit.ts",
+      "types": "./dist/credit.d.ts",
+      "default": "./dist/credit.js"
+    },
+    "./section": {
+      "source": "./src/section.ts",
+      "types": "./dist/section.d.ts",
+      "default": "./dist/section.js"
+    },
+    "./accordion": {
+      "source": "./src/accordion.ts",
+      "types": "./dist/accordion.d.ts",
+      "default": "./dist/accordion.js"
+    },
+    "./nodegroup": {
+      "source": "./src/nodegroup.ts",
+      "types": "./dist/nodegroup.d.ts",
+      "default": "./dist/nodegroup.js"
+    },
+    "./field": {
+      "source": "./src/field.ts",
+      "types": "./dist/field.d.ts",
+      "default": "./dist/field.js"
+    },
+    "./asset-page": {
+      "source": "./src/asset-page.ts",
+      "types": "./dist/asset-page.d.ts",
+      "default": "./dist/asset-page.js"
+    },
+    "./record-content": {
+      "source": "./src/record-content.ts",
+      "types": "./dist/record-content.d.ts",
+      "default": "./dist/record-content.js"
+    },
+    "./record-tabs": {
+      "source": "./src/record-tabs.ts",
+      "types": "./dist/record-tabs.d.ts",
+      "default": "./dist/record-tabs.js"
+    },
+    "./record-section": {
+      "source": "./src/record-section.ts",
+      "types": "./dist/record-section.d.ts",
+      "default": "./dist/record-section.js"
+    },
+    "./search-trail": {
+      "source": "./src/search-trail.ts",
+      "types": "./dist/search-trail.d.ts",
+      "default": "./dist/search-trail.js"
+    },
+    "./result-pager": {
+      "source": "./src/result-pager.ts",
+      "types": "./dist/result-pager.d.ts",
+      "default": "./dist/result-pager.js"
+    },
+    "./image-gallery": {
+      "source": "./src/image-gallery.ts",
+      "types": "./dist/image-gallery.d.ts",
+      "default": "./dist/image-gallery.js"
+    },
+    "./relations": {
+      "source": "./src/relations.ts",
+      "types": "./dist/relations.d.ts",
+      "default": "./dist/relations.js"
+    },
+    "./pdf-export": {
+      "source": "./src/pdf-export.ts",
+      "types": "./dist/pdf-export.d.ts",
+      "default": "./dist/pdf-export.js"
+    },
+    "./map-popup": {
+      "source": "./src/map-popup.ts",
+      "types": "./dist/map-popup.d.ts",
+      "default": "./dist/map-popup.js"
+    },
+    "./figure": {
+      "source": "./src/figure.ts",
+      "types": "./dist/figure.d.ts",
+      "default": "./dist/figure.js"
+    },
+    "./image-grid": {
+      "source": "./src/image-grid.ts",
+      "types": "./dist/image-grid.d.ts",
+      "default": "./dist/image-grid.js"
+    },
+    "./video": {
+      "source": "./src/video.ts",
+      "types": "./dist/video.d.ts",
+      "default": "./dist/video.js"
+    },
+    "./skip-link": {
+      "source": "./src/skip-link.ts",
+      "types": "./dist/skip-link.d.ts",
+      "default": "./dist/skip-link.js"
+    },
+    "./site-header": {
+      "source": "./src/site-header.ts",
+      "types": "./dist/site-header.d.ts",
+      "default": "./dist/site-header.js"
+    },
+    "./breadcrumbs": {
+      "source": "./src/breadcrumbs.ts",
+      "types": "./dist/breadcrumbs.d.ts",
+      "default": "./dist/breadcrumbs.js"
+    },
+    "./page-header": {
+      "source": "./src/page-header.ts",
+      "types": "./dist/page-header.d.ts",
+      "default": "./dist/page-header.js"
+    },
+    "./site-footer": {
+      "source": "./src/site-footer.ts",
+      "types": "./dist/site-footer.d.ts",
+      "default": "./dist/site-footer.js"
+    },
+    "./page-components": {
+      "source": "./src/page-components.ts",
+      "types": "./dist/page-components.d.ts",
+      "default": "./dist/page-components.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@lit/context": "^1.1.6",
+    "@lit/task": "^1.0.3",
+    "@starches/contracts": "3.0.0-next.0",
+    "@starches/core": "3.0.0-next.0",
+    "@starches/templates": "3.0.0-next.0",
+    "dompurify": "^3.3.1",
+    "lit": "^3.0.0",
+    "marked": "^15.0.7"
+  },
+  "peerDependencies": {
+    "@starches/ros-madair": "3.0.0-next.0",
+    "html-to-pdfmake": "^2.5.32",
+    "swiper": "^12.0.3"
+  },
+  "peerDependenciesMeta": {
+    "@starches/ros-madair": {
+      "optional": true
+    },
+    "html-to-pdfmake": {
+      "optional": true
+    },
+    "swiper": {
+      "optional": true
+    }
+  }
+}

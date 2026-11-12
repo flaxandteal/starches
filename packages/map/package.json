@@ -1,0 +1,89 @@
+{
+  "name": "@starches/map",
+  "version": "3.0.0-next.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "sideEffects": [
+    "./src/map-element.ts",
+    "./src/map-features.ts",
+    "./dist/map-element.js",
+    "./dist/map-features.js"
+  ],
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./indexer": {
+      "source": "./src/indexer/index.ts",
+      "types": "./dist/indexer/index.d.ts",
+      "default": "./dist/indexer/index.js"
+    },
+    "./map-element": {
+      "source": "./src/map-element.ts",
+      "types": "./dist/map-element.d.ts",
+      "default": "./dist/map-element.js"
+    },
+    "./map-features": {
+      "source": "./src/map-features.ts",
+      "types": "./dist/map-features.d.ts",
+      "default": "./dist/map-features.js"
+    },
+    "./draw": {
+      "source": "./src/draw.ts",
+      "types": "./dist/draw.d.ts",
+      "default": "./dist/draw.js"
+    },
+    "./arcgis": {
+      "source": "./src/basemaps/arcgis.ts",
+      "types": "./dist/basemaps/arcgis.d.ts",
+      "default": "./dist/basemaps/arcgis.js"
+    },
+    "./markers": {
+      "source": "./src/markers.ts",
+      "types": "./dist/markers.d.ts",
+      "default": "./dist/markers.js"
+    },
+    "./marker-image": {
+      "source": "./src/marker-image.ts",
+      "types": "./dist/marker-image.d.ts",
+      "default": "./dist/marker-image.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@starches/components": "3.0.0-next.0",
+    "@starches/contracts": "3.0.0-next.0",
+    "@starches/core": "3.0.0-next.0",
+    "@turf/boolean-point-in-polygon": "^7.3.1",
+    "@turf/nearest-point": "^7.2.0",
+    "@types/geojson": "^7946.0.16",
+    "flatbush": "^4.4.0",
+    "flatgeobuf": "^4.0.1",
+    "lit": "^3.0.0"
+  },
+  "peerDependencies": {
+    "maplibre-gl": "^5.11.0",
+    "@mapbox/mapbox-gl-draw": "^1.5.1",
+    "@esri/maplibre-arcgis": "^1.0.0",
+    "@starches/builder": "^2.0.0-alpha.120",
+    "@starches/pagefind": "3.0.0-next.0"
+  },
+  "peerDependenciesMeta": {
+    "@mapbox/mapbox-gl-draw": {
+      "optional": true
+    },
+    "@esri/maplibre-arcgis": {
+      "optional": true
+    },
+    "@starches/builder": {
+      "optional": true
+    },
+    "@starches/pagefind": {
+      "optional": true
+    }
+  }
+}

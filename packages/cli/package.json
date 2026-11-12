@@ -1,12 +1,47 @@
 {
   "name": "@starches/cli",
-  "version": "0.0.0",
-  "private": true,
+  "version": "3.0.0-next.0",
   "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "bin": {
     "starches": "dist/bin.js"
   },
   "dependencies": {
+    "ajv": "^8.17.1",
+    "esbuild": "^0.25.12",
+    "gray-matter": "^4.0.3",
+    "marked": "^15.0.7",
     "yaml": "^2.8.2"
+  },
+  "peerDependencies": {
+    "@starches/builder": "^2.0.0-alpha.120",
+    "@starches/components": "3.0.0-next.0",
+    "@starches/core": "3.0.0-next.0",
+    "@starches/map": "3.0.0-next.0",
+    "maplibre-gl": "^5.11.0"
+  },
+  "peerDependenciesMeta": {
+    "@starches/map": {
+      "optional": true
+    },
+    "maplibre-gl": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@starches/contracts": "3.0.0-next.0",
+    "@starches/hugo-adapter": "3.0.0-next.0",
+    "@starches/plain-adapter": "3.0.0-next.0",
+    "@starches/templates": "3.0.0-next.0",
+    "@starches/tokens": "3.0.0-next.0",
+    "@starches/ui-build": "3.0.0-next.0"
   }
 }

@@ -28,6 +28,7 @@ export { getBasemapLoader, registerBasemapLoader, registerBuiltInBasemaps } from
 export { arcgisTransformRequest } from './basemaps/arcgis-request.js';
 export { loadOverlay, registerBuiltInOverlays } from './overlays.js';
 export { FlatbushManager } from './flatbush-manager.js';
+export type { MapPageHost } from './map-controller.js';
 export type { MapHost, Card } from './host.js';
 export { defaultPopupFields } from './popup.js';
 export type { PopupFields } from './popup.js';

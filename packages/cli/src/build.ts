@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { brand } from '@starches/contracts';
-import { CONFIG_FOLDER, loadSiteFile, SITE_FILE } from '@starches/contracts/site-file';
+import { CONFIG_FOLDER, loadSiteFile, SITE_FILE } from '@starches/contracts/node';
 import { pages } from '@starches/ui-build';
 import type { Adapter } from './adapter.js';
 import { runBuilder } from './init.js';

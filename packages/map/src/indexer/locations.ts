@@ -1,9 +1,6 @@
-import { Asset } from '@starches/builder/types';
 import { type Feature } from "geojson";
-import { registriesToRegcode } from "@starches/builder/utils";
-import { DEFAULT_LANGUAGE } from "@starches/builder/config";
-import { IndexEntry } from "@starches/builder/types";
-import { safeJsonParse } from '@starches/builder/safe-utils';
+import { safeJsonParse } from "@starches/contracts/node";
+import { type Asset, DEFAULT_LANGUAGE, IndexEntry, registriesToRegcode } from "@starches/builder/indexer";
 
 /** What `getLocations` needs from the build and from `indexes.map`. */
 export interface LocationOptions {

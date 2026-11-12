@@ -1,12 +1,12 @@
 import fs from "fs";
 import path from "path";
 import type { BuildManifest, Indexer } from "@starches/contracts";
-import { pagefindResult } from "@starches/pagefind/indexer/emitter";
+import { pagefindResult } from "@starches/pagefind/indexer";
 
 import { assetFunctions } from "../assets";
 import { CARD_BUDGET_BYTES, cardSchema, meanCardBytes, type CardField } from "../search-definition";
 import type { GraphsResult } from "./graphs";
-import { sharedResult } from "../safe-utils";
+import { sharedResult } from "@starches/contracts/node";
 import type { Asset } from "../types";
 import { preindexResult } from "../preindex-loader";
 

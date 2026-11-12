@@ -3,17 +3,15 @@ import { html, unsafeStatic } from 'lit/static-html.js';
 import type { ReactiveController } from 'lit';
 import { brand } from '@starches/contracts/runtime';
 import type { CoreApi } from '@starches/contracts/runtime';
-import { consumeInstance } from '@starches/components/context.js';
-import { define } from '@starches/components/define.js';
-import { structure } from '@starches/components/styles.js';
+import { consumeInstance, define, structure } from '@starches/components';
 import type { FlatbushManager } from './flatbush-manager.js';
 import type { MapHost } from './host.js';
 import { popupFields } from './popup.js';
 import type { Bbox } from './spatial.js';
 
 // Re-exported so the bundle defines the count and list elements this one renders.
-export { ResultCount } from '@starches/components/result-count.js';
-export { ResultList } from '@starches/components/result-list.js';
+export { ResultCount } from '@starches/components/result-count';
+export { ResultList } from '@starches/components/result-list';
 
 /** The ids in `bbox` nearest the centre first, so the list stays put while the map does. */
 export function idsByDistance(fb: FlatbushManager, bbox: Bbox): string[] {

@@ -1,7 +1,7 @@
 import { Map as MLMap, type FillLayerSpecification } from 'maplibre-gl';
 import { client, RDM, graphManager, staticStore, staticTypes, viewModels, renderers, wasmReady } from './alizarin-loader';
 import { createRecords, type LoadedRecord } from '@starches/core/alizarin';
-import { addMarkerImage } from '@starches/map/marker-image.js';
+import { addMarkerImage } from '@starches/map/marker-image';
 import {
   getAssetUrlWithContext,
   writeLastViewed,
@@ -11,8 +11,8 @@ import {
 import { debug, debugWarn, debugError } from './debug';
 import type { AssetRef } from '@starches/contracts/runtime';
 import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, loadPagePlan } from './manifest';
-import { renderPlan, type RenderedPage } from '@starches/templates/runtime/render-plan.js';
-import type { AssetNavigation, AssetRecord } from '@starches/components/context.js';
+import { renderPlan, type RenderedPage } from '@starches/templates/runtime';
+import type { AssetNavigation, AssetRecord, ImageInput } from '@starches/components';
 import { brand } from './generated/brand';
 import type { DiscoveredMeta } from '@starches/ros-madair';
 import { parseAssetUrlParams, setupSwapLink, relationsOptions } from './asset-config';
@@ -21,7 +21,6 @@ import { resolveNeighbours } from '@starches/core';
 import { createPagefindResolver } from '@starches/pagefind';
 import type { NavigationResolver } from '@starches/contracts/runtime';
 import { cards } from './card-store';
-import type { ImageInput } from '@starches/components/context.js';
 import './w3c-treegrid.js';
 import { FileItemViewModel } from '@alizarin/filelist';
 import { withFullParam } from './asset-url';

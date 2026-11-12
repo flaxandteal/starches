@@ -1,6 +1,6 @@
 import { brand, type CoreApi } from '@starches/contracts';
 import { siteInstance } from '@starches/core';
-import type { RenderedGroup, Value } from '@starches/templates/runtime/render-plan.js';
+import type { RenderedGroup, Value } from '@starches/templates/runtime';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../src/field.js';
 import '../src/nodegroup.js';
@@ -9,8 +9,9 @@ import type { Nodegroup } from '../src/nodegroup.js';
 
 // A fresh site instance per test; the page's one instance is module state.
 const fresh = vi.hoisted(() => ({ instance: undefined as CoreApi | undefined }));
-vi.mock(import('@starches/core/create-instance.js'), async (importOriginal) => {
-  const actual = await importOriginal();
+// By file path: core's own callSwappable reads the instance from this module, which no door can reach.
+vi.mock('/packages/core/src/create-instance.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@starches/core')>();
   return { ...actual, siteInstance: () => (fresh.instance ??= actual.createSiteInstance()) };
 });
 

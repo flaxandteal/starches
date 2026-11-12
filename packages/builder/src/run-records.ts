@@ -7,7 +7,7 @@ import type { Asset, RecordContext, RecordStage } from "./types";
 import { runStages } from "./stages/index";
 import { DESCRIPTOR_FAILED } from "./stages/descriptors";
 import { VERSION_SUFFIX_STRIPPED } from "./stages/version-suffix";
-import { safeJsonParse } from "./safe-utils";
+import { safeJsonParse } from "@starches/contracts/node";
 import { getProgressDisplay } from "./progress";
 import type { ArchesExportRecord } from "./sources/arches-export";
 

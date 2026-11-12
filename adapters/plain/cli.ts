@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 import { brand, configSchema, validateConfig } from '@starches/contracts';
-import { loadSiteFile } from '@starches/contracts/site-file';
+import { loadSiteFile } from '@starches/contracts/node';
 import { buildUi } from '@starches/ui-build';
-import type { Adapter } from '@starches/cli/adapter.js';
+import type { Adapter } from '@starches/cli';
 
 // The runtime keys of site config, checked against the page config schema (which also covers a legacy site.json).
 function readSiteConfig(siteDir: string) {

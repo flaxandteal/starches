@@ -5,7 +5,7 @@ import { siteInstance } from '../src/create-instance.js';
 
 // A fresh site instance per test; the page's one instance is module state.
 const fresh = vi.hoisted(() => ({ instance: undefined as CoreApi | undefined }));
-vi.mock(import('@starches/core/create-instance.js'), async (importOriginal) => {
+vi.mock(import('../src/create-instance.js'), async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, siteInstance: () => (fresh.instance ??= actual.createSiteInstance()) };
 });

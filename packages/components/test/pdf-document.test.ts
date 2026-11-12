@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import type { RenderedPage } from '@starches/templates/runtime/render-plan.js';
+import type { RenderedPage } from '@starches/templates/runtime';
 import { contentToPdf } from '../src/pdf-document.js';
 
 const page: RenderedPage = {

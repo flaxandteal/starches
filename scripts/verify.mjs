@@ -1,7 +1,7 @@
 // Reproduces the production build outside Hugo: Hugo's js.Build is esbuild with no type check.
 // Sites install these libraries themselves today, so they stay external here.
 import { build } from "esbuild";
-import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -19,15 +19,18 @@ const dir = mkdtempSync(join(tmpdir(), "verify-"));
 const paramsStub = join(dir, "params.js");
 writeFileSync(paramsStub, "export default {};\n");
 
-// Scoped folder name -> source dir, so entries bundle packages without building them first.
-export function workspaceAliases() {
+// The export condition that resolves a workspace package to its TypeScript source, so nothing is built first.
+export const SOURCE = ["source"];
+
+// Bundles the workspace packages and leaves every other package external, for code that runs in Node.
+export function bundleWorkspace() {
   const { npmScope } = readBrand(".");
-  const aliases = {};
-  for (const entry of readdirSync("packages", { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    aliases[`${npmScope}/${entry.name}`] = resolve("packages", entry.name, "src");
-  }
-  return aliases;
+  return {
+    name: "bundle-workspace",
+    setup(build) {
+      build.onResolve({ filter: /^[^./]/ }, ({ path }) => (path.startsWith(`${npmScope}/`) ? undefined : { path, external: true }));
+    },
+  };
 }
 
 // The esbuild options Hugo's js.Build effectively uses for an entry.
@@ -36,7 +39,8 @@ export function bundleOptions(entry) {
     entryPoints: [`assets/${entry}.ts`],
     bundle: true,
     format: "esm",
-    alias: { "@params": paramsStub, ...workspaceAliases() },
+    alias: { "@params": paramsStub },
+    conditions: SOURCE,
     external: SITE_PROVIDED,
     logLevel: "error",
     metafile: true,
@@ -47,7 +51,7 @@ export function bundleOptions(entry) {
 // Options for the one components bundle of a page, built from a stdin entry listing its modules.
 export function pageComponentsOptions(page, modules) {
   const { npmScope } = readBrand(".");
-  const contents = modules.map((module) => `import '${npmScope}/${module}.ts';`).join("\n");
+  const contents = modules.map((module) => `import '${npmScope}/${module}';`).join("\n");
   const { entryPoints, ...options } = bundleOptions(page);
   return {
     ...options,
@@ -85,7 +89,7 @@ async function main() {
   // Each page as buildUi writes it: every file the page loads, with every component it can use and every add-on switched on.
   try {
     const uiBuild = "packages/ui-build/dist/index.mjs";
-    await build({ entryPoints: ["packages/ui-build/src/index.ts"], outfile: uiBuild, bundle: true, platform: "node", format: "esm", packages: "external", alias: workspaceAliases(), logLevel: "error" });
+    await build({ entryPoints: ["packages/ui-build/src/index.ts"], outfile: uiBuild, bundle: true, platform: "node", format: "esm", conditions: SOURCE, plugins: [bundleWorkspace()], logLevel: "error" });
     const { buildUi, pages } = await import(pathToFileURL(resolve(uiBuild)).href);
     const siteDir = mkdtempSync(join(dir, "site-"));
     writeFileSync(join(siteDir, "site.yaml"), [

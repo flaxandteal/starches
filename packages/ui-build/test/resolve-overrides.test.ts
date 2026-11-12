@@ -1,4 +1,7 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { brand } from '@starches/contracts';
 import { findOverrides, templatesHtml } from '../src/resolve-overrides.js';
 import { siteFrom } from './fixtures/site.js';
 
@@ -20,6 +23,14 @@ describe('findOverrides', () => {
     const [relations] = findOverrides(siteFrom('tool-css'));
     expect(relations).toMatchObject({ name: 'relations', isNew: false });
     expect(relations.css).toContain('rgb(4, 5, 6)');
+  });
+
+  it('a component named after an inherited key such as constructor is new', () => {
+    const siteDir = siteFrom();
+    const components = join(siteDir, brand.projectFolder, 'components');
+    mkdirSync(components, { recursive: true });
+    writeFileSync(join(components, 'constructor.html'), '<p>x</p>');
+    expect(findOverrides(siteDir)).toMatchObject([{ name: 'constructor', isNew: true }]);
   });
 
   it('no components folder gives no overrides', () => {

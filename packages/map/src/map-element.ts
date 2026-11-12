@@ -1,6 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
 import { brand } from '@starches/contracts/runtime';
-import { define } from '@starches/components/define.js';
+import { define } from '@starches/components';
 import { MapController } from './map-controller.js';
 import type { MapFeatures } from './map-features.js';
 

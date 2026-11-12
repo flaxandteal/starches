@@ -3,28 +3,15 @@
   "dependencies": {
     "@alizarin/clm": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-clm-2.0.0-alpha.130.tgz",
     "@alizarin/filelist": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-filelist-2.0.0-alpha.130.tgz",
-    "@lit/context": "^1.1.6",
-    "@lit/task": "^1.0.3",
     "@pagefind/modular-ui": "https://github.com/flaxandteal/pagefind/releases/download/v1.3.0-map-compatibility.5/pagefind-modular-ui-v1.3.0-map-compatibility.5.tar.gz",
-    "@turf/boolean-point-in-polygon": "^7.3.1",
-    "@turf/nearest-point": "^7.2.0",
-    "@types/geojson": "^7946.0.16",
-    "ajv": "^8.17.1",
     "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-2.0.0-alpha.130.tgz",
-    "dompurify": "^3.3.1",
-    "esbuild": "^0.25.12",
-    "flatbush": "^4.4.0",
-    "flatgeobuf": "^4.0.1",
-    "gray-matter": "^4.0.3",
-    "lit": "^3.0.0",
-    "maplibre-gl": "^5.11.0",
-    "marked": "^15.0.7",
-    "yaml": "^2.8.2"
+    "maplibre-gl": "^5.11.0"
   },
   "name": "starches",
   "private": true,
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "adapters/*"
   ],
   "version": "0.2.1-alpha.130",
   "description": "Static Arches export",
@@ -34,6 +21,7 @@
     "gen:config-runtime": "node adapters/hugo/config/bundle-config-runtime.mjs assets/generated/config-runtime.js",
     "gen:types": "node packages/contracts/scripts/gen-types.mjs",
     "build:cli": "npm run gen:types && node scripts/build-cli.mjs",
+    "build:packages": "npm run gen:types && node scripts/build-packages.mjs",
     "pretest": "npm run build:cli && npm run pretest -w packages/builder",
     "typecheck": "npm run gen:types && tsc -p tsconfig.json && tsc -p tsconfig.no-dom.json && tsc -p tsconfig.packages.json && tsc --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext packages/contracts/src/runtime.ts packages/contracts/test/runtime.test.ts packages/contracts/src/builder.ts packages/contracts/test/builder.test.ts",
     "build:tokens": "npm run gen:types && node packages/tokens/scripts/build.mjs",
@@ -50,14 +38,17 @@
   "license": "AGPL-3.0-only",
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.3",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^22.14.0",
     "@vitest/browser": "^3.2.7",
     "@vitest/coverage-v8": "^3.2.7",
     "@vitest/ui": "^3.2.3",
     "axe-core": "^4.14.0",
+    "esbuild": "^0.25.12",
+    "flatbush": "^4.4.0",
+    "flatgeobuf": "^4.0.1",
     "html-to-pdfmake": "^2.5.36",
     "jsdom": "^26.1.0",
-    "json-schema-to-typescript": "^15.0.4",
     "playwright": "^1.64.1",
     "swiper": "^12.2.0",
     "typescript": "^5.9.3",
@@ -67,8 +58,6 @@
     "./assets/searchContext.ts",
     "./assets/search.ts",
     "./assets/pagefind.ts",
-    "./assets/config.ts",
-    "./packages/components/src/**",
-    "./packages/map/src/map-element.ts"
+    "./assets/config.ts"
   ]
 }

@@ -1,7 +1,7 @@
 import { brand } from '@starches/contracts/runtime';
 import { Map as MLMap } from 'maplibre-gl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MapPopup } from '@starches/components/map-popup.js';
+import { MapPopup } from '@starches/components/map-popup';
 void MapPopup; // registers the element
 import { showFeaturePopup } from '../src/popup.js';
 

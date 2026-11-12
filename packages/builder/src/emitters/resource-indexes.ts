@@ -2,7 +2,8 @@ import fs from "fs";
 import type { ResourceModelWrapper } from "alizarin/inline";
 import type { Indexer } from "@starches/contracts";
 
-import { safeJoinPath, safeJsonParseFile, sharedResult } from "../safe-utils";
+import { safeJoinPath } from "../safe-utils";
+import { safeJsonParseFile, sharedResult } from "@starches/contracts/node";
 import type { Asset } from "../types";
 import type { GraphsResult } from "./graphs";
 import { preindexResult } from "../preindex-loader";

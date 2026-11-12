@@ -1,5 +1,5 @@
 import { brand } from '@starches/contracts';
-import { renderPlan, type PlanResource, type RenderedPage } from '@starches/templates/runtime/render-plan.js';
+import { renderPlan, type PlanResource, type RenderedPage } from '@starches/templates/runtime';
 import { afterEach, describe, expect, it } from 'vitest';
 import placeMarkdown from '/packages/builder/tests/golden/pages/place.md?raw';
 import placeGraph from '/packages/fixtures/data/prebuild/graphs/resource_models/Place.json';

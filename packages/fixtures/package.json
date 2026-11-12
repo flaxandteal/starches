@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.120/alizarin-2.0.0-alpha.120.tgz"
+    "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.120/alizarin-2.0.0-alpha.120.tgz",
+    "vitest": "^3.2.3"
   }
 }

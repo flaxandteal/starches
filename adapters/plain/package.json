@@ -1,0 +1,19 @@
+{
+  "name": "@starches/plain-adapter",
+  "version": "3.0.0-next.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": {
+      "source": "./cli.ts"
+    }
+  },
+  "dependencies": {
+    "@starches/contracts": "3.0.0-next.0",
+    "@starches/ui-build": "3.0.0-next.0"
+  },
+  "peerDependencies": {
+    "@starches/cli": "3.0.0-next.0"
+  }
+}

@@ -4,7 +4,7 @@
 
 import { siteInstance } from '@starches/core';
 import type { CoreApi, NavigationContext } from '@starches/contracts/runtime';
-import type { FlatbushManager } from '@starches/map/flatbush-manager.js';
+import type { FlatbushManager } from '@starches/map';
 
 export interface ILayerManager {
     blankExcept(except: string[]): Promise<void>;
