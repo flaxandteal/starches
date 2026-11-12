@@ -25,7 +25,7 @@ packages/components/src/
   - `context/` → it is shared state;
   - `utils/` → it is a plain function;
   - `components/` → it is an element.
-- **Other packages import only from `@starches/components`,** never from a path inside it. `package.json` `exports` lists that one entry. Inside the package, import by relative path.
+- **Other packages import only from `@<scope>/components`,** never from a path inside it. `package.json` `exports` lists that one entry. Inside the package, import by relative path.
 - **Group by feature, not by kind.** A new component goes in the feature folder a reader would look in first. A controller or context used by only one feature still lives in `controllers/` or `context/`, so readers always know where that kind of code is.
 
 ## A component file
@@ -179,4 +179,4 @@ All of these run as **warnings** for now.
 | `lit-analyzer` (`lit-plugin` checks) | unknown elements, properties and attributes in templates, against `HTMLElementTagNameMap` |
 | `no-restricted-syntax`: `innerHTML`, `outerHTML`, `insertAdjacentHTML` | raw HTML outside `utils/markdown.ts` |
 | `no-restricted-imports`: `lit/directives/unsafe-html.js`, `lit/directives/style-map.js` | the same, through directives |
-| `no-restricted-imports`: `@starches/*/src/*`, `@starches/*/dist/*` | deep imports past a package's door |
+| `no-restricted-imports`: `@<scope>/*/src/*`, `@<scope>/*/dist/*` | deep imports past a package's door |
