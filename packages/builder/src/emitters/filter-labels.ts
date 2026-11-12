@@ -4,7 +4,6 @@ import type { Indexer } from "@starches/contracts";
 
 import { initAlizarin } from "../alizarin-client";
 import { assetFunctions } from "../assets";
-import { safeJsonParseFile } from "../safe-utils";
 import { preindexResult } from "../preindex-loader";
 
 /**
@@ -37,28 +36,12 @@ async function generateFilterLabels(
 
     // Load business data into the registry and collect refs for Registry resources
     const registryRefs: Array<{ resourceinstanceid: string }> = [];
-    const useWasmLoader = typeof staticStore.registry.loadFromBusinessDataBytes === 'function';
-
     for (const filename of businessDataFiles) {
-        if (useWasmLoader) {
-            const buffer = await fs.promises.readFile(filename);
-            const refs = staticStore.registry.loadFromBusinessDataBytes(buffer, true, true);
-            registryRefs.push(
-                ...refs.filter((r: any) => r.graph_id === registryGraphId)
-            );
-        } else {
-            const data = await safeJsonParseFile<any>(filename);
-            const resources = data?.business_data?.resources;
-            if (Array.isArray(resources)) {
-                for (const r of resources) {
-                    if (r.resourceinstance?.graph_id === registryGraphId) {
-                        registryRefs.push({
-                            resourceinstanceid: r.resourceinstance.resourceinstanceid,
-                        });
-                    }
-                }
-            }
-        }
+        const buffer = await fs.promises.readFile(filename);
+        const refs = staticStore.registry.loadFromBusinessDataBytes(buffer, true, true);
+        registryRefs.push(
+            ...refs.filter((r: any) => r.graph_id === registryGraphId)
+        );
     }
 
     const slugToName: Record<string, string> = {};

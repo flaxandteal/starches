@@ -32,7 +32,6 @@ function fakeAsset(opts: { softDeleted?: boolean, modelClassName?: string, failD
     __has: async () => true,
     soft_deleted: Promise.resolve(opts.softDeleted ?? false),
     forJson: async () => ({ root: {} }),
-    forDisplayJson: async () => ({ root: {} }),
     $: {
       wasmWrapper,
       getValuesAtPath: (valuePath: string) => valuePath === REGISTRY_PATH

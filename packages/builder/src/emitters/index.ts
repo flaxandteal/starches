@@ -1,12 +1,14 @@
 import "../../scripts/setup-pagefind-env.js";
 import path from "path";
 import { pathToFileURL } from "url";
+import { configFileFor } from "@starches/contracts/node";
 import type { BuildContext, Indexer, PrebuildConfig } from "@starches/contracts";
 
 import { archesBusinessDataEmitter } from "./arches-business-data";
 import { cardsEmitter } from "./cards";
 import { filterLabelsEmitter } from "./filter-labels";
-import { graphsEmitter, sharedResult, type GraphsResult } from "./graphs";
+import { graphsEmitter, type GraphsResult } from "./graphs";
+import { sharedResult } from "../safe-utils";
 import { pagePlansEmitter } from "./page-plans";
 import { referenceDataEmitter } from "./reference-data";
 import type { CardField } from "../search-definition";
@@ -14,17 +16,16 @@ import { resourceIndexesEmitter } from "./resource-indexes";
 import { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer/spatial";
 import { pagefindEmitter } from "@starches/pagefind/indexer/emitter";
 
-export { pagefindEmitter, pagefindResult, type PagefindResult } from "@starches/pagefind/indexer/emitter";
 export { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer/spatial";
 
-/** An indexer with its options from `indexes.<key>` in prebuild.json (`{}` for the core emitters). */
+/** An indexer with its options from `indexes.<key>` in the site config (`{}` for the core emitters). */
 export interface PlannedIndexer {
   key: string;
   indexer: Indexer;
   config: Record<string, unknown>;
 }
 
-/** `indexes` in prebuild.json: an entry is an indexer's options plus `use`, or false to leave a default indexer out. */
+/** `indexes` in the site config: an entry is an indexer's options plus `use`, or false to leave a default indexer out. */
 export type IndexesConfig = NonNullable<PrebuildConfig["indexes"]>;
 
 export interface EmitterOptions {
@@ -61,7 +62,7 @@ async function loadIndexer(key: string, use: string, siteDir: string): Promise<I
   try {
     return (await import(pathToFileURL(file).href)).default as Indexer;
   } catch (error) {
-    throw new Error(`prebuild.json: indexes.${key}.use: "${use}" is not a built-in indexer (${Object.keys(BUILT_IN_INDEXERS).join(", ")}) and ${file} could not be loaded: ${(error as Error).message}`);
+    throw new Error(`${configFileFor(siteDir, "indexes")}: indexes.${key}.use: "${use}" is not a built-in indexer (${Object.keys(BUILT_IN_INDEXERS).join(", ")}) and ${file} could not be loaded: ${(error as Error).message}`);
   }
 }
 

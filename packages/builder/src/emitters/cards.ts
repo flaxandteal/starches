@@ -5,7 +5,8 @@ import { pagefindResult } from "@starches/pagefind/indexer/emitter";
 
 import { assetFunctions } from "../assets";
 import { CARD_BUDGET_BYTES, cardSchema, meanCardBytes, type CardField } from "../search-definition";
-import { sharedResult, type GraphsResult } from "./graphs";
+import type { GraphsResult } from "./graphs";
+import { sharedResult } from "../safe-utils";
 import type { Asset } from "../types";
 import { preindexResult } from "../preindex-loader";
 

@@ -18,16 +18,10 @@ export class BasemapSwitchControl implements IControl {
     this._currentBasemap = defaultBasemap;
   }
 
-  /**
-   * Register the layer IDs associated with a basemap
-   */
   registerBasemapLayers(basemapId: string, layerIds: string[]): void {
     this._basemapLayers.set(basemapId, layerIds);
   }
 
-  /**
-   * Register multiple basemaps from load results
-   */
   registerBasemapResults(results: BasemapLoadResult[]): void {
     for (const result of results) {
       this.registerBasemapLayers(result.basemapId, result.layerIds);
@@ -136,9 +130,6 @@ export class OverlayToggleControl implements IControl {
   }
 }
 
-/**
- * Factory to create control options from config definitions
- */
 export function basemapOptionsFromConfig(basemaps: BasemapDefinition[]): BasemapControlOption[] {
   return basemaps.map(b => ({ id: b.id, label: b.label }));
 }

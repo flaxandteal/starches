@@ -16,6 +16,12 @@ describe('findOverrides', () => {
     expect(hours?.html).toContain('NEW-COMPONENT-MARKER');
   });
 
+  it('restyles a component outside the defaults without making it new', () => {
+    const [relations] = findOverrides(siteFrom('tool-css'));
+    expect(relations).toMatchObject({ name: 'relations', isNew: false });
+    expect(relations.css).toContain('rgb(4, 5, 6)');
+  });
+
   it('no components folder gives no overrides', () => {
     expect(findOverrides(siteFrom())).toEqual([]);
   });

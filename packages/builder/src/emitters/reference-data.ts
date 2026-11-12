@@ -4,8 +4,8 @@ import type { ResourceModelWrapper } from "alizarin/inline";
 import type { Indexer } from "@starches/contracts";
 
 import { FOR_ARCHES } from "../config";
-import { safeJsonParseFile } from "../safe-utils";
-import { sharedResult, type GraphsResult } from "./graphs";
+import { safeJsonParseFile, sharedResult } from "../safe-utils";
+import type { GraphsResult } from "./graphs";
 
 /**
  * Copy reference data collections to output directory

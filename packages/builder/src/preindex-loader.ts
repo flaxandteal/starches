@@ -2,7 +2,7 @@ import fs from "fs";
 import type { BuildContext } from "@starches/contracts";
 
 import { assetFunctions } from "./assets";
-import { safeJsonParse, safeJsonParseFile } from "./safe-utils";
+import { safeJsonParse, safeJsonParseFile, sharedResult } from "./safe-utils";
 import type { Asset } from "./types";
 
 /** What `loadPreindex` leaves in `ctx.shared.preindex` for the emitters. */
@@ -11,7 +11,7 @@ export interface Preindex {
   registriesSet: Set<string>;
 }
 
-/** Reads the preindex files (all of prebuild/preindex when `files` is null) and collects the registries of the permitted models. */
+/** Reads the preindex files (all of prebuild/preindex when `files` is null) and collects the registries of the permitted models; `assetFunctions` must be initialised first. */
 export async function loadPreindex(files: string[] | null, includePrivate: boolean): Promise<Preindex> {
     console.log("loading", files ? `${files.length} files` : 'all');
     const loadedFiles = files ? files : await fs.promises.readdir('prebuild/preindex').then(
@@ -23,7 +23,6 @@ export async function loadPreindex(files: string[] | null, includePrivate: boole
     console.log("loaded", assetMetadata.length);
 
     const registriesSet: Set<string> = new Set();
-    await assetFunctions.initialize();
     const publicModels = assetFunctions.getPermittedModels();
     for (const asset of assetMetadata) {
         if (!includePrivate && !publicModels.includes(asset.type)) {
@@ -39,9 +38,5 @@ export async function loadPreindex(files: string[] | null, includePrivate: boole
 
 /** The loaded preindex, or an error naming the emitter that asked before `reindex` loaded it. */
 export function preindexResult(ctx: BuildContext, asker: string): Preindex {
-  const result = ctx.shared.preindex as Preindex | undefined;
-  if (!result) {
-    throw new Error(`${asker} needs the preindex loaded first: nothing in ctx.shared.preindex`);
-  }
-  return result;
+  return sharedResult<Preindex>(ctx, "preindex", asker, "the preindex load");
 }

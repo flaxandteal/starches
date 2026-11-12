@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { brand } from '@starches/contracts';
+import { tokenProperty } from '@starches/contracts';
 import { closest } from '@starches/templates';
 import { checkTheme, type Pair, type PairResult } from './contrast.js';
 
@@ -102,22 +102,18 @@ function resolve(path: string, raw: Map<string, Raw>, trail: string[] = []): str
   return target === null ? token.value : resolve(target, raw, [...trail, path]);
 }
 
-function cssName(path: string): string {
-  return `${brand.cssPrefix}-${path.replaceAll('.', '-')}`;
-}
-
 function emit(raw: Map<string, Raw>): { css: string; tokens: Token[] } {
   const tokens: Token[] = [...raw.entries()]
     .map(([path, token]) => {
       const alias = aliasTarget(token.value) ?? undefined;
-      const built: Token = { path, name: cssName(path), tier: token.tier, type: token.type, value: resolve(path, raw) };
+      const built: Token = { path, name: tokenProperty(path), tier: token.tier, type: token.type, value: resolve(path, raw) };
       if (alias) built.alias = alias;
       if (token.description) built.description = token.description;
       return built;
     })
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
-  const lines = tokens.map((t) => `  ${t.name}: ${t.alias ? `var(${cssName(t.alias)})` : t.value};`);
+  const lines = tokens.map((t) => `  ${t.name}: ${t.alias ? `var(${tokenProperty(t.alias)})` : t.value};`);
   return { css: `:root {\n${lines.join('\n')}\n}\n`, tokens };
 }
 
@@ -159,7 +155,7 @@ function loadRaw(source?: TokenSource): Map<string, Raw> {
 
   const names = new Map<string, string>();
   for (const [path, token] of raw) {
-    const name = cssName(path);
+    const name = tokenProperty(path);
     const clash = names.get(name);
     if (clash) throw new Error(`token ${path}: same property name as ${clash}`);
     names.set(name, path);

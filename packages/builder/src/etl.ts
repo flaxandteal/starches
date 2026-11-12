@@ -9,11 +9,10 @@ tracing.addGlobalExporter(globalSummaryExporter.export);
 
 import { WarningCollector } from './warning-collector';
 import { recordStages } from './stages/index';
-import { JsonArrayWriter, runRecords } from './run-records';
+import { runRecords } from './run-records';
 import { ArchesExportSource, openArchesExport, PREBUILD_DIR } from './sources/index';
 import { getProgressDisplay, enableProgress } from './progress.ts';
 
-export { JsonArrayWriter };
 
 const sharedValues: Record<string, unknown> = {};
 
@@ -46,12 +45,6 @@ async function buildOnePreindex(resourceFile: string, resourcePrefix: string, in
 function log(message: string) {
   const display = getProgressDisplay();
   display.log(message);
-}
-
-// Helper to update progress
-function progress(id: string, label: string, current: number, total: number) {
-  const display = getProgressDisplay();
-  display.progress(id, label, current, total);
 }
 
 export async function etl(resourceFile: string, resourcePrefix: string | undefined, includePrivate: boolean=false, useTui: boolean=false, lazy: boolean=false, showSummary: boolean=false, verbose: boolean=false, minify: boolean=false, buildRosMadair: boolean=false, rosMadairBin: string="build_from_prebuild", rosMadairOutput: string="docs/static/ros-madair", siteDir: string="docs") {
@@ -106,6 +99,3 @@ export async function etl(resourceFile: string, resourcePrefix: string | undefin
     throw error;
   }
 }
-
-// Export helpers for use in other modules
-export { log, progress };

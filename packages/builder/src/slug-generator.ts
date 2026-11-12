@@ -19,8 +19,4 @@ export class SlugGenerator {
     this.slugCounter[slug] = slug_n;
     return slug;
   }
-
-  reset() {
-    this.slugCounter = {};
-  }
 }

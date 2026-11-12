@@ -1,9 +1,9 @@
-import { brand } from '@starches/contracts';
+import { tokenProperty as propertyName } from '@starches/contracts';
 import { css, unsafeCSS } from 'lit';
 
 /** The custom property a design token is stored in, to re-point a token for the elements inside. */
 export function tokenProperty(name: string) {
-  return unsafeCSS(`${brand.cssPrefix}-${name.replaceAll('.', '-')}`);
+  return unsafeCSS(propertyName(name));
 }
 
 /** A reference to a design token by its dotted path, e.g. `token('card.gap')`. Design styles give no fallback, so a missing theme looks plain; only the focus ring has one, so it never disappears. */

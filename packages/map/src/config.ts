@@ -2,7 +2,6 @@ import type { Map as MLMap } from 'maplibre-gl';
 import { basemapPresets, defaultBasemapPreset } from '@starches/contracts/basemap-presets.js';
 import { ownedMapOption } from '@starches/contracts/validate-config.js';
 
-// Basemap configuration types
 export interface RasterBasemapConfig {
   type: 'raster';
   tiles: string | string[];
@@ -37,7 +36,6 @@ export interface BasemapDefinition {
   config: BasemapConfig;
 }
 
-// Overlay configuration types
 export interface RasterOverlayConfig {
   type: 'raster' | 'wms-export';
   tiles: string | string[];
@@ -64,7 +62,6 @@ export interface OverlayDefinition {
   visible?: boolean;
 }
 
-// Main map configuration
 export interface MapConfig {
   basemaps: BasemapDefinition[];
   defaultBasemap: string;
@@ -78,20 +75,17 @@ export interface MapConfig {
 
 export const DEFAULT_FEATURES: MapConfig['features'] = { draw: {}, basemapSwitcher: {}, overlayToggles: {} };
 
-// Basemap loader result - tracks what was added to the map
 export interface BasemapLoadResult {
   basemapId: string;
   layerIds: string[];
   sourceIds: string[];
 }
 
-// Abstract interface for basemap loaders
 export interface IBasemapLoader {
   canLoad(config: BasemapConfig): boolean;
   load(map: MLMap, basemapId: string, config: BasemapConfig, insertBefore?: string): Promise<BasemapLoadResult>;
 }
 
-// Substitute {key} placeholders in all URL/tile fields of a MapConfig
 export function substituteApiKeys(config: MapConfig, keys: Record<string, string>): MapConfig {
   const sub = (s: string) => s.replace(/\{(\w+)\}/g, (match, key) => keys[key] ?? match);
   const subConfig = (c: any) => {

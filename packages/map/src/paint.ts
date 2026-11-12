@@ -1,6 +1,6 @@
-import { brand } from '@starches/contracts/runtime';
+import { tokenProperty } from '@starches/contracts/runtime';
 
-// Token path and the value used when no theme sets it, which is what the map drew before tokens.
+// Token path and the value used when no theme sets it.
 const PAINT = {
   registerCircleColor: ['map.register.circle-color', '#888888'],
   registerCircleRadius: ['map.register.circle-radius', 6],
@@ -38,12 +38,7 @@ export type MapPaint = { [K in keyof typeof PAINT]: (typeof PAINT)[K][1] extends
 /** The token path of each paint value, for checking them against the token build. */
 export const paintTokens: string[] = Object.values(PAINT).map(([path]) => path);
 
-/** The custom property a design token is emitted as, e.g. `map.draw.color` to `<cssPrefix>-map-draw-color`. */
-export function tokenProperty(path: string): string {
-  return `${brand.cssPrefix}-${path.replaceAll('.', '-')}`;
-}
-
-/** The map's layer paint values from the design tokens in effect on `element`; an unset token gives the old literal. */
+/** The map's layer paint values from the design tokens in effect on `element`; an unset token gives its default. */
 export function readPaint(element: Element): MapPaint {
   const style = getComputedStyle(element);
   const paint: Record<string, string | number> = {};
@@ -55,5 +50,5 @@ export function readPaint(element: Element): MapPaint {
   return paint as MapPaint;
 }
 
-/** Every paint value at its old literal, for code that runs with no element to read. */
+/** Every paint value at its default, for code that runs with no element to read. */
 export const defaultPaint = Object.fromEntries(Object.entries(PAINT).map(([key, [, fallback]]) => [key, fallback])) as MapPaint;

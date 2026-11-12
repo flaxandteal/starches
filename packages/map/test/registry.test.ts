@@ -25,10 +25,10 @@ describe('mapRegistry', () => {
     expect(mapRegistry(instance).extensions('basemap-loader')).toEqual([loader]);
   });
 
-  it('keeps instances apart and provides the registry', async () => {
+  it('keeps instances apart', () => {
     const one = createSiteInstance();
     const registry = mapRegistry(one);
     expect(mapRegistry(createSiteInstance())).not.toBe(registry);
-    expect(await one.get('mapRegistry')).toBe(registry);
+    expect(mapRegistry(one)).toBe(registry);
   });
 });

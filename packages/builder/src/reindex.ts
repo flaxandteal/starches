@@ -26,9 +26,9 @@ export async function reindex(
 ): Promise<void> {
     console.log(`Reindex mode: ${FOR_ARCHES ? 'FOR_ARCHES (chunked Arches-importable output)' : 'normal (pagefind + FlatGeoBuf)'}`);
 
+    await assetFunctions.initialize();
     const preindex = await loadPreindex(files, includePrivate);
     assertSomePublic(files?.length ?? 0, preindex.assetMetadata.length, includePrivate);
-    await assetFunctions.initialize();
     const config = assetFunctions.config;
     checkIdentities(preindex.assetMetadata, allowMissingIds || config?.allowMissingIds === true);
     const ctx: Omit<IndexContext, "config"> = {

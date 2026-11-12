@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { brand } from "@starches/contracts";
-import { indexGraph, parse, plan } from "@starches/templates";
+import { indexGraph, pageSlug, parse, plan } from "@starches/templates";
 import type { GraphJson } from "@starches/templates";
 
 interface CompileInput {
@@ -23,7 +23,7 @@ export async function compilePagePlans({ graphs, outputDir, siteDir = ".", pages
 
   for (const graphFile of graphs) {
     const graph = graphFile.graph[0];
-    const slug = (graph as { slug?: string }).slug ?? indexGraph(graph).name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const slug = pageSlug(graph);
     const file = path.join(pagesDir, `${slug}.md`);
     if (!fs.existsSync(file)) {
       missing.set(graph.graphid, `${indexGraph(graph).name}: no page template at ${file}, so its asset pages show only the title and a notice`);

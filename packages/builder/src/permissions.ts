@@ -87,12 +87,7 @@ export class PermissionManager {
     /**
      * Note that this will return models for which we do not explicitly say `false` as the permission list
      */
-    const entries: [string, ModelPermissions][] = Object.entries(this.permissions);
-    return entries.map((value: [string, ModelPermissions]) => {
-      if (value[1] !== false) {
-        return value[0];
-      }
-    }).filter(key => key !== undefined);
+    return Object.keys(this.permissions).filter((key) => this.permissions[key] !== false);
   }
 
   getPermittedNodegroups(modelName: string): Map<string, PermissionValue> | null {

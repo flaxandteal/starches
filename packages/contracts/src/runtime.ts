@@ -99,6 +99,11 @@ export function eventName(name: CoreEventName): string {
   return `${brand.eventPrefix}${name}`;
 }
 
+/** The custom property a design token is emitted as, e.g. `map.draw.color` to `<cssPrefix>-map-draw-color`. */
+export function tokenProperty(path: string): string {
+  return `${brand.cssPrefix}-${path.replaceAll('.', '-')}`;
+}
+
 export interface CoreApi {
   provide(name: string, value: unknown): void;
   has(name: string): boolean;

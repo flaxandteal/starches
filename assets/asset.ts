@@ -1,6 +1,6 @@
 import { Map as MLMap, type FillLayerSpecification } from 'maplibre-gl';
 import { client, RDM, graphManager, staticStore, staticTypes, viewModels, renderers, wasmReady } from './alizarin-loader';
-import { createRecords, type AlizarinExports, type LoadedRecord } from '@starches/core/alizarin';
+import { createRecords, type LoadedRecord } from '@starches/core/alizarin';
 import { addMarkerImage } from '@starches/map/marker-image.js';
 import {
   getAssetUrlWithContext,
@@ -481,7 +481,7 @@ class AssetManager {
 
   async initialize(): Promise<void> {
     this.records = createRecords(
-      { client, graphManager, staticStore, RDM, viewModels: viewModels as AlizarinExports['viewModels'], wasmReady },
+      { client, graphManager, staticStore, RDM, viewModels, wasmReady },
       { paths: definitionsClient(await loadManifest()), customDatatypes: { tm65centrepoint: 'non-localized-string' } }
     );
     await this.records.init();

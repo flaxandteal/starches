@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { pagefindTextSearch, wrapFetchWithTextFallback } from '../src/pagefind.js';
+import { wrapFetchWithTextFallback } from '../src/pagefind.js';
 
 const html = () => new Response('<html>blocked</html>', { status: 200, headers: { 'content-type': 'text/html' } });
 const ok = (body: BodyInit, type = 'application/gzip') => new Response(body, { status: 200, headers: { 'content-type': type } });
@@ -53,18 +53,5 @@ describe('wrapFetchWithTextFallback', () => {
   it('wraps once', () => {
     const once = wrapFetchWithTextFallback(vi.fn() as any);
     expect(wrapFetchWithTextFallback(once)).toBe(once);
-  });
-});
-
-describe('pagefindTextSearch', () => {
-  it('passes the term and settings to the api and exposes getById', async () => {
-    const found = { results: [{ id: 'h1' }] };
-    const api = { search: vi.fn(async () => found) };
-    const getById = vi.fn();
-    const text = pagefindTextSearch(api as any, getById);
-    const settings = { filters: { tags: ['r1'] } };
-    expect(await text.search('chapel', settings as any)).toBe(found);
-    expect(api.search).toHaveBeenCalledWith('chapel', settings);
-    expect(text.getById).toBe(getById);
   });
 });

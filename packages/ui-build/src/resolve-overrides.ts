@@ -1,12 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { brand } from '@starches/contracts';
+import { closest } from '@starches/templates';
 
 export interface FoundOverride {
   name: string;
   html?: string;
   css?: string;
-  /** True when no default component has this name, so the override defines a new element. */
+  /** True when no component has this name, so the override defines a new element. */
   isNew: boolean;
 }
 
@@ -63,7 +64,7 @@ export function findOverrides(siteDir: string): FoundOverride[] {
     if (!VALID_NAME.test(name)) {
       throw new Error(`${join(dir, file)}: "${name}" is not a valid component name (use lowercase letters, digits and hyphens, starting with a letter)`);
     }
-    const found = byName.get(name) ?? { name, isNew: !defaultComponents.includes(name) && name !== 'map-popup' };
+    const found = byName.get(name) ?? { name, isNew: !(name in componentModules) };
     found[ext === '.html' ? 'html' : 'css'] = readFileSync(join(dir, file), 'utf8');
     byName.set(name, found);
   }
@@ -90,33 +91,6 @@ export function templatesHtml(overrides: FoundOverride[]): string {
 
 const FIXED_CARD_FIELDS = ['title', 'url', 'excerpt', 'thumbnailUrl', 'thumbnailAltText', 'slug', 'location'];
 const BOUND_FIELD = /data-(?:field|each|if)="([^"]*)"/g;
-
-function distance(a: string, b: string): number {
-  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const row = [i];
-    for (let j = 1; j <= b.length; j++) {
-      const swap = a[i - 1] === b[j - 1] ? 0 : 1;
-      row[j] = Math.min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + swap);
-    }
-    previous = row;
-  }
-  return previous[b.length];
-}
-
-function closest(name: string, candidates: string[]): string | undefined {
-  const limit = Math.max(2, Math.floor(name.length / 3));
-  let best: string | undefined;
-  let bestDistance = limit + 1;
-  for (const candidate of candidates) {
-    const d = distance(name, candidate);
-    if (d < bestDistance) {
-      best = candidate;
-      bestDistance = d;
-    }
-  }
-  return best;
-}
 
 /** Warns when a `result-card.html` override binds a name that is neither a fixed card field nor in any model's card schema in the manifest; a site's `cardData` may supply it. */
 export function checkCardFields(siteDir: string, overrides: FoundOverride[], manifestPath: string, warn: (message: string) => void = console.warn): void {

@@ -46,7 +46,6 @@ export function mapRegistry(instance: CoreApi): Registry {
   const holder = instance as unknown as Record<symbol, Registry | undefined>;
   if (!holder[registryKey]) {
     holder[registryKey] = createRegistry();
-    instance.provide('mapRegistry', holder[registryKey]);
   }
   return holder[registryKey];
 }

@@ -1,6 +1,7 @@
 import { buildTokens } from '@starches/tokens';
 import { describe, expect, it, vi } from 'vitest';
-import { paintTokens, readPaint, tokenProperty } from '../src/paint.js';
+import { tokenProperty } from '@starches/contracts';
+import { paintTokens, readPaint } from '../src/paint.js';
 
 // Each fake element is its own computed style: custom property name to value.
 vi.stubGlobal('getComputedStyle', (el: Record<string, string>) => ({ getPropertyValue: (name: string) => el[name] ?? '' }));

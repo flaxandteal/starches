@@ -18,7 +18,7 @@ interface ManifestInput {
   emitted: Partial<BuildManifest["outputs"]>
   /** Graph ids that have a compiled page plan. */
   pagePlans?: string[]
-  /** Card schema per graph id, for graphs whose prebuild.json entry has a `card`. */
+  /** Card schema per graph id, for graphs whose site config entry has a `card`. */
   cards?: {[graphId: string]: CardField[]}
 }
 

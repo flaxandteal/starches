@@ -2,7 +2,8 @@ import { Map as MLMap } from 'maplibre-gl';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { addAssetLayers } from '../src/map-controller.js';
 import { buildIconConfig } from '../src/icons.js';
-import { pulseImage, reducedMotion } from '../src/motion.js';
+import { reducedMotion } from '@starches/components/reduced-motion.js';
+import { pulseImage } from '../src/motion.js';
 import { defaultPaint } from '../src/paint.js';
 import { selectFeature } from '../src/popup.js';
 

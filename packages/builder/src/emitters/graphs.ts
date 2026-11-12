@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { createWKRM, ResourceModelWrapper, staticTypes } from "alizarin/inline";
-import type { BuildContext, Indexer } from "@starches/contracts";
+import type { Indexer } from "@starches/contracts";
 
 import { assetFunctions } from "../assets";
 import { FOR_ARCHES } from "../config";
@@ -15,15 +15,6 @@ export interface GraphsResult {
     allMeta: {[k: string]: {[k2: string]: staticTypes.StaticGraphMeta}};
     /** The raw graph files of the models, in load order. */
     modelGraphs: {graph: any[]}[];
-}
-
-/** A value an earlier emitter left in `ctx.shared`, or an error naming the emitter that asked too early. */
-export function sharedResult<T>(ctx: BuildContext, key: string, asker: string): T {
-    const result = ctx.shared[key] as T | undefined;
-    if (!result) {
-        throw new Error(`${asker} needs the ${key} emitter to run first: nothing in ctx.shared.${key}`);
-    }
-    return result;
 }
 
 interface GraphInfo {
@@ -173,17 +164,6 @@ async function processGraphs(
         } else {
             console.warn("Building NON-PUBLIC reindex so including", type, wkrm.modelClassName);
         }
-
-        // if (includePrivate || type == "branches") {
-        //     // This does not require node filtering.
-        // } else {
-        //     const ngs = assetFunctions.getPermittedNodegroups(wkrm.modelClassName);
-        //     if (!ngs) {
-        //         console.warn("Not exporting", wkrm.modelClassName, "as no nodes available");
-        //         continue;
-        //     }
-        //     rmw.setPermittedNodegroups(ngs);
-        // }
 
         // rmw.pruneGraph(["e7362891-3b9a-46a9-a39d-2f03222771c4", "60000000-0000-0000-0000-000000000001"]);
         // Deep-copy the graph: WASM has .copy(), NAPI returns a plain object

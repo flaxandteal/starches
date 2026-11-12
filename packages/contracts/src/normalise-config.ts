@@ -20,6 +20,15 @@ export const movedKeys: Record<string, 'search' | 'map'> = {
 export const isObject = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/** Merges `over` into `base`, recursing into objects; `over` wins where both set a key. */
+export function merge(base: Json, over: Json): Json {
+  const out: Json = { ...base };
+  for (const [key, value] of Object.entries(over)) {
+    out[key] = isObject(out[key]) && isObject(value) ? merge(out[key], value) : value;
+  }
+  return out;
+}
+
 export function dropNulls(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(dropNulls);
   if (!isObject(value)) return value;

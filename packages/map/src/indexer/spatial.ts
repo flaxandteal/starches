@@ -10,7 +10,7 @@ import { pagefindResult } from "@starches/pagefind/indexer/emitter";
 import type { Asset } from "@starches/builder/types";
 import { getLocations } from "./locations";
 
-/** The `indexes.map` block of prebuild.json: `join: "pagefind"` keys features on Pagefind hashes instead of record ids; `category` names the filter whose first value is a point's category; `slimFgb` writes slim features when joined (both read in locations.ts). */
+/** The `indexes.map` block of the site config: `join: "pagefind"` keys features on Pagefind hashes instead of record ids; `category` names the filter whose first value is a point's category; `slimFgb` writes slim features when joined (both read in locations.ts). */
 export interface MapIndexConfig {
   join?: "pagefind";
   category?: string;

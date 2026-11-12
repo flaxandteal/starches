@@ -81,12 +81,6 @@ class ModelEntry {
   }
 }
 
-interface IAssetFunctions {
-  getMeta(asset: any, staticAsset: any, prefix: string | undefined, includePrivate: boolean): Promise<Asset>;
-  toSlug(title: string, staticAsset: any, prefix: string | undefined): Promise<string>;
-  initialize(): Promise<void>;
-}
-
 /** One record travelling through the per-record stages, with the live Alizarin instance it came from. */
 interface RecordState extends SourceRecord {
   resource: any
@@ -108,4 +102,4 @@ interface RecordContext extends BuildContext {
 type RecordStage = (state: RecordState, ctx: RecordContext) => Promise<RecordState | null>;
 
 export { Asset, ModelEntry, IndexEntry };
-export type { RecordState, RecordContext, RecordStage, AssetMetadata, IAssetFunctions, PrebuildConfiguration, GraphConfiguration, PrebuildSource };
+export type { RecordState, RecordContext, RecordStage, AssetMetadata, PrebuildConfiguration, GraphConfiguration, PrebuildSource };

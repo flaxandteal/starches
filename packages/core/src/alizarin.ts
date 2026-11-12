@@ -15,7 +15,7 @@ export type AlizarinExports = {
   graphManager: GraphManager;
   staticStore: { archesClient: unknown };
   RDM: { archesClient: unknown };
-  viewModels: { CUSTOM_DATATYPES: Map<string, string> };
+  viewModels: { CUSTOM_DATATYPES: { set(name: string, datatype: string): unknown } };
   wasmReady: Promise<void>;
 };
 

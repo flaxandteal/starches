@@ -6,16 +6,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const require = createRequire(import.meta.url);
 
-// Load native addon
 const nativeAddon = require(join(__dirname, '../starches-builder.node'));
 
-/**
- * Re-index a FlatGeobuf file by adding a spatial index
- * @param inputPath Path to the input FlatGeobuf file (without spatial index)
- * @param outputPath Path to write the output FlatGeobuf file (with spatial index)
- * @param name Name for the FlatGeobuf dataset
- * @param description Optional description for the dataset
- */
+/** Writes a copy of the FlatGeobuf at `inputPath` to `outputPath` with a spatial index added. */
 export async function reindexFgb(
   inputPath: string,
   outputPath: string,
@@ -25,7 +18,6 @@ export async function reindexFgb(
   try {
     console.log(`Reindexing FlatGeobuf: ${inputPath} -> ${outputPath}`);
 
-    // Call native addon
     nativeAddon.reindexFgb(
       inputPath,
       outputPath,

@@ -45,13 +45,10 @@ export async function buildPagefind(
                 : [];
         }
 
-        // const regcode = registriesToRegcode(registries);
         const record = {
             url: `/asset/?slug=${asset.meta.slug}`,
-            // Only taking a bit of the plaintext for now... RMV
             content: asset.content,
             language: language,
-            // regcode: regcode, TODO
             filters: filters,
             meta: { title: asset.meta.title, slug: asset.meta.slug }
         };

@@ -1,4 +1,3 @@
-import type { SearchResult, SearchSettings } from './search.js';
 
 const PAGEFIND_BINARY_RE = /\.(pf_meta|pf_fragment|pf_index|pf_filter|pagefind)$/;
 const WRAPPED = Symbol.for('text-fallback-fetch');
@@ -35,16 +34,4 @@ export function wrapFetchWithTextFallback(original: Fetch): Fetch {
   };
   (wrapped as any)[WRAPPED] = true;
   return wrapped as Fetch;
-}
-
-export interface PagefindApi {
-  search(term: string, settings?: SearchSettings): Promise<{ results: SearchResult[] }>;
-}
-
-/** The Pagefind implementation of text search: `search` is Pagefind's own, `getById` loads a card by hash. */
-export function pagefindTextSearch(api: PagefindApi, getById: (hash: string) => Promise<any>) {
-  return {
-    search: (term: string, settings?: SearchSettings) => api.search(term, settings),
-    getById,
-  };
 }

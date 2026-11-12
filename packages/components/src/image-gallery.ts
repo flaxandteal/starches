@@ -8,6 +8,7 @@ import { recordContext, type ImageInput } from './context.js';
 import { define } from './define.js';
 import type { ImageModal } from './image-modal.js';
 import './image-modal.js';
+import { reducedMotion } from './reduced-motion.js';
 import { SwiperController, autoplays, swiperConfigs, type SwiperConfigName } from './swiper-controller.js';
 
 const modalTag = unsafeStatic(`${brand.elementPrefix}-image-modal`);
@@ -19,7 +20,7 @@ export class ImageGallery extends LitElement {
   @property({ type: Number }) accessor count: number | undefined;
   @property({ type: Array }) accessor images: ImageInput[] = [];
   /** Whether autoplay is stopped; it starts stopped for a visitor who asks for reduced motion. */
-  @state() accessor paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  @state() accessor paused = reducedMotion();
   shown: ImageInput[] = [];
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
   private swiper = new SwiperController(this);

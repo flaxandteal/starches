@@ -2,7 +2,8 @@ import type { Indexer } from "@starches/contracts";
 
 import { assetFunctions } from "../assets";
 import { compilePagePlans } from "../page-plans";
-import { sharedResult, type GraphsResult } from "./graphs";
+import type { GraphsResult } from "./graphs";
+import { sharedResult } from "../safe-utils";
 
 /** Compiles the page templates into plans and leaves the written graph ids in `ctx.shared.pagePlans`. */
 export const pagePlansEmitter: Indexer = {

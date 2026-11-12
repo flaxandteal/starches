@@ -1,5 +1,15 @@
 import * as path from 'path';
 import * as fs from 'fs';
+import type { BuildContext } from '@starches/contracts';
+
+/** A value an earlier step left in `ctx.shared`, or an error naming who asked too early. */
+export function sharedResult<T>(ctx: BuildContext, key: string, asker: string, step = `the ${key} emitter`): T {
+  const result = ctx.shared[key] as T | undefined;
+  if (!result) {
+    throw new Error(`${asker} needs ${step} to run first: nothing in ctx.shared.${key}`);
+  }
+  return result;
+}
 
 /**
  * Safely parse JSON with error context
@@ -65,24 +75,4 @@ export function validatePathWithinBase(filePath: string, baseDir: string): strin
 export function safeJoinPath(baseDir: string, ...segments: string[]): string {
   const joined = path.join(...segments);
   return validatePathWithinBase(joined, baseDir);
-}
-
-/**
- * Wrap async function with error context
- */
-export function withErrorContext<T extends any[], R>(
-  fn: (...args: T) => Promise<R>,
-  contextFn: (...args: T) => string
-): (...args: T) => Promise<R> {
-  return async (...args: T): Promise<R> => {
-    try {
-      return await fn(...args);
-    } catch (error) {
-      const context = contextFn(...args);
-      if (error instanceof Error) {
-        error.message = `${context}: ${error.message}`;
-      }
-      throw error;
-    }
-  };
 }

@@ -29,7 +29,8 @@ import { loadOverlay, registerBuiltInOverlays } from './overlays.js';
 import { readPaint } from './paint.js';
 import type { MapPaint } from './paint.js';
 import { SELECTED_LAYER, SELECTED_SOURCE, resultFunction, selectFeature, selectFeatureAtCoordinates, showFeaturePopup, type Selection } from './popup.js';
-import { pulseImage, reducedMotion } from './motion.js';
+import { reducedMotion } from '@starches/components/reduced-motion.js';
+import { pulseImage } from './motion.js';
 import { mapRegistry } from './registry.js';
 import { ResetViewControl } from './reset-control.js';
 import type { TargetingMap } from './reset-control.js';
@@ -94,7 +95,6 @@ async function loadBasemapsFromConfig(
       const result = await loader.load(map, basemap.id, basemap.config, insertBefore);
       results.push(result);
 
-      // Show default basemap, hide others
       const visibility = basemap.id === defaultBasemap ? 'visible' : 'none';
       for (const layerId of result.layerIds) {
         if (map.getLayer(layerId)) {
@@ -242,7 +242,6 @@ export function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPai
     'source': pointSource,
     'minzoom': layerOnZoom?.minZoom ?? 0,
     'layout': {
-      // Use category-based icons if available, fallback to default marker
       'icon-image': buildCategoryIconExpression(iconConfig, 'category') as ExpressionSpecification,
       'icon-allow-overlap': true,
       'text-allow-overlap': true,
@@ -252,11 +251,11 @@ export function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPai
     'filter': pointFilter
   });
 
-  // Selected feature overlay (white pin variant)
   map.addSource(SELECTED_SOURCE, {
     type: 'geojson',
     data: { type: 'FeatureCollection', features: [] }
   });
+  // MapLibre's flyTo and easeTo already jump under reduced motion, so only our own pulse checks.
   if (!reducedMotion()) {
     map.addImage(SELECTED_PULSE, pulseImage(map, paint.markerPulseColor), { pixelRatio: 2 });
     map.addLayer({
@@ -470,7 +469,6 @@ export class MapController implements ReactiveController {
     await addMarkerImage(map);
     if (run !== this.run) return;
 
-    // Preload category icons for heritage assets
     preloadCategoryIcons(map, iconConfig).then(() =>
       preloadSelectedCategoryIcons(map, iconConfig)
     ).catch(e => {

@@ -2,11 +2,6 @@ import type { Map as MLMap, StyleImageInterface } from 'maplibre-gl';
 
 const PULSE_MS = 1500;
 
-/** Whether the visitor asks for less motion. MapLibre's `flyTo` and `easeTo` already jump under it, so only our own animation asks. */
-export function reducedMotion(): boolean {
-  return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-}
-
 /** A ring that grows and fades around the selected marker. MapLibre calls `render` only while a visible layer uses the image. */
 export function pulseImage(map: MLMap, color: string, size = 64): StyleImageInterface {
   let context: CanvasRenderingContext2D;

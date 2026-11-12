@@ -119,8 +119,6 @@ export class LayerManager {
         } else if (this._config && map.getZoom() < this._config.minSearchZoom + 1 && this.fb && e.features?.[0]) {
           console.warn("Searching");
           const nearest = await this.fb.nearest(e.lngLat.toArray(), e.features[0].properties.regcode);
-          // It is possible that, for example, a result function was hit before nearest was found.
-          // previously this was controlled via a if (map.targeting === true) {
           let targeting: [number, number];
           if (nearest) {
             targeting = nearest.geometry.coordinates as [number, number];

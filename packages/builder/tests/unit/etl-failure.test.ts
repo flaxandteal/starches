@@ -8,7 +8,8 @@ jest.unstable_mockModule("../../src/assets.ts", () => ({
   assetFunctions: { getAllFrom: (...args: any[]) => getAllFrom() },
 }));
 
-const { buildPreindex, JsonArrayWriter } = await import("../../src/etl.ts");
+const { buildPreindex } = await import("../../src/etl.ts");
+const { JsonArrayWriter } = await import("../../src/run-records.ts");
 
 const stub = { initialize: async () => {} };
 const run = () => buildPreindex(stub, "x.json", ["x.json"], undefined);

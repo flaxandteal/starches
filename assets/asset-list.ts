@@ -1,5 +1,5 @@
 import { client, RDM, graphManager, staticStore, viewModels, wasmReady, slugify } from './alizarin-loader';
-import { createRecords, type AlizarinExports, type LoadedRecord, type RecordMetadata } from '@starches/core/alizarin';
+import { createRecords, type LoadedRecord, type RecordMetadata } from '@starches/core/alizarin';
 import { debug } from './debug';
 import { definitionsClient, loadManifest, recordIndexPath } from './manifest';
 
@@ -27,7 +27,7 @@ function parseAssetUrlParams(): AssetUrlParams {
 
 async function loadGraphManager(): Promise<typeof graphManager> {
   const records = createRecords(
-    { client, graphManager, staticStore, RDM, viewModels: viewModels as AlizarinExports['viewModels'], wasmReady },
+    { client, graphManager, staticStore, RDM, viewModels, wasmReady },
     {
       paths: definitionsClient(await loadManifest(), { recordIndex: true }),
       customDatatypes: {

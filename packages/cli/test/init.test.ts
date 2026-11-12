@@ -261,6 +261,17 @@ describe('init', () => {
     expect(existsSync(join(fresh, 'static/templates'))).toBe(false);
   });
 
+  it('names the page file of a model with an underscore as the builder reads it', async () => {
+    const site = dataSite();
+    const file = join(site, 'prebuild/graphs/resource_models/Place.json');
+    const json = JSON.parse(readFileSync(file, 'utf8'));
+    delete json.graph[0].slug;
+    json.graph[0].name = { en: 'Heritage_Asset' };
+    writeFileSync(file, JSON.stringify(json));
+    await run(site);
+    expect(readFileSync(join(root(site), 'pages/heritage-asset.md'), 'utf8')).toContain('model: Heritage_Asset');
+  });
+
   it('lists what to update in order, the accessibility statement only where init wrote one', async () => {
     const site = dataSite();
     expect(whatToUpdate(site).map((line) => line.split(' ')[0])).toEqual(['permissions', 'graphs', 'presets.map.home', `${CONFIG_FOLDER}/:`]);

@@ -6,19 +6,14 @@ import type { RecordStage } from '../types';
 
 const tracer = tracing.getTracer(`${brand.slug}-builder`, version);
 
-/** Builds the search/map metadata from the instance's JSON and display JSON. */
+/** Builds the search/map metadata from the instance's JSON. */
 export const loadMeta: RecordStage = async (state, ctx) => {
   const staticAsset = await tracer.startActiveSpan('forJson', async () => {
     return await state.asset.forJson(true);
   });
 
-  // Display JSON resolves references to strings, for template rendering
-  const displayAsset = await tracer.startActiveSpan('forDisplayJson', async () => {
-    return await state.asset.forDisplayJson(true);
-  });
-
   state.meta = await tracer.startActiveSpan('getMeta', async () => {
-    return await assetFunctions.getMeta(state.asset, staticAsset.root, ctx.resourcePrefix, ctx.includePrivate, displayAsset.root);
+    return await assetFunctions.getMeta(state.asset, staticAsset.root, ctx.resourcePrefix, ctx.includePrivate);
   });
   return state;
 };

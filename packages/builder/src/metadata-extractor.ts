@@ -73,13 +73,7 @@ export class MetadataExtractor {
     this.warningCollector = collector;
   }
 
-  async getMeta(asset: any, staticAsset: any, prefix: string | undefined, includePrivate: boolean, displayAsset?: any): Promise<Asset> {
-    /**
-     * getMeta will use the staticAsset where possible, but that _can_ be dynamic (i.e. raw asset) if you have
-     * not already serialized.
-     *
-     * displayAsset is no longer read; only the index templates used it.
-     */
+  async getMeta(asset: any, staticAsset: any, prefix: string | undefined, includePrivate: boolean): Promise<Asset> {
     const modelType = asset.__.wkrm.modelClassName;
     const graphId = asset.__.wkrm.graphId;
     const gc = this.graphConfig(graphId);

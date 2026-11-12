@@ -2,6 +2,7 @@ import { afterAll, jest, describe, expect, it } from "@jest/globals";
 import fs from "fs";
 import path from "path";
 import { brand } from "@starches/contracts";
+import { CONFIG_FOLDER } from "@starches/contracts/node";
 import { CARD_BUDGET_BYTES, cardSchema, firstTileId, indexText, loadGraphConfigs, meanCardBytes, type GraphConfig } from "../../src/search-definition";
 import { MetadataExtractor } from "../../src/metadata-extractor";
 import { removeWorkDirs, trackedWorkDir } from "../golden/helpers";
@@ -67,6 +68,23 @@ describe("loading graphs", () => {
   it("rejects an unknown key in a graph entry, and \"*\" setting anything but text", () => {
     expect(() => place({ indx: [] })).toThrow("prebuild.json: graphs.Place.indx: unknown key");
     expect(() => load({ graphs: { "*": { filters: ["a"] } } })).toThrow("prebuild.json: graphs.*.filters: unknown key");
+  });
+
+  it("names the file a key is read from: site.yaml, or its file in the config folder", () => {
+    const site = path.join(workDir, "site.yaml");
+    fs.writeFileSync(site, "");
+    try {
+      expect(() => place({ indx: [] })).toThrow("site.yaml: graphs.Place.indx: unknown key");
+    } finally {
+      fs.rmSync(site);
+    }
+    fs.mkdirSync(path.join(workDir, CONFIG_FOLDER), { recursive: true });
+    try {
+      expect(() => place({ indx: [] })).toThrow(`${path.join(CONFIG_FOLDER, "graphs", "Place.yaml")}: graphs.Place.indx: unknown key`);
+      expect(() => load({ slimFgb: {} })).toThrow(`${path.join(CONFIG_FOLDER, "data.yaml")}: "slimFgb" is no longer read`);
+    } finally {
+      fs.rmSync(path.join(workDir, brand.projectFolder), { recursive: true, force: true });
+    }
   });
 
   it("rejects an unknown alias with a suggestion, and a use that names no field", () => {

@@ -2,6 +2,7 @@ import { LitElement, html, nothing } from 'lit';
 import { brand } from '@starches/contracts/runtime';
 import { define } from '@starches/components/define.js';
 import { MapController } from './map-controller.js';
+import type { MapFeatures } from './map-features.js';
 
 const skipStyles = new CSSStyleSheet();
 skipStyles.replaceSync(`
@@ -49,7 +50,7 @@ export class MapElement extends LitElement {
   }
 
   private listElement() {
-    return document.querySelector(`${brand.elementPrefix}-map-features`);
+    return document.querySelector<MapFeatures>(`${brand.elementPrefix}-map-features`);
   }
 
   private skip(e: Event) {

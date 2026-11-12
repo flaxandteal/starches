@@ -105,8 +105,6 @@ async function main(argv: string[]) {
     );
     for (const todo of report.todo)
       console.log(`  line ${todo.line}: ${todo.reason}`);
-  } else if (command && adapter.commands && Object.hasOwn(adapter.commands, command)) {
-    await adapter.commands[command](positionals.slice(1), values.dir);
   } else {
     fail(
       command

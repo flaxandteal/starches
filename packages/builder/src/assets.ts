@@ -1,6 +1,6 @@
 import fs from "fs";
 import { Asset, ModelEntry } from "./types";
-import type { IAssetFunctions, GraphConfiguration, PrebuildConfiguration } from "./types";
+import type { GraphConfiguration, PrebuildConfiguration } from "./types";
 import { GraphManager, wasmReady } from 'alizarin/inline';
 import { brand } from '@starches/contracts';
 import { CONFIG_FOLDER, loadSiteFile, SITE_FILE } from '@starches/contracts/node';
@@ -19,7 +19,7 @@ export function unrecognisedGraphNames(config: PrebuildConfiguration, graphs?: G
   return Object.keys(config.graphs ?? {}).filter(key => key !== '*' && !models[key] && !known.has(normalizeGraphName(key)));
 }
 
-class AssetFunctions implements IAssetFunctions {
+class AssetFunctions {
   config?: PrebuildConfiguration;
   graphs?: GraphConfiguration;
   graphConfigs?: GraphConfigs;
@@ -45,13 +45,8 @@ class AssetFunctions implements IAssetFunctions {
     return this.permissionManager.getPermittedModels();
   }
 
-  getPermittedNodegroups(modelName: string) {
-    return this.permissionManager.getPermittedNodegroups(modelName);
-  }
-
   async initialize() {
-    // The tile order etl writes depends on Alizarin's WASM start-up settling first. The config used to be
-    // read asynchronously, which gave it that time; reading the site config is synchronous, so wait for it here.
+    // The tile order etl writes depends on Alizarin's WASM start-up settling first.
     await wasmReady;
     const site = loadSiteFile(".");
     if (site.files.length === 0) throw new Error(`no ${SITE_FILE} or ${CONFIG_FOLDER}/ in ${process.cwd()}; run "${brand.cliName} init" first`);
@@ -81,16 +76,8 @@ class AssetFunctions implements IAssetFunctions {
     }
   }
 
-  shouldIndex(_asset: Asset, _includePrivate: boolean = false) {
-    return true;
-  }
-
-  async toSlug(title: string, staticAsset: any, prefix: string | undefined): Promise<string> {
-    return this.slugGenerator.toSlug(title, staticAsset, prefix);
-  }
-
-  async getMeta(asset: any, staticAsset: any, prefix: string | undefined, includePrivate: boolean, displayAsset?: any): Promise<Asset> {
-    return this.metadataExtractor.getMeta(asset, staticAsset, prefix, includePrivate, displayAsset);
+  async getMeta(asset: any, staticAsset: any, prefix: string | undefined, includePrivate: boolean): Promise<Asset> {
+    return this.metadataExtractor.getMeta(asset, staticAsset, prefix, includePrivate);
   }
 
   getAllFrom(graphManager: GraphManager, filenames: string[], includePrivate: boolean, lazy: boolean = false): AsyncGenerator<any, void, unknown> {

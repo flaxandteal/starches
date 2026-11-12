@@ -4,13 +4,14 @@ import { Ajv, type ErrorObject } from "ajv";
 import { Marked } from "marked";
 import markedPlaintify from "marked-plaintify";
 import { brand, prebuildSchema, type GraphIndexConfig, type PrebuildConfig } from "@starches/contracts";
+import { configFileFor } from "@starches/contracts/node";
 import { indexGraph, parseFieldRule, parseSearch, placeholderPieces, plan } from "@starches/templates";
 import type { GraphJson, Page, Plan, PlannedRule, ResolvedField } from "@starches/templates";
 import { renderSection, resolveField, resolveGroup } from "@starches/templates/runtime";
 import type { PlanResource } from "@starches/templates/runtime";
 import { normalizeGraphName } from "./templates";
 
-/** Keys prebuild.json no longer reads, each with what replaced it. */
+/** Keys the site config no longer reads, each with what replaced it. */
 const REPLACED_KEYS: Record<string, string> = {
   graphSettings: "graphs.<graph>",
   indexTemplates: "graphs.<graph>.text.index and graphs.<graph>.card",
@@ -48,7 +49,7 @@ interface IndexEntry {
   sharedLoop?: string;
 }
 
-/** One graph's entry of `graphs` in prebuild.json, with every rule planned against the graph. */
+/** One graph's entry of `graphs` in the site config, with every rule planned against the graph. */
 export interface GraphConfig {
   text: { index?: IndexEntry[]; characters: number; warnOnly: boolean };
   card?: Record<string, PlannedRule>;
@@ -98,32 +99,32 @@ export function filterNames(config: PrebuildConfig | undefined): string[] {
   return [...names];
 }
 
-/** Errors for keys prebuild.json no longer reads, a `search/` folder, and anything the schema rejects. */
+/** Errors for keys the site config no longer reads, a `search/` folder, and anything the schema rejects. */
 function shapeErrors(config: PrebuildConfig, siteDir: string): string[] {
   const errors: string[] = [];
   for (const [key, replacement] of Object.entries(REPLACED_KEYS)) {
-    if (key in config) errors.push(`prebuild.json: "${key}" is no longer read; use ${replacement}. See MIGRATION-NOTES.md.`);
+    if (key in config) errors.push(`${configFileFor(siteDir, key)}: "${key}" is no longer read; use ${replacement}. See MIGRATION-NOTES.md.`);
   }
   for (const [key, entry] of Object.entries(config.graphs ?? {})) {
     if ((entry as GraphIndexConfig).text?.template !== undefined) {
-      errors.push(`prebuild.json: graphs.${key}.text.template is no longer read; use graphs.${key}.text.index for the search text and graphs.${key}.card for the excerpt. See MIGRATION-NOTES.md.`);
+      errors.push(`${configFileFor(siteDir, `graphs.${key}`)}: graphs.${key}.text.template is no longer read; use graphs.${key}.text.index for the search text and graphs.${key}.card for the excerpt. See MIGRATION-NOTES.md.`);
     }
   }
   const searchDir = path.join(siteDir, brand.projectFolder, "search");
   if (fs.existsSync(searchDir)) {
-    errors.push(`${searchDir}: search definitions are no longer read; move each into graphs.<graph> in prebuild.json. See MIGRATION-NOTES.md.`);
+    errors.push(`${searchDir}: search definitions are no longer read; move each into graphs.<graph> in the site config. See MIGRATION-NOTES.md.`);
   }
   validator ??= new Ajv({ allErrors: true }).compile(prebuildSchema as object);
-  if (!validator(config)) errors.push(...schemaErrorMessages(validator.errors));
+  if (!validator(config)) errors.push(...schemaErrorMessages(validator.errors, siteDir));
   return errors;
 }
 
-/** One `prebuild.json: <key path>: <problem>` line per schema error; `under` is the key path the validated object sits at. */
-export function schemaErrorMessages(errors: ErrorObject[] | null | undefined, under?: string): string[] {
+/** One `<config file>: <key path>: <problem>` line per schema error; `under` is the key path the validated object sits at. */
+export function schemaErrorMessages(errors: ErrorObject[] | null | undefined, siteDir: string, under?: string): string[] {
   return (errors ?? []).map((error) => {
     const at = [under, ...error.instancePath.split("/").slice(1)].filter(Boolean).join(".") || "(root)";
     const extra = error.params.additionalProperty as string | undefined;
-    return `prebuild.json: ${at}${extra ? `.${extra}: unknown key` : `: ${error.message}`}`;
+    return `${configFileFor(siteDir, at)}: ${at}${extra ? `.${extra}: unknown key` : `: ${error.message}`}`;
   });
 }
 
@@ -139,12 +140,12 @@ function checkReserved(keys: string[], where: string, errors: string[]): void {
 function planSearchFile(key: string, entry: GraphIndexConfig, graph: GraphJson, siteDir: string, errors: string[], resolved: GraphConfig): void {
   const inline = ["text.index", "card"].filter((use) => (use === "card" ? entry.card : entry.text?.index) !== undefined);
   if (inline.length > 0) {
-    errors.push(`prebuild.json: graphs.${key} sets both search and ${inline.join(" and ")}; keep one`);
+    errors.push(`${configFileFor(siteDir, `graphs.${key}`)}: graphs.${key} sets both search and ${inline.join(" and ")}; keep one`);
     return;
   }
   const file = path.join(siteDir, brand.projectFolder, entry.search!);
   if (!fs.existsSync(file)) {
-    errors.push(`prebuild.json: graphs.${key}.search: ${file} does not exist`);
+    errors.push(`${configFileFor(siteDir, `graphs.${key}`)}: graphs.${key}.search: ${file} does not exist`);
     return;
   }
   const { file: parsed, errors: parseErrors } = parseSearch(fs.readFileSync(file, "utf8"));
@@ -196,7 +197,7 @@ function planSearchFile(key: string, entry: GraphIndexConfig, graph: GraphJson, 
 }
 
 /** Plans one graph's fields and checks every name its uses refer to; errors are pushed with where they come from. */
-function planGraph(key: string, entry: GraphIndexConfig, graph: GraphJson | undefined, errors: string[], siteDir: string, where = (use: string) => `prebuild.json: graphs.${key}.${use}`): GraphConfig {
+function planGraph(key: string, entry: GraphIndexConfig, graph: GraphJson | undefined, errors: string[], siteDir: string, where = (use: string) => `${configFileFor(siteDir, `graphs.${key}`)}: graphs.${key}.${use}`): GraphConfig {
   const fields = (entry.fields ?? {}) as Record<string, string>;
   const names = Object.keys(fields);
   const rules: Record<string, PlannedRule> = {};
@@ -286,7 +287,7 @@ function indexEntries(index: string[], rule: (name: string) => PlannedRule | und
 }
 
 /**
- * Checks prebuild.json and plans every graph's fields once, so no alias is expanded per record.
+ * Checks the site config and plans every graph's fields once, so no alias is expanded per record.
  * Throws with every problem found; a graph key that matches no model is skipped (assets.ts warns about it).
  */
 export function loadGraphConfigs(

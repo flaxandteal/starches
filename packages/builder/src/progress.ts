@@ -71,9 +71,6 @@ export class ProgressDisplay {
     this.originalConsole = null;
   }
 
-  /**
-   * Log a message to the console output
-   */
   log(message: string) {
     if (!this.isEnabled) {
       if (this.originalConsole) {
@@ -84,7 +81,6 @@ export class ProgressDisplay {
       return;
     }
 
-    // Split multi-line messages into separate log entries
     const lines = message.split('\n');
     for (const line of lines) {
       if (line.trim()) { // Skip empty lines
@@ -94,12 +90,8 @@ export class ProgressDisplay {
     this.render();
   }
 
-  /**
-   * Create or update a progress bar
-   */
   progress(id: string, label: string, current: number, total: number) {
     if (!this.isEnabled) {
-      // Fallback to simple logging
       if (current === 0) {
         console.log(`Starting: ${label}`);
       } else if (current >= total) {
@@ -128,7 +120,6 @@ export class ProgressDisplay {
     if (current >= total && !progressBar.completed) {
       progressBar.completed = true;
 
-      // Remove after a brief delay
       setTimeout(() => {
         this.progressBars.delete(id);
         this.render();
@@ -138,9 +129,6 @@ export class ProgressDisplay {
     this.render();
   }
 
-  /**
-   * Render the split view display (throttled)
-   */
   private render() {
     if (!this.isEnabled) return;
 
@@ -177,7 +165,6 @@ export class ProgressDisplay {
   private renderNow() {
     if (!this.isEnabled) return;
     this.lastRenderTime = Date.now();
-    // Calculate display height: at least MIN_HEIGHT, grows with number of progress bars
     const numProgressBars = this.progressBars.size;
     const height = Math.max(this.MIN_HEIGHT, numProgressBars > 0 ? numProgressBars : this.MIN_HEIGHT);
 
@@ -189,7 +176,6 @@ export class ProgressDisplay {
       readline.clearScreenDown(process.stdout);
     }
 
-    // Get terminal width
     const termWidth = process.stdout.columns || 120;
     const leftWidth = Math.floor(termWidth * 0.6); // 60% for logs
     const rightWidth = termWidth - leftWidth - 3; // 40% for progress, -3 for borders
@@ -199,22 +185,17 @@ export class ProgressDisplay {
       this.logs = this.logs.slice(-1000);
     }
 
-    // Get recent logs to fill left side
     const recentLogs = this.logs.slice(-height);
 
-    // Get all progress bars (display grows to fit them)
     const allProgressBars = Array.from(this.progressBars.values());
 
-    // Render each line
     for (let i = 0; i < height; i++) {
-      // Left side: log line
       const logLine = recentLogs[i] || '';
       const truncatedLog = logLine.length > leftWidth - 2
         ? logLine.substring(0, leftWidth - 5) + '...'
         : logLine;
       const paddedLog = truncatedLog.padEnd(leftWidth - 1);
 
-      // Right side: progress bar
       let rightSide = '';
 
       if (i < allProgressBars.length) {
@@ -224,16 +205,12 @@ export class ProgressDisplay {
         rightSide = ''.padEnd(rightWidth);
       }
 
-      // Combine with separator
       process.stdout.write(`${paddedLog} │ ${rightSide}\n`);
     }
 
     this.currentHeight = height;
   }
 
-  /**
-   * Format a single progress bar
-   */
   private formatProgressBar(bar: ProgressBar, width: number): string {
     const percentage = bar.total > 0 ? Math.floor((bar.current / bar.total) * 100) : 0;
 
@@ -263,52 +240,38 @@ export class ProgressDisplay {
     return result.length > width ? result.substring(0, width - 3) + '...' : result;
   }
 
-  /**
-   * Cleanup on error - restore console without success message
-   */
   cleanup() {
     if (!this.isEnabled) return;
 
-    // Clear any pending render
     if (this.pendingRender) {
       clearTimeout(this.pendingRender);
       this.pendingRender = null;
     }
 
-    // Move cursor below the display
     if (this.currentHeight > 0) {
       process.stdout.write('\n');
     }
 
-    // Show cursor again
     process.stdout.write('\x1B[?25h');
 
-    // Restore console
     this.restoreConsole();
   }
 
-  /**
-   * Final render and cleanup
-   */
   finish() {
     if (!this.isEnabled) return;
 
-    // Clear any pending render
     if (this.pendingRender) {
       clearTimeout(this.pendingRender);
       this.pendingRender = null;
     }
 
-    // Clear progress bars
     this.progressBars.clear();
     this.renderNow();
 
-    // Move cursor below the display
     if (this.currentHeight > 0) {
       process.stdout.write('\n');
     }
 
-    // Show cursor again
     process.stdout.write('\x1B[?25h');
 
     // Restore console before final message
@@ -317,7 +280,6 @@ export class ProgressDisplay {
   }
 }
 
-// Singleton instance
 let displayInstance: ProgressDisplay | null = null;
 
 export function getProgressDisplay(): ProgressDisplay {

@@ -12,7 +12,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "builder-init-"));
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 describe("init", () => {
-  it("writes a site.yaml that passes the site schema, a search file it points at, and no prebuild JSON or index templates", async () => {
+  it("writes a site.yaml that passes the site schema, a search file it points at, and no prebuild JSON, index templates or static folder", async () => {
     const log = jest.spyOn(console, "log").mockImplementation(() => {});
     await init(dir);
     const printed = log.mock.calls.map((call) => call.join(" ")).join("\n");
@@ -37,5 +37,6 @@ describe("init", () => {
     expect(files).toContain("site.yaml");
     expect(files.filter((file) => file.startsWith("prebuild") && file.endsWith(".json"))).toEqual([]);
     expect(files.filter((file) => file.includes("indexTemplates") || file.includes("index-hb"))).toEqual([]);
+    expect(files.filter((file) => file.startsWith("static"))).toEqual([]);
   });
 });

@@ -4,6 +4,7 @@ import { property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { define } from './define.js';
+import { reducedMotion } from './reduced-motion.js';
 import './result-card.js';
 import { structure, token } from './styles.js';
 
@@ -89,8 +90,6 @@ class LazyCards implements ReactiveController {
 
 const MOTION_MS = 400;
 const NEAR_PX = 200;
-
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Slides kept cards to their new place, fades new cards in and removed cards out, for cards in or near view. */
 class Motion implements ReactiveController {

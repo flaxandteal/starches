@@ -5,7 +5,7 @@ import { parse } from 'yaml';
 import { brand } from './brand.js';
 import { configShape } from './generated/config-runtime.js';
 import { siteSchema } from './generated/site-schema.js';
-import { isObject, movedKeys } from './normalise-config.js';
+import { isObject, merge, movedKeys } from './normalise-config.js';
 
 type Json = Record<string, any>;
 
@@ -17,6 +17,19 @@ export const CONFIG_FOLDER = join(brand.projectFolder, 'config');
 /** The folder file that holds the keys that never reach a page and have no file of their own. */
 const DATA_FILE = 'data.yaml';
 
+/** The file a site config key path is read from, relative to the site: site.yaml, its file in the config folder, or the legacy prebuild.json. */
+export function configFileFor(siteDir: string, keyPath: string): string {
+  if (existsSync(join(siteDir, SITE_FILE))) return SITE_FILE;
+  if (existsSync(join(siteDir, CONFIG_FOLDER))) {
+    const [key, name] = keyPath.split('.');
+    if (key === 'graphs' && name) return join(CONFIG_FOLDER, 'graphs', `${name}.yaml`);
+    const own = join(CONFIG_FOLDER, `${key}.yaml`);
+    return existsSync(join(siteDir, own)) ? own : join(CONFIG_FOLDER, DATA_FILE);
+  }
+  const legacy = join('prebuild', 'prebuild.json');
+  return existsSync(join(siteDir, legacy)) ? legacy : SITE_FILE;
+}
+
 /** Set by a process that has printed the legacy warnings, so the builder steps it starts do not print them again. */
 export const LEGACY_WARNED_ENV = `${brand.slug.toUpperCase()}_LEGACY_WARNED`;
 
@@ -27,15 +40,6 @@ export interface SiteFile {
   files: string[];
   /** One line per key still read from a legacy file, naming its home in site.yaml. */
   warnings: string[];
-}
-
-// The second argument wins where both set a key.
-function merge(base: Json, over: Json): Json {
-  const out: Json = { ...base };
-  for (const [key, value] of Object.entries(over)) {
-    out[key] = isObject(out[key]) && isObject(value) ? merge(out[key], value) : value;
-  }
-  return out;
 }
 
 const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8'));

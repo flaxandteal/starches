@@ -8,12 +8,12 @@ import type { PlannedIndexer } from "./emitters";
 import { schemaErrorMessages } from "./search-definition";
 
 /** Every option in `indexes` that its indexer's configSchema rejects. */
-function configErrors(planned: PlannedIndexer[]): string[] {
+function configErrors(planned: PlannedIndexer[], siteDir: string): string[] {
   const ajv = new Ajv({ allErrors: true });
   const errors: string[] = [];
   for (const { key, indexer, config } of planned) {
     const validate = ajv.compile(indexer.configSchema);
-    if (!validate(config)) errors.push(...schemaErrorMessages(validate.errors, `indexes.${key}`));
+    if (!validate(config)) errors.push(...schemaErrorMessages(validate.errors, siteDir, `indexes.${key}`));
   }
   return errors;
 }
@@ -44,7 +44,7 @@ export async function runEmitters(
   planned: PlannedIndexer[],
   ctx: Omit<IndexContext, "config">,
 ): Promise<Partial<BuildManifest["outputs"]>> {
-  const errors = configErrors(planned);
+  const errors = configErrors(planned, ctx.workDir);
   if (errors.length > 0) throw new Error(errors.join("\n"));
   const configs = new Map(planned.map(({ indexer, config }) => [indexer, config]));
   const outputs: Partial<BuildManifest["outputs"]> = {};

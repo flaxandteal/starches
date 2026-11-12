@@ -51,3 +51,8 @@ export function indexGraph(input: GraphJson | { graph: GraphJson[] }): GraphInde
   const nodes = new Map(graph.nodes.map((node) => [node.nodeid, node]));
   return { name, root: graph.nodes.find((node) => node.istopnode), aliases, nodes, parents, cardinalities, warnings };
 }
+
+/** The page template a graph is read from, without `.md`: its own `slug`, else its name in lowercase with every other run of characters as `-`. */
+export function pageSlug(graph: GraphJson & { slug?: string }): string {
+  return graph.slug ?? indexGraph(graph).name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}

@@ -2,7 +2,7 @@ import type { BuildContext, Indexer } from "@starches/contracts";
 import * as pagefind from "pagefind";
 
 import { buildPagefind } from "./pagefind";
-import { safeJsonParse } from "@starches/builder/safe-utils";
+import { safeJsonParse, sharedResult } from "@starches/builder/safe-utils";
 import type { Asset } from "@starches/builder/types";
 
 /** What the pagefind emitter leaves in `ctx.shared.pagefind` for later emitters and `reindex`. */
@@ -15,11 +15,7 @@ export interface PagefindResult {
 
 /** The pagefind emitter's result, or an error naming the emitter that asked too early. */
 export function pagefindResult(ctx: BuildContext, asker: string): PagefindResult {
-  const result = ctx.shared.pagefind as PagefindResult | undefined;
-  if (!result) {
-    throw new Error(`${asker} needs the pagefind emitter to run first: no catalogue hashes in ctx.shared`);
-  }
-  return result;
+  return sharedResult<PagefindResult>(ctx, "pagefind", asker);
 }
 
 /** Pagefind hash of every indexed record, keyed by slug. */

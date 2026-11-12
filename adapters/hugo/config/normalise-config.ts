@@ -1,6 +1,6 @@
 import { brand } from '@starches/contracts/brand';
 import { configDefaults, configShape } from '@starches/contracts/generated/config-runtime';
-import { dropNulls, isObject, movedKeys, normaliseConfig, type NormalisedConfig } from '@starches/contracts/normalise-config';
+import { dropNulls, isObject, merge, movedKeys, normaliseConfig, type NormalisedConfig } from '@starches/contracts/normalise-config';
 import legacyAliases from './legacy-aliases.json';
 
 type Json = Record<string, any>;
@@ -12,16 +12,6 @@ const squash = (key: string) => key.toLowerCase().replaceAll('_', '');
 function alias(key: string): string | undefined {
   const aliases: Record<string, string> = legacyAliases;
   return aliases[key.replace(brand.slug, '{slug}')] ?? aliases[`{slug}.${key}`];
-}
-
-// The second argument wins where both set a key.
-function merge(base: Json, over: Json): Json {
-  const out: Json = { ...base };
-  for (const [key, value] of Object.entries(over)) {
-    const current = out[key];
-    out[key] = isObject(current) && isObject(value) ? merge(current, value) : value;
-  }
-  return out;
 }
 
 // Hugo params carry booleans as the strings "true" and "false".

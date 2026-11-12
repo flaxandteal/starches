@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { brand } from '@starches/contracts';
 import { CONFIG_FOLDER, LEGACY_WARNED_ENV, SITE_FILE } from '@starches/contracts/site-file';
 import type { Adapter } from './adapter.js';
-import { scaffold, scaffoldSearch, type ScaffoldGraph } from '@starches/templates';
+import { pageSlug, scaffold, scaffoldSearch, type ScaffoldGraph } from '@starches/templates';
 import { prefillSiteConfig, writeSiteConfig } from './prefill.js';
 
 /** The builder's bin; the environment variable replaces it so tests can stub it (the real one loads a native module). */
@@ -46,9 +46,6 @@ export interface SiteGraph {
   graph: ScaffoldGraph & { slug?: string };
 }
 
-const graphName = (graph: ScaffoldGraph) =>
-  typeof graph.name === 'string' ? graph.name : (graph.name.en ?? Object.values(graph.name)[0]);
-
 /** The graphs in `prebuild/graphs/resource_models/`, each with the slug its page file is named by. */
 export function siteGraphs(siteDir: string): SiteGraph[] {
   const dir = join(siteDir, 'prebuild', 'graphs', 'resource_models');
@@ -56,8 +53,7 @@ export function siteGraphs(siteDir: string): SiteGraph[] {
   if (!existsSync(dir)) return found;
   for (const file of readdirSync(dir).filter((name) => name.endsWith('.json')).sort()) {
     const graph: SiteGraph['graph'] & { graphid: string } = JSON.parse(readFileSync(join(dir, file), 'utf8')).graph[0];
-    const slug = graph.slug ?? graphName(graph).toLowerCase().replace(/\W+/g, '-');
-    found.push({ slug, id: graph.graphid, file: basename(file, '.json'), graph });
+    found.push({ slug: pageSlug(graph), id: graph.graphid, file: basename(file, '.json'), graph });
   }
   return found;
 }

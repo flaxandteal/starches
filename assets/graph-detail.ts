@@ -17,7 +17,7 @@
 // straight from 'alizarin' uses the package's auto-init with a page-relative URL,
 // which 404s at the /graph/ route and serves the HTML error page as "wasm".
 import { graphManager, client, staticStore, RDM, staticTypes, viewModels, wasmReady } from './alizarin-loader';
-import { createRecords, type AlizarinExports } from '@starches/core/alizarin';
+import { createRecords } from '@starches/core/alizarin';
 import type { GraphManager, ResourceModelWrapper, interfaces } from 'alizarin';
 import { debug, debugError } from './debug';
 import { definitionsClient, loadManifest } from './manifest';
@@ -81,7 +81,7 @@ let records: ReturnType<typeof createRecords> | null = null;
 
 async function initializeAlizarin(): Promise<GraphManager> {
   records ??= createRecords(
-    { client, graphManager, staticStore, RDM, viewModels: viewModels as AlizarinExports['viewModels'], wasmReady },
+    { client, graphManager, staticStore, RDM, viewModels, wasmReady },
     { paths: definitionsClient(await loadManifest()) }
   );
   return records.init();

@@ -1,7 +1,5 @@
 import * as path from 'path';
 import * as fs from "fs";
-import { dirname } from 'path';
-import { fileURLToPath } from 'url';
 import { slugify } from 'alizarin/inline';
 import { validatePathWithinBase } from './safe-utils';
 
@@ -17,12 +15,6 @@ export function addRegistries(slugs: Iterable<string>): void {
   REGISTRIES.sort();
 }
 
-// NOTE: FOR_ARCHES, CHUNK_SIZE_CHARS, DEFAULT_LANGUAGE are now in config.ts
-// Import from './config' instead.
-
-const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-export const STARCHES_UTILS_BIN = `${SCRIPT_DIR}/../starches-rs`;
-
 /**
  * Get all matching files for a relative regex.
  */
@@ -36,12 +28,9 @@ export async function *getFilesForRegex(dir: string, regex: string): AsyncGenera
       const entryname = path.join(subdir, entry.name);
       if (entry.isDirectory()) yield* walk(entryname);
       else if (entry.isFile() && entryname.match(regex)) {
-        if (validatePathWithinBase(entryname, dir)) {
-          console.debug("Found", entryname);
-          yield entryname;
-        } else {
-          console.warn(`Found ${entryname} outside ${dir}, skipping`);
-        }
+        validatePathWithinBase(entryname, dir);
+        console.debug("Found", entryname);
+        yield entryname;
       }
     }
   }

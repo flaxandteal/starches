@@ -1,7 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
 import { GraphManager, RDM, parseSkosXmlToCollection, staticStore, staticTypes, formatMemoryUsage, getMemoryUsage } from 'alizarin/inline';
-import { safeJsonParseFile } from './safe-utils';
 import { getProgressDisplay } from './progress';
 import { getFilesForRegex } from './utils';
 import type { ModelEntry } from "./types";
@@ -45,35 +44,6 @@ export class ResourceLoader {
       const modelClassName = Model.wkrm.modelClassName;
       display.log(`Applying permissions for: ${modelClassName}`);
       await this.permissionManager.applyPermissions(Model, modelClassName, includePrivate);
-    }
-  }
-
-  /** Legacy: load graphs, permissions, AND resources via staticStore.loadAll.
-   *  Used as fallback when WASM loadFromBusinessDataBytes is not available. */
-  async loadGraphsAndResources(graphManager: GraphManager, modelFiles: {[key: string]: ModelEntry}, includePrivate: boolean) {
-    await this.loadGraphsAndPermissions(graphManager, modelFiles, includePrivate);
-
-    const display = getProgressDisplay();
-    const modelKeys = Object.keys(modelFiles);
-
-    // Phase 3: Load resources via staticStore (reads files through ArchesClientLocal)
-    for (let i = 0; i < modelKeys.length; i++) {
-      const model = modelKeys[i];
-      display.log(`Loading resources for: ${model}`);
-      let n = 0;
-      try {
-        for await (const _ of staticStore.loadAll(model)) {
-          n += 1;
-          if (n % 100 === 0) {
-            display.progress(`resource-loading-${model}`, `Loading ${model} resources`, n, n + 1);
-          }
-        }
-        display.progress(`resource-loading-${model}`, `Loading ${model} resources`, n, n);
-      } catch (e) {
-        display.log("Could not find a resource, perhaps the graph is not in models or a dependency is missing from sources in the site config?");
-        throw e;
-      }
-      display.log(`Loaded ${n} resources for ${model}`);
     }
   }
 
@@ -175,62 +145,27 @@ export class ResourceLoader {
     // Phase 2: Load resources via WASM loadFromBusinessDataBytes.
     // Reads files as raw bytes, parses and stores entirely in Rust — no V8
     // string limit, no V8 object allocation.
-    // Falls back to JS JSON.parse for older alizarin builds.
     display.log(`Loading resources from ${filenames.length} file(s)...`);
     let resourceRefs: ResourceRef[] = [];
-    const useWasmLoader = typeof staticStore.registry.loadFromBusinessDataBytes === 'function';
-
-    if (useWasmLoader) {
-      for (const filename of filenames) {
-        display.log(`Loading: ${filename}`);
-        const buffer = await fs.promises.readFile(filename);
-        const refs: ResourceRef[] = staticStore.registry.loadFromBusinessDataBytes(buffer, true, true);
-        if (refs.length > 0) {
-          display.log(`Sample ref keys: ${JSON.stringify(Object.keys(refs[0]))}`);
-          display.log(`Sample ref: ${JSON.stringify(refs[0])}`);
-        }
-        const filtered = includePrivate ? refs : refs.filter(r => r.isPublic);
-        resourceRefs.push(...filtered);
-        display.log(`Loaded ${refs.length} resources via WASM from ${filename} (${filtered.length} after scope filter)`);
+    for (const filename of filenames) {
+      display.log(`Loading: ${filename}`);
+      const buffer = await fs.promises.readFile(filename);
+      const refs: ResourceRef[] = staticStore.registry.loadFromBusinessDataBytes(buffer, true, true);
+      if (refs.length > 0) {
+        display.log(`Sample ref keys: ${JSON.stringify(Object.keys(refs[0]))}`);
+        display.log(`Sample ref: ${JSON.stringify(refs[0])}`);
       }
-      if (VERBOSE) {
-        // Detailed stats (expensive, once only) — includes byte estimates
-        const detailedRegistry = typeof staticStore.registry.memoryStatsDetailed === 'function'
-          ? staticStore.registry.memoryStatsDetailed()
-          : undefined;
-        const detailedMem = getMemoryUsage();
-        if (detailedRegistry) detailedMem.registry = detailedRegistry;
-        display.log(`Total: ${resourceRefs.length} resources from all files ${formatMemoryUsage(detailedMem)}`);
-      } else {
-        display.log(`Total: ${resourceRefs.length} resources from all files`);
-      }
+      const filtered = includePrivate ? refs : refs.filter(r => r.isPublic);
+      resourceRefs.push(...filtered);
+      display.log(`Loaded ${refs.length} resources via WASM from ${filename} (${filtered.length} after scope filter)`);
+    }
+    if (VERBOSE) {
+      // Detailed stats (expensive, once only) — includes byte estimates
+      const detailedMem = getMemoryUsage();
+      detailedMem.registry = staticStore.registry.memoryStatsDetailed();
+      display.log(`Total: ${resourceRefs.length} resources from all files ${formatMemoryUsage(detailedMem)}`);
     } else {
-      // Fallback: read via JS + load via staticStore.loadAll
-      display.log("WASM loadFromBusinessDataBytes not available, falling back to JS path");
-      for (const filename of filenames) {
-        const resourceFile = await safeJsonParseFile(filename);
-        let resourceList = resourceFile.business_data.resources;
-        if (!includePrivate) {
-          resourceList = resourceList.filter((resource: any) => {
-            if (resource.__scopes && resource.__scopes.includes("public")) {
-              return true;
-            }
-          });
-        }
-        resourceRefs.push(...resourceList.map((r: any) => ({
-          resourceinstanceid: r.resourceinstance.resourceinstanceid,
-          graph_id: r.resourceinstance.graph_id,
-          isPublic: true,
-        })));
-      }
-      // Load resources via staticStore (the old way — reads files again)
-      const modelKeys = Object.keys(modelFiles);
-      for (const model of modelKeys) {
-        let n = 0;
-        for await (const _ of staticStore.loadAll(model)) { n++; }
-        display.log(`Loaded ${n} resources for ${model} (legacy path)`);
-      }
-      display.log(`Found ${resourceRefs.length} resources via JS fallback`);
+      display.log(`Total: ${resourceRefs.length} resources from all files`);
     }
 
     const graphs = new Set(resourceRefs.map(r => r.graph_id));

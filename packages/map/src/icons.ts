@@ -2,10 +2,7 @@ import { Map as MLMap, Marker } from 'maplibre-gl';
 import { iconSvgBundle } from './icons-svg-bundle.js';
 import { defaultPaint, type MapPaint } from './paint.js';
 
-/**
- * Heritage category to Material Icon mapping
- * Icons from https://fonts.google.com/icons (Apache 2.0 license)
- */
+// Material Symbols from https://fonts.google.com/icons (Apache 2.0).
 export interface CategoryIconConfig {
   icon: string;       // Material Icon name
   color?: string;     // Optional default color
@@ -19,15 +16,8 @@ export interface IconConfig {
   paint: Pick<MapPaint, 'markerIconColor' | 'markerSelectedColor' | 'markerSelectedIconColor'>;
 }
 
-/**
- * Cache for the base marker SVG from MapLibre
- */
 let cachedMarkerSvg: string | null = null;
 
-/**
- * Get the base marker SVG from a MapLibre Marker
- * This is the teardrop pin shape
- */
 function getMarkerSvg(): string {
   if (cachedMarkerSvg) {
     return cachedMarkerSvg;
@@ -123,9 +113,6 @@ export const defaultCategoryIcons: Record<string, CategoryIconConfig> = {
   'Ungrouped': { icon: 'place' },
 };
 
-/**
- * Cache for loaded SVG content
- */
 const svgCache: Map<string, string> = new Map();
 
 /**
@@ -171,15 +158,12 @@ const ICON_SIZE = 14;
 const ICON_X = 6.5;  // Centered in marker head: (27/2) - (14/2)
 const ICON_Y = 5;    // Centered in marker head: 12 - (14/2)
 
-/** Extract viewBox attribute from SVG string */
 const getViewBox = (svg: string, fallback: string): string =>
   svg.match(/viewBox="([^"]+)"/)?.[1] ?? fallback;
 
-/** Extract inner content from SVG (strip outer tags) */
 const getSvgContent = (svg: string): string =>
   svg.replace(/<svg[^>]*>/, '').replace(/<\/svg>/, '');
 
-/** Replace all fill colors in SVG */
 const recolorSvg = (svg: string, color: string): string =>
   svg.replace(/fill="#[0-9a-fA-F]{3,6}"/g, `fill="${color}"`)
      .replace(/fill="rgb\([^)]+\)"/g, `fill="${color}"`);
@@ -207,10 +191,6 @@ function createCompositeMarkerSvg(markerSvg: string, iconSvg: string, pinColor: 
   </svg>`;
 }
 
-/**
- * Add a category icon to the map as a composite marker pin
- * The icon is embedded inside the teardrop marker shape
- */
 export async function addCategoryIcon(
   map: MLMap,
   category: string,
@@ -240,7 +220,6 @@ export async function addCategoryIcon(
   return imageName;
 }
 
-/** Name for the fallback marker (no icon, just pin) */
 export const FALLBACK_MARKER_NAME = 'category-fallback';
 
 /** Create a plain marker pin without any icon inside */
@@ -253,9 +232,6 @@ function createPlainMarkerSvg(markerSvg: string, pinColor: string): string {
   </svg>`;
 }
 
-/**
- * Add a plain fallback marker (no icon) to the map
- */
 export async function addFallbackMarker(
   map: MLMap,
   config: IconConfig,
@@ -275,10 +251,6 @@ export async function addFallbackMarker(
   return FALLBACK_MARKER_NAME;
 }
 
-/**
- * Preload all category icons
- * Call this on map load to avoid delays when features appear
- */
 export async function preloadCategoryIcons(
   map: MLMap,
   config: IconConfig,
@@ -300,15 +272,10 @@ export async function preloadCategoryIcons(
   return iconMap;
 }
 
-/** Suffix for selected icon variants */
 export const SELECTED_SUFFIX = '-selected';
 
-/** Name for the selected fallback marker */
 export const SELECTED_FALLBACK_MARKER_NAME = FALLBACK_MARKER_NAME + SELECTED_SUFFIX;
 
-/**
- * Preload selected (white pin) variants of all category icons
- */
 export async function preloadSelectedCategoryIcons(
   map: MLMap,
   config: IconConfig,
@@ -342,17 +309,10 @@ export async function preloadSelectedCategoryIcons(
   );
 }
 
-/**
- * Get the icon image name for a category
- * Returns the default if category not found
- */
 export function getIconNameForCategory(category: string): string {
   return `category-${category.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
 }
 
-/**
- * Build an IconConfig from params, merging with defaults
- */
 export function buildIconConfig(paramsConfig?: Partial<Omit<IconConfig, 'paint'>>, paint: MapPaint = defaultPaint): IconConfig {
   return {
     categories: {
@@ -365,17 +325,6 @@ export function buildIconConfig(paramsConfig?: Partial<Omit<IconConfig, 'paint'>
   };
 }
 
-/**
- * Build a MapLibre expression for category-based icon selection
- * Returns a 'match' expression that maps category values to icon names
- *
- * Usage in layer config:
- *   'icon-image': buildCategoryIconExpression(iconConfig, 'category')
- *
- * @param config - The icon configuration
- * @param propertyName - The feature property containing the category (default: 'category')
- * @param fallbackIcon - Icon to use if category not matched (default: FALLBACK_MARKER_NAME)
- */
 export function buildCategoryIconExpression(
   config: IconConfig,
   propertyName: string = 'category',
@@ -395,9 +344,6 @@ export function buildCategoryIconExpression(
   return expression;
 }
 
-/**
- * Build a MapLibre expression for selected (white) category-based icon selection
- */
 export function buildSelectedCategoryIconExpression(
   config: IconConfig,
   propertyName: string = 'category',
@@ -412,28 +358,4 @@ export function buildSelectedCategoryIconExpression(
 
   expression.push(fallbackIcon);
   return expression;
-}
-
-/**
- * Build a coalesce expression that tries category icon first, then falls back
- * This is useful when some features may not have a category property
- *
- * Usage:
- *   'icon-image': buildCategoryIconExpressionWithFallback(iconConfig)
- */
-export function buildCategoryIconExpressionWithFallback(
-  config: IconConfig,
-  propertyName: string = 'category',
-  fallbackIcon: string = FALLBACK_MARKER_NAME
-): any[] {
-  return [
-    'coalesce',
-    [
-      'case',
-      ['has', propertyName],
-      buildCategoryIconExpression(config, propertyName, fallbackIcon),
-      fallbackIcon
-    ],
-    fallbackIcon
-  ];
 }

@@ -11,19 +11,6 @@ import { version as alizarinVersion, setBackend, setNapiModule, getBackend } fro
 declare const __STARCHES_BUILDER_VERSION__: string;
 export const version: string = __STARCHES_BUILDER_VERSION__;
 
-// Global error handlers to ensure stack traces are always printed
-process.on('uncaughtException', (error) => {
-  console.error('\nUncaught Exception:');
-  console.error(error);
-  process.exit(1);
-});
-
-process.on('unhandledRejection', (reason, _promise) => {
-  console.error('\nUnhandled Promise Rejection:');
-  console.error(reason);
-  process.exit(1);
-});
-
 // WASM is the default: NAPI ignores tile filters and conditional permissions.
 // ALIZARIN_BACKEND=napi still selects it (the module is loaded here because
 // alizarin's bundled dist may not resolve @alizarin/napi from this package).

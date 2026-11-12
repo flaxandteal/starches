@@ -28,6 +28,6 @@ describe("loadPreindex", () => {
 
   it("preindexResult names the asker when the preindex was not loaded", () => {
     expect(() => preindexResult({ shared: {} } as never, "the cards emitter"))
-      .toThrow("the cards emitter needs the preindex loaded first");
+      .toThrow("the cards emitter needs the preindex load to run first");
   });
 });

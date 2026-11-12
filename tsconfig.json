@@ -43,7 +43,6 @@
       "@starches/ui-build": ["./packages/ui-build/src/index.ts"]
     }
   },
-  // map-element.ts reads the tag type that map-features.ts declares without importing it.
-  "include": ["assets", "packages/map/src/map-features.ts"],
+  "include": ["assets"],
   "exclude": ["assets/__tests__"]
 }

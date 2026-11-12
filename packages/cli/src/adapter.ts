@@ -4,8 +4,6 @@ import { HUGO_CONFIGS, hugoAdapter } from '@starches/hugo-adapter';
 import { plainAdapter } from '@starches/plain-adapter';
 import type { InitOptions, InitResult } from './init.js';
 
-export type Command = (args: string[], siteDir: string) => void | Promise<void>;
-
 export interface BundleOptions {
   siteDir: string;
   out: string;
@@ -14,10 +12,9 @@ export interface BundleOptions {
   plugins?: string[];
 }
 
-/** What a site generator adds to the CLI: its own commands, its `init` scaffolding and its `build` bundling. */
+/** What a site generator adds to the CLI: its `init` scaffolding and its `build` bundling. */
 export interface Adapter {
   name: string;
-  commands?: Record<string, Command>;
   init?(siteDir: string, result: InitResult, options: InitOptions): void | Promise<void>;
   /** The default components the site lists in its own config; empty or undefined means all. */
   components?(siteDir: string): string[] | undefined;
