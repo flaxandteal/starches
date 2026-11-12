@@ -21,7 +21,23 @@ describe("config-schema-docs", () => {
     expect(page).toContain("| `defaultBasemap` |");
     expect(page).toContain("| `map_config` | `map` |");
     expect(page).toContain("| `{{ product_slug }}_config` | the top level |");
-    expect(page).toContain("## `presets`");
+    expect(page).toContain("| `presets.<name>.zoom` | `number` |");
+    expect(page).toContain("| `index.join` | `\"pagefind\" or \"record\"` |");
     expect(page).toContain("| `permissions` | `object` |");
+  });
+
+  it("links MapLibre's docs from the settings passed straight to it", () => {
+    const page = renderConfigDocs(schema, aliases);
+    expect(page).toContain("[MapOptions](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/)");
+    expect(page).toContain("| `options.maxZoom` | `number or null` |  | MapLibre's [`maxZoom`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#maxzoom). |");
+    expect(page).toContain("[raster source](https://maplibre.org/maplibre-style-spec/sources/#raster)");
+    expect(page).toContain("[fill-extrusion layer](https://maplibre.org/maplibre-style-spec/layers/#fill-extrusion)");
+  });
+
+  it("fails naming each key that has no description, at any depth", () => {
+    const bare = structuredClone(schema);
+    delete bare.properties.map.properties.presets.additionalProperties.properties.zoom.description;
+    delete bare.properties.allowMissingIds.description;
+    expect(() => renderConfigDocs(bare, aliases)).toThrow("these keys have no description in the schema:\npresets.<name>.zoom\nallowMissingIds");
   });
 });

@@ -35,7 +35,7 @@ export async function reindex(
         outDir: outputDir, workDir: process.cwd(), includePrivate, minify, warn: console.warn, shared: { preindex },
         preindex, permittedModels: assetFunctions.getPermittedModels(), filterNames: filterNames(config),
     };
-    const indexers = await plannedIndexers({ definitionsDir, indexes: config?.indexes, siteDir: ctx.workDir, forArches: FOR_ARCHES });
+    const indexers = await plannedIndexers({ definitionsDir, config, siteDir: ctx.workDir, forArches: FOR_ARCHES });
     console.log(`indexers: ${indexers.map(({ indexer }) => indexer.name).join(", ")}`);
     const emitted = await runEmitters(noEntries(), indexers, ctx);
 

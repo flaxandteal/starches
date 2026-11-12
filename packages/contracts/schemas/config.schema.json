@@ -12,11 +12,18 @@
       "description": "Set by the layout. False turns on debug logging."
     },
     "components": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Default components to bundle, read at build time; empty ships them all."
+      "anyOf": [
+        {
+          "const": "*"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "description": "Default components to bundle, read at build time: \"*\" ships them all, a list ships only those named."
     },
     "carousel": {
       "type": "object",
@@ -78,7 +85,7 @@
         "name": {
           "type": "string",
           "default": "default",
-          "description": "Built-in theme to use; a site adjusts it with tokens in site.yaml."
+          "description": "Built-in theme to use; a site adjusts it with theme.tokens."
         }
       }
     },
@@ -224,115 +231,141 @@
         "options": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Options passed to MapLibre's Map, over the defaults (fadeDuration 0, cooperative gestures on touch screens). Any MapLibre MapOptions key that can be written as JSON, except the ones the page sets: container, style, center, zoom, bearing, pitch and bounds.",
+          "description": "Options passed to MapLibre's Map, over the defaults (fadeDuration 0, cooperative gestures on touch screens). Any MapLibre MapOptions key that can be written as JSON, except the ones the page sets: container, style, center, zoom, bearing, pitch and bounds. See MapLibre's [MapOptions](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/).",
           "properties": {
             "minZoom": {
               "type": [
                 "number",
                 "null"
-              ]
+              ],
+              "description": "MapLibre's [`minZoom`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#minzoom)."
             },
             "maxZoom": {
               "type": [
                 "number",
                 "null"
-              ]
+              ],
+              "description": "MapLibre's [`maxZoom`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#maxzoom)."
             },
             "minPitch": {
               "type": [
                 "number",
                 "null"
-              ]
+              ],
+              "description": "MapLibre's [`minPitch`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#minpitch)."
             },
             "maxPitch": {
               "type": [
                 "number",
                 "null"
-              ]
+              ],
+              "description": "MapLibre's [`maxPitch`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#maxpitch)."
             },
             "maxBounds": {
-              "type": "array"
+              "type": "array",
+              "description": "MapLibre's [`maxBounds`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#maxbounds)."
             },
             "renderWorldCopies": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`renderWorldCopies`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#renderworldcopies)."
             },
             "interactive": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`interactive`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#interactive)."
             },
             "scrollZoom": {
               "type": [
                 "boolean",
                 "object"
-              ]
+              ],
+              "description": "MapLibre's [`scrollZoom`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#scrollzoom)."
             },
             "boxZoom": {
               "type": [
                 "boolean",
                 "object"
-              ]
+              ],
+              "description": "MapLibre's [`boxZoom`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#boxzoom)."
             },
             "dragRotate": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`dragRotate`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#dragrotate)."
             },
             "dragPan": {
               "type": [
                 "boolean",
                 "object"
-              ]
+              ],
+              "description": "MapLibre's [`dragPan`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#dragpan)."
             },
             "keyboard": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`keyboard`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#keyboard)."
             },
             "doubleClickZoom": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`doubleClickZoom`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#doubleclickzoom)."
             },
             "touchZoomRotate": {
               "type": [
                 "boolean",
                 "object"
-              ]
+              ],
+              "description": "MapLibre's [`touchZoomRotate`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#touchzoomrotate)."
             },
             "touchPitch": {
               "type": [
                 "boolean",
                 "object"
-              ]
+              ],
+              "description": "MapLibre's [`touchPitch`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#touchpitch)."
             },
             "cooperativeGestures": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`cooperativeGestures`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#cooperativegestures)."
             },
             "pitchWithRotate": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`pitchWithRotate`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#pitchwithrotate)."
             },
             "rollEnabled": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`rollEnabled`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#rollenabled)."
             },
             "roll": {
-              "type": "number"
+              "type": "number",
+              "description": "MapLibre's [`roll`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#roll)."
             },
             "elevation": {
-              "type": "number"
+              "type": "number",
+              "description": "MapLibre's [`elevation`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#elevation)."
             },
             "centerClampedToGround": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`centerClampedToGround`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#centerclampedtoground)."
             },
             "aroundCenter": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`aroundCenter`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#aroundcenter)."
             },
             "bearingSnap": {
-              "type": "number"
+              "type": "number",
+              "description": "MapLibre's [`bearingSnap`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#bearingsnap)."
             },
             "zoomSnap": {
-              "type": "number"
+              "type": "number",
+              "description": "MapLibre's [`zoomSnap`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#zoomsnap)."
             },
             "clickTolerance": {
-              "type": "number"
+              "type": "number",
+              "description": "MapLibre's [`clickTolerance`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#clicktolerance)."
             },
             "hash": {
               "type": [
                 "boolean",
                 "string"
-              ]
+              ],
+              "description": "MapLibre's [`hash`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#hash)."
             },
             "attributionControl": {
               "type": [
@@ -341,18 +374,22 @@
               ],
               "properties": {
                 "compact": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "MapLibre's [`compact`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/AttributionControlOptions/#compact)."
                 },
                 "customAttribution": {
                   "type": [
                     "string",
                     "array"
-                  ]
+                  ],
+                  "description": "MapLibre's [`customAttribution`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/AttributionControlOptions/#customattribution)."
                 }
-              }
+              },
+              "description": "MapLibre's [`attributionControl`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#attributioncontrol)."
             },
             "maplibreLogo": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`maplibreLogo`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#maplibrelogo)."
             },
             "logoPosition": {
               "enum": [
@@ -360,73 +397,92 @@
                 "top-right",
                 "bottom-left",
                 "bottom-right"
-              ]
+              ],
+              "description": "MapLibre's [`logoPosition`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#logoposition)."
             },
             "fadeDuration": {
-              "type": "number"
+              "type": "number",
+              "description": "MapLibre's [`fadeDuration`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#fadeduration)."
             },
             "crossSourceCollisions": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`crossSourceCollisions`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#crosssourcecollisions)."
             },
             "reduceMotion": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`reduceMotion`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#reducemotion)."
             },
             "pixelRatio": {
-              "type": "number"
+              "type": "number",
+              "description": "MapLibre's [`pixelRatio`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#pixelratio)."
             },
             "maxCanvasSize": {
-              "type": "array"
+              "type": "array",
+              "description": "MapLibre's [`maxCanvasSize`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#maxcanvassize)."
             },
             "trackResize": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`trackResize`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#trackresize)."
             },
             "refreshExpiredTiles": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`refreshExpiredTiles`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#refreshexpiredtiles)."
             },
             "maxTileCacheSize": {
               "type": [
                 "number",
                 "null"
-              ]
+              ],
+              "description": "MapLibre's [`maxTileCacheSize`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#maxtilecachesize)."
             },
             "maxTileCacheZoomLevels": {
-              "type": "number"
+              "type": "number",
+              "description": "MapLibre's [`maxTileCacheZoomLevels`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#maxtilecachezoomlevels)."
             },
             "cancelPendingTileRequestsWhileZooming": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`cancelPendingTileRequestsWhileZooming`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#cancelpendingtilerequestswhilezooming)."
             },
             "experimentalZoomLevelsToOverscale": {
-              "type": "number"
+              "type": "number",
+              "description": "MapLibre's [`experimentalZoomLevelsToOverscale`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#experimentalzoomlevelstooverscale)."
             },
             "anisotropicFilterPitch": {
               "type": [
                 "number",
                 "null"
-              ]
+              ],
+              "description": "MapLibre's [`anisotropicFilterPitch`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#anisotropicfilterpitch)."
             },
             "localIdeographFontFamily": {
               "type": [
                 "string",
                 "boolean"
-              ]
+              ],
+              "description": "MapLibre's [`localIdeographFontFamily`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#localideographfontfamily)."
             },
             "locale": {
               "type": "object",
               "additionalProperties": {
                 "type": "string"
-              }
+              },
+              "description": "MapLibre's [`locale`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#locale)."
             },
             "validateStyle": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`validateStyle`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#validatestyle)."
             },
             "collectResourceTiming": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "MapLibre's [`collectResourceTiming`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#collectresourcetiming)."
             },
             "canvasContextAttributes": {
-              "type": "object"
+              "type": "object",
+              "description": "MapLibre's [`canvasContextAttributes`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#canvascontextattributes)."
             },
             "fitBoundsOptions": {
-              "type": "object"
+              "type": "object",
+              "description": "MapLibre's [`fitBoundsOptions`](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/#fitboundsoptions)."
             }
           }
         },
@@ -556,6 +612,11 @@
             "type": "object"
           }
         },
+        "minSearchZoom": {
+          "type": "number",
+          "default": 10,
+          "description": "Smallest map zoom at which a viewport search runs."
+        },
         "maxMapPoints": {
           "type": "number",
           "default": 300,
@@ -568,11 +629,6 @@
       "additionalProperties": false,
       "description": "Search settings.",
       "properties": {
-        "minSearchZoom": {
-          "type": "number",
-          "default": 10,
-          "description": "Smallest map zoom at which a viewport search runs."
-        },
         "minSearchLength": {
           "type": "number",
           "default": 4,
@@ -651,7 +707,7 @@
         },
         "config": {
           "type": "object",
-          "description": "How to draw the basemap. Set type to raster (tiles, tileSize), arcgis-vector (url, labelUrl, supplements) or style (url); attribution is required for all three.",
+          "description": "How to draw the basemap. Set type to raster (tiles, tileSize), arcgis-vector (url, labelUrl, supplements) or style (url); attribution is required for all three. MapLibre draws raster as a [raster source](https://maplibre.org/maplibre-style-spec/sources/#raster) from tiles and tileSize, and style as a [style](https://maplibre.org/maplibre-style-spec/) from its url.",
           "required": [
             "type"
           ],
@@ -661,7 +717,8 @@
                 "raster",
                 "arcgis-vector",
                 "style"
-              ]
+              ],
+              "description": "Which loader draws the basemap."
             }
           },
           "allOf": [
@@ -817,7 +874,7 @@
         },
         "config": {
           "type": "object",
-          "description": "How to draw the overlay. Set type to raster or wms-export (tiles, tileSize), or geojson-extrusion (url, heightProperty, idProperty, baseColor, highlightColor, opacity). Attribution is optional but a warning is given without it. idProperty is matched against the slugs of search results that have them; set it to hash to match Pagefind hashes instead. Hashes change on every build, so idProperty hash only suits an overlay generated in the same build. A slug-keyed external overlay does not highlight located results now the hash-to-slug index is gone; a slug column in flatbush.json is the fix if a site needs it.",
+          "description": "How to draw the overlay. Set type to raster or wms-export (tiles, tileSize), or geojson-extrusion (url, heightProperty, idProperty, baseColor, highlightColor, opacity). Attribution is optional but a warning is given without it. idProperty is matched against the slugs of search results that have them; set it to hash to match Pagefind hashes instead. Hashes change on every build, so idProperty hash only suits an overlay generated in the same build. A slug-keyed external overlay does not highlight located results now the hash-to-slug index is gone; a slug column in flatbush.json is the fix if a site needs it. MapLibre draws raster and wms-export as a [raster source](https://maplibre.org/maplibre-style-spec/sources/#raster) from tiles and tileSize, and geojson-extrusion as a [GeoJSON source](https://maplibre.org/maplibre-style-spec/sources/#geojson) and a [fill-extrusion layer](https://maplibre.org/maplibre-style-spec/layers/#fill-extrusion).",
           "required": [
             "type"
           ],
@@ -827,7 +884,8 @@
                 "raster",
                 "wms-export",
                 "geojson-extrusion"
-              ]
+              ],
+              "description": "Which loader draws the overlay."
             }
           },
           "allOf": [

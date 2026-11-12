@@ -106,7 +106,7 @@ describe('build', () => {
   it('builds from site.yaml alone, taking its sources, tokens and components', async () => {
     const site = tempDir();
     const yaml = 'sources:\n  - { resources: prebuild/business_data/a.json, slugPrefix: A_ }\n';
-    writeFileSync(join(site, 'site.yaml'), `${yaml}tokens: { color: { text: { link: { $type: color, $value: '#aa0000' } } } }\n`);
+    writeFileSync(join(site, 'site.yaml'), `${yaml}theme:\n  tokens:\n    color:\n      text:\n        link: { $type: color, $value: '#aa0000' }\n`);
     const out = join(tempDir(), 'out');
     await build({ siteDir: site, out, adapter: pickAdapter(site) });
     const calls = readFileSync(log, 'utf8').trim().split('\n');
@@ -126,7 +126,7 @@ describe('build', () => {
     mkdirSync(join(site, brand.projectFolder));
     const siteJson = join(site, brand.projectFolder, 'site.json');
     const out = join(tempDir(), 'out');
-    writeFileSync(siteJson, '{"theme":{"name":"default"},"tokens":{"color":{"text":{"link":{"$type":"color","$value":"#aa0000"}}}}}');
+    writeFileSync(siteJson, '{"theme":{"name":"default","tokens":{"color":{"text":{"link":{"$type":"color","$value":"#aa0000"}}}}}}');
     await build({ siteDir: site, out, adapter: pickAdapter(site) });
     const plain = join(tempDir(), 'out');
     writeFileSync(siteJson, '{}');

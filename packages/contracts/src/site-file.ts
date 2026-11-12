@@ -15,7 +15,7 @@ export const SITE_FILE = 'site.yaml';
 export const CONFIG_FOLDER = join(brand.projectFolder, 'config');
 
 /** The folder file that holds the keys that never reach a page and have no file of their own. */
-const DATA_FILE = 'data.yaml';
+const PREBUILD_FILE = 'prebuild.yaml';
 
 /** The file a site config key path is read from, relative to the site: site.yaml, its file in the config folder, or the legacy prebuild.json. */
 export function configFileFor(siteDir: string, keyPath: string): string {
@@ -24,7 +24,7 @@ export function configFileFor(siteDir: string, keyPath: string): string {
     const [key, name] = keyPath.split('.');
     if (key === 'graphs' && name) return join(CONFIG_FOLDER, 'graphs', `${name}.yaml`);
     const own = join(CONFIG_FOLDER, `${key}.yaml`);
-    return existsSync(join(siteDir, own)) ? own : join(CONFIG_FOLDER, DATA_FILE);
+    return existsSync(join(siteDir, own)) ? own : join(CONFIG_FOLDER, PREBUILD_FILE);
   }
   const legacy = join('prebuild', 'prebuild.json');
   return existsSync(join(siteDir, legacy)) ? legacy : SITE_FILE;
@@ -47,12 +47,14 @@ const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
 let validator: ReturnType<Ajv['compile']> | undefined;
 
 function validate(file: string, config: unknown): void {
-  validator ??= new Ajv({ allErrors: true, allowUnionTypes: true, strict: false }).compile(siteSchema);
+  validator ??= new Ajv({ allErrors: true, allowUnionTypes: true, strict: false, verbose: true }).compile(siteSchema);
   if (validator(config)) return;
-  const errors = (validator.errors ?? []).map((error) => {
+  const errors = (validator.errors ?? []).filter((error) => error.propertyName === undefined).map((error) => {
     const at = error.instancePath.slice(1).replaceAll('/', '.');
     const extra = error.params?.additionalProperty;
-    return extra ? `${at ? `${at}.` : ''}${extra}: unknown key` : `${at || '(top level)'}: ${error.message}`;
+    if (extra) return `${at ? `${at}.` : ''}${extra}: unknown key`;
+    if (error.keyword === 'propertyNames') return `${at}.${error.params.propertyName}: not allowed; ${error.parentSchema?.description}`;
+    return `${at || '(top level)'}: ${error.message}`;
   });
   throw new Error(`${file}: ${errors.join('; ')}`);
 }
@@ -70,7 +72,7 @@ function moveOldKeys(name: string, config: Json, warnings: string[]): void {
   }
 }
 
-/** Reads `<projectFolder>/config/`: `<key>.yaml` holds that one key, `data.yaml` any keys that never reach a page, `graphs/<name>.yaml` one entry of graphs. */
+/** Reads `<projectFolder>/config/`: `<key>.yaml` holds that one key, `prebuild.yaml` any keys that never reach a page, `graphs/<name>.yaml` one entry of graphs. */
 function readConfigFolder(folder: string): { config: Json; files: string[] } {
   let config: Json = {};
   const files: string[] = [];
@@ -102,10 +104,10 @@ function readConfigFolder(folder: string): { config: Json; files: string[] } {
     const part = readYaml(file);
     if (!isObject(part)) throw new Error(`${file}: must hold ${basename(entry, '.yaml')}: and its settings`);
     for (const key of Object.keys(part)) {
-      if (entry === DATA_FILE) {
+      if (entry === PREBUILD_FILE) {
         if (Object.hasOwn(configShape, key)) throw new Error(`${file}: ${key} reaches the page, so it goes in ${key}.yaml`);
       } else if (key !== basename(entry, '.yaml')) {
-        throw new Error(`${file}: ${key} goes in ${key}.yaml${Object.hasOwn(configShape, key) ? '' : ` or ${DATA_FILE}`}; each file holds only the key it is named after`);
+        throw new Error(`${file}: ${key} goes in ${key}.yaml${Object.hasOwn(configShape, key) ? '' : ` or ${PREBUILD_FILE}`}; each file holds only the key it is named after`);
       }
     }
     add(file, part);
@@ -131,7 +133,7 @@ export function readSiteFile(siteDir: string): SiteFile {
   const siteJson = join(brand.projectFolder, 'site.json');
   if (existsSync(join(siteDir, siteJson))) legacy(siteJson, readJson(join(siteDir, siteJson)));
   const tokens = join(brand.projectFolder, 'theme', 'tokens.json');
-  if (existsSync(join(siteDir, tokens))) legacy(tokens, { tokens: readJson(join(siteDir, tokens)) });
+  if (existsSync(join(siteDir, tokens))) legacy(tokens, { theme: { tokens: readJson(join(siteDir, tokens)) } });
 
   const siteFile = join(siteDir, SITE_FILE);
   const folder = join(siteDir, CONFIG_FOLDER);

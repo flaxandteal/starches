@@ -5,11 +5,6 @@
       "additionalProperties": false,
       "description": "Search settings.",
       "properties": {
-        "minSearchZoom": {
-          "type": "number",
-          "default": 10,
-          "description": "Smallest map zoom at which a viewport search runs."
-        },
         "minSearchLength": {
           "type": "number",
           "default": 4,

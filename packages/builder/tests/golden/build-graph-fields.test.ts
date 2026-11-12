@@ -60,7 +60,7 @@ describe("builder output with graph fields", () => {
     const configFile = path.join(workDir, "prebuild/prebuild.json");
     const config = JSON.parse(fs.readFileSync(configFile, "utf8"));
     config.graphs.Place = PLACE;
-    config.indexes.map.category = "register";
+    config.map = { index: { category: "register" } };
     fs.writeFileSync(configFile, JSON.stringify(config));
     // filter-labels reads every business data file once there are registries, and cannot parse the record with no id.
     fs.rmSync(path.join(workDir, "prebuild/business_data/place-missing-id.json"));

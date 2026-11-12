@@ -151,7 +151,6 @@ async function generate(out) {
     },
     allowMissingIds: true,
     referenceSources: ["prebuild/business_data/person.*\\.json"],
-    indexes: { map: { join: "pagefind" } },
     sources: [
       { resources: "prebuild/business_data/place-public.json", slugPrefix: "PL_", searchFor: [place.graph.graphid] },
       { resources: "prebuild/business_data/place-private.json", slugPrefix: "PX_", searchFor: [place.graph.graphid] },

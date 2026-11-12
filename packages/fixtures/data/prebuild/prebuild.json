@@ -21,11 +21,6 @@
   "referenceSources": [
     "prebuild/business_data/person.*\\.json"
   ],
-  "indexes": {
-    "map": {
-      "join": "pagefind"
-    }
-  },
   "sources": [
     {
       "resources": "prebuild/business_data/place-public.json",

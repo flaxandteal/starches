@@ -17,41 +17,51 @@ import { pagefindEmitter } from "@starches/pagefind/indexer";
 
 export { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer";
 
-/** An indexer with its options from `indexes.<key>` in the site config (`{}` for the core emitters). */
+/** An indexer with its options from the site config (`{}` for the core emitters). */
 export interface PlannedIndexer {
+  /** Where its options are set: `map.index`, `search.index` or `indexes.<name>`. */
   key: string;
   indexer: Indexer;
   config: Record<string, unknown>;
 }
 
-/** `indexes` in the site config: an entry is an indexer's options plus `use`, or false to leave a default indexer out. */
+/** `indexes` in the site config: the site's own indexers, each its options plus `use`, and the card store's options. */
 export type IndexesConfig = NonNullable<PrebuildConfig["indexes"]>;
+
+/** The site config keys that choose the indexers; false leaves a built-in one out. */
+export interface IndexerSettings {
+  indexes?: IndexesConfig;
+  map?: { index?: false | MapIndexConfig };
+  search?: { index?: false | Record<string, unknown> };
+}
 
 export interface EmitterOptions {
   definitionsDir: string;
-  indexes?: IndexesConfig;
+  config?: IndexerSettings;
   /** Where a `use` module path is resolved from. */
   siteDir: string;
   /** An Arches build: no map layers, plus the chunked business data. */
   forArches: boolean;
 }
 
-const BUILT_IN_INDEXERS: Record<string, (options: Record<string, unknown>) => Indexer> = {
-  pagefind: () => pagefindEmitter(),
-  map: (options) => spatialEmitter({ slimFgb: true, ...options } as MapIndexConfig),
-};
-
-/** The indexers `indexes` names, after pagefind and map, which run unless set to false. */
-async function toolIndexers({ indexes, siteDir, forArches }: EmitterOptions): Promise<PlannedIndexer[]> {
+/** Pagefind and the map, unless `search.index` or `map.index` is false, then the site's own indexers in `indexes`. */
+async function toolIndexers({ config = {}, siteDir, forArches }: EmitterOptions): Promise<PlannedIndexer[]> {
   const planned: PlannedIndexer[] = [];
-  const entries: IndexesConfig = { pagefind: {}, map: {}, ...indexes };
-  for (const [key, entry] of Object.entries(entries)) {
-    if (!entry || key === "cards") continue;
-    const { use = key, ...config } = entry;
-    if (forArches && use === "map") continue;
-    const builtIn = BUILT_IN_INDEXERS[use];
-    const indexer = builtIn ? builtIn(config) : await loadIndexer(key, use, siteDir);
-    planned.push({ key, indexer, config });
+  const searchIndex = config.search?.index ?? {};
+  if (searchIndex) planned.push({ key: "search.index", indexer: pagefindEmitter(), config: searchIndex });
+  const mapIndex = config.map?.index ?? {};
+  if (mapIndex && !forArches) {
+    const join = mapIndex.join ?? (searchIndex ? "pagefind" : "record");
+    if (join === "record" && searchIndex) {
+      throw new Error(`${configFileFor(siteDir, "map.index")}: map.index.join: record cannot be used while the Pagefind indexer runs: map cards are looked up by Pagefind hash, so no map point could find its card. Remove join, or set search.index: false.`);
+    }
+    const options = { ...mapIndex, join };
+    planned.push({ key: "map.index", indexer: spatialEmitter({ slimFgb: true, ...options }), config: options });
+  }
+  for (const [key, entry] of Object.entries(config.indexes ?? {})) {
+    if (key === "cards") continue;
+    const { use = key, ...options } = entry;
+    planned.push({ key: `indexes.${key}`, indexer: await loadIndexer(key, use, siteDir), config: options });
   }
   return planned;
 }
@@ -61,7 +71,7 @@ async function loadIndexer(key: string, use: string, siteDir: string): Promise<I
   try {
     return (await import(pathToFileURL(file).href)).default as Indexer;
   } catch (error) {
-    throw new Error(`${configFileFor(siteDir, "indexes")}: indexes.${key}.use: "${use}" is not a built-in indexer (${Object.keys(BUILT_IN_INDEXERS).join(", ")}) and ${file} could not be loaded: ${(error as Error).message}`);
+    throw new Error(`${configFileFor(siteDir, "indexes")}: indexes.${key}.use: ${file} could not be loaded: ${(error as Error).message}`);
   }
 }
 
@@ -77,12 +87,12 @@ function graphEmitters({ definitionsDir }: EmitterOptions): Indexer[] {
   ];
 }
 
-/** The tool indexers from `indexes`, then the definitions emitters, then for Arches the business data. */
+/** The tool indexers, then the definitions emitters, then for Arches the business data. */
 export async function plannedIndexers(options: EmitterOptions): Promise<PlannedIndexer[]> {
   const core = [...graphEmitters(options), ...(options.forArches ? [archesBusinessDataEmitter] : [])];
   return [
     ...await toolIndexers(options),
-    ...core.map((indexer) => ({ key: indexer.name, indexer, config: indexer === cardsEmitter ? { ...options.indexes?.cards } : {} })),
+    ...core.map((indexer) => ({ key: `indexes.${indexer.name}`, indexer, config: indexer === cardsEmitter ? { ...options.config?.indexes?.cards } : {} })),
   ];
 }
 

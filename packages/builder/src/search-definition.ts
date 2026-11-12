@@ -21,7 +21,7 @@ const REPLACED_KEYS: Record<string, string> = {
   filters: "graphs.<graph>.filters, naming fields",
   thumbnail: "graphs.<graph>.thumbnail.field",
   files: "graphs.<graph>.files",
-  slimFgb: "indexes.map.slimFgb",
+  slimFgb: "map.index.slimFgb",
 };
 
 const STRING_USES = ["filters", "geometry", "location", "thumbnail", "registries", "designations", "text.index"];

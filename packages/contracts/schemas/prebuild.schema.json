@@ -7,6 +7,7 @@
   "properties": {
     "sources": {
       "type": "array",
+      "description": "The business data files to build from, each with the slug prefix of its records and the graphs to take from it.",
       "items": {
         "type": "object",
         "required": ["resources"],
@@ -24,26 +25,26 @@
         "*": {
           "type": "object",
           "additionalProperties": false,
-          "properties": { "text": { "$ref": "#/$defs/text" } }
+          "description": "The default for graphs with no entry of their own.",
+          "properties": { "text": { "$ref": "#/$defs/text", "description": "The text Pagefind indexes for those graphs." } }
         }
       },
       "additionalProperties": { "$ref": "#/$defs/graph" }
     },
     "indexes": {
       "type": "object",
-      "description": "Indexer entries by name. use names a built-in indexer (pagefind, map) or a module relative to the site whose default export is an Indexer, and defaults to the entry's name; the rest of the entry is that indexer's options, checked against its configSchema. pagefind and map run unless set to false.",
+      "description": "The site's own indexers by name, and cards (the card store's options). use is a module relative to the site whose default export is an Indexer, and defaults to the entry's name; the rest of the entry is that indexer's options, checked against its configSchema. The built-in indexers are set under map.index and search.index, and run unless set to false there.",
+      "propertyNames": { "not": { "enum": ["map", "pagefind"] } },
       "additionalProperties": {
-        "anyOf": [
-          { "const": false },
-          { "type": "object", "properties": { "use": { "type": "string" } } }
-        ]
+        "type": "object",
+        "properties": { "use": { "type": "string", "description": "The indexer module, relative to the site." } }
       }
     },
-    "permissionsFile": { "type": "string" },
-    "customDatatypes": { "type": "object", "additionalProperties": { "type": "string" } },
-    "referenceSources": { "type": "array", "items": { "type": "string" } },
-    "maxGeometryStringLength": { "type": "integer" },
-    "allowMissingIds": { "type": "boolean" }
+    "permissionsFile": { "type": "string", "description": "A file holding permissions, relative to the site, read in place of the permissions key to keep them out of the site config." },
+    "customDatatypes": { "type": "object", "additionalProperties": { "type": "string" }, "description": "A custom Arches datatype to the built-in datatype it is read as, such as non-localized-string." },
+    "referenceSources": { "type": "array", "items": { "type": "string" }, "description": "Business data files, as patterns, loaded only so related records resolve; their records are not indexed." },
+    "maxGeometryStringLength": { "type": "integer", "description": "A geometry longer than this as JSON is replaced by its map pin in the record's metadata." },
+    "allowMissingIds": { "type": "boolean", "description": "Index records that have no resourceinstanceid instead of stopping the build." }
   },
   "$defs": {
     "fieldName": { "type": "string", "minLength": 1, "description": "A key of this graph's fields." },
@@ -74,22 +75,23 @@
           "additionalProperties": { "type": "string", "minLength": 1 }
         },
         "search": { "type": "string", "minLength": 1, "description": "A search file under the project folder, such as pages/heritage_place.search.md: its ## Searchable list is the search text and its ## Card keys the card. Use it or text.index and card, not both." },
-        "text": { "$ref": "#/$defs/text" },
+        "text": { "$ref": "#/$defs/text", "description": "The text Pagefind indexes for this graph." },
         "card": { "type": "array", "description": "Fields written to each result's meta. The field excerpt is written to rawContent.", "items": { "$ref": "#/$defs/fieldName" } },
         "filters": { "type": "array", "description": "Fields used as search and map filters, under their own names.", "items": { "$ref": "#/$defs/fieldName" } },
-        "geometry": { "$ref": "#/$defs/fieldName" },
+        "geometry": { "$ref": "#/$defs/fieldName", "description": "The field holding the map geometry." },
         "location": { "$ref": "#/$defs/fieldName", "description": "The map pin; the geometry when absent." },
         "thumbnail": {
           "type": "object",
           "required": ["field"],
           "additionalProperties": false,
+          "description": "The record's thumbnail image.",
           "properties": {
-            "field": { "$ref": "#/$defs/fieldName" },
+            "field": { "$ref": "#/$defs/fieldName", "description": "The file-list field the image comes from." },
             "identifier": { "type": "array", "items": { "type": "string" }, "description": "Prefer the image whose visibility label is one of these." }
           }
         },
-        "registries": { "$ref": "#/$defs/fieldName" },
-        "designations": { "$ref": "#/$defs/fieldName" },
+        "registries": { "$ref": "#/$defs/fieldName", "description": "The field whose values are the record's registers: the tags filter and each map point's regcode." },
+        "designations": { "$ref": "#/$defs/fieldName", "description": "The field whose values become the designations filter." },
         "files": {
           "type": "array",
           "description": "File-list URL rewriting.",
@@ -105,8 +107,8 @@
             }
           }
         },
-        "template": { "type": "string" },
-        "slugPrefixes": { "type": "array", "items": { "type": "string" } }
+        "template": { "type": "string", "description": "Copied to the model's entry in the build manifest, in place of the built-in template table." },
+        "slugPrefixes": { "type": "array", "items": { "type": "string" }, "description": "Copied to the model's entry in the build manifest: an asset page whose slug starts with one loads through this model." }
       }
     }
   }

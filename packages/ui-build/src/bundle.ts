@@ -13,8 +13,8 @@ export interface BuildUiOptions {
   outDir: string;
   /** The build manifest; when given, `result-card.html` is checked against its card schemas. */
   manifest?: string;
-  /** Default components to ship; empty or missing means all of them. */
-  components?: string[];
+  /** Default components to ship; "*" or missing means all of them. */
+  components?: string[] | '*';
   /** Built-in theme name; the default theme if missing. */
   theme?: string;
   /** The site's map modules (`map.plugins`), as paths under its project folder. */
@@ -48,12 +48,12 @@ function mapLibreDir(): string | undefined {
 }
 
 /** Bundles the components, the site's `site.ts` if it has one, and its map plugins to `<outDir>/<slug>-components.js`, one bundle per page type (see `buildPages`), writes the site's component files as `<outDir>/<slug>-templates.html`, the theme as `<outDir>/<slug>-theme.css`, and copies MapLibre's stylesheet, when it is installed, to `<outDir>/maplibre-gl.css`. */
-export async function buildUi({ siteDir, outDir, manifest, components = [], theme, plugins = [], configNormaliser = `${brand.npmScope}/contracts` }: BuildUiOptions): Promise<BuildUiResult> {
+export async function buildUi({ siteDir, outDir, manifest, components = '*', theme, plugins = [], configNormaliser = `${brand.npmScope}/contracts` }: BuildUiOptions): Promise<BuildUiResult> {
   // The entries import site.ts and the plugins by path; a relative one would be read as a package name.
   siteDir = resolve(siteDir);
   const overrides = findOverrides(siteDir);
   if (manifest) checkCardFields(siteDir, overrides, manifest);
-  const names = components.length > 0 ? components : defaultComponents;
+  const names = components === '*' ? defaultComponents : components;
   for (const name of names) {
     if (!Object.hasOwn(componentModules, name)) {
       throw new Error(`Unknown component "${name}"; available: ${Object.keys(componentModules).join(', ')}`);

@@ -40,7 +40,7 @@ describe('normaliseHugoConfig', () => {
   it('restores camelCase keys that Hugo lowercased, at any depth', () => {
     const { config, unknownKeys } = normaliseHugoConfig({ minsearchzoom: 7, map: { defaultbasemap: 'osm', basemaps: [{ id: 'a', config: { tilesize: 256 } }] } });
     expect(unknownKeys).toEqual([]);
-    expect(config.search.minSearchZoom).toBe(7);
+    expect(config.map.minSearchZoom).toBe(7);
     expect(config.map.defaultBasemap).toBe('osm');
     expect(config.map.basemaps[0].config.tileSize).toBe(256);
   });
@@ -71,22 +71,22 @@ describe('normaliseHugoConfig', () => {
   it('canonical key beats legacy alias', () => {
     const { config } = normaliseHugoConfig({ map_config: { pitch: 10 }, map: { pitch: 50 }, [`${brand.slug}_config`]: { minSearchZoom: 3 }, minSearchZoom: 8 });
     expect(config.map.pitch).toBe(50);
-    expect(config.search.minSearchZoom).toBe(8);
-    expect(normaliseHugoConfig({ minSearchZoom: 8, search: { minSearchZoom: 5 } }).config.search.minSearchZoom).toBe(5);
+    expect(config.map.minSearchZoom).toBe(8);
+    expect(normaliseHugoConfig({ minSearchZoom: 8, map: { minSearchZoom: 5 } }).config.map.minSearchZoom).toBe(5);
   });
 
   it('moves the old top-level search and map keys under search and map, as legacy-aliases.json lists them', () => {
     const { config, unknownKeys } = normaliseHugoConfig({ minsearchzoom: 7, minSearchLength: 2, [`${brand.slug}_config`]: { allowsearchcontext: false }, maxMapPoints: 99 });
     expect(unknownKeys).toEqual([]);
-    expect(config.search).toMatchObject({ minSearchZoom: 7, minSearchLength: 2, allowSearchContext: false });
-    expect(config.map.maxMapPoints).toBe(99);
+    expect(config.search).toMatchObject({ minSearchLength: 2, allowSearchContext: false });
+    expect(config.map).toMatchObject({ minSearchZoom: 7, maxMapPoints: 99 });
     for (const [key, parent] of Object.entries(movedKeys)) {
       expect((legacyAliases as Record<string, string>)[`{slug}.${key.toLowerCase()}`]).toBe(`${parent}.${key}`);
     }
   });
 
   it('gives the page the moved keys at the top level too, with their defaults', () => {
-    expect(normaliseConfig({ search: { minSearchZoom: 6 }, map: { maxMapPoints: 20 } }).config).toMatchObject({ minSearchZoom: 6, maxMapPoints: 20, minSearchLength: 4, allowSearchContext: true });
+    expect(normaliseConfig({ map: { minSearchZoom: 6, maxMapPoints: 20 } }).config).toMatchObject({ minSearchZoom: 6, maxMapPoints: 20, minSearchLength: 4, allowSearchContext: true });
     expect(normaliseConfig({ minSearchZoom: 3 }).config).toMatchObject({ minSearchZoom: 3, maxMapPoints: 300 });
   });
 

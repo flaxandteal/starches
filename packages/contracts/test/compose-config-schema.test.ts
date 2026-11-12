@@ -50,9 +50,19 @@ describe('composeSiteSchema', () => {
     expect(siteText()).toBe(committed);
     const site = JSON.parse(committed);
     expect(site.additionalProperties).toBe(false);
-    for (const key of ['map', 'theme', 'components', 'sources', 'graphs', 'indexes', 'models', 'permissions', 'tokens', 'presets', 'pages']) {
+    for (const key of ['map', 'theme', 'components', 'sources', 'graphs', 'indexes', 'models', 'permissions', 'pages']) {
       expect(site.properties).toHaveProperty(key);
     }
+  });
+
+  it('keeps the build keys of a feature beside its runtime keys in the site schema only', () => {
+    const site = JSON.parse(siteText());
+    const runtime = JSON.parse(composedText());
+    const buildOnly = (key: string) => Object.keys(site.properties[key].properties).filter((name) => !(name in runtime.properties[key].properties));
+    expect(buildOnly('map')).toEqual(['presets', 'index']);
+    expect(buildOnly('search')).toEqual(['index']);
+    expect(buildOnly('theme')).toEqual(['tokens']);
+    expect(runtime.properties.map.properties).toHaveProperty('minSearchZoom');
   });
 
   it('names both schemas when a build key clashes with a runtime key', () => {

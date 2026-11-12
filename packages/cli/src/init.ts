@@ -87,9 +87,9 @@ const MAP_LIBRARIES = ['maplibre-gl', '@mapbox/mapbox-gl-draw', '@esri/maplibre-
 // Read beside the source and beside dist/bin.js alike.
 const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
 
-/** What a site with this config installs: the CLI, the packages its pages use and the site libraries; the map's only while `indexes.map` is not false. A linked checkout provides the packages. */
+/** What a site with this config installs: the CLI, the packages its pages use and the site libraries; the map's only while `map.index` is not false. A linked checkout provides the packages. */
 export function siteDependencies(config: Record<string, any>, linked = false): Record<string, string> {
-  const map = config.indexes?.map !== false;
+  const map = config.map?.index !== false;
   const dependencies: Record<string, string> = {};
   if (!linked) {
     const packages = ['cli', 'core', 'components', 'pagefind', 'record', ...(map ? ['map', 'search'] : []), ...(config.relations ? ['ros-madair'] : [])];
@@ -101,7 +101,7 @@ export function siteDependencies(config: Record<string, any>, linked = false): R
   return dependencies;
 }
 
-const README = `Put component overrides here. To ship only some of the default components, list them as components: [result-card] in config/components.yaml; an empty list ships them all. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
+const README = `Put component overrides here. To ship only some of the default components, list them as components: [result-card] in config/components.yaml; "*" ships them all. See documentation/docs/howto-customise-a-component.md and howto-write-a-page-template.md.\n`;
 
 const SITE_TS = `// Your own code, bundled into every page before the components start. Use only the public API:
 //   siteInstance(), provide, get, on, emit, from '${brand.npmScope}/core'
@@ -175,7 +175,7 @@ export function whatToUpdate(siteDir: string): string[] {
   const updates = [
     `permissions in ${join(CONFIG_FOLDER, 'permissions.yaml')}: review which nodegroups are public`,
     `graphs in ${join(CONFIG_FOLDER, 'graphs')}/: check the guessed name and geometry fields`,
-    `presets.map.home in ${join(CONFIG_FOLDER, 'presets.yaml')}: check the map centre and zoom`,
+    `map.presets.home in ${join(CONFIG_FOLDER, 'map.yaml')}: check the map centre and zoom`,
   ];
   const statement = join(siteDir, 'content', 'accessibility.md');
   if (existsSync(statement)) updates.push(`${statement}: finish the draft accessibility statement`);

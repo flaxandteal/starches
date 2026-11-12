@@ -70,7 +70,7 @@ tabTitle: 'Search: Heritage Register'
 url: '/map'                      # Route for the map page (default: /map)
 type: '_default'
 includeSearch: true
-map: wide-view                   # A preset under presets.map in site.yaml: center, zoom, mobileZoom, basemaps
+map: wide-view                   # A preset under map.presets in site.yaml: center, zoom, mobileZoom, basemaps
 breadcrumbs:                     # Optional breadcrumb navigation
   - name: 'Home'
     url: '/'

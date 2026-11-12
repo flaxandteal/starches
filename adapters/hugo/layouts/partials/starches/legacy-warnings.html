@@ -25,6 +25,6 @@
 {{- end -}}
 {{- range slice "center" "zoom" "mobilezoom" -}}
 {{- if isset $.Params . -}}
-{{- warnidf (printf "%s-front-matter-%s" $slug .) "front matter %s: deprecated, set it in a preset under presets.map in site.yaml and name the preset with map: <name>" . -}}
+{{- warnidf (printf "%s-front-matter-%s" $slug .) "front matter %s: deprecated, set it in a preset under map.presets in site.yaml and name the preset with map: <name>" . -}}
 {{- end -}}
 {{- end -}}

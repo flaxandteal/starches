@@ -21,31 +21,30 @@ theme:
 
 `default` is the only built-in theme, and the build uses it whether or not `theme` is set. The page partials always link the stylesheet (see below). A name that is not a theme fails the build and suggests the nearest one.
 
-A site with a look of its own (a state or organisation design system) keeps its colours as `tokens` in its own config, not as a built-in theme.
+A site with a look of its own (a state or organisation design system) keeps its colours as `theme.tokens` in its own config, not as a built-in theme.
 
 ## Change two colours
 
-Add `tokens` to `site.yaml`, holding [design tokens](reference-tokens.md) in the DTCG format (JSON is valid YAML, so a token file can be pasted in as it is). The older `<projectFolder>/theme/tokens.json` still works, with a warning:
-
-```json
-{
-  "color": {
-    "text": {
-      "link": { "$type": "color", "$value": "#aa0000" },
-      "link-hover": { "$type": "color", "$value": "#7a0000" }
-    }
-  }
-}
-```
-
-In an override, `$type` is optional: the type comes from the default token. A bare value works too, so this is the same as the block above in `site.yaml`:
+Add `tokens` under `theme` in `theme.yaml` (or `site.yaml`), holding [design tokens](reference-tokens.md) in the DTCG format, written as YAML. The older `<projectFolder>/theme/tokens.json` still works, with a warning:
 
 ```yaml
-tokens:
-  color:
-    text:
-      link: "#aa0000"
-      link-hover: { $value: "#7a0000" }
+theme:
+  tokens:
+    color:
+      text:
+        link: { $type: color, $value: "#aa0000" }
+        link-hover: { $type: color, $value: "#7a0000" }
+```
+
+In an override, `$type` is optional: the type comes from the default token. A bare value works too, so this is the same as the block above:
+
+```yaml
+theme:
+  tokens:
+    color:
+      text:
+        link: "#aa0000"
+        link-hover: { $value: "#7a0000" }
 ```
 
 A `$type` that is given must still match the default token's type.

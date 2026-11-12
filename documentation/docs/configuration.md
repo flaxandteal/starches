@@ -7,7 +7,7 @@ A {{ product }} site keeps its {{ product }} config in the folder `{{ product_sl
 | File | Holds | The test |
 |---|---|---|
 | Content front matter | The page's words, pictures and routing: `title`, `hero`, `includeSearch`, `layout`, and the name of a preset (`map: wide-view`) | Would an editor change it when rewriting that page? |
-| `{{ product_slug }}/config/` (or `site.yaml`) | How the site works: runtime settings (map, search, asset, relations), theme and tokens, components, build settings (models, graphs, sources, indexes, permissions, the page template folder) and named presets | Does it change how the site works? |
+| `{{ product_slug }}/config/` (or `site.yaml`) | How the site works, grouped by feature: the map (with its presets and its indexer), search, the record page, relations, the theme (with its tokens), components, and the build settings (models, graphs, sources, the site's own indexers, permissions, the page template folder) | Does it change how the site works? |
 | `hugo.yaml` | Hugo's own settings only: `baseURL`, `publishDir`, module imports and mounts, markup, security, and a Hugo theme's own params | Is it Hugo's, or a Hugo theme's? |
 
 A page that needs its own map view names a preset in its front matter (`map: wide-view`) rather than carrying `center` and `zoom` itself.
@@ -17,16 +17,14 @@ A page that needs its own map view names a preset in its front matter (`map: wid
 ```
 {{ product_slug }}/
   config/
-    search.yaml          search: minSearchZoom, minSearchLength, allowSearchContext, filterLabels, …
-    map.yaml             map: basemaps, overlays, features, maxMapPoints, …
+    map.yaml             map: minSearchZoom, basemaps, overlays, features, maxMapPoints, presets, index, …
+    search.yaml          search: minSearchLength, allowSearchContext, filterLabels, index, …
     asset.yaml           asset: …
-    theme.yaml           theme: …
-    tokens.yaml          tokens: …
-    components.yaml      components: […]
-    presets.yaml         presets: map: …
-    indexes.yaml         indexes: …
+    theme.yaml           theme: name, tokens
+    components.yaml      components: "*"
     permissions.yaml     permissions: …
-    data.yaml            sources, referenceSources, models, customDatatypes
+    prebuild.yaml        sources, referenceSources, models, customDatatypes
+    indexes.yaml         indexes: …   (only for the site's own indexers)
     graphs.yaml          graphs: "*": …   (only for the default entry)
     graphs/
       <name>.yaml        one graph's entry, beside pages/<slug>.md
@@ -35,19 +33,39 @@ A page that needs its own map view names a preset in its front matter (`map: wid
 ```
 
 - **One file, one key.** `<key>.yaml` holds the top-level key it is named after, written as it would be in `site.yaml`, so `map.yaml` starts with `map:`. Moving a section out of `site.yaml` is cut and paste.
-- **`data.yaml` holds several keys:** any keys that never reach a page and have no file of their own. That is `sources`, `referenceSources`, `models` and `customDatatypes`, and the build switches `allowMissingIds`, `maxGeometryStringLength`, `permissionsFile` and `pages` if a site sets them. A key that reaches the page is an error there.
+- **A feature's file holds all its settings,** whether they reach the page or not. `map.yaml` holds the map's runtime settings, its presets (`map.presets`) and its indexer's options (`map.index`); `search.yaml` holds the Pagefind indexer's (`search.index`); `theme.yaml` holds the design tokens (`theme.tokens`). The page never gets those four: the loader strips them before it writes the page's config.
+- **`prebuild.yaml` holds several keys:** any keys that never reach a page and have no file of their own. That is `sources`, `referenceSources`, `models` and `customDatatypes`, and the build switches `allowMissingIds`, `maxGeometryStringLength`, `permissionsFile` and `pages` if a site sets them. A key that reaches the page is an error there.
 - **`graphs/<name>.yaml` holds one graph's entry**, without a `graphs:` line, named as the graph is in `models`. The `"*"` default entry goes in `graphs.yaml`.
 - **A key set in two files is a build error** naming both, and so is a site with both `site.yaml` and the folder.
-- Only `.yaml` files are read. A file holding only comments sets nothing; `init` writes `map.yaml` and `theme.yaml` that way, as examples.
+- Only `.yaml` files are read. A file holding only comments sets nothing; `init` writes `search.yaml` and `theme.yaml` that way, as examples.
 
 For example:
 
 ```yaml
+# {{ product_slug }}/config/map.yaml
+map:
+  minSearchZoom: 4.75
+  presets:
+    home: { center: [144, -22.5], zoom: 4.5 }
+  index:
+    category: Category
+```
+
+```yaml
 # {{ product_slug }}/config/search.yaml
 search:
-  minSearchZoom: 4.75
   minSearchLength: 3
   filterLabels: { Category: Type }
+```
+
+```yaml
+# {{ product_slug }}/config/theme.yaml
+theme:
+  name: default
+  tokens:
+    color:
+      text:
+        link: { $type: color, $value: "#aa0000" }
 ```
 
 ```yaml
@@ -59,7 +77,7 @@ geometry: geometry
 ```
 
 ```yaml
-# {{ product_slug }}/config/data.yaml
+# {{ product_slug }}/config/prebuild.yaml
 models:
   076f9381-7b00-11e9-8d6b-80000b44d1d9: { name: Heritage Place }
 sources:
@@ -74,13 +92,14 @@ sources:
 A small site can keep every key in one `site.yaml` at the site root. This is the whole config of a site in one file; split into the folder, each top-level key is its own file:
 
 ```yaml
-# Runtime settings: these reach the page, in its config block.
+# Runtime settings reach the page, in its config block; map.presets, map.index,
+# search.index and theme.tokens never do.
 search:
-  minSearchZoom: 4.75
   minSearchLength: 3
   allowSearchContext: true
   filterLabels: { Category: Type }
 map:
+  minSearchZoom: 4.75
   maxMapPoints: 100000
   # Which map features are on (see below); features: {} turns them all off.
   features: { draw: {}, basemapSwitcher: {}, overlayToggles: {}, geolocate: {} }
@@ -97,6 +116,18 @@ map:
   bottomSheet: true
   # MapLibre Map options over the defaults.
   options: { maxZoom: 18, dragRotate: false }
+  # Named map views a page picks in its front matter: map: wide-view.
+  presets:
+    wide-view:
+      center: [144, -22.5]   # [longitude, latitude]
+      zoom: 4.5
+      mobileZoom: 3
+      basemaps:
+        - id: vector
+          label: Map
+          config: { type: arcgis-vector, url: "https://example.org/VectorTileServer", attribution: "© Example" }
+  # The map indexer: join defaults to pagefind while Pagefind runs.
+  index: { category: Category }
 asset:
   defaultShowFull: false
   collapsedNodes: [history-asset-overview]
@@ -115,22 +146,13 @@ site:
 # Look: the default theme, adjusted by the site's design token overrides.
 theme:
   name: default
-tokens: {}
+  tokens:
+    color:
+      text:
+        link: { $type: color, $value: "#aa0000" }
 
-# Components to ship; an empty list ships them all.
-components: []
-
-# Named settings a page picks in its front matter: map: wide-view.
-presets:
-  map:
-    wide-view:
-      center: [144, -22.5]   # [longitude, latitude]
-      zoom: 4.5
-      mobileZoom: 3
-      basemaps:
-        - id: vector
-          label: Map
-          config: { type: arcgis-vector, url: "https://example.org/VectorTileServer", attribution: "© Example" }
+# Every {{ product }} component is included; list names instead to ship only those.
+components: "*"
 
 # Build settings: read by the builder only, and never written into a page.
 models:                      # graph id to its file in prebuild/graphs/resource_models/
@@ -146,8 +168,6 @@ graphs:                      # how each graph is indexed (see "Define how a mode
     geometry: geometry
     filters: [Category]
     search: pages/heritage_place.search.md
-indexes:
-  map: { join: pagefind, category: Category }
 customDatatypes:
   tm65centrepoint: non-localized-string
 sources:
@@ -163,7 +183,7 @@ permissions:                 # or permissionsFile: a path, to keep them out of t
 pages: {{ product_slug }}/pages     # folder of page templates; this is the default
 ```
 
-The page config block (`<script type="application/json" id="{{ product_slug }}-config">`) carries only the runtime keys: the top-level keys of the runtime config schema. `models`, `graphs`, `sources`, `indexes`, `permissions`, `tokens`, `pages` and `presets` never reach a page, so permissions can sit in the site config safely. To keep them out of the site repository anyway, point `permissionsFile` at another file.
+The page config block (`<script type="application/json" id="{{ product_slug }}-config">`) carries only the runtime keys: the keys of the runtime config schema. `models`, `graphs`, `sources`, `indexes`, `permissions` and `pages` never reach a page, and nor do the build keys under a runtime key: `map.presets`, `map.index`, `search.index` and `theme.tokens`. So permissions can sit in the site config safely. To keep them out of the site repository anyway, point `permissionsFile` at another file.
 
 The builder, the CLI, the plain adapter and the theme build read the site config from Node through one loader (`readSiteFile` in `packages/contracts/src/site-file.ts`). Hugo reads `site.yaml` as `site.Data.site` and the folder as `site.Data.siteconfig`, through mounts the CLI's `init` adds to a YAML Hugo config (and prints for any other). A site has only one of the two, and Hugo skips the mount whose source is missing:
 
@@ -182,7 +202,7 @@ The partial `site-data.html` flattens the folder into the shape `site.yaml` has,
 
 Map features are switched on under `map.features`, keyed by name. Without the key, `draw` (polygon selection), `basemapSwitcher` and `overlayToggles` are on. `geolocate` (the locate-me button, with an optional `maxZoom`), `layerOnZoom` (a flat asset layer when zoomed out) and `cluster` are off unless listed. `cluster` groups nearby markers into a circle showing their count, and clicking one zooms to where it splits; `radius` (pixels, default 50) and `maxZoom` (default 14) tune it. Boundaries are never grouped. Setting the key replaces the list, so name every feature you want; `features: {}` turns all off. A bookmarked `selectionPolygon` still filters results with drawing off. The code stays in the map bundle either way.
 
-`map.options` is passed to MapLibre's `Map` over {{ product }}'s defaults, so a site can set `maxZoom`, `minZoom`, `maxBounds`, `dragRotate`, `scrollZoom`, `attributionControl`, `fadeDuration` (0 unless set), `renderWorldCopies` and the other MapLibre map options that can be written as config. The page sets `container`, `style` (from `map.basemaps`), `center`, `zoom`, `bearing`, `pitch` (from `map.pitch`) and `bounds` itself; the map ignores those with a warning naming where each comes from. `map.plugins` adds the site's own map features: see [Add a MapLibre plugin to your site](howto-add-a-basemap-or-overlay.md#add-a-maplibre-plugin-to-your-site).
+`map.options` is passed to MapLibre's `Map` ([MapOptions](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/)) over {{ product }}'s defaults, so a site can set `maxZoom`, `minZoom`, `maxBounds`, `dragRotate`, `scrollZoom`, `attributionControl`, `fadeDuration` (0 unless set), `renderWorldCopies` and the other MapLibre map options that can be written as config. The page sets `container`, `style` (from `map.basemaps`), `center`, `zoom`, `bearing`, `pitch` (from `map.pitch`) and `bounds` itself; the map ignores those with a warning naming where each comes from. `map.plugins` adds the site's own map features: see [Add a MapLibre plugin to your site](howto-add-a-basemap-or-overlay.md#add-a-maplibre-plugin-to-your-site).
 
 Every result the spatial index can place is drawn and listed. `map.maxMapPoints` (default 300) limits only the results the index cannot place, each of which costs a fragment fetch.
 
@@ -190,7 +210,7 @@ While the map is dragged or zoomed, markers and the result list update at most e
 
 ### Presets
 
-A map preset sets `center`, `zoom`, `mobileZoom` and `basemaps` for the pages that name it. In front matter:
+A map preset, under `map.presets`, sets `center`, `zoom`, `mobileZoom` and `basemaps` for the pages that name it. In front matter:
 
 ```yaml
 ---
@@ -222,20 +242,20 @@ A theme that overrides a page partial must include the config partial, `{{ '{{ p
 
 ## The old locations
 
-Every older location still works, and warns once per build naming the key and where it goes. The site config (`site.yaml` or the folder) wins over all of them.
+Every older location from before the site config still works, and warns once per build naming the key and where it goes. The site config (`site.yaml` or the folder) wins over all of them. The earlier layout of the site config itself (`search.minSearchZoom`, top-level `presets` and `tokens`, `indexes.map`, `indexes.pagefind` and `data.yaml`) is not read: the build stops on each, naming the key, and `MIGRATION-NOTES.md` says where it went. `components: []` now ships no default components; `"*"` ships them all.
 
 | Old location | Read by | Moves to |
 |---|---|---|
-| Top-level `minSearchZoom`, `minSearchLength`, `allowSearchContext` in `site.yaml` or Hugo params | Node loader, the page | `search.minSearchZoom`, `search.minSearchLength`, `search.allowSearchContext` |
-| Top-level `maxMapPoints` in `site.yaml` or Hugo params | Node loader, the page | `map.maxMapPoints` |
+| Top-level `minSearchLength`, `allowSearchContext` in `site.yaml` or Hugo params | Node loader, the page | `search.minSearchLength`, `search.allowSearchContext` |
+| Top-level `minSearchZoom`, `maxMapPoints` in `site.yaml` or Hugo params | Node loader, the page | `map.minSearchZoom`, `map.maxMapPoints` |
 | `prebuild/prebuild.json` | builder, CLI | the same keys in the site config |
 | `prebuild/graphs.json` | builder | `models` |
 | `prebuild/permissions.json` | builder | `permissions` (or `permissionsFile`) |
 | `{{ product_slug }}/site.json` | plain adapter | the same keys |
-| `{{ product_slug }}/theme/tokens.json` | theme build | `tokens` |
+| `{{ product_slug }}/theme/tokens.json` | theme build | `theme.tokens` |
 | Hugo `params.{{ product_slug }}` and `params.{{ product_slug }}_config` | Hugo, CLI | the same keys (camelCase) |
 | Hugo `params.map_config`, `map_api_keys`, `map_icons`, `search_config`, `node_config`/`nodeConfig`, `default_show_full_asset`, `ros_madair`, `carousel` | Hugo | see [Legacy keys](reference-config-schema.md#legacy-keys) |
-| Front matter `center`, `zoom`, `mobileZoom` | Hugo | a preset under `presets.map`, named by `map: <name>` |
+| Front matter `center`, `zoom`, `mobileZoom` | Hugo | a preset under `map.presets`, named by `map: <name>` |
 | Front matter `map_config`, `search_config`, `{{ product_slug }}`, `{{ product_slug }}_config` | Hugo | `site.yaml`, or a map preset for one page's map |
 
 In the page config block the order, lowest to highest, is: the legacy Hugo params, then `params.{{ product_slug }}`, then the page's front-matter block, then the site config, then the page's map preset. Nested maps merge key by key. The Hugo adapter (`adapters/hugo/config`) maps legacy names onto canonical ones in the browser, restores the camelCase of keys Hugo lowercases, and turns the strings `"true"` and `"false"` into booleans. Pages built before the block existed, which carry config in a `data-config` attribute or a window global, still load but log a deprecation warning in development. `MIGRATION-NOTES.md` says how to move a site.

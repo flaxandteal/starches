@@ -7,7 +7,7 @@ import type { InitOptions, InitResult } from './init.js';
 export interface BundleOptions {
   siteDir: string;
   out: string;
-  components?: string[];
+  components?: string[] | '*';
   theme?: string;
   plugins?: string[];
   /** The module whose `normaliseConfig` the pages run on the config block the generator writes. */
@@ -18,8 +18,8 @@ export interface BundleOptions {
 export interface Adapter {
   name: string;
   init?(siteDir: string, result: InitResult, options: InitOptions): void | Promise<void>;
-  /** The default components the site lists in its own config; empty or undefined means all. */
-  components?(siteDir: string): string[] | undefined;
+  /** The default components the site lists in its own config; "*" or undefined means all. */
+  components?(siteDir: string): string[] | '*' | undefined;
   /** The built-in theme the site names in its config; undefined means the default. */
   theme?(siteDir: string): string | undefined;
   /** The site's `map.plugins`, paths under its project folder. */

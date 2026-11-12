@@ -26,7 +26,7 @@ The map reads 23 variables. Each has three tokens: a primitive (`map-raw.*`) hol
 
 ## Themes
 
-There is one built-in theme, `default`. A site changes the look with its own `tokens`: semantic overrides on the default, held in the site's config (see [how to theme a site](howto-theme-a-site.md)). An override value is a literal or an alias to a primitive token. An override that names a primitive or a component token, or a semantic token the default does not have, fails the build.
+There is one built-in theme, `default`. A site changes the look with its own `theme.tokens`: semantic overrides on the default, held in the site's config (see [how to theme a site](howto-theme-a-site.md)). An override value is a literal or an alias to a primitive token. An override that names a primitive or a component token, or a semantic token the default does not have, fails the build.
 
 The build resolves the default plus the site's overrides in full and writes one complete CSS file, so a page loads exactly one theme file.
 

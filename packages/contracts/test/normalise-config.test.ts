@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { normaliseConfig } from '../src/normalise-config.js';
+import { normaliseConfig, pageConfig } from '../src/normalise-config.js';
 
 describe('normaliseConfig', () => {
   it('applies defaults, nested ones only under a present parent', () => {
     expect(normaliseConfig({}).config).toEqual({});
-    expect(normaliseConfig({ search: {} }).config.search).toEqual({ minSearchZoom: 10, minSearchLength: 4, allowSearchContext: true });
+    expect(normaliseConfig({ search: {} }).config.search).toEqual({ minSearchLength: 4, allowSearchContext: true });
     expect(normaliseConfig({ map: {} }).config.map.maxMapPoints).toBe(300);
+    expect(normaliseConfig({ map: {} }).config.map.minSearchZoom).toBe(10);
     expect(normaliseConfig({ carousel: {} }).config.carousel).toEqual({ path: 'img' });
   });
 
@@ -25,5 +26,25 @@ describe('normaliseConfig', () => {
     const { config, unknownKeys } = normaliseConfig({ search: { filterLabels: { Some_Key: 'x' } } });
     expect(unknownKeys).toEqual([]);
     expect(config.search.filterLabels).toEqual({ Some_Key: 'x' });
+  });
+});
+
+describe('pageConfig', () => {
+  it('keeps the runtime keys and strips the build keys, top-level and under map, search and theme', () => {
+    const site = {
+      map: { minSearchZoom: 6, features: { draw: {} }, presets: { home: { zoom: 3 } }, index: { category: 'Type' } },
+      search: { minSearchLength: 3, index: false },
+      theme: { name: 'default', tokens: { color: { text: '#000' } } },
+      components: '*',
+      models: { g1: { name: 'Place' } },
+      indexes: { mine: { use: './mine.js' } },
+      permissions: { Place: true },
+    };
+    expect(pageConfig(site)).toEqual({
+      map: { minSearchZoom: 6, features: { draw: {} } },
+      search: { minSearchLength: 3 },
+      theme: { name: 'default' },
+      components: '*',
+    });
   });
 });

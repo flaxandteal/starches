@@ -216,22 +216,25 @@ describe('init', () => {
     expect(existsSync(join(site, CONFIG_FOLDER))).toBe(false);
     const folder = dataSite();
     mkdirSync(join(folder, CONFIG_FOLDER), { recursive: true });
-    writeFileSync(join(folder, CONFIG_FOLDER, 'data.yaml'), 'sources: []\n');
+    writeFileSync(join(folder, CONFIG_FOLDER, 'prebuild.yaml'), 'sources: []\n');
     expect((await run(folder)).kept).toContain(join(folder, CONFIG_FOLDER));
-    expect(readdirSync(join(folder, CONFIG_FOLDER))).toEqual(['data.yaml']);
+    expect(readdirSync(join(folder, CONFIG_FOLDER))).toEqual(['prebuild.yaml']);
   });
 
-  it('writes one file per key, the data keys in data.yaml, each graph in graphs/ and commented examples, all read back without warnings', async () => {
+  it('writes one file per feature, the data keys in prebuild.yaml, each graph in graphs/ and commented examples, all read back without warnings', async () => {
     const site = dataSite();
     await run(site);
     const folder = join(site, CONFIG_FOLDER);
-    expect(readdirSync(folder).sort()).toEqual(['components.yaml', 'data.yaml', 'graphs', 'indexes.yaml', 'map.yaml', 'permissions.yaml', 'presets.yaml', 'search.yaml', 'theme.yaml']);
-    expect(Object.keys(parse(readFileSync(join(folder, 'data.yaml'), 'utf8')))).toEqual(['models', 'sources']);
-    expect(readFileSync(join(folder, 'map.yaml'), 'utf8')).toContain('# map:\n#   basemaps: [openfreemap-liberty]');
+    expect(readdirSync(folder).sort()).toEqual(['components.yaml', 'graphs', 'map.yaml', 'permissions.yaml', 'prebuild.yaml', 'search.yaml', 'theme.yaml']);
+    expect(Object.keys(parse(readFileSync(join(folder, 'prebuild.yaml'), 'utf8')))).toEqual(['models', 'sources']);
+    expect(readFileSync(join(folder, 'components.yaml'), 'utf8')).toBe(`# Every ${brand.name} component is included; list names instead to ship only those.\n\ncomponents: "*"\n`);
+    expect(readFileSync(join(folder, 'theme.yaml'), 'utf8')).toContain('#   tokens:\n#     color:\n#       text:\n');
     const { config, warnings } = readSiteFile(site);
     expect(readdirSync(join(folder, 'graphs'))).toContain('Place.yaml');
     expect(readdirSync(join(folder, 'graphs')).sort()).toEqual(Object.keys(config.graphs).map((name) => `${name}.yaml`).sort());
-    expect(config.search).toEqual({ minSearchZoom: 6 });
+    expect(config.map.minSearchZoom).toBe(6);
+    expect(config.components).toBe('*');
+    expect(config).not.toHaveProperty('indexes');
     expect(warnings).toEqual([]);
   });
 
@@ -275,10 +278,10 @@ describe('init', () => {
 
   it('lists what to update in order, the accessibility statement only where init wrote one', async () => {
     const site = dataSite();
-    expect(whatToUpdate(site).map((line) => line.split(' ')[0])).toEqual(['permissions', 'graphs', 'presets.map.home', `${CONFIG_FOLDER}/:`]);
+    expect(whatToUpdate(site).map((line) => line.split(' ')[0])).toEqual(['permissions', 'graphs', 'map.presets.home', `${CONFIG_FOLDER}/:`]);
     writeFileSync(join(site, 'hugo.yaml'), 'title: x\n');
     await run(site);
-    expect(whatToUpdate(site).map((line) => line.split(' ')[0])).toEqual(['permissions', 'graphs', 'presets.map.home', `${join(site, 'content/accessibility.md')}:`, `${CONFIG_FOLDER}/:`]);
+    expect(whatToUpdate(site).map((line) => line.split(' ')[0])).toEqual(['permissions', 'graphs', 'map.presets.home', `${join(site, 'content/accessibility.md')}:`, `${CONFIG_FOLDER}/:`]);
   });
 });
 
@@ -413,8 +416,8 @@ describe('site libraries and --link', () => {
     expect(dependencies['maplibre-gl']).toBe('~5.24.0');
   });
 
-  it('leaves the map packages and libraries out when indexes.map is false, and adds the relations package when relations is set', () => {
-    const names = Object.keys(siteDependencies({ indexes: { map: false }, relations: { wasmModule: '/ros.js' } }));
+  it('leaves the map packages and libraries out when map.index is false, and adds the relations package when relations is set', () => {
+    const names = Object.keys(siteDependencies({ map: { index: false }, relations: { wasmModule: '/ros.js' } }));
     expect(names).toEqual([...['cli', 'core', 'components', 'pagefind', 'record', 'ros-madair'].map((name) => `${brand.npmScope}/${name}`), 'swiper', 'html-to-pdfmake']);
   });
 
@@ -480,12 +483,12 @@ describe('prefill', () => {
 
   it('frames the business data geometry, or falls back to a neutral view', async () => {
     const { config } = await prefilled();
-    expect(config.presets.map.home).toEqual({ center: [-6.813, 54.497], zoom: 11 });
+    expect(config.map.presets.home).toEqual({ center: [-6.813, 54.497], zoom: 11 });
     expect(homeFor(undefined)).toEqual({ center: [0, 20], zoom: 2 });
     expect(homeFor([1, 2, 1, 2])).toEqual({ center: [1, 2], zoom: 14 });
   });
 
-  it('takes names and excerpt from the descriptors, with no guess comment, and the map join and zoom 6', async () => {
+  it('takes names and excerpt from the descriptors, with no guess comment, and zoom 6', async () => {
     const site = dataSite();
     const file = join(site, 'prebuild/graphs/resource_models/Person.json');
     const json = JSON.parse(readFileSync(file, 'utf8'));
@@ -513,8 +516,7 @@ describe('prefill', () => {
     const text = readFileSync(join(site, CONFIG_FOLDER, 'graphs/Person.yaml'), 'utf8');
     expect(text).toContain('names: person_role, all\n');
     expect(text).not.toMatch(/names:.*# a guess/);
-    expect(config.indexes).toEqual({ map: { join: 'pagefind' } });
-    expect(config.search).toEqual({ minSearchZoom: 6 });
+    expect(config.map.minSearchZoom).toBe(6);
   });
 
   it('comments every guessed field as a guess', async () => {

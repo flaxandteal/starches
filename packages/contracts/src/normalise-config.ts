@@ -11,7 +11,7 @@ export interface NormalisedConfig {
 
 /** Top-level keys that moved under search or map: older sites still set them at the top level, and the page code still reads them there. */
 export const movedKeys: Record<string, 'search' | 'map'> = {
-  minSearchZoom: 'search',
+  minSearchZoom: 'map',
   minSearchLength: 'search',
   allowSearchContext: 'search',
   maxMapPoints: 'map',
@@ -27,6 +27,24 @@ export function merge(base: Json, over: Json): Json {
     out[key] = isObject(out[key]) && isObject(value) ? merge(out[key], value) : value;
   }
   return out;
+}
+
+/** The site config keys that reach a page: the runtime keys, without the build keys site.yaml keeps under them (map.presets, map.index, search.index, theme.tokens). */
+export function pageConfig(site: Json): Json {
+  const page: Json = {};
+  for (const [key, value] of Object.entries(site)) {
+    if (!Object.hasOwn(configShape, key)) continue;
+    const shape = configShape[key];
+    if (!isObject(value) || !isObject(shape)) {
+      page[key] = value;
+      continue;
+    }
+    page[key] = {};
+    for (const [name, item] of Object.entries(value)) {
+      if (Object.hasOwn(shape, name)) page[key][name] = item;
+    }
+  }
+  return page;
 }
 
 export function dropNulls(value: unknown): unknown {

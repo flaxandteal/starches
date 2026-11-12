@@ -2,7 +2,7 @@ import { type Feature } from "geojson";
 import { safeJsonParse } from "@starches/contracts/node";
 import { type Asset, DEFAULT_LANGUAGE, IndexEntry, registriesToRegcode } from "@starches/builder/indexer";
 
-/** What `getLocations` needs from the build and from `indexes.map`. */
+/** What `getLocations` needs from the build and from `map.index`. */
 export interface LocationOptions {
     permittedModels: string[];
     filterNames: string[];

@@ -29,24 +29,33 @@ const ctx = (): Omit<IndexContext, "config"> => ({
 
 async function* noEntries() {}
 
-const tools = async (indexes?: Parameters<typeof plannedIndexers>[0]["indexes"], siteDir = ".") =>
-  (await plannedIndexers({ definitionsDir: "prebuild", indexes, siteDir, forArches: false }))
-    .filter(({ key }) => ["pagefind", "map", "custom"].includes(key));
+const tools = async (config?: Parameters<typeof plannedIndexers>[0]["config"], siteDir = ".") =>
+  (await plannedIndexers({ definitionsDir: "prebuild", config, siteDir, forArches: false }))
+    .filter(({ key }) => ["search.index", "map.index", "indexes.custom"].includes(key));
 
-describe("indexes in prebuild.json", () => {
-  it("runs pagefind then the map when there is no indexes block", async () => {
-    expect((await tools()).map(({ key, indexer }) => [key, indexer.name])).toEqual([["pagefind", "pagefind"], ["map", "spatial"]]);
+describe("the indexers in the site config", () => {
+  it("runs pagefind then the map when nothing is set, joining the map on pagefind", async () => {
+    const planned = await tools();
+    expect(planned.map(({ key, indexer }) => [key, indexer.name])).toEqual([["search.index", "pagefind"], ["map.index", "spatial"]]);
+    expect(planned[1].config).toEqual({ join: "pagefind" });
+    expect(planned[1].indexer.requires).toEqual(["pagefind"]);
   });
 
-  it("still runs the map when indexes lists only pagefind, and leaves out an indexer set to false", async () => {
-    expect((await tools({ pagefind: {} })).map(({ key }) => key)).toEqual(["pagefind", "map"]);
-    expect((await tools({ map: false })).map(({ key }) => key)).toEqual(["pagefind"]);
+  it("leaves out a built-in indexer set to false, and keys the map on records without pagefind", async () => {
+    expect((await tools({ map: { index: false } })).map(({ key }) => key)).toEqual(["search.index"]);
+    const [map] = await tools({ search: { index: false } });
+    expect(map.config).toEqual({ join: "record" });
+    expect(map.indexer.requires).toEqual([]);
   });
 
-  it("hands an indexer its entry without use, and builds the map from its options", async () => {
-    const [, map] = await tools({ map: { use: "map", join: "pagefind", slimFgb: true } });
-    expect(map.config).toEqual({ join: "pagefind", slimFgb: true });
-    expect(map.indexer.requires).toEqual(["pagefind"]);
+  it("hands the map its options with the join filled in", async () => {
+    const [, map] = await tools({ map: { index: { category: "Type", slimFgb: false } } });
+    expect(map.config).toEqual({ category: "Type", slimFgb: false, join: "pagefind" });
+  });
+
+  it("refuses a record join while pagefind runs, saying the map could not find its cards", async () => {
+    await expect(tools({ map: { index: { join: "record" } } }))
+      .rejects.toThrow("map.index.join: record cannot be used while the Pagefind indexer runs: map cards are looked up by Pagefind hash, so no map point could find its card");
   });
 
   it("fails before any indexer runs, naming every option the indexer's schema rejects", async () => {
@@ -57,12 +66,12 @@ describe("indexes in prebuild.json", () => {
     };
     const planned = [
       { key: "recorder", indexer: recorder, config: {} },
-      ...await tools({ map: { slim: true, category: 3 }, pagefind: { allowMissingIds: true } }),
+      ...await tools({ map: { index: { slim: true, category: 3 } as never }, search: { index: { allowMissingIds: true } } }),
     ];
     const run = runEmitters(noEntries(), planned, ctx());
-    await expect(run).rejects.toThrow("prebuild.json: indexes.map.slim: unknown key");
-    await expect(run).rejects.toThrow("prebuild.json: indexes.map.category: must be string");
-    await expect(run).rejects.toThrow("prebuild.json: indexes.pagefind.allowMissingIds: unknown key");
+    await expect(run).rejects.toThrow("prebuild.json: map.index.slim: unknown key");
+    await expect(run).rejects.toThrow("prebuild.json: map.index.category: must be string");
+    await expect(run).rejects.toThrow("prebuild.json: search.index.allowMissingIds: unknown key");
     expect(seen).toEqual([]);
   });
 
@@ -73,7 +82,8 @@ describe("indexes in prebuild.json", () => {
       configSchema: { type: "object", additionalProperties: false, properties: { depth: { type: "integer" } } },
       async build(_entries, ctx) { ctx.shared.custom = ctx.config; return { client: { depth: ctx.config.depth } }; },
     };\n`);
-    const [custom] = (await tools({ custom: { use: "./my-indexer.mjs", depth: 2 }, pagefind: false, map: false }, siteDir));
+    const config = { indexes: { custom: { use: "./my-indexer.mjs", depth: 2 } }, search: { index: false as const }, map: { index: false as const } };
+    const [custom] = await tools(config, siteDir);
     expect(custom.indexer.name).toBe("custom");
 
     const run = ctx();
@@ -82,9 +92,9 @@ describe("indexes in prebuild.json", () => {
     expect(JSON.parse(fs.readFileSync(path.join(run.outDir, "indexes.json"), "utf8")).custom.client).toEqual({ depth: 2 });
   });
 
-  it("names the entry when use is neither built in nor a module", async () => {
-    await expect(tools({ custom: { use: "nowhere" } }))
-      .rejects.toThrow('prebuild.json: indexes.custom.use: "nowhere" is not a built-in indexer (pagefind, map)');
+  it("names the entry when use is not a module", async () => {
+    await expect(tools({ indexes: { custom: { use: "nowhere" } } }))
+      .rejects.toThrow("prebuild.json: indexes.custom.use: ");
   });
 });
 

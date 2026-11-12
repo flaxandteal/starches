@@ -73,7 +73,7 @@ See [Command line](reference-cli.md) for every option.
 
 1. **Permissions** in `{{ product_slug }}/config/permissions.yaml`. Only the nodegroups your page templates and `graphs` fields use are public; everything else stays private. Check that nothing public should be private, and add anything you want shown.
 2. **The guessed `graphs` fields.** `init` takes each graph's name field from the model's name descriptor (guessing only when it has none) and picks its first geometry field. Each guess is marked `# a guess`. See [Define search](howto-define-search.md).
-3. **The map centre and zoom** under `presets.map.home`.
+3. **The map centre and zoom** under `map.presets.home`.
 4. **The accessibility statement** draft in `content/accessibility.md` (Hugo). See [Publish an accessibility statement](howto-publish-an-accessibility-statement.md).
 5. **The comments in `{{ product_slug }}/config/`** for the other settings. See [Configuration](configuration.md).
 

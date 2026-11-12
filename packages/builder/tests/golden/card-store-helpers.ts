@@ -14,7 +14,7 @@ export async function buildWithCards(cards: object): Promise<string> {
   const workDir = trackedWorkDir();
   const configFile = path.join(workDir, "prebuild/prebuild.json");
   const config = JSON.parse(fs.readFileSync(configFile, "utf8"));
-  config.indexes.cards = cards;
+  config.indexes = { cards };
   fs.writeFileSync(configFile, JSON.stringify(config));
   await quietly(() => inDir(workDir, async () => {
     for (const name of BUSINESS_DATA) {

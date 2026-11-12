@@ -7,13 +7,13 @@ import path from "path";
 import type { PlannedIndexer } from "./emitters";
 import { schemaErrorMessages } from "./search-definition";
 
-/** Every option in `indexes` that its indexer's configSchema rejects. */
+/** Every indexer option in the site config that its indexer's configSchema rejects. */
 function configErrors(planned: PlannedIndexer[], siteDir: string): string[] {
   const ajv = new Ajv({ allErrors: true });
   const errors: string[] = [];
   for (const { key, indexer, config } of planned) {
     const validate = ajv.compile(indexer.configSchema);
-    if (!validate(config)) errors.push(...schemaErrorMessages(validate.errors, siteDir, `indexes.${key}`));
+    if (!validate(config)) errors.push(...schemaErrorMessages(validate.errors, siteDir, key));
   }
   return errors;
 }

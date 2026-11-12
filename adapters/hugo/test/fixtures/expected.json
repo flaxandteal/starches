@@ -10,12 +10,8 @@
   },
   "lowercased": {
     "config": {
-      "search": {
-        "minSearchZoom": 7,
-        "minSearchLength": 4,
-        "allowSearchContext": true
-      },
       "map": {
+        "minSearchZoom": 7,
         "defaultBasemap": "osm",
         "basemaps": [
           {
@@ -41,7 +37,8 @@
         "pitch": 30,
         "basemaps": [
           "openfreemap-liberty"
-        ]
+        ],
+        "minSearchZoom": 10
       },
       "asset": {
         "collapsedNodes": [
@@ -66,7 +63,6 @@
         "filterLabels": {
           "Type": "Kind"
         },
-        "minSearchZoom": 10,
         "minSearchLength": 4,
         "allowSearchContext": true
       },
@@ -88,7 +84,6 @@
         "filterLabels": {
           "Type": "Kind"
         },
-        "minSearchZoom": 10,
         "minSearchLength": 4,
         "allowSearchContext": true
       },
@@ -119,7 +114,8 @@
         },
         "basemaps": [
           "openfreemap-liberty"
-        ]
+        ],
+        "minSearchZoom": 10
       },
       "asset": {
         "useCardRendering": true,
@@ -133,7 +129,6 @@
           "Type": "Kind"
         },
         "useCustomInput": true,
-        "minSearchZoom": 10,
         "minSearchLength": 4,
         "allowSearchContext": true
       },
@@ -178,12 +173,8 @@
   },
   "canonicalBeatsLegacy": {
     "config": {
-      "search": {
-        "minSearchZoom": 8,
-        "minSearchLength": 4,
-        "allowSearchContext": true
-      },
       "map": {
+        "minSearchZoom": 8,
         "pitch": 50,
         "basemaps": [
           "openfreemap-liberty"
@@ -203,6 +194,7 @@
         "basemaps": [
           "openfreemap-liberty"
         ],
+        "minSearchZoom": 10,
         "maxMapPoints": 300
       },
       "minSearchZoom": 10,
@@ -221,6 +213,7 @@
         "basemaps": [
           "openfreemap-liberty"
         ],
+        "minSearchZoom": 10,
         "maxMapPoints": 300
       },
       "minSearchZoom": 10,
@@ -239,7 +232,6 @@
         "filterLabels": {
           "Some_Key": "x"
         },
-        "minSearchZoom": 10,
         "minSearchLength": 4,
         "allowSearchContext": true
       },
@@ -260,6 +252,7 @@
         "basemaps": [
           "openfreemap-liberty"
         ],
+        "minSearchZoom": 10,
         "maxMapPoints": 300
       },
       "minSearchZoom": 10,
@@ -334,6 +327,7 @@
             }
           }
         ],
+        "minSearchZoom": 10,
         "maxMapPoints": 300
       },
       "minSearchZoom": 10,
@@ -397,6 +391,7 @@
             }
           }
         ],
+        "minSearchZoom": 10,
         "maxMapPoints": 300
       },
       "minSearchZoom": 10,

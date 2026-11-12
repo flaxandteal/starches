@@ -170,10 +170,10 @@ function setting<T>(siteDir: string, read: (config: Record<string, any>) => T | 
   return params && read(normaliseHugoConfig(params).config);
 }
 
-function hugoComponents(siteDir: string): string[] | undefined {
+function hugoComponents(siteDir: string): string[] | '*' | undefined {
   const components = setting(siteDir, (config) => config.components);
-  if (components !== undefined && !(Array.isArray(components) && components.every((name) => typeof name === 'string'))) {
-    throw new Error('components must be a list of component names');
+  if (components !== undefined && components !== '*' && !(Array.isArray(components) && components.every((name) => typeof name === 'string'))) {
+    throw new Error('components must be "*" or a list of component names');
   }
   return components;
 }

@@ -4,10 +4,10 @@ import { brand } from '@starches/contracts';
 import { loadSiteFile } from '@starches/contracts/node';
 import { buildTheme } from '@starches/tokens';
 
-/** Writes `<outDir>/<slug>-theme.css` for the named theme plus the site's `tokens`; throws on a bad token or a contrast failure. */
+/** Writes `<outDir>/<slug>-theme.css` for the named theme plus the site's `theme.tokens`; throws on a bad token or a contrast failure. */
 export function writeTheme(siteDir: string, outDir: string, name = 'default'): string {
-  const file = 'site config tokens';
-  const overrides = loadSiteFile(siteDir).config.tokens;
+  const file = 'site config theme.tokens';
+  const overrides = loadSiteFile(siteDir).config.theme?.tokens;
   let built;
   try {
     built = buildTheme(name, overrides);

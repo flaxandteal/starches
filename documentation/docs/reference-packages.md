@@ -103,7 +103,7 @@ It imports only the contracts package's runtime subpath (never its barrel).
 
 ## Pagefind (`pagefind`)
 
-The tool owns the `search` config key (`schemas/config.part.json`), which holds `minSearchZoom`, `minSearchLength` and `allowSearchContext`. The Hugo adapter's page normaliser also gives the page these, and `map.maxMapPoints`, at the top level, where the page code reads them.
+The tool owns the `search` config key (`schemas/config.part.json`), which holds `minSearchLength` and `allowSearchContext`. The Hugo adapter's page normaliser also gives the page these, and `map.minSearchZoom` and `map.maxMapPoints`, at the top level, where the page code reads them.
 
 The Pagefind tool's client: `createSearch` (the search decision) and `pagefind.ts` (the text search, the fragment loader and the `.txt` fetch fallback). Moved unchanged out of core. Core does not import it. The map-facing types `Viewport` and `PolygonFilter` live in `@<scope>/contracts/runtime`, so the map does not depend on this package.
 
@@ -113,7 +113,7 @@ The Pagefind indexer (Node only) is the `/indexer` door (`src/indexer/`): `pagef
 
 ## Search page (`search`)
 
-The search/map page: the code that joins the map and Pagefind, so neither of those packages depends on the other. `map-page.ts` is the map page entry (`/map-page`); it loads `map-glue.ts` (the host, `selectionPolygon` and `polygonFilter` the map element reads) and `search.ts` (the `SearchManager`: Pagefind results to map markers, layers and the cover; `/search`, which the asset-list page loads too). `managers.ts` holds the map getters (`getMap`, `getMapManager`, `getFlatbushManager`, `getSearchManager`) that only this page uses. It depends on core, pagefind, map and components; a site gets it with the map (`init` adds it unless `indexes.map` is false).
+The search/map page: the code that joins the map and Pagefind, so neither of those packages depends on the other. `map-page.ts` is the map page entry (`/map-page`); it loads `map-glue.ts` (the host, `selectionPolygon` and `polygonFilter` the map element reads) and `search.ts` (the `SearchManager`: Pagefind results to map markers, layers and the cover; `/search`, which the asset-list page loads too). `managers.ts` holds the map getters (`getMap`, `getMapManager`, `getFlatbushManager`, `getSearchManager`) that only this page uses. It depends on core, pagefind, map and components; a site gets it with the map (`init` adds it unless `map.index` is false).
 
 ## Record page (`record`)
 
@@ -230,7 +230,7 @@ npm run build:cli
 
 `scripts/build-cli.mjs` bundles `packages/cli/src/bin.ts` into `packages/cli/dist/bin.js` with esbuild, the workspace packages bundled in and every other package external. It also writes `bin` into the CLI's `package.json`; a test checks the two agree. `npm test` builds it first, because the CLI tests spawn `dist/bin.js`.
 
-- `init` writes into the site's `package.json` what its config needs (`siteDependencies`): the CLI, core, components and Pagefind packages, the map package and the map libraries unless `indexes.map` is `false`, and the relations package when `relations` is set. With `--link`, the checkout provides the packages, so only the libraries are written.
+- `init` writes into the site's `package.json` what its config needs (`siteDependencies`): the CLI, core, components and Pagefind packages, the map package and the map libraries unless `map.index` is `false`, and the relations package when `relations` is set. With `--link`, the checkout provides the packages, so only the libraries are written.
 
 - `init` sets up the project folder and never overwrites a file.
 - `build` runs the builder's `etl` per source and `index`, then bundles the UI.

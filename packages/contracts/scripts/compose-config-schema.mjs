@@ -50,7 +50,7 @@ export function composedText() {
 }
 
 // The site.yaml keys that are neither runtime config nor prebuild.json keys.
-function siteOnlyProperties(config) {
+function siteOnlyProperties() {
   return {
     models: {
       type: "object",
@@ -68,41 +68,66 @@ function siteOnlyProperties(config) {
       type: "object",
       description: "Graph name to true (public), or to nodegroup alias: true, false or { path, allowed } (what prebuild/permissions.json held). Never reaches a page.",
     },
-    tokens: { type: "object", description: "Design token overrides for the theme (what theme/tokens.json in the project folder held)." },
     pages: { type: "string", description: "Folder of page templates, relative to the site. Defaults to pages/ in the project folder." },
-    presets: {
-      type: "object",
-      additionalProperties: false,
-      description: "Named settings a page picks in its front matter.",
-      properties: {
-        map: {
+  };
+}
+
+// Build keys that site.yaml keeps beside the runtime keys of their feature; the loader strips them before config reaches a page.
+function buildOnlySubkeys(config) {
+  return {
+    map: {
+      presets: {
+        type: "object",
+        description: "Map presets by name; a page names one with map: <name> in its front matter.",
+        additionalProperties: {
           type: "object",
-          description: "Map presets by name; a page names one with map: <name> in its front matter.",
-          additionalProperties: {
-            type: "object",
-            additionalProperties: false,
-            properties: {
-              center: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2, description: "[longitude, latitude]." },
-              zoom: { type: "number" },
-              mobileZoom: { type: "number", description: "Zoom on narrow screens." },
-              basemaps: config.properties.map.properties.basemaps,
-            },
+          additionalProperties: false,
+          description: "One preset: the map view of the pages that name it.",
+          properties: {
+            center: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2, description: "[longitude, latitude]." },
+            zoom: { type: "number", description: "Starting zoom." },
+            mobileZoom: { type: "number", description: "Zoom on narrow screens." },
+            basemaps: config.properties.map.properties.basemaps,
           },
         },
       },
+      index: {
+        anyOf: [
+          { const: false },
+          {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              join: { enum: ["pagefind", "record"], description: "What map features are keyed on: pagefind (Pagefind hashes) by default while the Pagefind indexer runs, else record (record ids). record while Pagefind runs is a build error, because the map could not find a point's card." },
+              category: { type: "string", description: "The filter whose first value is each map point's category." },
+              slimFgb: { type: "boolean", description: "When joined, write only what the map filters on and the hash to fetch the card by. On unless set to false." },
+            },
+          },
+        ],
+        description: "Options for the built-in map indexer, which writes the spatial index; false leaves it out.",
+      },
+    },
+    search: {
+      index: {
+        anyOf: [{ const: false }, { type: "object", additionalProperties: false, properties: {} }],
+        description: "Options for the built-in Pagefind indexer, which has none yet; false leaves it out.",
+      },
+    },
+    theme: {
+      tokens: { type: "object", description: "Design token overrides for the theme, as nested YAML: see the design tokens reference." },
     },
   };
 }
 
 // Throws when two of the parts declare the same key, as composeConfigSchema does.
 export function composeSiteSchema(config, prebuild) {
-  const parts = [["config.schema.json", config], ["prebuild.schema.json", prebuild], ["site keys", { properties: siteOnlyProperties(config) }]];
+  const parts = [["config.schema.json", config], ["prebuild.schema.json", prebuild], ["site keys", { properties: siteOnlyProperties() }]];
   const schema = {
     $comment: "Composed from config.schema.json, prebuild.schema.json and the site-only keys by compose-config-schema.mjs.",
     $schema: config.$schema,
     $id: "https://schemas.invalid/contracts/site.schema.json",
     title: "SiteFile",
-    description: "site.yaml, or the config folder flattened to the same shape: all of a site's config. Runtime keys reach the page; models, sources, graphs, indexes, permissions and the other build keys never do.",
+    description: "site.yaml, or the config folder flattened to the same shape: all of a site's config. Runtime keys reach the page; models, sources, graphs, indexes, permissions, the other build keys and the build keys under a runtime key (map.presets, map.index, search.index, theme.tokens) never do.",
     type: "object",
     additionalProperties: false,
     properties: {},
@@ -117,6 +142,10 @@ export function composeSiteSchema(config, prebuild) {
         schema[keyword][name] = def;
       }
     }
+  }
+  for (const [key, subkeys] of Object.entries(buildOnlySubkeys(config))) {
+    const runtime = schema.properties[key];
+    schema.properties[key] = { ...runtime, properties: { ...runtime.properties, ...subkeys } };
   }
   return schema;
 }

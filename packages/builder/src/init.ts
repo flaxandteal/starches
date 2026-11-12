@@ -3,26 +3,23 @@ import path from "path";
 import { brand } from "@starches/contracts";
 import { SITE_FILE } from "@starches/contracts/node";
 
-const SAMPLE_SITE_YAML = `# All of this site's config. Runtime keys (map, search, asset, theme, components and so on) reach the page;
-# the build keys (models, sources, graphs, indexes, permissions, pages) never do.
+const SAMPLE_SITE_YAML = `# All of this site's config, grouped by feature. Runtime keys (map, search, asset, theme, components and so on)
+# reach the page; the build keys (models, sources, graphs, indexes, permissions, pages, and map.presets,
+# map.index, search.index and theme.tokens) never do.
 # Schema: packages/contracts/schemas/site.schema.json. Guide: documentation/docs/configuration.md.
 
-# Runtime settings.
-search:
+map:
   minSearchZoom: 6
-# map:
-#   basemaps: [openfreemap-liberty]
-# theme:
-#   name: default
-# Components to ship; an empty list ships them all.
-components: []
-
-# Named map settings a page picks with \`map: <name>\` in its front matter.
-presets:
-  map:
+  # basemaps: [openfreemap-liberty]
+  # Named map settings a page picks with \`map: <name>\` in its front matter.
+  presets:
     home:
       center: [0, 20]
       zoom: 2
+# theme:
+#   name: default
+# Every ${brand.name} component is included; list names instead to ship only those.
+components: "*"
 
 # Graph id to its model file in prebuild/graphs/resource_models/.
 models:

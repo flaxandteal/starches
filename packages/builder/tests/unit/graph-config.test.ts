@@ -49,7 +49,7 @@ describe("loading graphs", () => {
     ["filters", "graphs.<graph>.filters"],
     ["thumbnail", "graphs.<graph>.thumbnail.field"],
     ["files", "graphs.<graph>.files"],
-    ["slimFgb", "indexes.map.slimFgb"],
+    ["slimFgb", "map.index.slimFgb"],
   ])("rejects the old key %s, naming its replacement", (key, replacement) => {
     expect(() => load({ [key]: {} })).toThrow(`prebuild.json: "${key}" is no longer read; use ${replacement}`);
     expect(() => load({ [key]: {} })).toThrow("See MIGRATION-NOTES.md.");
@@ -81,7 +81,7 @@ describe("loading graphs", () => {
     fs.mkdirSync(path.join(workDir, CONFIG_FOLDER), { recursive: true });
     try {
       expect(() => place({ indx: [] })).toThrow(`${path.join(CONFIG_FOLDER, "graphs", "Place.yaml")}: graphs.Place.indx: unknown key`);
-      expect(() => load({ slimFgb: {} })).toThrow(`${path.join(CONFIG_FOLDER, "data.yaml")}: "slimFgb" is no longer read`);
+      expect(() => load({ slimFgb: {} })).toThrow(`${path.join(CONFIG_FOLDER, "prebuild.yaml")}: "slimFgb" is no longer read`);
     } finally {
       fs.rmSync(path.join(workDir, brand.projectFolder), { recursive: true, force: true });
     }

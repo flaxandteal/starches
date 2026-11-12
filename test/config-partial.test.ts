@@ -20,18 +20,20 @@ const BUILD_KEYS = {
   models: { 'g-1': { name: 'Place' } },
   sources: [{ resources: 'prebuild/business_data/place.json' }],
   graphs: { Place: { fields: { names: 'name_value, all' } } },
-  indexes: { map: { join: 'pagefind' } },
+  indexes: { mine: { use: './mine.js' } },
   permissions: { Place: { '': true, secret_notes: false } },
 };
 
 const SITE_YAML = `
-search: { minSearchZoom: 7 }
-theme: { name: default }
-map: { searchPartial: my-search.html, plugins: [map/marker.ts] }
-presets:
-  map:
+search: { minSearchLength: 3, index: {} }
+theme: { name: default, tokens: { color: {} } }
+map:
+  minSearchZoom: 7
+  searchPartial: my-search.html
+  plugins: [map/marker.ts]
+  index: { category: Type }
+  presets:
     wide-view: { center: [144, -22.5], zoom: 4.5, mobileZoom: 3, basemaps: [osm] }
-tokens: { color: {} }
 pages: pages
 ${Object.entries(BUILD_KEYS).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n')}
 `;
@@ -44,13 +46,11 @@ THEME {{ partial "${brand.slug}/theme-link.html" . }}
 
 // The same config as SITE_YAML, as the config folder holds it.
 const FOLDER = {
-  [`${CONFIG_FOLDER}/search.yaml`]: 'search: { minSearchZoom: 7 }\n',
-  [`${CONFIG_FOLDER}/theme.yaml`]: 'theme: { name: default }\n',
-  [`${CONFIG_FOLDER}/map.yaml`]: 'map: { searchPartial: my-search.html, plugins: [map/marker.ts] }\n',
-  [`${CONFIG_FOLDER}/presets.yaml`]: 'presets:\n  map:\n    wide-view: { center: [144, -22.5], zoom: 4.5, mobileZoom: 3, basemaps: [osm] }\n',
-  [`${CONFIG_FOLDER}/tokens.yaml`]: 'tokens: { color: {} }\n',
+  [`${CONFIG_FOLDER}/search.yaml`]: 'search: { minSearchLength: 3, index: {} }\n',
+  [`${CONFIG_FOLDER}/theme.yaml`]: 'theme:\n  name: default\n  tokens:\n    color: {}\n',
+  [`${CONFIG_FOLDER}/map.yaml`]: 'map:\n  minSearchZoom: 7\n  searchPartial: my-search.html\n  plugins: [map/marker.ts]\n  index: { category: Type }\n  presets:\n    wide-view: { center: [144, -22.5], zoom: 4.5, mobileZoom: 3, basemaps: [osm] }\n',
   [`${CONFIG_FOLDER}/pages.yaml`]: 'pages: pages\n',
-  [`${CONFIG_FOLDER}/data.yaml`]: `models: ${JSON.stringify(BUILD_KEYS.models)}\nsources: ${JSON.stringify(BUILD_KEYS.sources)}\n`,
+  [`${CONFIG_FOLDER}/prebuild.yaml`]: `models: ${JSON.stringify(BUILD_KEYS.models)}\nsources: ${JSON.stringify(BUILD_KEYS.sources)}\n`,
   [`${CONFIG_FOLDER}/indexes.yaml`]: `indexes: ${JSON.stringify(BUILD_KEYS.indexes)}\n`,
   [`${CONFIG_FOLDER}/permissions.yaml`]: `permissions: ${JSON.stringify(BUILD_KEYS.permissions)}\n`,
   [`${CONFIG_FOLDER}/graphs/Place.yaml`]: JSON.stringify(BUILD_KEYS.graphs.Place),
@@ -102,9 +102,12 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
   it('puts only the runtime keys of site.yaml in the page config, never the build keys', () => {
     const { page, log } = build({ 'site.yaml': SITE_YAML, 'content/page.md': '---\ntitle: Page\n---\n' });
     const config = configBlock(page);
-    expect(config.search.minSearchZoom).toBe(7);
+    expect(config.map.minSearchZoom).toBe(7);
     expect(config.map.searchPartial).toBe('my-search.html');
-    for (const key of [...Object.keys(BUILD_KEYS), 'presets', 'tokens', 'pages']) expect(config).not.toHaveProperty(key);
+    for (const key of [...Object.keys(BUILD_KEYS), 'pages']) expect(config).not.toHaveProperty(key);
+    expect(Object.keys(config.map).sort()).toEqual(['minSearchZoom', 'plugins', 'searchPartial']);
+    expect(config.search).toEqual({ minSearchLength: 3 });
+    expect(config.theme).toEqual({ name: 'default' });
     expect(page).not.toContain('secret_notes');
     expect(page).toContain('THEME-LINK');
     expect(log).not.toContain('deprecated');
@@ -115,11 +118,12 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
     const folder = build({ 'site.yaml': '', ...FOLDER });
     expect(folder.page).toBe(single.page);
     expect(folder.siteData).toEqual(single.siteData);
-    expect(single.siteData).toMatchObject({ ...BUILD_KEYS, search: { minSearchZoom: 7 }, presets: { map: { 'wide-view': { zoom: 4.5 } } } });
+    expect(single.siteData).toMatchObject({ ...BUILD_KEYS, map: { minSearchZoom: 7, presets: { 'wide-view': { zoom: 4.5 } } } });
     const config = configBlock(folder.page);
-    expect(config.search.minSearchZoom).toBe(7);
+    expect(config.map.minSearchZoom).toBe(7);
+    expect(config.map).not.toHaveProperty('presets');
     expect(config.theme).toEqual({ name: 'default' });
-    for (const key of [...Object.keys(BUILD_KEYS), 'presets', 'tokens', 'pages']) expect(config).not.toHaveProperty(key);
+    for (const key of [...Object.keys(BUILD_KEYS), 'pages']) expect(config).not.toHaveProperty(key);
     expect(folder.page).not.toContain('secret_notes');
     const preset = build({ 'site.yaml': '', ...FOLDER, 'content/page.md': '---\ntitle: Page\nmap: wide-view\n---\n' });
     expect(preset.page).toContain('center="[144,-22.5]" zoom="4.5" mobile-zoom="3"');
@@ -139,7 +143,7 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
   it('warns for a preset site.yaml does not have, and keeps the page front matter', () => {
     const { page, log } = build({ 'site.yaml': SITE_YAML, 'content/page.md': '---\ntitle: Page\nmap: wide-veiw\nzoom: 2\n---\n' });
     expect(page).toContain('zoom="2"');
-    expect(log).toContain('front matter map: wide-veiw names no preset; add it under presets.map in site.yaml');
+    expect(log).toContain('front matter map: wide-veiw names no preset; add it under map.presets in site.yaml');
   });
 
   it('still reads the legacy params and front matter, warning once for each key with its home in site.yaml', () => {
@@ -155,19 +159,19 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
     expect(config.map_config).toEqual({ pitch: 30 });
     const warnings = log.split('\n').filter((line) => line.includes('deprecated')).map((line) => line.replace(/^WARN\s+/, ''));
     expect(warnings.sort()).toEqual([
-      'front matter center: deprecated, set it in a preset under presets.map in site.yaml and name the preset with map: <name>',
+      'front matter center: deprecated, set it in a preset under map.presets in site.yaml and name the preset with map: <name>',
       'front matter map_config: deprecated, set map in site.yaml instead, or a map preset for one page\'s map',
-      'front matter zoom: deprecated, set it in a preset under presets.map in site.yaml and name the preset with map: <name>',
+      'front matter zoom: deprecated, set it in a preset under map.presets in site.yaml and name the preset with map: <name>',
       'params.default_show_full_asset: deprecated, set asset.defaultShowFull in site.yaml instead',
       'params.nodeconfig: deprecated, set asset in site.yaml instead',
       `params.${brand.slug}.theme: deprecated, set theme in site.yaml instead`,
-      `params.${brand.slug}_config.minsearchzoom: deprecated, set search.minSearchZoom in site.yaml instead`,
+      `params.${brand.slug}_config.minsearchzoom: deprecated, set map.minSearchZoom in site.yaml instead`,
     ].sort());
   });
 
   it('links the theme once per page with no theme key, or only tokens', () => {
     const twice = `THEME {{ partial "${brand.slug}/theme-link.html" . }}{{ partial "${brand.slug}/theme-link.html" . }}\n`;
-    for (const yaml of ['', 'tokens: { color: {} }\n']) {
+    for (const yaml of ['', 'theme: { tokens: { color: {} } }\n']) {
       const { page } = build({ 'site.yaml': yaml, 'layouts/_default/single.html': twice });
       expect(page.match(/THEME-LINK/g), yaml).toHaveLength(1);
     }
@@ -212,6 +216,20 @@ describe.skipIf(!hasHugo)('site.yaml in the Hugo adapter', () => {
     const schema = JSON.parse(readFileSync(join(ROOT, 'packages/contracts/schemas/config.schema.json'), 'utf8'));
     const listed = readFileSync(join(PARTIALS, 'runtime-keys.html'), 'utf8').match(/slice ((?:"\w+" ?)+)/)![1].match(/\w+/g);
     expect(listed).toEqual([...Object.keys(schema.properties), ...Object.keys(movedKeys)]);
+  });
+
+  it('strips exactly the build keys the site schema keeps under a runtime key', () => {
+    const runtime = JSON.parse(readFileSync(join(ROOT, 'packages/contracts/schemas/config.schema.json'), 'utf8')).properties;
+    const site = JSON.parse(readFileSync(join(ROOT, 'packages/contracts/schemas/site.schema.json'), 'utf8')).properties;
+    const expected: Record<string, string[]> = {};
+    for (const [key, node] of Object.entries<any>(site)) {
+      const extra = Object.keys(node.properties ?? {}).filter((name) => runtime[key] && !(name in runtime[key].properties));
+      if (extra.length > 0) expected[key] = extra;
+    }
+    const written = readFileSync(join(PARTIALS, 'site-config.html'), 'utf8').match(/\$buildKeys := dict (.*?) -\}\}/)![1];
+    const listed: Record<string, string[]> = {};
+    for (const [, key, names] of written.matchAll(/"(\w+)" \(slice ((?:"\w+" ?)+)\)/g)) listed[key] = names.match(/\w+/g)!;
+    expect(listed).toEqual(expected);
   });
 });
 

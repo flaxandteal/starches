@@ -9,16 +9,15 @@ import { type Asset, registriesToRegcode } from "@starches/builder/indexer";
 import { pagefindResult } from "@starches/pagefind/indexer";
 import { getLocations } from "./locations";
 
-/** The `indexes.map` block of the site config: `join: "pagefind"` keys features on Pagefind hashes instead of record ids; `category` names the filter whose first value is a point's category; `slimFgb` writes slim features when joined (both read in locations.ts). */
+/** `map.index` in the site config: `join: "pagefind"` keys features on Pagefind hashes instead of record ids; `category` names the filter whose first value is a point's category; `slimFgb` writes slim features when joined (both read in locations.ts). */
 export interface MapIndexConfig {
-  join?: "pagefind";
+  join?: "pagefind" | "record";
   category?: string;
   slimFgb?: boolean;
 }
 
 /** Writes the register FlatGeoBuf files, the global features and the flatbush index, keyed on record ids or, when joined, on the pagefind hashes. */
-export function spatialEmitter({ join, category, slimFgb }: MapIndexConfig = {}): Indexer {
-  const key = join ? "pagefind" : "record";
+export function spatialEmitter({ join = "record", category, slimFgb }: MapIndexConfig = {}): Indexer {
   return {
     name: "spatial",
     formatVersion: 1,
@@ -26,15 +25,15 @@ export function spatialEmitter({ join, category, slimFgb }: MapIndexConfig = {})
       type: "object",
       additionalProperties: false,
       properties: {
-        join: { const: "pagefind", description: "Key map features on Pagefind hashes instead of record ids." },
+        join: { enum: ["pagefind", "record"], description: "Key map features on Pagefind hashes (pagefind) or record ids (record)." },
         category: { type: "string", description: "The filter whose first value is each map point's category." },
         slimFgb: { type: "boolean", description: "When joined, write only what the map filters on and the hash to fetch the card by." },
       },
     },
-    requires: join ? ["pagefind"] : [],
+    requires: join === "pagefind" ? ["pagefind"] : [],
     async build(_entries, ctx) {
       const assetMetadata = ctx.preindex.assetMetadata as Asset[];
-      const hashes = join ? pagefindResult(ctx, "the spatial emitter").hashes : null;
+      const hashes = join === "pagefind" ? pagefindResult(ctx, "the spatial emitter").hashes : null;
       const { permittedModels, filterNames } = ctx;
       const locations = assetMetadata.length > 0
         ? await getLocations(hashes, assetMetadata, ctx.includePrivate, { permittedModels, filterNames, category, slimFgb })
@@ -87,7 +86,7 @@ export function spatialEmitter({ join, category, slimFgb }: MapIndexConfig = {})
       return {
         outputs: {
           ...(located && {
-            spatial: { path: "flatbush.bin", ids: "flatbush.json", key },
+            spatial: { path: "flatbush.bin", ids: "flatbush.json", key: join },
             features: { path: "fgb/global-assets.fgb" },
           }),
           registerFeatures: { path: "fgb/{registry}.fgb", index: "fgb/index.json" },
@@ -96,7 +95,7 @@ export function spatialEmitter({ join, category, slimFgb }: MapIndexConfig = {})
           ...(located && { spatial: "flatbush.bin", spatialIds: "flatbush.json", features: "fgb/global-assets.fgb" }),
           registerIndex: "fgb/index.json",
         },
-        client: { key },
+        client: { key: join },
       };
     },
   };

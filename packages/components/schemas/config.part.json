@@ -1,11 +1,18 @@
 {
   "properties": {
     "components": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Default components to bundle, read at build time; empty ships them all."
+      "anyOf": [
+        {
+          "const": "*"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "description": "Default components to bundle, read at build time: \"*\" ships them all, a list ships only those named."
     },
     "carousel": {
       "type": "object",
@@ -67,7 +74,7 @@
         "name": {
           "type": "string",
           "default": "default",
-          "description": "Built-in theme to use; a site adjusts it with tokens in site.yaml."
+          "description": "Built-in theme to use; a site adjusts it with theme.tokens."
         }
       }
     },

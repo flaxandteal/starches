@@ -24,7 +24,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     | `graphSettings.<id>.template`, `.slugPrefixes` | `graphs.<graph>.template`, `.slugPrefixes` |
     | `search/<model>.yaml` `index`, `card`, `filters`, `thumbnail`, `geometry`, `location` | `text.index`, `card`, `filters`, `thumbnail`, `geometry`, `location`, each naming fields; `weights` is gone (it was never applied) |
     | `record_and_registry_membership.record_or_registry` read for every graph | `registries`, naming a field |
-    | `Category` as the map category | `indexes.map.category: "Category"` |
+    | `Category` as the map category | `map.index.category: "Category"` |
     | `paths` defaulting to `.location_data.geometry.geospatial_coordinates` | no default: a graph without `geometry` has no map point |
 
     Quartz before:
@@ -45,8 +45,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
                   "matchUrlPrefix": "https://lhis-assets.canto.com/",
                   "variants": { "thumbnail": "resize", "preview": "resize/m800" } }],
       "indexCharacters": 2000,
-      "indexCharactersWarnOnly": true,
-      "indexes": { "map": { "join": "pagefind" } }
+      "indexCharactersWarnOnly": true
     }
     ```
 
@@ -71,20 +70,20 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
                       "variants": { "thumbnail": "resize", "preview": "resize/m800" } }]
         }
       },
-      "indexes": { "map": { "join": "pagefind", "category": "Category" } }
+      "map": { "index": { "category": "Category" } }
     }
     ```
 11. **Delete the config keys nothing reads** (task 148). From site config: `plugins`, `timeToShowLoadingMs`, `configVersion`, `map.center`, `map.zoom` and `map.mobileZoom` (a removed key now shows as an unknown key; the map's start position still comes from the page front matter `center`, `zoom` and `mobileZoom`). From `prebuild/prebuild.json`: `sources[].public` (use `--include-private`). Quartz sets `timeToShowLoadingMs: 50` (item 2): delete it. The partials also stop passing `params` to `js.Build`; themes can drop theirs.
-12. **Move `slimFgb` under `indexes.map`** (task 150). A top-level `slimFgb` now stops the build and names `indexes.map.slimFgb`. `allowMissingIds` stays at the top level. Each `indexes.<name>` entry is now checked against its indexer's options before anything runs, so an unknown key (`indexes.map.slim`) stops the build. `pagefind` and `map` run whether or not `indexes` lists them; set one to `false` to leave it out. Quartz's block needs no change unless it sets `slimFgb`:
+12. **Move `slimFgb` under `map.index`** (tasks 150, 220). A top-level `slimFgb` now stops the build and names `map.index.slimFgb`. `allowMissingIds` stays at the top level. The map indexer's options (`map.index`) and Pagefind's (`search.index`) are checked before anything runs, so an unknown key (`map.index.slim`) stops the build. Both run unless set to `false`. Quartz's
 
     ```json
-    { "slimFgb": true, "indexes": { "map": { "join": "pagefind", "category": "Category" } } }
+    { "slimFgb": true }
     ```
 
     becomes
 
     ```json
-    { "indexes": { "map": { "join": "pagefind", "category": "Category", "slimFgb": true } } }
+    { "map": { "index": { "category": "Category", "slimFgb": true } } }
     ```
 
 13. **Switch the geolocate button and the zoom layer on under `map.features`** (task 154). `geolocate` (optional `maxZoom`, default one more than `minSearchZoom`) and `layerOnZoom` replace `showGeolocateControl` and `changeMapLayerOnZoom`. Hugo sites need no change yet: the adapter maps `true` to the feature, drops `false`, and warns once per old key. A plain `site.json` with an old key fails validation and names the new one. The basemap switcher and overlay toggles are now the `basemapSwitcher` and `overlayToggles` features, on by default; a site that sets `map.features` without them loses those controls, so list them to keep them:
@@ -146,7 +145,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     The default card has no "View on map" link; an `a.view-button` with `data-location` in an override flies the map there. A theme that overrides `map.html` must register the components itself, with `{{ .Page.Store.Add (printf "%s-modules" site.Data.brand.slug) (slice "components/result-card" "components/result-list") }}` before calling the components bundle partial.
 
 18. **Wrap the asset page in the provider and use the named areas** (task 114). Page furniture (PDF export, gallery, trail and pager, relations) reads the record from `<elementPrefix>-asset-page`, so a theme that overrides `asset.html` gets none of it until its page is inside that element. Wrap the page in `<elementPrefix>-asset-page`, move the markup into `data-area="header"`, `main`, `aside` and `actions` elements (every id unchanged), register `components/asset-page` with `.Page.Store.Add` and end with the components bundle partial, as the base `asset.html` does. The bottom navigation now sits in `actions`, after the record. Until a theme does this, QLD on `next` shows no furniture from these tasks. Optional: `asset.render: "components"` draws the record from the model's page plan.
-19. **The global feature file is slim by default** (task 168). With `indexes.map.join: "pagefind"`, each feature in `fgb/global-assets.fgb` now carries only its geometry, `hash`, `regcode`, `filters` and `category`; `url`, `content`, `language` and `meta` are gone, and the map and result cards load them from the record's Pagefind fragment. A site whose own code reads those properties from the FGB sets `"slimFgb": false` under `indexes.map` to keep them. Builds without the join are unchanged. The map page now reads the whole file once instead of by range per viewport, so a site that turned `slimFgb` off downloads the full file on its first map view.
+19. **The global feature file is slim by default** (task 168). With the map joined on Pagefind (the default while Pagefind runs), each feature in `fgb/global-assets.fgb` now carries only its geometry, `hash`, `regcode`, `filters` and `category`; `url`, `content`, `language` and `meta` are gone, and the map and result cards load them from the record's Pagefind fragment. A site whose own code reads those properties from the FGB sets `slimFgb: false` under `map.index` to keep them. Builds without the join are unchanged. The map page now reads the whole file once instead of by range per viewport, so a site that turned `slimFgb` off downloads the full file on its first map view.
 20. **Place the search trail and pager inside the provider** (task 106). Replace `#search-breadcrumbs`, `#top-navigation`, `#position-counter-*` and the bottom `prev-asset-*`/`next-asset-*` markup with `<elementPrefix>-search-trail` and `<elementPrefix>-result-pager` (with `<a slot="back">`, `<a slot="prev">`, `<a slot="next">` carrying your own classes), and register `components/search-trail` and `components/result-pager` with `.Page.Store.Add`. Give a second pager a different `label`. QLD has no such markup today, so add it inside its `asset-page` element.
 
 
@@ -320,8 +319,8 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     1. Add the mount, so Hugo reads the file as `site.Data.site` (the CLI's `init` prints it): `- source: site.yaml` / `target: data/site.yaml`. A site with its own `data/` folder also needs `- source: data` / `target: data`, because a mount into `data` replaces Hugo's default one.
     2. Move `prebuild/prebuild.json` into `site.yaml` as it is (JSON is valid YAML, or convert it), then `prebuild/graphs.json`'s `models` as `models`, and `prebuild/permissions.json` as `permissions` (or keep it in a file and name it with `permissionsFile`). Delete the JSON files.
     3. Move Hugo `params.<slug>` and `params.<slug>_config` into `site.yaml` with their camelCase names, and the legacy params: `nodeConfig`/`node_config` to `asset`, `default_show_full_asset` to `asset.defaultShowFull` (a boolean), `map_config` to `map`, `search_config` to `search`, `ros_madair` to `relations`. The Hugo build names each one it still finds. Drop `showGeolocateControl` and `changeMapLayerOnZoom` when they are false (the default); when true, list the feature under `map.features`.
-    4. Move a page's `center`, `zoom`, `mobileZoom` and its `map_config.basemaps` into a preset under `presets.map.<name>`, and write `map: <name>` in the page's front matter. Its other `map_config` keys (`defaultBasemap`, `overlays`) go in `site.yaml` under `map`: only the map element reads them, so pages without a map ignore them.
-    5. A plain site moves `<projectFolder>/site.json` and `<projectFolder>/theme/tokens.json` into `site.yaml` (`tokens`).
+    4. Move a page's `center`, `zoom`, `mobileZoom` and its `map_config.basemaps` into a preset under `map.presets.<name>`, and write `map: <name>` in the page's front matter. Its other `map_config` keys (`defaultBasemap`, `overlays`) go in `site.yaml` under `map`: only the map element reads them, so pages without a map ignore them.
+    5. A plain site moves `<projectFolder>/site.json` and `<projectFolder>/theme/tokens.json` into `site.yaml` (`theme.tokens`).
     6. A theme that overrides `map.html` and reads `params.<slug>.map` must also read `site.yaml`: take the runtime keys from `partialCached "<slug>/site-config.html" "site-config"`, as the module's `map.html` does. The Quartz test copy's QLD theme needed this one change (`layouts/partials/<slug>/map.html`).
 
     The test copies moved this way, and their originals are in `test-sites/<site>/removed-199/` with their paths. The demo's build is byte-identical apart from the manifest's `buildId`. The Quartz copy differs only in each page's config block, which normalises to the same config apart from three keys that did nothing (`timeToShowLoadingMs`, unknown; `useCardRendering: false`, retired, which came from the module's own `hugo.toml`; and the two false map switches), and the search map's `center` attribute, now written `[144,-22.5]`. Its map checks and screenshots match.
@@ -347,9 +346,9 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 
     An existing site is unaffected: an existing `site.yaml`, package versions and a Hugo config that already has the mounts are all kept. New `slugPrefix` values come from the file name (`place-public.json` gives `PLACE_PUBLIC_`), so a site that wants the old short prefixes sets them by hand.
 
-42. **Site config can be a folder, one file per section** (task 200). `site.yaml` still works. To split it, make `<projectFolder>/config/` and move each top-level key into a file named after it, as written (`map:` and all into `map.yaml`). `sources`, `referenceSources`, `models` and `customDatatypes` go together in `data.yaml`, with any other key that never reaches a page and has no file of its own. Each `graphs` entry can go in `graphs/<name>.yaml`, holding the entry itself; the `"*"` entry stays in `graphs.yaml`. Then move `site.yaml` out of the site: a site with both is a build error, as is a key set in two files. See [The config folder](documentation/docs/configuration.md#the-config-folder).
+42. **Site config can be a folder, one file per section** (task 200). `site.yaml` still works. To split it, make `<projectFolder>/config/` and move each top-level key into a file named after it, as written (`map:` and all into `map.yaml`). `sources`, `referenceSources`, `models` and `customDatatypes` go together in `prebuild.yaml`, with any other key that never reaches a page and has no file of its own. Each `graphs` entry can go in `graphs/<name>.yaml`, holding the entry itself; the `"*"` entry stays in `graphs.yaml`. Then move `site.yaml` out of the site: a site with both is a build error, as is a key set in two files. See [The config folder](documentation/docs/configuration.md#the-config-folder).
     - **Hugo mount:** add `- source: <projectFolder>/config`, `target: data/siteconfig` to the site's mounts (the `site.yaml` mount can stay; Hugo skips a mount whose source is missing). `init` adds both to a site it sets up. A theme that read `site.Data.site` itself reads `partialCached "<slug>/site-data.html" "site-data"` instead, which flattens the folder into the shape `site.yaml` has.
-    - **Search keys move:** top-level `minSearchZoom`, `minSearchLength` and `allowSearchContext` become `search.minSearchZoom`, `search.minSearchLength` and `search.allowSearchContext`, and `maxMapPoints` becomes `map.maxMapPoints`. The old names keep working: the Node loader warns once for each in `site.yaml`, Hugo warns for each in params, and the page reads them as before. Nothing changes what a key does.
+    - **Search keys move:** top-level `minSearchLength` and `allowSearchContext` become `search.minSearchLength` and `search.allowSearchContext`, and `minSearchZoom` and `maxMapPoints` become `map.minSearchZoom` and `map.maxMapPoints`. The old names keep working: the Node loader warns once for each in `site.yaml`, Hugo warns for each in params, and the page reads them as before. Nothing changes what a key does.
     - `init` now writes the folder instead of `site.yaml`.
 
 43. **The Hugo partials build no JavaScript; `build` writes the page bundles** (task 129). The partials link files that the CLI's `build` writes, so a Hugo site runs `build --out static` before `hugo`, and again after changing its config, components or `site.ts`. That one command writes `<slug>-map.js`, `<slug>-asset.js`, `<slug>-asset-list.js`, `<slug>-graph-detail.js`, their shared `<slug>-chunk-*.js`, `<slug>-csp-actions.js`, `<slug>-pagefind-wasm-fallback.js` and `maplibre-gl.css`.
@@ -365,7 +364,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 
 44. **One built-in theme** (task 208). Only `default` ships; `theme.name: qld`, `fira` and `public-sector` now fail the build with a suggestion. A site that named one keeps its look with its own tokens:
     - set `theme.name: default` (it still turns on the stylesheet link in the map, asset and asset list partials);
-    - add the colours as `tokens` (in `site.yaml`, or `<projectFolder>/config/tokens.yaml`), as semantic overrides on the default. The QLD values, for example, are the old `packages/tokens/src/qld/semantic.json` pasted in as they were; the build checks their contrast as before.
+    - add the colours as `theme.tokens` (in `site.yaml`, or `<projectFolder>/config/theme.yaml`), as semantic overrides on the default, written as YAML. The QLD values, for example, are the old `packages/tokens/src/qld/semantic.json` converted to YAML; the build checks their contrast as before.
 
 45. **The image gallery brings its own modal; media shortcodes** (task 206).
     - With `show-modal`, `<elementPrefix>-image-gallery` renders its own `<dialog>` and no longer reads `#image-modal`, `#modal-img`, `#modal-video`, `#modal-caption`, `#close-modal`, `#modal-prev`, `#modal-next`, `#download-original-image` or `#download-reduced-image`. A theme that includes its own modal partial for the gallery (QLD's `image-modal.html`, from `baseof.html`) can remove the include; left in, it is never opened. The Quartz test copy removed it.
@@ -405,12 +404,12 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     | `@<scope>/pagefind/pagefind` | `@<scope>/pagefind` |
     | `@<scope>/templates/runtime/render-plan.js`, `/ast.js` | `@<scope>/templates/runtime`, `@<scope>/templates` |
 
-    Site code now resolves the packages from the site's own `node_modules`: `init` adds them to its `package.json` (with `--link`, it links them from the checkout as before). A site with `indexes.map: false` gets no map package and no MapLibre.
+    Site code now resolves the packages from the site's own `node_modules`: `init` adds them to its `package.json` (with `--link`, it links them from the checkout as before). A site with `map.index: false` gets no map package and no MapLibre.
 51. **The search/map page code is in packages** (task 225). `assets/` no longer has `search.ts`, `searchContext.ts`, `pagefind.ts`, `filterPills.ts`, `map-ui.ts`, `map-glue.ts`, `map-page.ts`, `config.ts`, `config-block.ts`, `managers.ts`, `manifest.ts`, `debug.ts`, `card-store.ts`, `csp-actions.ts` or `pagefind-wasm-fallback.ts`. The built file names (`<slug>-map.js`, `<slug>-csp-actions.js`, `<slug>-pagefind-wasm-fallback.js`) and the partials that link them are unchanged.
     - **A theme partial that still runs `js.Build` on one of these files fails to build**: `resources.Get` finds nothing. The QLD theme repo's `partials/<projectFolder>/map.html` still builds `map.ts` and `search.ts`; replace that block with the page-scripts call from note 33 (`{{ partial "<slug>/page-scripts.html" (dict "page" . "type" "map") }}`), as the Quartz test copy's theme already does. Its `page.html` and `asset-list.html` still find `asset.ts` and `asset-list.ts`, but a page built that way no longer reads its config: the page bundles now start the config reader themselves. Switch them to page-scripts too (`type` `asset`, `asset-list`). Its `index.html` builds `index.ts`, which stays.
     - **A site shadowing one of these files in its own `assets/`** (Quartz's old `config.ts`, note 2) is no longer read: the CLI builds the pages from the packages. Put site code in `<projectFolder>/site.ts` (note 26).
     - **Site code importing the page modules** uses the doors: `@<scope>/core/page` (config, manifest, `getSiteInstance`, `getConfig`, debug log), `@<scope>/pagefind/page` (search URL state, last viewed, `cards`). `resolveConfigurationWith` is still exported from `@<scope>/core/page`.
-    - **A map site installs `@<scope>/search`** beside `map` and `pagefind`; `init` adds it, unless `indexes.map` is false.
+    - **A map site installs `@<scope>/search`** beside `map` and `pagefind`; `init` adds it, unless `map.index` is false.
 52. **The record page is `@<scope>/record`, and its map is switched on by the page template** (task 226). `assets/` no longer has `asset.ts`, `asset-config.ts`, `asset-url.ts`, `alizarin-loader.ts`, `alizarin-loader-inline.ts` or `w3c-treegrid.js`. The built `<slug>-asset.js` and the partial that links it keep their names.
     - **The record map shows only where the graph's page template sets `map: true`.** Before, every record with a location had one, in the public view and the full view (`?full=true`) alike; both now follow the template. `init` writes `map: true` for models with a geometry node; add it by hand to existing templates (`pages/<graph slug>.md`). Its style, zoom and pitch were fixed (OpenFreeMap bright, 16, 20) and are now `map.record` in site config, with those defaults.
     - **`asset.html` places `<elementPrefix>-record-map id="map">` where `<div id="map">` was.** A theme override must do the same. The QLD theme repo's `partials/<projectFolder>/asset.html` has `<div id="map" class="asset-map">` in its Location section; make it `{{ printf "<%s-record-map id=\"map\" class=\"asset-map\"></%s-record-map>" $prefix $prefix | safeHTML }}`. The element sizes its map to itself, so the theme's `#map` rules still apply. The Quartz test copy's theme already has this.
@@ -420,3 +419,20 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     - **The inline-WASM Alizarin loader can no longer be swapped in.** Sites did it by mounting `alizarin-loader-inline.ts` over `assets/alizarin-loader.ts`, but the CLI's page build does not read Hugo mounts, so that stopped working before this change. The file is kept in the record package; a way to pick it from config would be a new task.
     - **Sites install `@<scope>/record`**; `init` adds it.
 53. **`<relations-treegrid>` is back, kept for compatibility** (task 229). It was deleted in task 221. It has the same unprefixed tag, the same `data` property (`{ outgoing, incoming, resolveModelName }`) and the same `aria-label` attribute as before. It has never fired events, and still fires none. Import it from `@<scope>/components/relations-treegrid`. It is now a thin wrapper around the new treegrid element, `<slug>-treegrid` (`@<scope>/components/treegrid`): use that one for new work. The visible change is the styling, which now comes from design tokens, not fixed colours. Enter on a link inside the grid now follows the link; the old grid swallowed the key.
+54. **Site config is grouped by feature** (task 220). A feature's settings are now in one place, whether they reach the page or not. The earlier layout is not read: each old key stops the build, naming it.
+
+    | Was | Now |
+    |---|---|
+    | `search.minSearchZoom` (and a v2 top-level or `<slug>_config` `minSearchZoom`) | `map.minSearchZoom` |
+    | `presets.map.<name>` (`presets.yaml`) | `map.presets.<name>` (`map.yaml`) |
+    | `indexes.map` (`join`, `category`, `slimFgb`); `indexes.map: false` | `map.index`; `map.index: false` |
+    | `indexes.pagefind`; `indexes.pagefind: false` | `search.index`; `search.index: false` |
+    | `indexes.<own>` (`use: ./x.js`), `indexes.cards` | unchanged; `indexes.yaml` only when a site has one |
+    | `data.yaml` | `prebuild.yaml`, the same keys |
+    | `tokens` (`tokens.yaml`, or v2's `<projectFolder>/theme/tokens.json`) | `theme.tokens` (`theme.yaml`), written as YAML |
+    | `components: []` for all | `components: "*"`; a list still ships only those, so `[]` ships none |
+
+    - **The map join defaults to `pagefind`** while Pagefind runs, so a site no longer needs `join: pagefind` for its map points to find their cards (review M1). Delete it. `join: record` while Pagefind runs stops the build; with `search.index: false` the map keys on records as before.
+    - `map.presets`, `map.index`, `search.index` and `theme.tokens` never reach the page: the loader and the Hugo partial `site-config.html` strip them.
+    - The v2 Hugo params keep their mappings: `params.<slug>_config.minSearchZoom` now lands in `map.minSearchZoom`.
+    - **The QLD theme needs no change for this:** it reads none of these keys.

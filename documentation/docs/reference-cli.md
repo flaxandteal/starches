@@ -23,13 +23,14 @@ It writes, each only if missing:
 
 - `<projectFolder>/pages/<model>.md`: a starter [page template](howto-write-a-page-template.md) for each graph in `prebuild/graphs/resource_models/`, and `<model>.search.md`, a starter search file.
 - `<projectFolder>/components/README.md` and `<projectFolder>/site.ts`.
-- the [config folder](configuration.md#the-config-folder) `<projectFolder>/config/`, unless the site already has it or a `site.yaml`, or has a legacy `prebuild/prebuild.json`. It is filled in from `prebuild/`, one file per key: `models` and `sources` in `data.yaml`, each graph in `graphs/<model>.yaml`, and `permissions.yaml`, `presets.yaml`, `search.yaml` and `components.yaml`, with `map.yaml` and `theme.yaml` holding commented examples:
+- the [config folder](configuration.md#the-config-folder) `<projectFolder>/config/`, unless the site already has it or a `site.yaml`, or has a legacy `prebuild/prebuild.json`. It is filled in from `prebuild/`, one file per key: `models` and `sources` in `prebuild.yaml`, each graph in `graphs/<model>.yaml`, and `permissions.yaml`, `map.yaml` and `components.yaml`, with `search.yaml` and `theme.yaml` holding commented examples (the theme's with its `tokens` as plain YAML):
     - `models`: each graph's id and model file name.
     - `sources`: one per `prebuild/business_data/*.json`, with `searchFor` set to the graphs its resources belong to and a `slugPrefix` from the file name (`place-public.json` gives `PLACE_PUBLIC_`).
     - `graphs.<model>`: `names` from the model's name descriptor (else a guess: the first string node of its first nodegroup, or one whose alias ends in `name` or `name_value`), `excerpt` from its description descriptor or a `description` node, both as `text.index` and `card`, and the first geometry node as `geometry`. A guessed field is commented `# a guess`.
-    - `indexes.map.join: pagefind`, so map-only results can look up their cards, and `search.minSearchZoom: 6`.
+    - `map.minSearchZoom: 6`. It writes no `map.index`: the map joins on Pagefind by default, so map-only results can look up their cards.
     - `permissions.<ModelClassName>`: the model root and each nodegroup a page template or `graphs` field uses, with the parents a nested nodegroup is reached through. Nodegroups nothing uses are left out, so they stay private. The key is the name the builder applies permissions under: the graph's slug, else its name, in PascalCase.
-    - `presets.map.home`: a centre and zoom that frame the geometry in the business data, or `[0, 20]` at zoom 2 without any.
+    - `map.presets.home`: a centre and zoom that frame the geometry in the business data, or `[0, 20]` at zoom 2 without any.
+    - `components: "*"`, with a comment that every {{ product }} component is included.
 
     With no graphs in `prebuild/` it writes no config folder, and says to add the data and run `init` again.
 - `prebuild/.gitignore`.

@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { brand, configSchema, validateConfig } from '@starches/contracts';
+import { brand, pageConfig, validateConfig } from '@starches/contracts';
 import { loadSiteFile } from '@starches/contracts/node';
 import { buildUi } from '@starches/ui-build';
 import type { Adapter } from '@starches/cli';
@@ -7,8 +7,7 @@ import type { Adapter } from '@starches/cli';
 // The runtime keys of site config, checked against the page config schema (which also covers a legacy site.json).
 function readSiteConfig(siteDir: string) {
   const site = loadSiteFile(siteDir);
-  const runtime = Object.fromEntries(Object.entries(site.config).filter(([key]) => key in configSchema.properties));
-  const { config, errors } = validateConfig(runtime);
+  const { config, errors } = validateConfig(pageConfig(site.config));
   if (errors.length > 0) throw new Error(`${site.files.join(', ')}: ${errors.join('; ')}`);
   return config;
 }

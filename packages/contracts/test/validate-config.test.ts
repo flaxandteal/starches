@@ -19,7 +19,7 @@ describe('validateConfig', () => {
   it('treats null as absent', () => {
     const { config, errors } = validateConfig({ map: { pitch: null }, search: null });
     expect(errors).toEqual([]);
-    expect(validateConfig({ search: { minSearchZoom: null } }).config.search?.minSearchZoom).toBe(10);
+    expect(validateConfig({ map: { minSearchZoom: null } }).config.map?.minSearchZoom).toBe(10);
     expect(config.map?.pitch).toBeUndefined();
     expect(config.search).toBeUndefined();
   });
@@ -28,7 +28,7 @@ describe('validateConfig', () => {
     const { config, errors, warnings } = validateConfig({ search: {} });
     expect(errors).toEqual([]);
     expect(warnings).toEqual([]);
-    expect(config.search).toMatchObject({ minSearchZoom: 10, minSearchLength: 4, allowSearchContext: true });
+    expect(config.search).toMatchObject({ minSearchLength: 4, allowSearchContext: true });
     expect(config.map?.basemaps).toEqual([basemapPresets[defaultBasemapPreset]]);
     expect(config.map?.defaultBasemap).toBe(defaultBasemapPreset);
   });

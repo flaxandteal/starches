@@ -27,7 +27,7 @@ Each graph's search text, result card, filters, map geometry and thumbnail are s
       "files": [{ "node": ".images", "prefix": "https://cdn.example.org/media" }]
     }
   },
-  "indexes": { "map": { "join": "pagefind", "category": "Category" } }
+  "map": { "index": { "category": "Category" } }
 }
 ```
 
@@ -50,7 +50,7 @@ A key under `graphs` is a model's name as `graphs.json` gives it (spaces and cas
 | `files` | URL rewriting for file lists, as before: `node`, `prefix`, `variants` and `matchUrlPrefix`. |
 | `template`, `slugPrefixes` | Copied to the model's entry in the [build manifest](reference-manifest.md). |
 
-`indexes.map.category` names the filter whose first value is each map point's category.
+`map.index.category` names the filter whose first value is each map point's category.
 
 Every record lists every filter of every graph, so a record whose graph has no `Category` field has an empty `Category` filter. This is how the filters behaved when they were set at the top level.
 

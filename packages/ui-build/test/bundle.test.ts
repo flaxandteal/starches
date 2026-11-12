@@ -26,9 +26,9 @@ describe('buildUi', () => {
     expect(readFileSync(templates, 'utf8').trim()).toBe('');
   });
 
-  it('a list naming every default and an empty list both define result-card and result-list, and page-components is left out', async () => {
+  it('a list naming every default and "*" both define result-card and result-list, and page-components is left out', async () => {
     const listed = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['result-card', 'result-list', 'result-count', 'notice', 'credit', 'section', 'accordion', 'nodegroup', 'field', 'asset-page', 'record-content', 'record-tabs', 'record-section', 'search-trail', 'result-pager', 'figure', 'image-grid', 'video', 'skip-link', 'site-header', 'breadcrumbs', 'page-header', 'site-footer'] });
-    const all = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: [] });
+    const all = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: '*' });
     const code = readFileSync(listed.file, 'utf8');
     expect(code).toContain('"result-card"');
     expect(code).toContain('"result-list"');

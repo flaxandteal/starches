@@ -196,10 +196,8 @@ export function prefillSiteConfig(siteDir: string, graphs: SiteGraph[]): Json {
     if (entry) graphEntries[file] = entry;
   }
   return {
-    search: { minSearchZoom: 6 },
-    indexes: { map: { join: 'pagefind' } },
-    components: [],
-    presets: { map: { home: homeFor(box) } },
+    map: { minSearchZoom: 6, presets: { home: homeFor(box) } },
+    components: '*',
     models,
     graphs: graphEntries,
     sources,
@@ -207,23 +205,21 @@ export function prefillSiteConfig(siteDir: string, graphs: SiteGraph[]): Json {
   };
 }
 
-// The keys init writes to data.yaml rather than a file of their own.
-const DATA_KEYS = ['models', 'sources', 'referenceSources', 'customDatatypes'];
+// The keys init writes to prebuild.yaml rather than a file of their own.
+const PREBUILD_KEYS = ['models', 'sources', 'referenceSources', 'customDatatypes'];
 
 const KEY_COMMENTS: Record<string, string> = {
-  search: ' Search settings. Runtime keys like this one reach the page; see documentation/docs/configuration.md.',
-  components: ' Components to ship; an empty list ships them all.',
-  presets: ' Named map settings a page picks with `map: <name>` in its front matter. home frames the geometry in prebuild/business_data.',
-  data: ' The data to build from, filled in by init from prebuild/. Never reaches a page.\n models: graph id to its model file in prebuild/graphs/resource_models/.\n sources: the business data, one entry per file.',
+  map: ' Map settings; see documentation/docs/configuration.md. Most reach the page; presets never do.\n presets: named map views a page picks with `map: <name>` in its front matter. home frames the geometry in prebuild/business_data.',
+  components: ` Every ${brand.name} component is included; list names instead to ship only those.`,
+  prebuild: ' The data to build from, filled in by init from prebuild/. Never reaches a page.\n models: graph id to its model file in prebuild/graphs/resource_models/.\n sources: the business data, one entry per file.',
   graphs: ' How this graph is indexed. names comes from the model\'s name descriptor; a field marked "a guess" is not from the model, so check it.',
-  indexes: ' How the indexes join. join: pagefind keys map points on the search index, so a map-only search can look up each point\'s card.',
   permissions: ' Which nodegroups of each graph are public: the ones a page file or graphs entry uses. Anything left out stays private. Never reaches a page.',
 };
 
 // Files init writes with nothing set, so a person sees where the common settings go.
 const EXAMPLES: Record<string, string> = {
-  'map.yaml': '# Map settings, for example:\n# map:\n#   basemaps: [openfreemap-liberty]\n',
-  'theme.yaml': '# The built-in theme, for example:\n# theme:\n#   name: default\n',
+  'search.yaml': '# Search settings, for example:\n# search:\n#   minSearchLength: 3\n',
+  'theme.yaml': '# The built-in theme and the site\'s design token overrides, for example:\n# theme:\n#   name: default\n#   tokens:\n#     color:\n#       text:\n#         link: { $type: color, $value: "#aa0000" }\n',
 };
 
 function yamlText(contents: Json, comment: string | undefined, guesses: string[][] = []): string {
@@ -238,13 +234,13 @@ function yamlText(contents: Json, comment: string | undefined, guesses: string[]
   return doc.toString({ flowCollectionPadding: false });
 }
 
-/** Writes `config` as the config folder: `<key>.yaml` for each top-level key, the data keys in data.yaml and each graph in graphs/<name>.yaml, each with a comment. The one place init writes site config. */
+/** Writes `config` as the config folder: `<key>.yaml` for each top-level key, the build data keys in prebuild.yaml and each graph in graphs/<name>.yaml, each with a comment. The one place init writes site config. */
 export function writeSiteConfig(folder: string, config: Json): void {
   mkdirSync(join(folder, 'graphs'), { recursive: true });
-  const data: Json = {};
+  const prebuild: Json = {};
   for (const [key, value] of Object.entries(config)) {
-    if (DATA_KEYS.includes(key)) {
-      data[key] = value;
+    if (PREBUILD_KEYS.includes(key)) {
+      prebuild[key] = value;
     } else if (key === 'graphs') {
       for (const [name, entry] of Object.entries<Json>(value)) {
         const guesses = (guessedFields.get(entry) ?? []).map((field) => ['fields', field]);
@@ -254,7 +250,7 @@ export function writeSiteConfig(folder: string, config: Json): void {
       writeFileSync(join(folder, `${key}.yaml`), yamlText({ [key]: value }, KEY_COMMENTS[key]));
     }
   }
-  writeFileSync(join(folder, 'data.yaml'), yamlText(data, KEY_COMMENTS.data));
+  writeFileSync(join(folder, 'prebuild.yaml'), yamlText(prebuild, KEY_COMMENTS.prebuild));
   for (const [name, text] of Object.entries(EXAMPLES)) {
     if (!existsSync(join(folder, name))) writeFileSync(join(folder, name), text);
   }

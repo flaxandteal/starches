@@ -73,7 +73,7 @@ function addOns(config: Json, packagesDir: string): Record<string, string> {
       `mapRegistry(siteInstance()).extend('map-feature', drawFeature);`,
     ].join('\n');
   }
-  const basemapLists = [config.map?.basemaps, ...Object.values(config.presets?.map ?? {}).map((preset) => (preset as Json).basemaps)];
+  const basemapLists = [config.map?.basemaps, ...Object.values(config.map?.presets ?? {}).map((preset) => (preset as Json).basemaps)];
   if (basemapLists.some((list) => Array.isArray(list) && list.some(isArcgis))) {
     found.arcgis = [
       `import { siteInstance } from ${core};`,

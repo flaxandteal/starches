@@ -33,10 +33,16 @@ describe('buildUi theme', () => {
     expect(css).toContain(`${prefix}-color-text-link-hover: #7a0000;`);
   });
 
-  it('takes the overrides from tokens in site.yaml', async () => {
+  it('takes the overrides from theme.tokens in site.yaml', async () => {
     const siteDir = siteFrom();
-    const tokens = readFileSync(join(here, 'fixtures', 'site-theme', 'good', 'tokens.json'), 'utf8');
-    writeFileSync(join(siteDir, 'site.yaml'), `tokens: ${tokens}`);
+    writeFileSync(join(siteDir, 'site.yaml'), [
+      'theme:',
+      '  tokens:',
+      '    color:',
+      '      text:',
+      '        link: { $type: color, $value: "#aa0000" }',
+      '',
+    ].join('\n'));
     const { theme } = await buildUi({ siteDir, outDir: outDir(), theme: 'default' });
     expect(readFileSync(theme, 'utf8')).toContain(`${prefix}-color-text-link: #aa0000;`);
   });
