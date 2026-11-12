@@ -1,13 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { brand } from '../generated/brand';
+import { brand } from '@starches/contracts/runtime';
+import { normaliseConfig } from '@starches/hugo-adapter/config';
 
 const debugWarn = vi.fn();
-vi.mock('../debug', () => ({ debugWarn: (...args: any[]) => debugWarn(...args), debug: () => {}, debugError: () => {}, isDebug: true }));
+vi.mock('../src/page/debug', () => ({ debugWarn: (...args: any[]) => debugWarn(...args), debug: () => {}, debugError: () => {}, isDebug: true }));
 
 const globals = window as any;
 const baseConfigGlobal = `${brand.slug.toUpperCase()}_BASE_CONFIGURATION`;
@@ -21,8 +18,9 @@ function addBlock(config: object) {
 }
 
 async function loadConfig() {
-  await import('../config');
-  const { getConfig } = await import('../managers');
+  const { startConfig } = await import('../src/page/config');
+  startConfig(normaliseConfig);
+  const { getConfig } = await import('../src/page/managers');
   window.dispatchEvent(new Event('DOMContentLoaded'));
   return getConfig();
 }
@@ -93,13 +91,4 @@ describe('config reader', () => {
     document.body.insertAdjacentHTML('beforeend', `<div id="${brand.slug}-has-search"></div>`);
     expect((await loadConfig()).hasSearch).toBe(true);
   });
-});
-
-describe('generated config runtime', () => {
-  it('regenerating the browser normaliser gives no diff', () => {
-    const root = resolve(__dirname, '../..');
-    const out = join(mkdtempSync(join(tmpdir(), 'config-runtime-')), 'config-runtime.js');
-    execFileSync('node', ['adapters/hugo/config/bundle-config-runtime.mjs', out], { cwd: root });
-    expect(readFileSync(out, 'utf8')).toBe(readFileSync(join(root, 'assets/generated/config-runtime.js'), 'utf8'));
-  }, 60000);
 });

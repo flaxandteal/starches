@@ -1,6 +1,5 @@
 import { createRelations } from '@starches/ros-madair';
-import { getSiteInstance } from './managers';
-import { readConfigBlock } from './config-block';
+import { getSiteInstance, readConfigBlock } from '@starches/core/page';
 import { normaliseConfig } from './generated/config-runtime.js';
 
 // Loaded only on sites that set ros_madair, ahead of the page script.

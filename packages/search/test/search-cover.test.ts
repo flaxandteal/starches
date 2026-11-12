@@ -1,7 +1,8 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { toggleInstructions } from '../search';
+import { toggleInstructions } from '../src/search';
 
-vi.mock('../pagefind', () => ({ buildPagefind: vi.fn() }));
+vi.mock('/packages/pagefind/src/page/pagefind.ts', () => ({ buildPagefind: vi.fn() }));
 
 describe('toggleInstructions', () => {
   afterEach(() => { document.body.innerHTML = ''; });

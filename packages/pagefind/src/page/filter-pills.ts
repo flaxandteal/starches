@@ -1,3 +1,4 @@
+/// <reference path="./modular-ui.d.ts" />
 import { FilterPills } from "@pagefind/modular-ui/components/filterPills";
 import El from "@pagefind/modular-ui/helpers/element-builder";
 

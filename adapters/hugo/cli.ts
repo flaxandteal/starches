@@ -194,7 +194,7 @@ export const hugoAdapter: Adapter = {
   components: hugoComponents,
   theme: hugoTheme,
   plugins: hugoPlugins,
-  bundle: plainAdapter.bundle,
+  bundle: (site) => plainAdapter.bundle!({ ...site, configNormaliser: `${brand.npmScope}/hugo-adapter/config` }),
   async init(siteDir, result, options) {
     scaffoldHugo(siteDir, result);
     await mountHugoConfig(siteDir, result, options);

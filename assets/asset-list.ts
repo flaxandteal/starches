@@ -1,7 +1,6 @@
 import { client, RDM, graphManager, staticStore, viewModels, wasmReady, slugify } from './alizarin-loader';
 import { createRecords, type LoadedRecord, type RecordMetadata } from '@starches/core/alizarin';
-import { debug } from './debug';
-import { definitionsClient, loadManifest, recordIndexPath } from './manifest';
+import { debug, definitionsClient, loadManifest, recordIndexPath } from '@starches/core/page';
 
 interface AssetUrlParams {
   model: string;

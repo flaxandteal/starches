@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildUi } from "@starches/ui-build";
-import { PAGE_COMPONENTS, bundleOptions, pageComponentsOptions } from "./verify.mjs";
+import { PAGE_COMPONENTS, bundleOptions, entryFile, pageComponentsOptions } from "./verify.mjs";
 
 // The files that put code in the bundle: a door parses its whole package, but tree-shaking drops what the entry does not use.
 async function inputsOf(entry) {
@@ -22,7 +22,7 @@ export function litCopies(bundles) {
 describe("pages that must not load Alizarin", () => {
   it.each(["search", "map-glue"])("%s bundle", async (entry) => {
     const inputs = await inputsOf(entry);
-    expect(inputs).toContain(`assets/${entry}.ts`);
+    expect(inputs).toContain(entryFile(entry));
     expect(inputs.filter((path) => path.includes("alizarin"))).toEqual([]);
   }, 60000);
 });
@@ -31,7 +31,7 @@ describe("Node-only output validation", () => {
   it("no page bundle includes it or ajv", async () => {
     for (const entry of ["asset", "asset-list", "map-glue", "search"]) {
       const inputs = await inputsOf(entry);
-      expect(inputs).toContain(`assets/${entry}.ts`);
+      expect(inputs).toContain(entryFile(entry));
       expect(inputs.filter((path) => path.includes("validate-outputs.ts") || path.includes("node_modules/ajv/"))).toEqual([]);
     }
   }, 120000);
@@ -42,7 +42,7 @@ describe("the relations engine package", () => {
 
   it.each(["search", "map-glue", "asset", "graph-detail"])("%s bundle does not include it", async (entry) => {
     const inputs = await inputsOf(entry);
-    expect(inputs).toContain(`assets/${entry}.ts`);
+    expect(inputs).toContain(entryFile(entry));
     expect(inputs.filter(inPackage)).toEqual([]);
   }, 60000);
 
@@ -55,7 +55,7 @@ describe("the relations engine package", () => {
 describe("the map libraries", () => {
   it("the search bundle includes none of them", async () => {
     const inputs = await inputsOf("search");
-    expect(inputs).toContain("assets/search.ts");
+    expect(inputs).toContain(entryFile("search"));
     const mapLibraries = ["node_modules/flatbush", "node_modules/flatgeobuf", "node_modules/@turf"];
     expect(inputs.filter((path) => mapLibraries.some((library) => path.includes(library)))).toEqual([]);
   }, 60000);
@@ -70,7 +70,7 @@ describe("the Node-only indexers", () => {
   it("no page bundle includes them", async () => {
     for (const entry of ["asset", "asset-list", "map-glue", "search"]) {
       const inputs = await inputsOf(entry);
-      expect(inputs).toContain(`assets/${entry}.ts`);
+      expect(inputs).toContain(entryFile(entry));
       expect(inputs.filter((path) => path.includes("/indexer/"))).toEqual([]);
     }
   }, 120000);
@@ -88,7 +88,7 @@ describe("a page's components bundle", () => {
 describe("the map page", () => {
   it.each(["map-glue", "search"])("the %s bundle holds no Lit", async (entry) => {
     const inputs = await inputsOf(entry);
-    expect(inputs).toContain(`assets/${entry}.ts`);
+    expect(inputs).toContain(entryFile(entry));
     expect(inputs.filter((path) => /node_modules\/(lit|lit-html|lit-element|@lit\/reactive-element)\//.test(path))).toEqual([]);
   }, 60000);
 
@@ -120,7 +120,7 @@ describe("the map page", () => {
 describe("the asset page", () => {
   it.each(["asset", "relations-entry"])("the %s bundle holds no Lit", async (entry) => {
     const inputs = await inputsOf(entry);
-    expect(inputs).toContain(`assets/${entry}.ts`);
+    expect(inputs).toContain(entryFile(entry));
     expect(inputs.filter((path) => /node_modules\/(lit|lit-html|lit-element|@lit\/reactive-element|@lit\/task)\//.test(path))).toEqual([]);
     expect(inputs.filter((path) => path.includes("components/src/relations.ts"))).toEqual([]);
   }, 60000);
@@ -140,7 +140,7 @@ describe("the image gallery", () => {
 
   it.each(["asset", "index"])("the %s bundle does not include it", async (entry) => {
     const inputs = await inputsOf(entry);
-    expect(inputs).toContain(`assets/${entry}.ts`);
+    expect(inputs).toContain(entryFile(entry));
     expect(inputs.filter(inController)).toEqual([]);
   }, 60000);
 

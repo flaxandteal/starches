@@ -19,6 +19,8 @@ export interface BuildUiOptions {
   theme?: string;
   /** The site's map modules (`map.plugins`), as paths under its project folder. */
   plugins?: string[];
+  /** The module whose `normaliseConfig` the pages run on the page's config block; contracts' canonical one if missing. */
+  configNormaliser?: string;
 }
 
 export interface BuildUiResult {
@@ -46,7 +48,7 @@ function mapLibreDir(): string | undefined {
 }
 
 /** Bundles the components, the site's `site.ts` if it has one, and its map plugins to `<outDir>/<slug>-components.js`, one bundle per page type (see `buildPages`), writes the site's component files as `<outDir>/<slug>-templates.html`, the theme as `<outDir>/<slug>-theme.css`, and copies MapLibre's stylesheet, when it is installed, to `<outDir>/maplibre-gl.css`. */
-export async function buildUi({ siteDir, outDir, manifest, components = [], theme, plugins = [] }: BuildUiOptions): Promise<BuildUiResult> {
+export async function buildUi({ siteDir, outDir, manifest, components = [], theme, plugins = [], configNormaliser = `${brand.npmScope}/contracts` }: BuildUiOptions): Promise<BuildUiResult> {
   // The entries import site.ts and the plugins by path; a relative one would be read as a package name.
   siteDir = resolve(siteDir);
   const overrides = findOverrides(siteDir);
@@ -87,10 +89,10 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
   await build({
     ...shared,
     entryPoints: [{ in: 'entry:components', out: `${brand.slug}-components` }],
-    plugins: [generatedEntries({ components: [entry, ...pluginImports].join('\n') }, packagesDir, join(packagesDir, '..', 'assets'))],
+    plugins: [generatedEntries({ components: [entry, ...pluginImports].join('\n') }, packagesDir)],
     outdir: outDir,
   });
-  const pages = await buildPages(siteDir, outDir, packagesDir, shared, { sitePath: existsSync(sitePath) ? sitePath : undefined, pluginImports, pageComponents });
+  const pages = await buildPages(siteDir, outDir, packagesDir, shared, { sitePath: existsSync(sitePath) ? sitePath : undefined, pluginImports, pageComponents, configNormaliser });
   if (maplibre) copyFileSync(join(maplibre, 'dist', 'maplibre-gl.css'), join(outDir, 'maplibre-gl.css'));
   const templates = join(outDir, `${brand.slug}-templates.html`);
   writeFileSync(templates, `${templatesHtml(overrides)}\n`);

@@ -1,5 +1,5 @@
 import { slugify } from './alizarin-loader';
-import type { getConfig } from './managers';
+import type { getConfig } from '@starches/core/page';
 
 export interface AssetUrlParams {
   slug: string;

@@ -14,16 +14,16 @@ Task numbers (`030`, `119`, ...) refer to `.claude/tasks/<id>-*.md`. Each has th
 
 | Area | Old location | New location | Kind | Tasks |
 |---|---|---|---|---|
-| Search URL params, prev/next, search context | `assets/searchContext.ts` | `packages/pagefind/src/url-params.ts` and `navigation-source.ts`, `packages/core/src/navigation.ts`; shim left in `assets/searchContext.ts` | moved + fixed | 030, 032, 037, 038, 089, 090, 143 |
-| Search decision (gates, cache, viewport join, polygon, cap) | `assets/search.ts` | `packages/pagefind/src/search.ts`; shim in `assets/search.ts`. The polygon filter moved to `packages/map/src/polygon-filter.ts` | moved + fixed | 036, 043, 088, 133 |
-| Site-wide promises ("managers") | `assets/managers.ts` | `packages/core/src/create-instance.ts`; shim in `assets/managers.ts` | moved + new | 040, 050 |
+| Search URL params, prev/next, search context | `assets/searchContext.ts` | `packages/pagefind/src/url-params.ts` and `navigation-source.ts`, `packages/core/src/navigation.ts`; shim in `packages/pagefind/src/page/search-context.ts` | moved + fixed | 030, 032, 037, 038, 089, 090, 143, 225 |
+| Search decision (gates, cache, viewport join, polygon, cap) | `assets/search.ts` | `packages/pagefind/src/search.ts`; shim in `packages/search/src/search.ts`. The polygon filter moved to `packages/map/src/polygon-filter.ts` | moved + fixed | 036, 043, 088, 133, 225 |
+| Site-wide promises ("managers") | `assets/managers.ts` | `packages/core/src/create-instance.ts`; shim in `packages/core/src/page/managers.ts`, the map getters in `packages/search/src/managers.ts` | moved + new | 040, 050, 225 |
 | Spatial index and map viewport | `assets/fbwrapper.ts`, `assets/map.ts` | `packages/map/src/spatial.ts`, `viewport.ts`, `flatbush-manager.ts` (was `assets/fbwrapper.ts`); markers, icons, controls, popup, reset control and layer manager in `packages/map/src/` | moved + fixed | 041, 042, 133, 153 |
 | Pagefind access | `assets/pagefind.ts`, `assets/search.ts` | `packages/pagefind/src/pagefind.ts`; `assets/pagefind-fragment.ts` | moved + fixed | 016, 044 |
 | Loading a record through Alizarin | `assets/asset.ts` | `packages/core/src/alizarin.ts` | moved | 045, 046, 085 |
 | `slugify` | Alizarin, via `assets/alizarin-loader.ts` | `packages/core/src/slugify.ts` | moved | 035, 036 |
 | Relations (Rós Madair) | `assets/relations.ts` | `packages/ros-madair/src/index.ts`; renderer left in `assets/relations.ts` | moved | 047, 048 |
-| Page config (defaults, Hugo key lowercasing) | `assets/config.ts`, Hugo `@params` | `packages/contracts` (schema, normaliser), `layouts/partials/<slug>/config.html`, `assets/config-block.ts` | moved + fixed | 013, 017, 018, 069 |
-| Output paths | hard-coded in each bundle | build manifest, read by `assets/manifest.ts` | new | 014, 015, 064, 068 |
+| Page config (defaults, Hugo key lowercasing) | `assets/config.ts`, Hugo `@params` | `packages/contracts` (schema, normaliser), `layouts/partials/<slug>/config.html`, `packages/core/src/page/config-block.ts` and `config.ts` | moved + fixed | 013, 017, 018, 069, 225 |
+| Output paths | hard-coded in each bundle | build manifest, read by `packages/core/src/page/manifest.ts` | new | 014, 015, 064, 068, 225 |
 | Builder per-record work (`processAsset`) | `etl.ts:88-417` | `packages/builder/src/stages/*.ts` | moved | 119 |
 | Builder input loop (`buildPreindex`) | `etl.ts:462-597` | `sources/arches-export.ts`, `run-records.ts` | moved | 120 |
 | Builder index steps (`reindex`) | `reindex.ts`, 680 lines | `emitters/*.ts`, `run-emitters.ts`; `reindex.ts` is 41 lines | moved | 121, 122 |

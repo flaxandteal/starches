@@ -1,9 +1,7 @@
-import { bench, vi } from "vitest";
-
-vi.mock("../assets/debug", () => ({ debug: () => {}, debugWarn: () => {}, debugError: () => {} }));
+import { bench } from "vitest";
 
 (window as any).STARCHES_BASE_CONFIGURATION = JSON.stringify({ allowSearchContext: true });
-const { getSelectionPolygon } = await import("../assets/searchContext");
+const { getSelectionPolygon } = await import("../packages/pagefind/src/page/search-context");
 window.dispatchEvent(new Event("DOMContentLoaded"));
 
 const polygon = { type: "Polygon", coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] };

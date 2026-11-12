@@ -19,8 +19,8 @@ export const plainAdapter: Adapter = {
   components: (siteDir) => readSiteConfig(siteDir).components,
   theme: (siteDir) => readSiteConfig(siteDir).theme?.name,
   plugins: (siteDir) => readSiteConfig(siteDir).map?.plugins,
-  async bundle({ siteDir, out, components, theme, plugins }) {
-    const built = await buildUi({ siteDir, outDir: out, manifest: join(out, brand.manifestFile), components, theme, plugins });
+  async bundle({ siteDir, out, components, theme, plugins, configNormaliser }) {
+    const built = await buildUi({ siteDir, outDir: out, manifest: join(out, brand.manifestFile), components, theme, plugins, configNormaliser });
     console.log(`component templates: ${built.templates}`);
     console.log(`theme: ${built.theme}`);
   },

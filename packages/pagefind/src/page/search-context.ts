@@ -2,16 +2,10 @@
  * Search URL parameters, breadcrumbs and the navigation context that
  * enables previous/next navigation on detail pages.
  */
-import {
-  getConfig,
-  getSiteInstance,
-  SearchParams
-} from './managers';
-import { debugError, debugWarn } from './debug';
-import type { AssetRef } from '@starches/contracts/runtime';
-import { brand } from './generated/brand';
+import { getConfig, getSiteInstance, debugError, debugWarn, type SearchParams } from '@starches/core/page';
+import { brand, type AssetRef } from '@starches/contracts/runtime';
 import { createNavigationContext } from '@starches/core';
-import { buildSearchUrl, parseSearchParams } from '@starches/pagefind';
+import { buildSearchUrl, parseSearchParams } from '../url-params.js';
 
 const LAST_VIEWED_KEY = 'lastViewedAsset';
 

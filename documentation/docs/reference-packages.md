@@ -9,8 +9,9 @@ A package's `package.json` `exports` lists its doors: the only paths another pac
 | Package | Doors | Why more than one |
 |---|---|---|
 | `contracts` | `.`, `/runtime`, `/node` | `/runtime` loads nothing generated, for core and the browser; `/node` needs Node, ajv and flatgeobuf |
-| `core` | `.`, `/alizarin` | the records runtime, only for pages with detail records |
-| `pagefind` | `.`, `/indexer` | the indexer runs in the builder, in Node |
+| `core` | `.`, `/alizarin`, `/page`, `/csp-actions` | the records runtime, only for pages with detail records; `/page` is the page start-up (it needs the DOM); `/csp-actions` is a classic script |
+| `pagefind` | `.`, `/indexer`, `/page`, `/search-ui`, `/wasm-fallback` | the indexer runs in Node; `/page` is the search state every page with results reads; `/search-ui` is the modular UI, kept out of `/page` so the asset page never loads it; `/wasm-fallback` is a classic script |
+| `search` | `/map-page`, `/search` | the map page entry, and the search manager the asset-list page also loads |
 | `map` | `.`, `/indexer`, `/map-element`, `/map-features`, `/draw`, `/arcgis`, `/markers`, `/marker-image` | the indexer runs in Node; the rest are below |
 | `templates` | `.`, `/runtime` | the runtime runs in the browser, with no parser |
 | `components` | `.`, one per element (`/result-card`, ...), `/page-components` | below |
@@ -85,7 +86,11 @@ It imports only the contracts package's runtime subpath (never its barrel).
 
 - Exports: `CORE_CONTRACTS_VERSION`, `slugify`.
 - `createSiteInstance({ target })` returns the instance: `provide`/`get` for providers (first `provide` per name wins) and `on`/`emit` for typed events on `target`.
-- Its one subpath door is `/alizarin`.
+- Its subpath doors are `/alizarin` and the page doors below.
+
+### The page doors
+
+`/page` (`src/page/`) is the start-up every page bundle shares: the config block reader and `startConfig(normalise)`, the manifest (`loadManifest`, `outputUrl`, `definitionsClient`, ...), `getSiteInstance`/`getConfig`/`getNavigationContext` and the debug log. It needs the DOM, so it is type-checked with the DOM library, unlike the rest of core. `startConfig` takes the normaliser for the block the site's generator writes: core never imports a generator. `/csp-actions` is the `data-action` click handler, built as a classic script.
 
 ### The `alizarin` subpath
 
@@ -101,7 +106,13 @@ The tool owns the `search` config key (`schemas/config.part.json`), which holds 
 
 The Pagefind tool's client: `createSearch` (the search decision) and `pagefind.ts` (the text search, the fragment loader and the `.txt` fetch fallback). Moved unchanged out of core. Core does not import it. The map-facing types `Viewport` and `PolygonFilter` live in `@<scope>/contracts/runtime`, so the map does not depend on this package.
 
+The search page's Pagefind code is in `src/page/`. `/page` holds the search URL state, last-viewed and navigation context (`search-context.ts`) and the page's card store (`cards`). `/search-ui` holds the modular UI (`buildPagefind`), its filter pills and filter tabs (`filter-ui.ts`, once `assets/map-ui.ts`). `/wasm-fallback` holds the `.txt` fetch fallback script. Pagefind's modular UI is this package's dependency.
+
 The Pagefind indexer (Node only) is the `/indexer` door (`src/indexer/`): `pagefind.ts` builds the index, `emitter.ts` is the `Indexer` the builder runs. It reaches the builder through `@<scope>/builder/indexer`. The client entry never imports it; a bundle test checks that no page bundle contains an `/indexer/` path.
+
+## Search page (`search`)
+
+The search/map page: the code that joins the map and Pagefind, so neither of those packages depends on the other. `map-page.ts` is the map page entry (`/map-page`); it loads `map-glue.ts` (the host, `selectionPolygon` and `polygonFilter` the map element reads) and `search.ts` (the `SearchManager`: Pagefind results to map markers, layers and the cover; `/search`, which the asset-list page loads too). `managers.ts` holds the map getters (`getMap`, `getMapManager`, `getFlatbushManager`, `getSearchManager`) that only this page uses. It depends on core, pagefind, map and components; a site gets it with the map (`init` adds it unless `indexes.map` is false).
 
 ## Map (`map`)
 
@@ -113,9 +124,9 @@ The map page's configuration code lives here too:
 - `basemaps/` holds the basemap loaders: `raster.ts`, `style.ts`, `arcgis.ts` (the `/arcgis` door, the only file that imports `@esri/maplibre-arcgis`; the barrel never exports it), `arcgis-request.ts` (the `f=json` request rewrite) and `index.ts` (`registerBuiltInBasemaps`, `getBasemapLoader`).
 - `config.ts` has the config types, preset expansion and API-key substitution (`resolveMapConfig(raw, warn)`).
 - `overlays.ts` has `loadOverlay` and the built-in overlay types.
-- `feature.ts` has the `MapFeature` interface. `features.ts` has `runFeatures`, which sets up each feature named in `map.features` that is registered on the `map-feature` point and returns one teardown. `draw.ts` (the `/draw` door, not the barrel, as it imports the site-provided library) is the polygon selection feature (`drawFeature`); it provides `mapDraw` on the site instance and reads the page's polygon through `selectionPolygon`, which `assets/map-glue.ts` provides. The map's other controls are features in `features/` (also outside the barrel): `basemapSwitcher` and `overlayToggles` add `controls.ts`' controls from the `mapLoad` state the page provides, `geolocate` adds MapLibre's locate-me button, `layerOnZoom` provides `layerOnZoom` (the layer names and switch zoom) for the page and `LayerManager` to read, and `cluster` provides `cluster` (radius and max zoom), from which the page draws the asset points through `addClusterLayers`: a clustered `assets-clustered` source that copies the points written to `assets` (a clustered source drops polygons, so boundaries stay on `assets`).
-- `host.ts` has `MapHost`, the one object `assets/map-glue.ts` builds (and provides as `mapHost`, with the URL's saved bounds added) from the page's search links, fragment loader, manifest URLs, popup template and logging. The moved page modules take it (or the site instance) instead of importing from `assets/`.
-- `map-element.ts` is the map element and `map-controller.ts` its `MapController`, which creates the MapLibre map and registers the built-in basemaps, overlays and features (see the components reference). They import Lit, so they are only in the bundles that place them, through their own doors, never in the barrel; `assets/map-glue.ts` keeps only the page glue (the host, `selectionPolygon`, `polygonFilter`), and the ArcGIS loader and the draw feature, which need site-provided libraries, are add-ons of the map page bundle.
+- `feature.ts` has the `MapFeature` interface. `features.ts` has `runFeatures`, which sets up each feature named in `map.features` that is registered on the `map-feature` point and returns one teardown. `draw.ts` (the `/draw` door, not the barrel, as it imports the site-provided library) is the polygon selection feature (`drawFeature`); it provides `mapDraw` on the site instance and reads the page's polygon through `selectionPolygon`, which `search/src/map-glue.ts` provides. The map's other controls are features in `features/` (also outside the barrel): `basemapSwitcher` and `overlayToggles` add `controls.ts`' controls from the `mapLoad` state the page provides, `geolocate` adds MapLibre's locate-me button, `layerOnZoom` provides `layerOnZoom` (the layer names and switch zoom) for the page and `LayerManager` to read, and `cluster` provides `cluster` (radius and max zoom), from which the page draws the asset points through `addClusterLayers`: a clustered `assets-clustered` source that copies the points written to `assets` (a clustered source drops polygons, so boundaries stay on `assets`).
+- `host.ts` has `MapHost`, the one object `search/src/map-glue.ts` builds (and provides as `mapHost`, with the URL's saved bounds added) from the page's search links, fragment loader, manifest URLs, popup template and logging. The moved page modules take it (or the site instance) instead of importing from `assets/`.
+- `map-element.ts` is the map element and `map-controller.ts` its `MapController`, which creates the MapLibre map and registers the built-in basemaps, overlays and features (see the components reference). They import Lit, so they are only in the bundles that place them, through their own doors, never in the barrel; `search/src/map-glue.ts` keeps only the page glue (the host, `selectionPolygon`, `polygonFilter`), and the ArcGIS loader and the draw feature, which need site-provided libraries, are add-ons of the map page bundle.
 - The page's helper modules are used inside the package; the page code reaches `FlatbushManager` and the `MapPageHost` type through the barrel, `buildMarkers` through `/markers` and `addMarkerImage` through `/marker-image`: `controls.ts` (basemap switcher, overlay toggles), `icons.ts` and `icons-svg-bundle.ts` (category icons; `npm run generate-icon-bundle` rewrites the bundle), `marker-image.ts`, `touch.ts`, `paint.ts` (layer paint values from the `map.*` design tokens), `popup.ts` (feature selection and popups), `reset-control.ts` (the toolbar and `addButton`) and `layer-manager.ts` (register layers).
 - `flatbush-manager.ts` has `FlatbushManager`, built with the site instance and the host; the map controller creates and provides it as `flatbushManager`. `markers.ts` has `buildMarkers`, which takes the search-link function and the error logger as arguments.
 
@@ -127,7 +138,7 @@ import { loadSpatial, createViewport, clipToPolygon, createPolygonFilter } from 
 
 - `loadSpatial` and `createSpatial` read the Flatbush index and FlatGeobuf features; `nearest` uses Turf.
 - `createViewport` holds the area the search is limited to and emits `bounds`; `clipToPolygon` cuts a bbox to the selection polygon.
-- `createPolygonFilter(cards)` keeps the results inside the selection polygon. The map bundle provides it on the site instance as `polygonFilter`, and `assets/search.ts` reads it when a search runs; `createSearch` takes it as the optional `filterPolygon`. Without it a polygon is ignored and a warning is logged.
+- `createPolygonFilter(cards)` keeps the results inside the selection polygon. The map bundle provides it on the site instance as `polygonFilter`, and `search/src/search.ts` reads it when a search runs; `createSearch` takes it as the optional `filterPolygon`. Without it a polygon is ignored and a warning is logged.
 
 ## Relations provider (`ros-madair`)
 
@@ -171,6 +182,7 @@ Build step that bundles the shipped components and turns a site's component file
 
 - `buildUi({siteDir, outDir})` writes `<outDir>/<slug>-components.js` (the components the site lists, see below) and `<outDir>/<slug>-templates.html`, one `<template data-<slug>="<name>">` per `<siteDir>/<projectFolder>/components/*.html|.css`, with the `.css` in a leading `<style>`. It returns `{file, templates, theme, overrides, pages}`.
 - `buildUi` also writes one ES module per page type, `<outDir>/<slug>-<page>.js` for `map`, `asset`, `asset-list` and `graph-detail`, with the chunks they share, the classic scripts `<slug>-csp-actions.js` and `<slug>-pagefind-wasm-fallback.js`, and `<outDir>/maplibre-gl.css`. Each page bundle holds the components its template places (whatever `components` lists), the add-ons config turns on (draw, ArcGIS basemaps, relations), the site's `site.ts`, awaited first, its map plugins (map page only) and page-template support. `pages[page]` gives its `classic` scripts, its `module` and every `files` entry it loads. Site-provided libraries are bundled from the site's `node_modules` and stay external only when the site has not installed them.
+- A page's entries are package doors (`search/map-page`) or, for pages not yet moved, files under `assets/`. Every page but the chrome first runs core's `startConfig` with the `normaliseConfig` of `buildUi({configNormaliser})`: the Hugo adapter passes its own (`@<scope>/hugo-adapter/config`); without one it is contracts' canonical normaliser.
 - `buildUi({components})` bundles one entry per listed name (`result-card`, ...); an empty or missing list bundles every default component, and an unknown name fails the build and names the valid ones. The page-template support (`page-components.ts`, which defines an element for each site-written template) is bundled only when the site has a component of its own. The CLI reads the list from site config, not `prebuild.json`: the plain adapter from `components` in `<projectFolder>/site.json` (validated with the config schema), the Hugo adapter from `params.<slug>.components` in the config `hugo config --format json` resolves (every component, with a message, if `hugo` is not installed). `components` is a build-time key; the Hugo config partial passes it to the browser block with the rest of `params.<slug>`, where nothing reads it.
 - A file containing `</template>` is refused. A `.css` with no `.html` and no default component of that name is an error.
 - `buildUi` imports each component through its door by package name (`componentModules`), resolved from the folder holding the packages, found from the file's own location; the site's own code resolves the packages from the site's `node_modules`. The same code runs from source in tests and inside the bundled CLI. MapLibre's stylesheet is copied only when MapLibre is installed.
@@ -223,4 +235,4 @@ The default theme as design tokens: DTCG JSON in three tiers (primitive, semanti
 ## Hugo adapter config (`adapters/hugo/config`)
 
 - `normaliseHugoConfig(raw)` turns the config Hugo emits into canonical config and calls contracts' `normaliseConfig`. It matches keys with case and underscores ignored (Hugo lowercases keys), moves the legacy snake_case keys listed in `legacy-aliases.json` to their canonical paths, and turns `"true"` and `"false"` in `default_show_full_asset` into booleans. A canonical key beats its legacy equivalent.
-- `bundle-config-runtime.mjs` bundles it with the generated key tables into `assets/generated/config-runtime.js`, which the page scripts read (`npm run gen:config-runtime`). The bundle exports it as `normaliseConfig`.
+- `bundle-config-runtime.mjs` bundles it with the generated key tables into `assets/generated/config-runtime.js`, which `graph-detail.ts` and `relations-entry.ts` in `assets/` still read (`npm run gen:config-runtime`). The bundle exports it as `normaliseConfig`. The page bundles get it another way: the Hugo adapter passes `@<scope>/hugo-adapter/config` to `buildUi` as `configNormaliser`, and every page entry but the chrome calls core's `startConfig` with it.

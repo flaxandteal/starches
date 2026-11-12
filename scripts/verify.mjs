@@ -33,10 +33,16 @@ export function bundleWorkspace() {
   };
 }
 
+// Page code that has moved from assets/ into a package.
+const MOVED_ENTRIES = { search: "packages/search/src/search.ts", "map-glue": "packages/search/src/map-glue.ts" };
+
+/** The source file of a page entry. */
+export const entryFile = (entry) => MOVED_ENTRIES[entry] ?? `assets/${entry}.ts`;
+
 // The esbuild options Hugo's js.Build effectively uses for an entry.
 export function bundleOptions(entry) {
   return {
-    entryPoints: [`assets/${entry}.ts`],
+    entryPoints: [entryFile(entry)],
     bundle: true,
     format: "esm",
     alias: { "@params": paramsStub },
@@ -100,7 +106,8 @@ async function main() {
       "",
     ].join("\n"));
     const components = [...new Set(Object.values(pages).flatMap((page) => page.components))];
-    const built = await buildUi({ siteDir, outDir: mkdtempSync(join(dir, "out-")), components });
+    const configNormaliser = `${readBrand(".").npmScope}/hugo-adapter/config`;
+    const built = await buildUi({ siteDir, outDir: mkdtempSync(join(dir, "out-")), components, configNormaliser });
     for (const [name, { files }] of Object.entries(built.pages)) {
       const bytes = files.reduce((sum, file) => sum + statSync(file).size, 0);
       rows.push({ name, bytes, budget: budgets[name] });

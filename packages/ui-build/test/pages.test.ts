@@ -107,4 +107,13 @@ describe('page bundles', () => {
     expect(text(pages.asset.files)).toMatch(/template\[data-[^"\]]*\]/);
     expect(text(pages['asset-list'].files)).not.toMatch(/template\[data-[^"\]]*\]/);
   });
+
+  it('every page but the chrome reads its config with the normaliser it is given', async () => {
+    const configNormaliser = new URL('./fixtures/normaliser.ts', import.meta.url).pathname;
+    const { pages } = await buildUi({ siteDir: siteFrom(), outDir: outDir(), configNormaliser });
+    for (const page of ['map', 'asset', 'asset-list', 'graph-detail']) {
+      expect(text(staticFiles(pages[page].module)), page).toContain('NORMALISER-MARKER');
+    }
+    expect(text(pages.chrome.files)).not.toContain('NORMALISER-MARKER');
+  });
 });

@@ -1,15 +1,18 @@
+/// <reference path="./modular-ui.d.ts" />
 import * as PagefindModularUI from "@pagefind/modular-ui";
-import type { GeoJSONSource } from "maplibre-gl";
-import { customFilterPills } from "./filterPills";
+import type { GeoJSONSource, Map as MLMap } from "maplibre-gl";
+import { customFilterPills } from "./filter-pills.js";
 
-import { loadCard, type SearchOutcome, type SearchSettings } from "@starches/pagefind";
-import { cards } from "./card-store";
-import { makeSearchQuery, readLastViewed, updateSearchParams } from "./searchContext";
-import { getConfig, getNavigationContext, getSiteInstance } from './managers';
-import { debug } from './debug';
-import { brand } from './generated/brand';
-import { loadFilterLabels, loadManifest } from "./manifest";
-import { renderFilters, addActiveFilter } from "./map-ui";
+import { loadCard } from "../card-data.js";
+import type { SearchOutcome, SearchSettings } from "../search.js";
+import { cards } from "./card-store.js";
+import { makeSearchQuery, readLastViewed, updateSearchParams } from "./search-context.js";
+import { getConfig, getNavigationContext, getSiteInstance, debug, loadFilterLabels, loadManifest } from '@starches/core/page';
+import { brand } from '@starches/contracts/runtime';
+import { renderFilters, addActiveFilter } from "./filter-ui.js";
+
+// The map element sets page.map once it loads; typed here so search does not depend on the map package.
+const page = window as unknown as { map?: MLMap & { resetViewControl?: { clearDraw(silent: boolean): void } } };
 
 const slugs = new Map<string, string>();
 
@@ -24,6 +27,7 @@ async function loadTemplateText(templatePath: string): Promise<string> {
     return await response.text();
 }
 
+// Builds the input, result list and filter pills by hand; components replace this DOM when search moves to Pagefind's core API.
 export async function buildPagefind(searchAction: (pagefind: any, term: string, settings: SearchSettings) => Promise<SearchOutcome>) {
 
     const instance = new PagefindModularUI.Instance({
@@ -50,19 +54,19 @@ export async function buildPagefind(searchAction: (pagefind: any, term: string, 
             searchInput.dispatchEvent(new Event('input', { bubbles: true }));
 
             // Clear map markers and reset layer visibility
-            if (window.map) {
+            if (page.map) {
                 const emptyFeatures: GeoJSON.FeatureCollection = {
                     type: 'FeatureCollection',
                     features: []
                 };
-                const source = window.map.getSource<GeoJSONSource>('assets');
+                const source = page.map.getSource<GeoJSONSource>('assets');
                 if (source && 'setData' in source) {
                     source.setData(emptyFeatures);
                 }
                 // Reset assets-flat layer visibility to none
-                const layer = window.map.getLayer('assets-flat');
+                const layer = page.map.getLayer('assets-flat');
                 if (layer) {
-                    window.map.setLayoutProperty('assets-flat', 'visibility', 'none');
+                    page.map.setLayoutProperty('assets-flat', 'visibility', 'none');
                 }
                 // Clear the search params as we avoid the call back in clearDraw due to a race condition 
                 // where the draw clear triggers a search before the input is cleared, causing an immediate re-population of the map with all results
@@ -73,8 +77,8 @@ export async function buildPagefind(searchAction: (pagefind: any, term: string, 
                 });
 
                 // clear polygon selection
-                if (window.map.resetViewControl) {
-                    window.map.resetViewControl.clearDraw(true);
+                if (page.map.resetViewControl) {
+                    page.map.resetViewControl.clearDraw(true);
                 }
             }
         });
@@ -107,7 +111,7 @@ export async function buildPagefind(searchAction: (pagefind: any, term: string, 
     const site = getSiteInstance();
     site.on('select', (id) => { list.selectedId = id ?? undefined; });
     list.addEventListener(`${brand.eventPrefix}deselect`, () => {
-        if (!window.map?.isMoving()) site.emit('select', null);
+        if (!page.map?.isMoving()) site.emit('select', null);
     });
 
     let current = new Map<string, any>();
@@ -178,8 +182,8 @@ export async function buildPagefind(searchAction: (pagefind: any, term: string, 
                 const item = event.composedPath().find(
                     (node): node is HTMLElement => node instanceof HTMLElement && node.matches('li[data-id]'));
                 const id = item?.dataset.id;
-                debug('[view-on-map] clicked, locationStr:', locationStr, 'id:', id, 'map:', !!window.map);
-                if (locationStr && window.map) {
+                debug('[view-on-map] clicked, locationStr:', locationStr, 'id:', id, 'map:', !!page.map);
+                if (locationStr && page.map) {
                     if (!locationStr.includes("[")) {
                         locationStr = `[${locationStr}]`;
                     }
@@ -190,7 +194,7 @@ export async function buildPagefind(searchAction: (pagefind: any, term: string, 
                     const marker = window.selectFeatureAtCoordinates?.(location[0], location[1]);
                     // Selecting eases the map; the fly interrupts that ease, and its moveend comes before this listener.
                     if (id) site.emit('select', id);
-                    window.map.flyTo({ center: location, zoom: (config.minSearchZoom || 10) + 1 });
+                    page.map.flyTo({ center: location, zoom: (config.minSearchZoom || 10) + 1 });
                     const showPopup = async () => {
                         const nearest = await marker;
                         // The nearest marker can be another record, or missing while markers rebuild; the card's hash is enough for the popup.
@@ -202,7 +206,7 @@ export async function buildPagefind(searchAction: (pagefind: any, term: string, 
                         await window.showFeaturePopup?.(feature);
                     };
                     // Under prefers-reduced-motion MapLibre jumps, and the jump's moveend has already fired.
-                    if (window.map.isMoving()) window.map.once('moveend', showPopup);
+                    if (page.map.isMoving()) page.map.once('moveend', showPopup);
                     else void showPopup();
                 }
             }

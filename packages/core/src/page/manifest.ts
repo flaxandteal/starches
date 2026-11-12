@@ -1,6 +1,6 @@
 import type { BuildManifest as Manifest } from '@starches/contracts';
 import type { Plan } from '@starches/templates';
-import { brand } from './generated/brand';
+import { brand } from '@starches/contracts/runtime';
 
 type PathValues = Record<string, string>;
 type Outputs = Record<string, Record<string, string> | undefined>;

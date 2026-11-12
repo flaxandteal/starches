@@ -3,7 +3,6 @@
   "dependencies": {
     "@alizarin/clm": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-clm-2.0.0-alpha.130.tgz",
     "@alizarin/filelist": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-filelist-2.0.0-alpha.130.tgz",
-    "@pagefind/modular-ui": "https://github.com/flaxandteal/pagefind/releases/download/v1.3.0-map-compatibility.5/pagefind-modular-ui-v1.3.0-map-compatibility.5.tar.gz",
     "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-2.0.0-alpha.130.tgz",
     "maplibre-gl": "^5.11.0"
   },
@@ -53,11 +52,5 @@
     "swiper": "^12.2.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.3"
-  },
-  "sideEffects": [
-    "./assets/searchContext.ts",
-    "./assets/search.ts",
-    "./assets/pagefind.ts",
-    "./assets/config.ts"
-  ]
+  }
 }

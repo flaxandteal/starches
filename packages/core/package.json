@@ -3,7 +3,10 @@
   "version": "3.0.0-next.0",
   "type": "module",
   "license": "AGPL-3.0-only",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/page/csp-actions.ts",
+    "./dist/page/csp-actions.js"
+  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -14,6 +17,16 @@
       "source": "./src/alizarin.ts",
       "types": "./dist/alizarin.d.ts",
       "default": "./dist/alizarin.js"
+    },
+    "./page": {
+      "source": "./src/page/index.ts",
+      "types": "./dist/page/index.d.ts",
+      "default": "./dist/page/index.js"
+    },
+    "./csp-actions": {
+      "source": "./src/page/csp-actions.ts",
+      "types": "./dist/page/csp-actions.d.ts",
+      "default": "./dist/page/csp-actions.js"
     }
   },
   "files": [
@@ -23,10 +36,14 @@
     "@starches/contracts": "3.0.0-next.0"
   },
   "peerDependencies": {
-    "alizarin": ">=2.0.0-alpha.120"
+    "alizarin": ">=2.0.0-alpha.120",
+    "@starches/templates": "3.0.0-next.0"
   },
   "peerDependenciesMeta": {
     "alizarin": {
+      "optional": true
+    },
+    "@starches/templates": {
       "optional": true
     }
   }

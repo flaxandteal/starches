@@ -6,21 +6,19 @@ import {
   getAssetUrlWithContext,
   writeLastViewed,
   getSearchParams as getSearchContextParams,
-  makeSearchQuery
-} from './searchContext';
-import { debug, debugWarn, debugError } from './debug';
+  makeSearchQuery,
+  cards
+} from '@starches/pagefind/page';
+import { debug, debugWarn, debugError, definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, loadPagePlan, getConfig, getNavigationContext, getSiteInstance } from '@starches/core/page';
 import type { AssetRef } from '@starches/contracts/runtime';
-import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, loadPagePlan } from './manifest';
 import { renderPlan, type RenderedPage } from '@starches/templates/runtime';
 import type { AssetNavigation, AssetRecord, ImageInput } from '@starches/components';
 import { brand } from './generated/brand';
 import type { DiscoveredMeta } from '@starches/ros-madair';
 import { parseAssetUrlParams, setupSwapLink, relationsOptions } from './asset-config';
-import { getConfig, getNavigationContext, getSiteInstance } from './managers';
 import { resolveNeighbours } from '@starches/core';
 import { createPagefindResolver } from '@starches/pagefind';
 import type { NavigationResolver } from '@starches/contracts/runtime';
-import { cards } from './card-store';
 import './w3c-treegrid.js';
 import { FileItemViewModel } from '@alizarin/filelist';
 import { withFullParam } from './asset-url';

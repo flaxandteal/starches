@@ -4,13 +4,10 @@ import type { Search, SearchOutcome, SearchResult, SearchSettings, SearchFilters
 import type { FeatureCollection } from 'geojson';
 import type { FlatbushManager } from '@starches/map';
 import type { PolygonFilter } from '@starches/contracts/runtime';
-import { getConfig } from './managers';
-import { getFilters, getTerm, makeSearchQuery, updateSearchParams, getSelectionPolygon } from './searchContext';
-import { debug, debugError } from './debug';
-import { buildPagefind, slugOfResult } from './pagefind';
-import { loadManifest } from './manifest';
-import { getMap, getMapManager, getFlatbushManager, getNavigationContext, getSiteInstance } from './managers';
-import { cards } from './card-store';
+import { getConfig, debug, debugError, loadManifest, getNavigationContext, getSiteInstance } from '@starches/core/page';
+import { getFilters, getTerm, makeSearchQuery, updateSearchParams, getSelectionPolygon, cards } from '@starches/pagefind/page';
+import { buildPagefind, slugOfResult } from '@starches/pagefind/search-ui';
+import { getMap, getMapManager, getFlatbushManager } from './managers.js';
 import { buildMarkers } from '@starches/map/markers';
 
 /** Shows the "search to begin" text while there are no results, and hides it once there are. */
@@ -36,6 +33,7 @@ async function handleResults(fg: FeatureCollection, results: SearchOutcome): Pro
   return buildMarkers(fg, results.results || [], await getFlatbushManager(), config.maxMapPoints, cards, makeSearchQuery, debugError);
 }
 
+// Lives as long as the page and owns the Pagefind instance; moving to Pagefind's core API makes this a search controller.
 class SearchManager {
   pagefind: any;
   lastTerm?: string;

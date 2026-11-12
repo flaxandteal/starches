@@ -1,8 +1,8 @@
-import { StarchesConfiguration, resolveConfigurationWith } from './managers';
-import { readConfigBlock } from './config-block';
-import { debug, debugWarn } from './debug';
-import { brand } from './generated/brand';
-import { normaliseConfig } from './generated/config-runtime.js';
+import { brand } from '@starches/contracts/runtime';
+import type { NormalisedConfig } from '@starches/contracts';
+import { StarchesConfiguration, resolveConfigurationWith } from './managers.js';
+import { readConfigBlock } from './config-block.js';
+import { debug, debugWarn } from './debug.js';
 
 // Pages built before the config block carry config on a data attribute or a window global.
 function readLegacyConfig(): Record<string, any> | null {
@@ -13,7 +13,7 @@ function readLegacyConfig(): Record<string, any> | null {
   return { [`${brand.slug}_config`]: JSON.parse(configData) };
 }
 
-function buildConfig() {
+function buildConfig(normaliseConfig: (raw: unknown) => NormalisedConfig) {
   const { config, unknownKeys, warnings } = normaliseConfig(readConfigBlock() ?? readLegacyConfig() ?? {});
   for (const key of unknownKeys) debugWarn(`config: ${key}: unknown key`);
   for (const warning of warnings ?? []) debugWarn(`config: ${warning}`);
@@ -23,6 +23,7 @@ function buildConfig() {
   resolveConfigurationWith(loadedConfiguration);
 }
 
-window.addEventListener('DOMContentLoaded', async () => {
-  buildConfig();
-});
+/** Reads the page's config on DOMContentLoaded and provides it as `config`; the site's generator supplies the normaliser for the block it writes. */
+export function startConfig(normaliseConfig: (raw: unknown) => NormalisedConfig): void {
+  window.addEventListener('DOMContentLoaded', () => buildConfig(normaliseConfig));
+}

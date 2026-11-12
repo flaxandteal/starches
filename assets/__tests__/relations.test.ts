@@ -7,8 +7,7 @@ describe('relations-entry', () => {
     vi.resetModules();
     const instance = createSiteInstance();
     const provider = { related: vi.fn() };
-    vi.doMock('../managers', () => ({ getSiteInstance: () => instance }));
-    vi.doMock('../config-block', () => ({ readConfigBlock: () => (relations ? { relations } : {}) }));
+    vi.doMock(`${brand.npmScope}/core/page`, () => ({ getSiteInstance: () => instance, readConfigBlock: () => (relations ? { relations } : {}) }));
     vi.doMock(`${brand.npmScope}/ros-madair`, () => ({ createRelations: () => provider }));
     await import('../relations-entry');
     return { instance, provider };

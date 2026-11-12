@@ -4,11 +4,11 @@ import { loadSiteFile } from '@starches/contracts/node';
 import { build, type BuildOptions, type Metafile, type Plugin } from 'esbuild';
 import { componentModules } from './resolve-overrides.js';
 
-/** Each page type: its entry files under `assets/`, and the components its template places; every page also loads `chrome`. */
+/** Each page type: its entries, each a package door (`search/map-page`) or a file stem under `assets/`, and the components its template places; every page also loads `chrome`. */
 export const pages: Record<string, { entries: string[]; components: string[] }> = {
-  map: { entries: ['map-page'], components: ['map', 'map-features', 'result-card', 'result-list', 'map-popup'] },
+  map: { entries: ['search/map-page'], components: ['map', 'map-features', 'result-card', 'result-list', 'map-popup'] },
   asset: { entries: ['asset'], components: ['asset-page', 'record-tabs', 'search-trail', 'result-pager', 'image-gallery', 'relations', 'pdf-export'] },
-  'asset-list': { entries: ['asset-list', 'search'], components: [] },
+  'asset-list': { entries: ['asset-list', 'search/search'], components: [] },
   'graph-detail': { entries: ['graph-detail'], components: [] },
   chrome: { entries: [], components: ['skip-link', 'site-header', 'breadcrumbs', 'page-header', 'site-footer'] },
 };
@@ -27,6 +27,8 @@ export interface SiteCode {
   sitePath?: string;
   pluginImports: string[];
   pageComponents?: string;
+  /** The module whose `normaliseConfig` the pages run on their config block. */
+  configNormaliser: string;
 }
 
 type Json = Record<string, any>;
@@ -59,19 +61,12 @@ function addOns(config: Json, packagesDir: string): Record<string, string> {
 }
 
 // Serves the generated entries, so they can share chunks in one build where stdin allows only one entry.
-export function generatedEntries(contents: Record<string, string>, resolveDir: string, assetsDir: string): Plugin {
+export function generatedEntries(contents: Record<string, string>, resolveDir: string): Plugin {
   return {
     name: 'generated-entries',
     setup(build) {
       build.onResolve({ filter: /^entry:/ }, (args) => ({ path: args.path.slice('entry:'.length), namespace: 'entry' }));
       build.onLoad({ filter: /.*/, namespace: 'entry' }, (args) => ({ contents: contents[args.path], resolveDir, loader: 'js' }));
-      // The root package.json `sideEffects` list would drop these bare imports (the page code, the treegrid scripts); Hugo's js.Build never applied it, so neither do these bundles.
-      build.onResolve({ filter: /^[./]/ }, async (args) => {
-        if (args.pluginData || (args.namespace !== 'entry' && !args.importer.startsWith(assetsDir))) return undefined;
-        const resolved = await build.resolve(args.path, { kind: args.kind, importer: args.importer, resolveDir: args.resolveDir, pluginData: true });
-        if (resolved.errors.length > 0) return { errors: resolved.errors };
-        return { path: resolved.path, namespace: resolved.namespace, external: resolved.external, sideEffects: true };
-      });
     },
   };
 }
@@ -105,7 +100,17 @@ export async function buildPages(siteDir: string, outDir: string, packagesDir: s
   const config: Json = loadSiteFile(siteDir).config;
   const extras = addOns(config, packagesDir);
   const pageAddOns: Record<string, string[]> = { map: ['draw', 'arcgis'], asset: ['relations'], 'graph-detail': ['relations'] };
-  const contents: Record<string, string> = { ...extras };
+  const scope = (path: string) => JSON.stringify(`${brand.npmScope}/${path}`);
+  const contents: Record<string, string> = {
+    ...extras,
+    config: [
+      `import { normaliseConfig } from ${JSON.stringify(site.configNormaliser)};`,
+      `import { startConfig } from ${scope('core/page')};`,
+      'startConfig(normaliseConfig);',
+    ].join('\n'),
+    'csp-actions': `import ${scope('core/csp-actions')};`,
+    'pagefind-wasm-fallback': `import ${scope('pagefind/wasm-fallback')};`,
+  };
   for (const [page, { entries, components }] of Object.entries(pages)) {
     const modules: string[] = [];
     for (const name of components) {
@@ -118,7 +123,10 @@ export async function buildPages(siteDir: string, outDir: string, packagesDir: s
     contents[`${page}-body`] = body.join('\n');
     // Add-ons first, so they register before the map connects. The page code is imported statically, as Hugo's separate scripts were, so it runs before DOMContentLoaded; only the components wait for site.ts.
     const lines = (pageAddOns[page] ?? []).filter((name) => name in extras).map((name) => `import "entry:${name}";`);
-    lines.push(...entries.map((entry) => `import ${JSON.stringify(join(assetsDir, `${entry}.ts`))};`));
+    // The chrome reads no config; every other page's code waits on it.
+    if (entries.length > 0) lines.push('import "entry:config";');
+    // The `assets/` entries move into packages page by page; once they all have, every entry is a door.
+    lines.push(...entries.map((entry) => (entry.includes('/') ? `import ${scope(entry)};` : `import ${JSON.stringify(join(assetsDir, `${entry}.ts`))};`)));
     lines.push(site.sitePath ? siteEntry(site.sitePath, [`entry:${page}-body`]) : `import "entry:${page}-body";`);
     contents[page] = lines.join('\n');
   }
@@ -126,7 +134,7 @@ export async function buildPages(siteDir: string, outDir: string, packagesDir: s
   const modules = await build({
     ...shared,
     entryPoints: Object.keys(pages).map((name) => ({ in: `entry:${name}`, out: `${brand.slug}-${name}` })),
-    plugins: [generatedEntries(contents, packagesDir, assetsDir)],
+    plugins: [generatedEntries(contents, packagesDir)],
     splitting: true,
     chunkNames: `${brand.slug}-chunk-[hash]`,
     metafile: true,
@@ -136,7 +144,8 @@ export async function buildPages(siteDir: string, outDir: string, packagesDir: s
   const classicNames = ['csp-actions', 'pagefind-wasm-fallback'];
   const classic = await build({
     ...shared,
-    entryPoints: classicNames.map((name) => ({ in: join(assetsDir, `${name}.ts`), out: `${brand.slug}-${name}` })),
+    entryPoints: classicNames.map((name) => ({ in: `entry:${name}`, out: `${brand.slug}-${name}` })),
+    plugins: [generatedEntries(contents, packagesDir)],
     format: 'iife',
     target: 'es2020',
     metafile: true,

@@ -1,14 +1,14 @@
+// @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { normaliseConfig } from '@starches/hugo-adapter/config';
 
-vi.mock('../debug', () => ({ debug: () => {}, debugWarn: () => {}, debugError: () => {} }));
-
-let resetSearchContextForTests: typeof import('../searchContext').resetSearchContextForTests;
-let getSearchParams: typeof import('../searchContext').getSearchParams;
-let makeSearchQuery: typeof import('../searchContext').makeSearchQuery;
-let getAssetUrlWithContext: typeof import('../searchContext').getAssetUrlWithContext;
-let updateSearchParams: typeof import('../searchContext').updateSearchParams;
-let readLastViewed: typeof import('../searchContext').readLastViewed;
-let writeLastViewed: typeof import('../searchContext').writeLastViewed;
+let resetSearchContextForTests: typeof import('../src/page/search-context').resetSearchContextForTests;
+let getSearchParams: typeof import('../src/page/search-context').getSearchParams;
+let makeSearchQuery: typeof import('../src/page/search-context').makeSearchQuery;
+let getAssetUrlWithContext: typeof import('../src/page/search-context').getAssetUrlWithContext;
+let updateSearchParams: typeof import('../src/page/search-context').updateSearchParams;
+let readLastViewed: typeof import('../src/page/search-context').readLastViewed;
+let writeLastViewed: typeof import('../src/page/search-context').writeLastViewed;
 
 // updateParamsFromURL is not exported, so it is read through getSearchParams.
 async function paramsFor(query: string) {
@@ -18,7 +18,8 @@ async function paramsFor(query: string) {
 
 beforeAll(async () => {
   (window as any).STARCHES_BASE_CONFIGURATION = JSON.stringify({ allowSearchContext: true });
-  ({ resetSearchContextForTests, updateSearchParams, getSearchParams, makeSearchQuery, getAssetUrlWithContext, readLastViewed, writeLastViewed } = await import('../searchContext'));
+  ({ resetSearchContextForTests, updateSearchParams, getSearchParams, makeSearchQuery, getAssetUrlWithContext, readLastViewed, writeLastViewed } = await import('../src/page/search-context'));
+  (await import('@starches/core/page')).startConfig(normaliseConfig);
   window.dispatchEvent(new Event('DOMContentLoaded'));
 });
 

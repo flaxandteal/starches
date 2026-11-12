@@ -1,0 +1,33 @@
+{
+  "name": "@starches/search",
+  "version": "3.0.0-next.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "sideEffects": [
+    "./src/map-page.ts",
+    "./src/map-glue.ts",
+    "./src/search.ts",
+    "./dist/**/*.js"
+  ],
+  "exports": {
+    "./map-page": {
+      "source": "./src/map-page.ts",
+      "types": "./dist/map-page.d.ts",
+      "default": "./dist/map-page.js"
+    },
+    "./search": {
+      "source": "./src/search.ts",
+      "types": "./dist/search.d.ts",
+      "default": "./dist/search.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@starches/components": "3.0.0-next.0",
+    "@starches/core": "3.0.0-next.0",
+    "@starches/map": "3.0.0-next.0",
+    "@starches/pagefind": "3.0.0-next.0"
+  }
+}

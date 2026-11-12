@@ -408,7 +408,7 @@ describe('site libraries and --link', () => {
     const { created } = await run(site);
     expect(created).toContain(join(site, 'package.json'));
     const dependencies = JSON.parse(readFileSync(join(site, 'package.json'), 'utf8')).dependencies;
-    expect(Object.keys(dependencies)).toEqual([...['cli', 'core', 'components', 'pagefind', 'map'].map((name) => `${brand.npmScope}/${name}`), ...Object.keys(SITE_LIBRARIES)]);
+    expect(Object.keys(dependencies)).toEqual([...['cli', 'core', 'components', 'pagefind', 'map', 'search'].map((name) => `${brand.npmScope}/${name}`), ...Object.keys(SITE_LIBRARIES)]);
     expect(dependencies['maplibre-gl']).toBe('~5.24.0');
   });
 

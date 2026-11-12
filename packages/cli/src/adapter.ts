@@ -10,6 +10,8 @@ export interface BundleOptions {
   components?: string[];
   theme?: string;
   plugins?: string[];
+  /** The module whose `normaliseConfig` the pages run on the config block the generator writes. */
+  configNormaliser?: string;
 }
 
 /** What a site generator adds to the CLI: its `init` scaffolding and its `build` bundling. */

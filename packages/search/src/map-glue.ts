@@ -1,11 +1,9 @@
-import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon } from './searchContext';
+import { makeSearchQuery, getGeoBounds, updateSearchParams, getSearchParams, getSelectionPolygon, cards } from '@starches/pagefind/page';
 import { createPolygonFilter } from '@starches/map';
 import type { MapPageHost, SelectionPolygonService } from '@starches/map';
 import { provideInstance } from '@starches/components';
-import { getSiteInstance, getSearchManager } from './managers';
-import { debugWarn, debugError } from './debug';
-import { loadManifest, outputUrl } from './manifest';
-import { cards } from './card-store';
+import { getSiteInstance, debugWarn, debugError, loadManifest, outputUrl } from '@starches/core/page';
+import { getSearchManager } from './managers.js';
 
 // The map element (components bundle) reads all of this from the site instance when it connects.
 export const instance = getSiteInstance();

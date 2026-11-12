@@ -1,7 +1,5 @@
-import { createCardStore } from '@starches/pagefind';
-import type { CardStore } from '@starches/pagefind';
-import { getSiteInstance } from './managers';
-import { loadManifest } from './manifest';
+import { createCardStore, type CardStore } from '../card-store.js';
+import { getSiteInstance, loadManifest } from '@starches/core/page';
 
 // The first bundle to load provides the store, so every bundle on the page reads the same cached files.
 getSiteInstance().provide('cards', createCardStore({ manifest: loadManifest(), fetch: (url) => fetch(url) }));

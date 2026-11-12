@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { getMapManager, getSiteInstance } from '../managers';
+import { getSiteInstance } from '@starches/core/page';
+import { getMapManager } from '../src/managers';
 
 describe('managers', () => {
   it('hands the map manager to whoever asks for it on the one site instance', async () => {

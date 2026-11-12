@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brand } from '../generated/brand';
+import { brand } from '@starches/contracts/runtime';
 
 const TODAY_MANIFEST = {
   formatVersion: 1,
@@ -50,11 +51,11 @@ async function load(body: unknown, status = 200) {
   const fetchMock = mockFetch(body, status);
   clearShared();
   vi.resetModules();
-  const m = await import('../manifest');
+  const m = await import('../src/page/manifest');
   return { m, manifest: await m.loadManifest(), fetchMock };
 }
 
-function paths(m: typeof import('../manifest'), manifest: Awaited<ReturnType<typeof m.loadManifest>>) {
+function paths(m: typeof import('../src/page/manifest'), manifest: Awaited<ReturnType<typeof m.loadManifest>>) {
   const client = m.definitionsClient(manifest, { recordIndex: true }) as any;
   return {
     urls: [
@@ -154,9 +155,9 @@ describe('manifest', () => {
     const fetchMock = mockFetch(TODAY_MANIFEST);
     clearShared();
     vi.resetModules();
-    const first = await import('../manifest');
+    const first = await import('../src/page/manifest');
     vi.resetModules();
-    const second = await import('../manifest');
+    const second = await import('../src/page/manifest');
     expect(second).not.toBe(first);
     const [a, b] = await Promise.all([first.loadManifest(), second.loadManifest()]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -169,9 +170,9 @@ describe('manifest', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     clearShared();
     vi.resetModules();
-    const first = await import('../manifest');
+    const first = await import('../src/page/manifest');
     vi.resetModules();
-    const second = await import('../manifest');
+    const second = await import('../src/page/manifest');
     await Promise.all([first.loadManifest(), second.loadManifest()]);
     expect(document.querySelectorAll('[role=alert]')).toHaveLength(1);
   });
@@ -189,7 +190,7 @@ describe('manifest', () => {
       vi.stubGlobal('fetch', fetchMock);
       clearShared();
       vi.resetModules();
-      const m = await import('../manifest');
+      const m = await import('../src/page/manifest');
       const labels = await m.loadFilterLabels(await m.loadManifest());
       const labelRequests = fetchMock.mock.calls.map(([url]) => url).filter((url) => url !== `/${brand.manifestFile}`);
       return { labels, labelRequests };

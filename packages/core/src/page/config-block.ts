@@ -1,4 +1,4 @@
-import { brand } from './generated/brand';
+import { brand } from '@starches/contracts/runtime';
 
 /** Parses the site config block the layouts emit; null when the page has none or it is not JSON. */
 export function readConfigBlock(): Record<string, any> | null {

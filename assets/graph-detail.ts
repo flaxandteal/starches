@@ -19,11 +19,8 @@
 import { graphManager, client, staticStore, RDM, staticTypes, viewModels, wasmReady } from './alizarin-loader';
 import { createRecords } from '@starches/core/alizarin';
 import type { GraphManager, ResourceModelWrapper, interfaces } from 'alizarin';
-import { debug, debugError } from './debug';
-import { definitionsClient, loadManifest } from './manifest';
+import { debug, debugError, definitionsClient, loadManifest, readConfigBlock, getSiteInstance } from '@starches/core/page';
 import { buildCardTree } from './card-renderer';
-import { readConfigBlock } from './config-block';
-import { getSiteInstance } from './managers';
 import { normaliseConfig } from './generated/config-runtime.js';
 import type { RosMadairRelations, ModelResource, ModelResourceSearch } from '@starches/ros-madair';
 // Registers the <graph-treegrid> W3C-APG accessible treegrid web component.

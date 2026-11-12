@@ -3,7 +3,12 @@
   "version": "3.0.0-next.0",
   "type": "module",
   "license": "AGPL-3.0-only",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/page/search-context.ts",
+    "./src/page/wasm-fallback.ts",
+    "./dist/page/search-context.js",
+    "./dist/page/wasm-fallback.js"
+  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -14,6 +19,21 @@
       "source": "./src/indexer/index.ts",
       "types": "./dist/indexer/index.d.ts",
       "default": "./dist/indexer/index.js"
+    },
+    "./page": {
+      "source": "./src/page/index.ts",
+      "types": "./dist/page/index.d.ts",
+      "default": "./dist/page/index.js"
+    },
+    "./wasm-fallback": {
+      "source": "./src/page/wasm-fallback.ts",
+      "types": "./dist/page/wasm-fallback.d.ts",
+      "default": "./dist/page/wasm-fallback.js"
+    },
+    "./search-ui": {
+      "source": "./src/page/pagefind.ts",
+      "types": "./dist/page/pagefind.d.ts",
+      "default": "./dist/page/pagefind.js"
     }
   },
   "files": [
@@ -21,7 +41,8 @@
   ],
   "dependencies": {
     "@starches/contracts": "3.0.0-next.0",
-    "@starches/core": "3.0.0-next.0"
+    "@starches/core": "3.0.0-next.0",
+    "@pagefind/modular-ui": "https://github.com/flaxandteal/pagefind/releases/download/v1.3.0-map-compatibility.5/pagefind-modular-ui-v1.3.0-map-compatibility.5.tar.gz"
   },
   "peerDependencies": {
     "@starches/builder": "^2.0.0-alpha.120",
