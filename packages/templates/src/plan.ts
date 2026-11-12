@@ -67,6 +67,8 @@ export interface Plan {
   hideEmpty: boolean;
   icons: boolean;
   view: Frontmatter['view'];
+  /** Set only when the template turns the record map on. */
+  map?: true;
   intro: Html[];
   sections: PlannedSection[];
 }
@@ -249,6 +251,7 @@ export function plan(page: Page, graph: GraphJson | { graph: GraphJson[] }): Pla
     sections: [],
   };
   if (frontmatter.title) planned.title = planRule(frontmatter.title, 1);
+  if (frontmatter.map) planned.map = true;
 
   for (const section of page.sections) {
     const blocks: PlannedSection['blocks'] = [];

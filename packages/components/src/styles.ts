@@ -1,4 +1,4 @@
-import { tokenProperty as propertyName } from '@starches/contracts';
+import { tokenProperty as propertyName } from '@starches/contracts/runtime';
 import { css, unsafeCSS } from 'lit';
 
 /** The custom property a design token is stored in, to re-point a token for the elements inside. */

@@ -3,6 +3,7 @@
 exports[`scaffold > scaffolds every nodegroup and data node of Place 1`] = `
 "---
 model: Place
+map: true
 ---
 
 ## Overview

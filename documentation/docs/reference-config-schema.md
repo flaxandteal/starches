@@ -112,6 +112,10 @@ Map settings.
 | `defaultBasemap` | `string` |  | Id of the basemap shown first. Must match a basemap id; the first basemap when unset. |
 | `overlays` | `overlayDefinition`[] |  | Optional layers drawn over the basemap. |
 | `pitch` | `number` |  | Initial map pitch in degrees. |
+| `record` | `object` |  | The map on a record page, shown where the graph's page template sets `map: true`. |
+| `record.style` | `string` |  | MapLibre style URL. Default: https://tiles.openfreemap.org/styles/bright. |
+| `record.zoom` | `number` |  | Zoom level, centred on the record's location. Default: 16. |
+| `record.pitch` | `number` |  | Pitch in degrees. Default: 20. |
 | `options` | `object` |  | Options passed to MapLibre's Map, over the defaults (fadeDuration 0, cooperative gestures on touch screens). Any MapLibre MapOptions key that can be written as JSON, except the ones the page sets: container, style, center, zoom, bearing, pitch and bounds. |
 | `options.minZoom` | `number or null` |  |  |
 | `options.maxZoom` | `number or null` |  |  |

@@ -3,7 +3,7 @@ import { marked, type Token, type Tokens } from 'marked';
 import type { FieldRule, Frontmatter, Group, Html, Page, ParseError, Repeats, Section } from './ast.js';
 import { parseFieldRule } from './qualifiers.js';
 
-const FRONTMATTER_KEYS = ['model', 'title', 'hide-empty', 'repeats', 'icons', 'view'];
+const FRONTMATTER_KEYS = ['model', 'title', 'hide-empty', 'repeats', 'icons', 'view', 'map'];
 const REPEATS = ['rows', 'list', 'first'];
 const VIEWS = ['public', 'full'];
 const GROUP_ATTRS = ['icon', 'repeats'];
@@ -22,7 +22,7 @@ function disallowed(what: string, line: number): ParseError {
 }
 
 function defaultFrontmatter(): Frontmatter {
-  return { model: '', hideEmpty: true, repeats: 'rows', icons: true, view: 'public' };
+  return { model: '', hideEmpty: true, repeats: 'rows', icons: true, view: 'public', map: false };
 }
 
 function parseFrontmatter(data: Record<string, unknown>, keyLine: (key: string) => number, errors: ParseError[]): Frontmatter {
@@ -55,7 +55,7 @@ function parseFrontmatter(data: Record<string, unknown>, keyLine: (key: string) 
     if ('rule' in result) frontmatter.title = result.rule;
     else errors.push(result.error);
   }
-  for (const [key, field] of [['hide-empty', 'hideEmpty'], ['icons', 'icons']] as const) {
+  for (const [key, field] of [['hide-empty', 'hideEmpty'], ['icons', 'icons'], ['map', 'map']] as const) {
     if (!(key in data)) continue;
     const value = oneOf(key, ['true', 'false']);
     if (value !== undefined) frontmatter[field] = value === 'true';

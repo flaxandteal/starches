@@ -29,6 +29,8 @@ export interface Frontmatter {
   repeats: Repeats;
   icons: boolean;
   view: 'public' | 'full';
+  /** Whether the record page shows the record map. */
+  map: boolean;
 }
 
 export interface Field {

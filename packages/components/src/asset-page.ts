@@ -1,5 +1,5 @@
 import { ContextProvider } from '@lit/context';
-import { brand } from '@starches/contracts';
+import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { recordContext, type AssetRecord } from './context.js';

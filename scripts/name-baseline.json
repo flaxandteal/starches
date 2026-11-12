@@ -29,7 +29,6 @@
   "adapters/hugo/static/css/map-controls.css": 4,
   "adapters/hugo/static/js/search-flag.js": 1,
   "packages/pagefind/test/search-context.test.ts": 1,
-  "assets/asset.ts": 1,
   "packages/core/src/page/config.ts": 6,
   "packages/core/src/page/debug.ts": 1,
   "assets/generated/brand.ts": 10,

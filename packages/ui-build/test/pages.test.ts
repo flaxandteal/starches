@@ -1,8 +1,9 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { brand } from '@starches/contracts';
 import { buildUi } from '../src/bundle.js';
+import { placesRecordMap } from '../src/pages.js';
 import { outDir, siteFrom } from './fixtures/site.js';
 
 const slug = brand.slug;
@@ -10,6 +11,13 @@ const slug = brand.slug;
 function siteWith(yaml: string): string {
   const siteDir = siteFrom();
   writeFileSync(join(siteDir, 'site.yaml'), yaml);
+  return siteDir;
+}
+
+function withPage(siteDir: string, name: string, frontmatter: string): string {
+  const pages = join(siteDir, brand.projectFolder, 'pages');
+  mkdirSync(pages, { recursive: true });
+  writeFileSync(join(pages, name), `---\nmodel: Place\n${frontmatter}---\n## S\n`);
   return siteDir;
 }
 
@@ -106,6 +114,26 @@ describe('page bundles', () => {
     expect(text(pages.map.files)).toMatch(/template\[data-[^"\]]*\]/);
     expect(text(pages.asset.files)).toMatch(/template\[data-[^"\]]*\]/);
     expect(text(pages['asset-list'].files)).not.toMatch(/template\[data-[^"\]]*\]/);
+  });
+
+  it('the asset page bundles the record map only when a page template turns it on, and finds its search through the add-on', async () => {
+    const without = await buildUi({ siteDir: withPage(siteFrom(), 'place.md', 'map: false\n'), outDir: outDir() });
+    expect(text(without.pages.asset.files)).not.toContain('record-map');
+    expect(text(without.pages.asset.files)).not.toContain('maplibregl');
+    expect(text(without.pages.asset.files)).toContain('"searchContext"');
+    const placed = await buildUi({ siteDir: withPage(siteFrom(), 'place.md', 'map: true\n'), outDir: outDir() });
+    expect(text(placed.pages.asset.files)).toContain('record-map');
+    expect(text(placed.pages.asset.files)).toContain('maplibregl');
+  });
+
+  it('warns with the template and line when a template turns the record map on without the map package', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const siteDir = withPage(withPage(siteFrom(), 'person.md', ''), 'place.md', 'map: true\n');
+    expect(placesRecordMap(siteDir, {}, false)).toBe(false);
+    expect(warn.mock.calls).toEqual([[`${join(siteDir, brand.projectFolder, 'pages', 'place.md')}:3: map: true, but ${brand.npmScope}/map is not installed, so the record page shows no map`]]);
+    expect(placesRecordMap(siteDir, {}, true)).toBe(true);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 
   it('every page but the chrome reads its config with the normaliser it is given', async () => {

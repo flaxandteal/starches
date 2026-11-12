@@ -112,6 +112,10 @@ describe.skipIf(!hasHugo)('the page partials', () => {
     expect(pages[page]).not.toMatch(/<h1\b/);
   });
 
+  it('asset places the record map in its header, where the theme sizes #map', () => {
+    expect(pages.asset).toContain(`<${brand.elementPrefix}-record-map id="map"></${brand.elementPrefix}-record-map>`);
+  });
+
   it.each(['map', 'asset', 'asset-list'])("%s links MapLibre's stylesheet from the site's own files", (page) => {
     expect(pages[page]).toContain('<link rel="stylesheet" href="/maplibre-gl.css">');
   });

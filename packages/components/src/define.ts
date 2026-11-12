@@ -1,4 +1,4 @@
-import { brand } from '@starches/contracts';
+import { brand } from '@starches/contracts/runtime';
 
 /** Registers `<elementPrefix>-<name>`; a second call for the same name does nothing. */
 export function define(name: string, ctor: CustomElementConstructor): void {

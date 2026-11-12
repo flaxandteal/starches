@@ -16,8 +16,15 @@ The file starts with a frontmatter block between `---` lines.
 | `repeats` | `rows`, `list` or `first` | `rows` | How a group with several entries is shown |
 | `icons` | `true` or `false` | `true` | Show group icons |
 | `view` | `public` or `full` | `public` | Which permission view the template is for |
+| `map` | `true` or `false` | `false` | Show the record map, where the record page's layout places it (see [The record map](#the-record-map)) |
 
 Any other key is an error.
+
+## The record map
+
+`map: true` shows a map of the record, centred on its location with its shape drawn, where the record page's layout places `<{{ element_prefix }}-record-map>` (in the page header by default). A record with no location shows no map. `{{ cli }} init` writes `map: true` for each model that has a geometry node.
+
+The map comes from the map package, and its look from `map.record` in site config (`style`, `zoom`, `pitch`; see the [config schema](reference-config-schema.md)). The page bundles the map only when some template sets `map: true`, so a site whose record pages have none downloads no MapLibre. If a template sets `map: true` and the map package is not installed, the build warns with the template and line, and the page renders without the map.
 
 ## Sections and groups
 
@@ -65,7 +72,7 @@ Each qualifier can appear once, and a field takes `the first` or `all`, not both
 
 ## HTML
 
-HTML can sit anywhere and is passed through unchanged. This includes a component such as `<{{ element_prefix }}-map></{{ element_prefix }}-map>`.
+HTML can sit anywhere. The page sanitises it with DOMPurify before showing it, so plain markup such as `<p>`, `<a>` or `<img>` comes through, but scripts, styles and custom elements are removed: a component such as `<{{ element_prefix }}-map>` placed here never reaches the page. To show the record map, set `map: true` in the frontmatter instead.
 
 ## Example
 
@@ -73,6 +80,7 @@ HTML can sit anywhere and is passed through unchanged. This includes a component
 ---
 model: Heritage Asset
 title: monument_name, where monument_name_use_type is Primary, else the first
+map: true
 ---
 
 ## Overview
@@ -83,9 +91,6 @@ title: monument_name, where monument_name_use_type is Primary, else the first
 
 ### Summary {icon=description}
 description, where description_type is Summary
-
-## Location
-<{{ element_prefix }}-map></{{ element_prefix }}-map>
 ```
 
 ## How fields are found

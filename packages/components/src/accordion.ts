@@ -1,5 +1,5 @@
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
-import { brand } from '@starches/contracts';
+import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html, type ReactiveControllerHost } from 'lit';
 import { property } from 'lit/decorators.js';
 import { define } from './define.js';

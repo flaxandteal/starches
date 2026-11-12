@@ -22,11 +22,13 @@ const text = (name: Localised) => (typeof name === 'string' ? name : (name.en ??
 // A colon in a label would be read as the start of the field rule.
 const label = (name: Localised) => text(name).replace(/:/g, '');
 
-/** Writes a starter page template: one `###` group per nodegroup, in card order, with every data node as a field line. */
+/** Writes a starter page template: one `###` group per nodegroup, in card order, with every data node as a field line, and the record map on when the graph has geometry. */
 export function scaffold(input: ScaffoldGraph | { graph: ScaffoldGraph[] }): string {
   const graph = 'graph' in input ? input.graph[0] : input;
   const position = new Map(graph.nodes.map((node, index) => [node.nodeid, index]));
-  const lines = ['---', `model: ${indexGraph(graph).name}`, '---', '', '## Overview'];
+  const lines = ['---', `model: ${indexGraph(graph).name}`];
+  if (graph.nodes.some((node) => node.datatype === 'geojson-feature-collection')) lines.push('map: true');
+  lines.push('---', '', '## Overview');
 
   const sortorder = (id: string) => graph.cards.find((card) => card.nodegroup_id === id)?.sortorder ?? 0;
   const compare = (a: string, b: string) =>

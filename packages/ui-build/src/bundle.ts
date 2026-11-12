@@ -76,8 +76,8 @@ export async function buildUi({ siteDir, outDir, manifest, components = [], them
   const shared: BuildOptions = {
     // A plugin's own import of MapLibre must reach the copy the map element uses, not one in the site's node_modules.
     alias: maplibre ? { 'maplibre-gl': maplibre } : {},
-    // Workspace packages resolve to their TypeScript sources; installed ones to their dist/.
-    conditions: ['source'],
+    // Workspace packages resolve to their TypeScript sources; installed ones to their dist/, since a published package has no src/ for the condition to find.
+    conditions: existsSync(join(packagesDir, 'core', 'src')) ? ['source'] : [],
     bundle: true,
     // A browser cannot load a bare import, so the libraries the site has installed are bundled from its node_modules, as Hugo's js.Build did.
     nodePaths: [siteModules],

@@ -1,4 +1,4 @@
-import { client, RDM, graphManager, staticStore, viewModels, wasmReady, slugify } from './alizarin-loader';
+import { client, RDM, graphManager, staticStore, viewModels, wasmReady, slugify } from '@starches/record/alizarin-loader';
 import { createRecords, type LoadedRecord, type RecordMetadata } from '@starches/core/alizarin';
 import { debug, definitionsClient, loadManifest, recordIndexPath } from '@starches/core/page';
 

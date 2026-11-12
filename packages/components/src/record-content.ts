@@ -1,5 +1,5 @@
 import { ContextConsumer } from '@lit/context';
-import { brand } from '@starches/contracts';
+import { brand } from '@starches/contracts/runtime';
 import { LitElement, html, nothing } from 'lit';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { recordContext } from './context.js';

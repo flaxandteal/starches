@@ -20,6 +20,7 @@ export const componentModules: Record<string, string> = {
   credit: 'components/credit',
   map: 'map/map-element',
   'map-features': 'map/map-features',
+  'record-map': 'map/record-map',
   section: 'components/section',
   accordion: 'components/accordion',
   nodegroup: 'components/nodegroup',

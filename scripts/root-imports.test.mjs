@@ -44,9 +44,9 @@ function runtimeImports() {
 describe("root package imports", () => {
   const imports = runtimeImports();
 
+  // The record page took MapLibre and Alizarin with it; the Hugo params alias is what is left to find.
   it("finds the runtime imports of assets/", () => {
-    expect(imports.has("maplibre-gl")).toBe(true);
-    expect(imports.has("alizarin")).toBe(true);
+    expect(imports.has("@params")).toBe(true);
   });
 
   it("declares every package assets/ imports at runtime", () => {

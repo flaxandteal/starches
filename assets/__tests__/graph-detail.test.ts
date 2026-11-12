@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../alizarin-loader', () => ({}));
+vi.mock('../../packages/record/src/alizarin-loader.ts', () => ({}));
 vi.mock('alizarin', () => ({}));
 vi.mock('../graph-treegrid.js', () => ({}));
 

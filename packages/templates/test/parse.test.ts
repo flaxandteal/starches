@@ -31,6 +31,7 @@ describe('parse', () => {
         repeats: 'rows',
         icons: true,
         view: 'public',
+        map: false,
       },
       intro: [],
       sections: [
@@ -89,13 +90,13 @@ describe('parse', () => {
   it('applies frontmatter defaults', () => {
     const { page, errors } = parse('---\nmodel: Asset\n---\n');
     expect(errors).toEqual([]);
-    expect(page.frontmatter).toEqual({ model: 'Asset', hideEmpty: true, repeats: 'rows', icons: true, view: 'public' });
+    expect(page.frontmatter).toEqual({ model: 'Asset', hideEmpty: true, repeats: 'rows', icons: true, view: 'public', map: false });
   });
 
   it('reads explicit frontmatter values', () => {
-    const { page, errors } = parse(withModel('', 'hide-empty: false\nrepeats: first\nicons: false\nview: full\n'));
+    const { page, errors } = parse(withModel('', 'hide-empty: false\nrepeats: first\nicons: false\nview: full\nmap: true\n'));
     expect(errors).toEqual([]);
-    expect(page.frontmatter).toMatchObject({ hideEmpty: false, repeats: 'first', icons: false, view: 'full' });
+    expect(page.frontmatter).toMatchObject({ hideEmpty: false, repeats: 'first', icons: false, view: 'full', map: true });
   });
 
   it.each([
@@ -166,11 +167,12 @@ describe('parse', () => {
     ['hide-empty maybe', withModel('', 'hide-empty: maybe\n'), 3, 'Invalid hide-empty "maybe". Allowed: true, false'],
     ['repeats some', withModel('', 'repeats: some\n'), 3, 'Invalid repeats "some". Allowed: rows, list, first'],
     ['view private', withModel('', 'view: private\n'), 3, 'Invalid view "private". Allowed: public, full'],
+    ['map yes', withModel('', 'map: yes\n'), 3, 'Invalid map "yes". Allowed: true, false'],
     [
       'unknown frontmatter key',
       withModel('', 'colour: red\n'),
       3,
-      'Unknown frontmatter key "colour". Allowed: model, title, hide-empty, repeats, icons, view',
+      'Unknown frontmatter key "colour". Allowed: model, title, hide-empty, repeats, icons, view, map',
     ],
     [
       'unknown group attribute',

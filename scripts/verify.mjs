@@ -34,7 +34,7 @@ export function bundleWorkspace() {
 }
 
 // Page code that has moved from assets/ into a package.
-const MOVED_ENTRIES = { search: "packages/search/src/search.ts", "map-glue": "packages/search/src/map-glue.ts" };
+const MOVED_ENTRIES = { search: "packages/search/src/search.ts", "map-glue": "packages/search/src/map-glue.ts", asset: "packages/record/src/record-page.ts" };
 
 /** The source file of a page entry. */
 export const entryFile = (entry) => MOVED_ENTRIES[entry] ?? `assets/${entry}.ts`;

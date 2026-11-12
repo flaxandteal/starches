@@ -1,0 +1,46 @@
+{
+  "name": "@starches/record",
+  "version": "3.0.0-next.0",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "sideEffects": [
+    "./src/record-page.ts",
+    "./src/alizarin-loader.ts",
+    "./src/w3c-treegrid.js",
+    "./dist/**/*.js"
+  ],
+  "exports": {
+    "./record-page": {
+      "source": "./src/record-page.ts",
+      "types": "./dist/record-page.d.ts",
+      "default": "./dist/record-page.js"
+    },
+    "./alizarin-loader": {
+      "source": "./src/alizarin-loader.ts",
+      "types": "./dist/alizarin-loader.d.ts",
+      "default": "./dist/alizarin-loader.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@alizarin/clm": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-clm-2.0.0-alpha.130.tgz",
+    "@alizarin/filelist": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-filelist-2.0.0-alpha.130.tgz",
+    "@starches/components": "3.0.0-next.0",
+    "@starches/contracts": "3.0.0-next.0",
+    "@starches/core": "3.0.0-next.0",
+    "@starches/templates": "3.0.0-next.0",
+    "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-2.0.0-alpha.130.tgz",
+    "lit": "^3.0.0",
+    "marked": "^15.0.7"
+  },
+  "peerDependencies": {
+    "@starches/ros-madair": "3.0.0-next.0"
+  },
+  "peerDependenciesMeta": {
+    "@starches/ros-madair": {
+      "optional": true
+    }
+  }
+}

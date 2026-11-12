@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../alizarin-loader', () => ({ slugify: (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-') }));
-
-import { normaliseConfig } from '../generated/config-runtime.js';
+import { normaliseConfig } from '@starches/hugo-adapter/config';
 import {
   parseAssetUrlParams,
   relationsOptions,
   setupSwapLink,
-} from '../asset-config';
+} from '../src/asset-config';
 
 const configFrom = (raw: object) => normaliseConfig(raw).config as Parameters<typeof parseAssetUrlParams>[0];
 

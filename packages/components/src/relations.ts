@@ -1,5 +1,5 @@
 import { Task } from '@lit/task';
-import { brand } from '@starches/contracts';
+import { brand } from '@starches/contracts/runtime';
 import type { RosMadairRelations, Relation } from '@starches/ros-madair';
 import { ContextConsumer } from '@lit/context';
 import { LitElement, html, nothing } from 'lit';

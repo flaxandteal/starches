@@ -19,6 +19,14 @@ describe('scaffold', () => {
     expect(markdown).toMatchSnapshot();
   });
 
+  it('turns the record map on only for a graph with geometry', () => {
+    const place = load('Place');
+    expect(parse(scaffold(place)).page.frontmatter.map).toBe(true);
+    const graph = place.graph[0];
+    graph.nodes = graph.nodes.filter((node: { datatype: string }) => node.datatype !== 'geojson-feature-collection');
+    expect(parse(scaffold(place)).page.frontmatter.map).toBe(false);
+  });
+
   it('orders groups by card sortorder', () => {
     const place = load('Place');
     const graph = place.graph[0];

@@ -60,8 +60,7 @@ Hugo's template lookup order means:
 ```
 quartz-starches/
 ├── assets/              # TypeScript entry points (bundled by Vite)
-│   ├── asset.ts         # Asset detail page logic
-│   └── ...              # (the search/map page is in packages/search)
+│   └── ...              # (the search/map page is in packages/search, the record page in packages/record)
 │
 ├── config/
 │   └── _default/
@@ -108,9 +107,10 @@ Each TypeScript file in `assets/` is a standalone entry point for a page type, b
 
 | Entry Point | Purpose |
 |-------------|---------|
-| `asset.ts` | Asset detail pages — renders resource data using alizarin and the model's page plan |
+| `asset-list.ts` | A model's records, listed |
+| `graph-detail.ts` | A model's graph |
 
-The search/map page is not in `assets/`: its entry is `packages/search/src/map-page.ts` (see the packages reference).
+The search/map page and the record page are not in `assets/`: their entries are `packages/search/src/map-page.ts` and `packages/record/src/record-page.ts` (see the packages reference).
 
 ## Key Technologies
 

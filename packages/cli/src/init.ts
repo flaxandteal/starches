@@ -92,7 +92,7 @@ export function siteDependencies(config: Record<string, any>, linked = false): R
   const map = config.indexes?.map !== false;
   const dependencies: Record<string, string> = {};
   if (!linked) {
-    const packages = ['cli', 'core', 'components', 'pagefind', ...(map ? ['map', 'search'] : []), ...(config.relations ? ['ros-madair'] : [])];
+    const packages = ['cli', 'core', 'components', 'pagefind', 'record', ...(map ? ['map', 'search'] : []), ...(config.relations ? ['ros-madair'] : [])];
     for (const name of packages) dependencies[`${brand.npmScope}/${name}`] = version;
   }
   for (const [name, version] of Object.entries(SITE_LIBRARIES)) {

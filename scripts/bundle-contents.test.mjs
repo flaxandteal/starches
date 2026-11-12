@@ -53,6 +53,13 @@ describe("the relations engine package", () => {
 });
 
 describe("the map libraries", () => {
+  it("the record page includes neither MapLibre nor Pagefind, its full view included", async () => {
+    const result = await build({ ...bundleOptions("asset"), splitting: true, outdir: "out", write: false });
+    const inputs = Object.values(result.metafile.outputs).flatMap((output) => Object.keys(output.inputs));
+    expect(inputs).toContain("packages/record/src/debug-view.ts");
+    expect(inputs.filter((path) => /node_modules\/maplibre-gl|packages\/map\/|packages\/pagefind\/|@pagefind/.test(path))).toEqual([]);
+  }, 60000);
+
   it("the search bundle includes none of them", async () => {
     const inputs = await inputsOf("search");
     expect(inputs).toContain(entryFile("search"));
@@ -117,8 +124,9 @@ describe("the map page", () => {
   }, 60000);
 });
 
+// The record page renders with Lit, sharing the components' copy in buildUi (checked in "each page loads one copy of Lit").
 describe("the asset page", () => {
-  it.each(["asset", "relations-entry"])("the %s bundle holds no Lit", async (entry) => {
+  it.each(["relations-entry"])("the %s bundle holds no Lit", async (entry) => {
     const inputs = await inputsOf(entry);
     expect(inputs).toContain(entryFile(entry));
     expect(inputs.filter((path) => /node_modules\/(lit|lit-html|lit-element|@lit\/reactive-element|@lit\/task)\//.test(path))).toEqual([]);
@@ -130,7 +138,7 @@ describe("the asset page", () => {
     const components = Object.keys(result.metafile.inputs);
     expect(components).toContain("packages/components/src/asset-page.ts");
     expect(components).toContain("packages/components/src/relations.ts");
-    const pages = await Promise.all(["asset", "relations-entry"].map(inputsOf));
+    const pages = await Promise.all(["relations-entry"].map(inputsOf));
     expect(litCopies([components, ...pages])).toBe(1);
   }, 60000);
 });
@@ -168,7 +176,7 @@ describe("the PDF export", () => {
   it("the asset bundle holds none of the PDF code", async () => {
     const result = await build({ ...bundleOptions("asset"), write: false });
     const inputs = Object.keys(result.metafile.inputs);
-    expect(inputs).toContain("assets/asset.ts");
+    expect(inputs).toContain(entryFile("asset"));
     expect(inputs.filter((path) => path.includes("pdf-document"))).toEqual([]);
     const text = result.outputFiles?.map((f) => f.text).join("") ?? "";
     expect(text).not.toContain("html-to-pdfmake");

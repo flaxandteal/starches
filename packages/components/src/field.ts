@@ -1,4 +1,4 @@
-import { brand } from '@starches/contracts';
+import { brand } from '@starches/contracts/runtime';
 import { callSwappable, siteInstance } from '@starches/core';
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';

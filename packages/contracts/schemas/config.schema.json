@@ -202,6 +202,25 @@
           "type": "number",
           "description": "Initial map pitch in degrees."
         },
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The map on a record page, shown where the graph's page template sets `map: true`.",
+          "properties": {
+            "style": {
+              "type": "string",
+              "description": "MapLibre style URL. Default: https://tiles.openfreemap.org/styles/bright."
+            },
+            "zoom": {
+              "type": "number",
+              "description": "Zoom level, centred on the record's location. Default: 16."
+            },
+            "pitch": {
+              "type": "number",
+              "description": "Pitch in degrees. Default: 20."
+            }
+          }
+        },
         "options": {
           "type": "object",
           "additionalProperties": false,

@@ -77,7 +77,8 @@ describe('init', () => {
     // The old note told people to set graphs[...].search, which fails the build next to the text.index and card init writes.
     expect(notes).toEqual([]);
     expect(readFileSync(join(root(site), 'site.ts'), 'utf8')).toContain("from '" + brand.npmScope + "/core'");
-    expect(readFileSync(join(root(site), 'pages/place.md'), 'utf8')).toContain('model: Place');
+    expect(readFileSync(join(root(site), 'pages/place.md'), 'utf8')).toContain('model: Place\nmap: true\n');
+    expect(readFileSync(join(root(site), 'pages/person.md'), 'utf8')).not.toContain('map:');
   });
 
   it('writes the Hugo layouts and content when there is a hugo.toml', async () => {
@@ -408,13 +409,13 @@ describe('site libraries and --link', () => {
     const { created } = await run(site);
     expect(created).toContain(join(site, 'package.json'));
     const dependencies = JSON.parse(readFileSync(join(site, 'package.json'), 'utf8')).dependencies;
-    expect(Object.keys(dependencies)).toEqual([...['cli', 'core', 'components', 'pagefind', 'map', 'search'].map((name) => `${brand.npmScope}/${name}`), ...Object.keys(SITE_LIBRARIES)]);
+    expect(Object.keys(dependencies)).toEqual([...['cli', 'core', 'components', 'pagefind', 'record', 'map', 'search'].map((name) => `${brand.npmScope}/${name}`), ...Object.keys(SITE_LIBRARIES)]);
     expect(dependencies['maplibre-gl']).toBe('~5.24.0');
   });
 
   it('leaves the map packages and libraries out when indexes.map is false, and adds the relations package when relations is set', () => {
     const names = Object.keys(siteDependencies({ indexes: { map: false }, relations: { wasmModule: '/ros.js' } }));
-    expect(names).toEqual([...['cli', 'core', 'components', 'pagefind', 'ros-madair'].map((name) => `${brand.npmScope}/${name}`), 'swiper', 'html-to-pdfmake']);
+    expect(names).toEqual([...['cli', 'core', 'components', 'pagefind', 'record', 'ros-madair'].map((name) => `${brand.npmScope}/${name}`), 'swiper', 'html-to-pdfmake']);
   });
 
   it('writes only the site libraries for a linked checkout, which provides the packages', () => {

@@ -39,7 +39,7 @@
   <a slot="next" href="#" class="button button--secondary">{{ i18n "starches_next" }}</a>
 {{ printf "</%s-result-pager>" $prefix | safeHTML }}
 
-<div id="map" class="maplibregl-map"></div>
+{{ printf "<%s-record-map id=\"map\"></%s-record-map>" $prefix $prefix | safeHTML }}
 </div>
 
 <div data-area="main">

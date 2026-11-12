@@ -1,5 +1,5 @@
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context';
-import { eventName, type CoreApi } from '@starches/contracts';
+import { eventName, type CoreApi } from '@starches/contracts/runtime';
 import type { ReactiveControllerHost } from 'lit';
 import type { RenderedPage } from '@starches/templates/runtime';
 
@@ -53,6 +53,11 @@ export interface AssetRecord {
   images: ImageInput[];
   navigation?: AssetNavigation;
   content?: RenderedPage;
+  /** The record's point and shape from the builder's metadata, for the record map. */
+  location?: [number, number] | null;
+  geometry?: unknown;
+  /** Whether the record map shows: the page template's `map` switch, always on in the full view. */
+  map?: boolean;
 }
 
 export const recordContext = createContext<AssetRecord | undefined>(Symbol('record'));

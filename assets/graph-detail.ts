@@ -16,7 +16,7 @@
 // which sets the absolute /wasm/ URL (with base64 fallback). Importing wasmReady
 // straight from 'alizarin' uses the package's auto-init with a page-relative URL,
 // which 404s at the /graph/ route and serves the HTML error page as "wasm".
-import { graphManager, client, staticStore, RDM, staticTypes, viewModels, wasmReady } from './alizarin-loader';
+import { graphManager, client, staticStore, RDM, staticTypes, viewModels, wasmReady } from '@starches/record/alizarin-loader';
 import { createRecords } from '@starches/core/alizarin';
 import type { GraphManager, ResourceModelWrapper, interfaces } from 'alizarin';
 import { debug, debugError, definitionsClient, loadManifest, readConfigBlock, getSiteInstance } from '@starches/core/page';

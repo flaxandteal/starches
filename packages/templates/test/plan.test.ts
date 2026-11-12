@@ -189,6 +189,12 @@ describe('plan', () => {
     ]);
   });
 
+  it('carries the record map switch only when the template turns it on', () => {
+    const on = plan(parse('---\nmodel: Place\nmap: true\n---\n## S\n### G\nregister\n').page, placeFile);
+    expect(on.plan.map).toBe(true);
+    expect(run('register').plan).not.toHaveProperty('map');
+  });
+
   it('plan is plain JSON', () => {
     const result = run('street\nname_value, where name_use_type is Primary, else the first');
     expect(JSON.parse(JSON.stringify(result.plan))).toEqual(result.plan);

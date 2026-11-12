@@ -1,6 +1,7 @@
 import Flatbush from 'flatbush';
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson.js';
 import { nearestPoint } from '@turf/nearest-point';
+import { geometryBbox } from './bbox.js';
 
 export type Bbox = [number, number, number, number];
 /** One flatbush.json row: [key, regcode, icon category]; the key is a Pagefind hash or a record id, as built. Old builds have no category column. */
@@ -128,20 +129,4 @@ async function readFeatures(url: string, fetchFeatures: typeof fetch): Promise<F
 /** Feature positions in file order, which is the order a ranged read returns them in. */
 function inRect({ index }: Features, bbox: Bbox): number[] {
   return index ? index.search(...bbox).sort((a, b) => a - b) : [];
-}
-
-function geometryBbox(geometry: any): Bbox {
-  const box: Bbox = [Infinity, Infinity, -Infinity, -Infinity];
-  const extend = (coords: any) => {
-    if (typeof coords[0] !== 'number') {
-      for (const inner of coords) extend(inner);
-      return;
-    }
-    box[0] = Math.min(box[0], coords[0]);
-    box[1] = Math.min(box[1], coords[1]);
-    box[2] = Math.max(box[2], coords[0]);
-    box[3] = Math.max(box[3], coords[1]);
-  };
-  for (const part of geometry.geometries ?? [geometry]) extend(part.coordinates);
-  return box;
 }

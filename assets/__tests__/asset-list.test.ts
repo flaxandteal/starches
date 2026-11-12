@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../alizarin-loader', () => ({}));
+vi.mock('../../packages/record/src/alizarin-loader.ts', () => ({}));
 
 const attack = '<img src=x onerror="window.__xss = 1">';
 

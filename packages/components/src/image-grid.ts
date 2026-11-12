@@ -1,4 +1,4 @@
-import { brand } from '@starches/contracts';
+import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html } from 'lit';
 import { define } from './define.js';
 import { structure, token } from './styles.js';
