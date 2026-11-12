@@ -1,4 +1,5 @@
 import { graphManager, staticStore } from 'alizarin/inline';
+import { mapsToObjects } from '../metadata-extractor';
 import type { RecordStage } from '../types';
 
 /** Builds `__cache` entries for the resources this record's tiles refer to. */
@@ -19,7 +20,9 @@ export const relatedCache: RecordStage = async (state) => {
   if (resource.tiles) {
     for (const tile of resource.tiles) {
       if (tile.data) {
-        for (const [nodeId, value] of Object.entries(tile.data)) {
+        // The WASM backend hands tile data over as Maps, which Object.entries sees as empty.
+        const data = mapsToObjects(tile.data) as Record<string, unknown>;
+        for (const [nodeId, value] of Object.entries(data)) {
           // Handle resource-instance and resource-instance-list data format: [{resourceId: "..."}]
           if (Array.isArray(value)) {
             for (const entry of value) {
@@ -48,7 +51,8 @@ export const relatedCache: RecordStage = async (state) => {
                     type: modelClassName,
                     graphId: graphId,
                     title: meta.name || meta.descriptors?.name || undefined,
-                    descriptors: meta.descriptors || null,
+                    // The WASM backend returns descriptors as a wrapped object the record writer cannot serialise.
+                    descriptors: meta.descriptors?.toJSON?.() ?? meta.descriptors ?? null,
                   });
                 }
               }

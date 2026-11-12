@@ -234,6 +234,8 @@ Each entry in `sources` names a data file to process:
 | `searchFor` | Array of specific resource model UUIDs to process from this file |
 | `dependencies` | Array of additional data files needed for related resources |
 
+`referenceSources` lists data files (regex patterns starting `prebuild/business_data/`) whose records other records link to. The build loads them first, so each record's `__cache` carries the name and descriptors of the records it links to, and its page can show them without fetching each one. A linked record's name and descriptors are copied into the linking record whatever the linked record's own permission: a public "Signed off by" node shows the person's name even when that person's record is private and not published. The node's own permission decides whether it shows. Without `referenceSources` or `dependencies`, a link to a record in another file is not cached, and the page shows it as unknown.
+
 ## Checking values
 
 `site.yaml`, and each file of the folder, is checked against `packages/contracts/schemas/site.schema.json` whenever Node reads it: an unknown key or a bad value stops the build with the file and its key path. In the browser only key names are checked: an unknown key is logged as `config: <path>: unknown key` in development and never stops the page. To check the values of a legacy Hugo site, run `node scripts/validate-site-config.mjs <file>` on the merged config as JSON (for example from `hugo config --format json`); it prints each problem with its key path and exits 1 on errors.

@@ -8,6 +8,12 @@ import { definitions, fgbFeatures, flatbushIds, listFiles, pagefindRecords } fro
 
 const BUSINESS_DATA = ["place-public", "place-private", "person", "person-private"];
 const PRIVATE_PERSON_NAME = "Kit Marrowby";
+const PUBLIC_PERSON_NAME = "Ada Pellow";
+
+/** The linked-record entries in a record's `__cache`, across its tiles and nodes. */
+function cachedLinks(record: any): any[] {
+  return Object.values<Record<string, unknown>>(record.__cache ?? {}).flatMap((byNode) => Object.values(byNode));
+}
 
 /**
  * Builds the fixtures and snapshots every output kind. One call per test file: the builder keeps
@@ -53,18 +59,30 @@ export function defineBuildTests(includePrivate: boolean, configure: (workDir: s
       expect(definitions(siteDir)).toMatchSnapshot();
     });
 
-    it(includePrivate ? "publishes the private person" : "keeps the private person out of the public place that points at it", () => {
+    function readRecords(): any[] {
+      const recordDir = path.join(siteDir, "definitions/business_data");
+      return listFiles(recordDir).map((file) => JSON.parse(fs.readFileSync(path.join(recordDir, file), "utf8")));
+    }
+
+    function recordFor(records: any[], resourceinstanceid: string): any {
+      return records.find((record) => record.resourceinstance?.resourceinstanceid === resourceinstanceid);
+    }
+
+    // Intended, as on master: a public node linking to a private record shows that record's name.
+    it("caches the private person's name in the public place that points at it", () => {
       const cases = JSON.parse(fs.readFileSync(path.join(FIXTURE_PREBUILD, "../cases.json"), "utf8"));
       const [place] = cases["links-to-private"];
       const [person] = cases["private-person"];
-      const recordDir = path.join(siteDir, "definitions/business_data");
-      const records = listFiles(recordDir).map((file) => fs.readFileSync(path.join(recordDir, file), "utf8"));
-      const placeRecord = records.find((record) => JSON.parse(record).resourceinstance?.resourceinstanceid === place.resourceinstanceid);
-      expect(placeRecord).toContain(person.resourceinstanceid);
-      expect(placeRecord).not.toContain(PRIVATE_PERSON_NAME);
-      const naming = records.filter((record) => record.includes(PRIVATE_PERSON_NAME)).length;
-      if (includePrivate) expect(naming).toBeGreaterThan(0);
-      else expect(naming).toBe(0);
+      const records = readRecords();
+      expect(cachedLinks(recordFor(records, place.resourceinstanceid))).toEqual([expect.objectContaining({ id: person.resourceinstanceid, title: PRIVATE_PERSON_NAME })]);
+      expect(Boolean(recordFor(records, person.resourceinstanceid))).toBe(includePrivate);
+    });
+
+    it("caches the public person's name in the place that points at it", () => {
+      const cases = JSON.parse(fs.readFileSync(path.join(FIXTURE_PREBUILD, "../cases.json"), "utf8"));
+      const [place] = cases["related-resource"];
+      const [person] = cases["related-resource-target"];
+      expect(cachedLinks(recordFor(readRecords(), place.resourceinstanceid))).toEqual([expect.objectContaining({ id: person.resourceinstanceid, title: PUBLIC_PERSON_NAME })]);
     });
   });
 }
