@@ -58,6 +58,7 @@ nav:
       - Config schema: reference-config-schema.md
       - Design tokens: reference-tokens.md
       - Components: reference-components.md
+      - Lit component conventions: reference-lit-conventions.md
       - Binding attributes: reference-binding-attributes.md
       - Runtime interfaces: reference-runtime-interfaces.md
       - Builder interfaces: reference-builder-interfaces.md
