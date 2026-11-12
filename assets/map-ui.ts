@@ -88,7 +88,6 @@ function updateActiveFiltersList(): void {
     if (!filterList) return;
 
     const existingFilters = filterList.querySelectorAll('li');
-    console.log("existing filters", existingFilters)
     existingFilters.forEach(filter => filter.remove());
 
     activeFilters.forEach((filter) => {

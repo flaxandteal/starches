@@ -1,30 +1,8 @@
-/**
- * Card-directed asset renderer.
- *
- * Uses the card→widget hierarchy (from graph.cards + graph.cards_x_nodes_x_widgets)
- * to determine WHAT to render and in what ORDER, while calling the existing
- * MarkdownRenderer's renderValue() visitor dispatch on each widget's ViewModel
- * for HOW to render each value.
- *
- * Each card is bound to exactly one nodegroup (1:1 in practice). The card
- * scopes which data to show; its widgets (from cards_x_nodes_x_widgets)
- * determine which nodes appear as fields.
- *
- * Produces markdown in the <!--section:--> + ::Block:: format consumed by
- * renderToHtml() in asset.ts.
- */
+import { staticTypes } from './alizarin-loader';
 
-import { marked } from 'marked';
-import { renderers, slugify, staticTypes, viewModels } from './alizarin-loader';
-
-type SemanticViewModel = InstanceType<typeof viewModels.SemanticViewModel>;
-type MarkdownRenderer = InstanceType<typeof renderers.MarkdownRenderer>;
 type StaticNode = staticTypes.StaticNode;
 type StaticNodegroup = staticTypes.StaticNodegroup;
 type StaticGraph = staticTypes.StaticGraph;
-
-/** A SemanticViewModel or the root VM — navigable via property access (Proxy). */
-type NavigableViewModel = SemanticViewModel | Record<string, any>;
 
 // --- Types ---
 
@@ -60,24 +38,8 @@ interface WidgetInfo {
   isRootNode: boolean;
 }
 
-interface CardRendererOptions {
-  conceptValueToUrl?: (value: any) => string | null | Promise<string | null>;
-  domainValueToUrl?: (value: any) => string | null | Promise<string | null>;
-  resourceReferenceToUrl?: (value: any) => string | null | Promise<string | null>;
-  geojsonToUrl?: (value: any) => string | Promise<string> | undefined;
-  nodeToUrl?: (value: string) => string;
-  extensionToMarkdown?: (value: any, depth: number) => Promise<any>;
-}
-
 // --- Card tree construction ---
 
-/**
- * Build a card tree from graph.cards and graph.cards_x_nodes_x_widgets.
- *
- * Each card maps 1:1 to a nodegroup. The tree hierarchy comes from
- * nodegroup parent-child relationships (which mirror the card hierarchy).
- * Each card's widgets come from cards_x_nodes_x_widgets.
- */
 /**
  * Compute the path of node aliases from the nodegroup root to a target node,
  * walking parent→child edges within the nodegroup.
@@ -187,6 +149,13 @@ function computeCardAccessPath(
   return childAlias ? [childAlias] : [];
 }
 
+/**
+ * Build a card tree from graph.cards and graph.cards_x_nodes_x_widgets.
+ *
+ * Each card maps 1:1 to a nodegroup. The tree hierarchy comes from
+ * nodegroup parent-child relationships (which mirror the card hierarchy).
+ * Each card's widgets come from cards_x_nodes_x_widgets.
+ */
 export function buildCardTree(
   graph: StaticGraph,
   nodesById: Map<string, StaticNode>,
@@ -298,263 +267,4 @@ export function buildCardTree(
   }
 
   return rootCards;
-}
-
-// --- Rendering ---
-
-export class CardRenderer {
-  private valueRenderer: MarkdownRenderer;
-
-  constructor(options: CardRendererOptions) {
-    this.valueRenderer = new renderers.MarkdownRenderer(options);
-  }
-
-  async render(
-    asset: any,
-    graph: StaticGraph,
-    nodesById: Map<string, StaticNode>,
-    nodegroups: Map<string, StaticNodegroup>
-  ): Promise<{ markdown: string; rendered: any }> {
-    await asset.$.ensureTilesLoaded();
-    await asset.$.populate(false);
-
-    const rootVm: SemanticViewModel = await asset.$.getRootViewModel();
-
-    const cardTree = buildCardTree(graph, nodesById, nodegroups);
-    const markdown = await this.assembleMarkdown(cardTree, rootVm);
-
-    // Full render for image/file extraction (tiles already loaded, so fast)
-    const rendered = await this.valueRenderer.render(asset);
-
-    return { markdown, rendered };
-  }
-
-  private async assembleMarkdown(cardTree: CardTreeNode[], rootVm: NavigableViewModel): Promise<string> {
-    console.debug(`[card-renderer] assembleMarkdown: ${cardTree.length} root cards:`, cardTree.map(c => `${c.name} (${c.nodegroupAlias})`));
-    const sections: string[] = [];
-
-    for (const rootCard of cardTree) {
-      if (!rootCard.visible) continue;
-
-      const sectionId = slugify(rootCard.name) || rootCard.cardId;
-      try {
-        const sectionContent = await this.renderCard(rootCard, rootVm);
-
-        if (sectionContent.trim()) {
-          sections.push(`<!--section:${sectionId}-->\n${sectionContent}`);
-        }
-      } catch (err) {
-        console.error(`[card-renderer] Error rendering card "${rootCard.name}":`, err);
-      }
-    }
-
-    return sections.join('\n');
-  }
-
-  /**
-   * Render a card and its children. Uses alizarin's VM navigation (Proxy)
-   * to look up the card's nodegroup, handling empty parents with children, etc.
-   */
-  private async renderCard(card: CardTreeNode, parentVm: NavigableViewModel): Promise<string> {
-    if (!card.visible) return '';
-
-    // Navigate to the child card's nodegroup VM. Try direct access first,
-    // then use the precomputed parentAccessPath for cases where intermediate
-    // semantic nodes sit between parent and child nodegroup roots.
-    let nodegroupVm: any;
-    if (await parentVm.__has(card.nodegroupAlias)) {
-      nodegroupVm = await parentVm[card.nodegroupAlias];
-      if (nodegroupVm == null) {
-        console.debug(`[card-renderer] ${card.name}: __has=true but VM is null (alias=${card.nodegroupAlias})`);
-      }
-    } else if (card.parentAccessPath.length > 0) {
-      // Navigate through intermediate semantic nodes to reach the nodegroup root.
-      // E.g. location_data → area_assignments → area_assignment
-      let current: any = parentVm;
-      for (const step of card.parentAccessPath) {
-        if (!current || typeof current.__has !== 'function' || !(await current.__has(step))) {
-          console.debug(`[card-renderer] ${card.name}: path step '${step}' not found (path=[${card.parentAccessPath.join(' → ')}])`);
-          current = null;
-          break;
-        }
-        current = await current[step];
-      }
-      nodegroupVm = current;
-      if (nodegroupVm != null) {
-        console.debug(`[card-renderer] ${card.name}: reached via path [${card.parentAccessPath.join(' → ')}]`);
-      }
-    } else {
-      console.debug(`[card-renderer] ${card.name}: __has=false, no parentAccessPath (alias=${card.nodegroupAlias}, parent=${parentVm.__node?.alias || '?'})`);
-      return '';
-    }
-    if (nodegroupVm == null) {
-      // No tiles for this nodegroup — but child cards may still have data
-      // (collector/grouping nodes often have no tile of their own).
-      if (card.children.length > 0) {
-        console.debug(`[card-renderer] ${card.name}: null VM, rendering ${card.children.length} children from parentVm`);
-        const childBlocks: string[] = [];
-        for (const childCard of card.children) {
-          const childResult = await this.renderCard(childCard, parentVm);
-          if (childResult.trim()) childBlocks.push(childResult);
-        }
-        return childBlocks.join('\n');
-      }
-      return '';
-    }
-    console.debug(`[card-renderer] ${card.name}: VM resolved (type=${nodegroupVm?.constructor?.name}, isArray=${Array.isArray(nodegroupVm)}, length=${Array.isArray(nodegroupVm) ? nodegroupVm.length : 'N/A'})`);
-
-    if (Array.isArray(nodegroupVm)) {
-      // PseudoList elements are AttrPromises — must await to get ViewModels.
-      const instances = await Promise.all([...nodegroupVm]);
-      if (card.cardinality === '1') {
-        // Cardinality-1: render only the first instance (Arches enforces at most one tile).
-        // Alizarin may still return a PseudoList for collector nodes even when cardinality is 1.
-        const single = instances[0];
-        if (!single) return '';
-        if (single instanceof viewModels.ResourceInstanceViewModel) {
-          // Resource-instance nodegroup — render as reference, don't traverse into it
-          const rendered = await this.valueRenderer.renderValue(single, 0);
-          const text = rendered?.toString()?.trim() || '';
-          if (!text) return '';
-          const html = await marked.parseInline(text);
-          return `[@${card.nodegroupAlias}] ${html}`;
-        }
-        return this.renderCardInstance(card, single, true);
-      }
-      // Cardinality-n: emit the card heading once, then each instance as a bare entry
-      const blocks = await Promise.all(
-        instances.map(instance => {
-          if (instance instanceof viewModels.ResourceInstanceViewModel) {
-            return this.valueRenderer.renderValue(instance, 0).then(async (r: any) => {
-              const text = r?.toString()?.trim() || '';
-              if (!text) return '';
-              const html = await marked.parseInline(text);
-              return `[@${card.nodegroupAlias}] ${html}`;
-            });
-          }
-          return this.renderCardInstance(card, instance, false);
-        })
-      );
-      const entries = blocks.filter(s => s.trim());
-      if (entries.length === 0) return '';
-
-      const desc = card.description ? `{${card.description}}` : '';
-      const visibleWidgets = card.widgets.filter(w => w.visible);
-      const widgetMeta = visibleWidgets
-        .map(w => `${w.nodeAlias}=${w.label}`)
-        .join(';;');
-      const widgetComment = widgetMeta ? `\n<!--widgets:${widgetMeta}-->` : '';
-      return `::${card.name}${desc}::${widgetComment}\n${entries.join('\n---\n')}\n::end::\n`;
-    }
-
-    // Single value (not array) — check if it's an RIVM before treating as semantic
-    if (nodegroupVm instanceof viewModels.ResourceInstanceViewModel) {
-      const rendered = await this.valueRenderer.renderValue(nodegroupVm, 0);
-      const text = rendered?.toString()?.trim() || '';
-      if (!text) return '';
-      const html = await marked.parseInline(text);
-      return `[@${card.nodegroupAlias}] ${html}`;
-    }
-
-    return this.renderCardInstance(card, nodegroupVm as SemanticViewModel);
-  }
-
-  /**
-   * Render one card instance with its widgets from cards_x_nodes_x_widgets,
-   * then render child cards as sibling blocks.
-   *
-   * When wrapInBlock=true (default, used for single/cardinality-1 instances),
-   * wraps the output in a ::Block:: with heading and widget metadata.
-   * When wrapInBlock=false (used for cardinality-n instances where the caller
-   * already emitted the shared heading), returns bare fields only.
-   */
-  private async renderCardInstance(card: CardTreeNode, semanticVm: SemanticViewModel, wrapInBlock: boolean = true): Promise<string> {
-    // Guard: only SemanticViewModels can be navigated for widgets/children.
-    // ResourceInstanceViewModels should have been caught in renderCard.
-    if (!semanticVm || typeof semanticVm.__has !== 'function') return '';
-
-    // Render this card's widgets (from cards_x_nodes_x_widgets).
-    // Navigate via alizarin's VM Proxy using the precomputed accessPath,
-    // which handles nodes nested under intermediate semantic nodes.
-    const fields: string[] = [];
-
-    for (const widget of card.widgets) {
-      if (!widget.visible) continue;
-
-      let vm: any;
-      try {
-        if (widget.isRootNode) {
-          // Widget references the nodegroup root node itself.
-          // The SemanticViewModel wraps the nodegroup; its _ property
-          // holds the root node's own data value (set by alizarin's
-          // outer/inner mechanism).
-          vm = semanticVm._ != null ? await semanticVm._ : null;
-        } else if (widget.accessPath.length === 0) {
-          // Fallback: no path computed, try direct access
-          if (!(await semanticVm.__has(widget.nodeAlias))) continue;
-          vm = await semanticVm[widget.nodeAlias];
-        } else {
-          // Navigate through intermediate semantic nodes to reach the value
-          let current: any = semanticVm;
-          for (let i = 0; i < widget.accessPath.length; i++) {
-            const step = widget.accessPath[i];
-            if (!current || typeof current.__has !== 'function' || !(await current.__has(step))) {
-              current = null;
-              break;
-            }
-            current = await current[step];
-          }
-          vm = current;
-        }
-      } catch (err) {
-        console.debug(`[card-renderer] Error navigating to widget "${widget.nodeAlias}" via path [${widget.accessPath.join(' → ')}]:`, err);
-        continue;
-      }
-
-      if (vm == null) continue;
-      // Skip semantic-type VMs — those are nodegroup roots for child cards,
-      // not leaf values to display.
-      if (vm instanceof viewModels.SemanticViewModel) continue;
-
-      const rendered = await this.valueRenderer.renderValue(vm, 0);
-      const text = rendered?.toString()?.trim() || '';
-      if (text) {
-        const html = (await marked.parse(text, { breaks: true })).trim();
-        fields.push(`[@${widget.nodeAlias}] ${html}`);
-      }
-    }
-
-    // Child cards render as sibling blocks. Navigate via alizarin's VM
-    // to the child card's nodegroup — alizarin handles the parent→child relationship.
-    const childBlocks: string[] = [];
-    for (const childCard of card.children) {
-      try {
-        const childResult = await this.renderCard(childCard, semanticVm);
-        if (childResult.trim()) childBlocks.push(childResult);
-      } catch (err) {
-        console.error(`[card-renderer] Error rendering child card "${childCard.name}":`, err);
-      }
-    }
-
-    // Assemble output. When wrapInBlock=false (cardinality-n), return bare
-    // fields — the caller wraps all instances in a single shared ::Block::.
-    const parts: string[] = [];
-    const ownContent = fields.join('\n');
-    if (ownContent.trim()) {
-      if (wrapInBlock) {
-        const desc = card.description ? `{${card.description}}` : '';
-        const visibleWidgets = card.widgets.filter(w => w.visible);
-        const widgetMeta = visibleWidgets
-          .map(w => `${w.nodeAlias}=${w.label}`)
-          .join(';;');
-        const widgetComment = widgetMeta ? `\n<!--widgets:${widgetMeta}-->` : '';
-        parts.push(`::${card.name}${desc}::${widgetComment}\n${ownContent}\n::end::\n`);
-      } else {
-        parts.push(ownContent);
-      }
-    }
-    parts.push(...childBlocks);
-
-    return parts.filter(s => s.trim()).join('\n');
-  }
 }

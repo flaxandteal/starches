@@ -17,9 +17,8 @@
 // straight from 'alizarin' uses the package's auto-init with a page-relative URL,
 // which 404s at the /graph/ route and serves the HTML error page as "wasm".
 import { graphManager, client, staticStore, RDM, staticTypes, viewModels, wasmReady } from './alizarin-loader';
-import { createRecords } from '@starches/core/alizarin';
-import { WKRM, ResourceModelWrapper, NodeViewModel } from 'alizarin';
-import type { GraphManager } from 'alizarin';
+import { createRecords, type AlizarinExports } from '@starches/core/alizarin';
+import type { GraphManager, ResourceModelWrapper, interfaces } from 'alizarin';
 import { debug, debugError } from './debug';
 import { definitionsClient, loadManifest } from './manifest';
 import { buildCardTree } from './card-renderer';
@@ -29,6 +28,9 @@ import { normaliseConfig } from './generated/config-runtime.js';
 import type { RosMadairRelations, ModelResource, ModelResourceSearch } from '@starches/ros-madair';
 // Registers the <graph-treegrid> W3C-APG accessible treegrid web component.
 import './graph-treegrid.js';
+
+type WKRM = interfaces.IWKRM;
+type NodeViewModel = ReturnType<ResourceModelWrapper<any>['getRoot']>;
 
 // Rós Madair config (resource-by-model search). Absent → search stays hidden.
 let relationsProvider: RosMadairRelations | null = null;
@@ -79,7 +81,7 @@ let records: ReturnType<typeof createRecords> | null = null;
 
 async function initializeAlizarin(): Promise<GraphManager> {
   records ??= createRecords(
-    { client, graphManager, staticStore, RDM, viewModels, wasmReady },
+    { client, graphManager, staticStore, RDM, viewModels: viewModels as AlizarinExports['viewModels'], wasmReady },
     { paths: definitionsClient(await loadManifest()) }
   );
   return records.init();
@@ -169,15 +171,15 @@ function populateGraphSelector(gm: GraphManager, currentGraphId: string | null):
   selector.innerHTML = '<option value="">Select a graph…</option>';
 
   const wkrms = [...gm.wkrms.values()].sort((a, b) => {
-    const an = a.meta?.name || a.modelClassName || '';
-    const bn = b.meta?.name || b.modelClassName || '';
+    const an = String(a.meta?.name || a.modelClassName || '');
+    const bn = String(b.meta?.name || b.modelClassName || '');
     return an.localeCompare(bn);
   });
 
   for (const wkrm of wkrms) {
     const option = document.createElement('option');
     option.value = wkrm.graphId;
-    option.textContent = wkrm.meta?.name || wkrm.modelClassName;
+    option.textContent = String(wkrm.meta?.name || wkrm.modelClassName);
     if (wkrm.graphId === currentGraphId) option.selected = true;
     selector.appendChild(option);
   }
@@ -203,7 +205,14 @@ function setHeading(el: HTMLElement, heading: string): void {
   else el.textContent = heading;
 }
 
-async function renderGraph(gm: GraphManager, graphId: string | null): Promise<void> {
+function textElement(tag: string, text: string): HTMLElement {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  return el;
+}
+
+/** Shows one graph's summary and tree; the graph id comes from the URL, so text from it or the graph is never parsed as HTML. */
+export async function renderGraph(gm: GraphManager, graphId: string | null): Promise<void> {
   const graphNameElement = document.getElementById('graph-name');
   const wkrmInfoElement = document.getElementById('wkrm-info');
   const treeContainer = document.getElementById('tree-container');
@@ -234,7 +243,7 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
   if (!wkrm) {
     if (graphNameElement) setHeading(graphNameElement, 'Graph not found');
     if (treeContainer) {
-      treeContainer.innerHTML = `<p>Graph not found: ${graphId}</p>`;
+      treeContainer.replaceChildren(textElement('p', `Graph not found: ${graphId}`));
     }
     return;
   }
@@ -243,7 +252,7 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
 
   // Update page title and info
   if (graphNameElement) {
-    setHeading(graphNameElement, meta?.name || wkrm.modelClassName || 'Unknown Graph');
+    setHeading(graphNameElement, String(meta?.name || wkrm.modelClassName || 'Unknown Graph'));
   }
 
   const modelWrapper: ResourceModelWrapper<any> = await gm.get(wkrm.modelClassName);
@@ -255,18 +264,24 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
     const name = meta?.name || graph?.name;
     const subtitle = meta?.subtitle || graph?.subtitle;
     const description = meta?.description || graph?.description;
-    const info = ["<h3>Model</h3>"];
-    if (name) info.push(`<p>Name: ${name}</p>`);
-    if (wkrm.modelClassName) info.push(`<p>Class: ${wkrm.modelClassName}</p>`);
-    if (subtitle) info.push(`<p>${subtitle}</p>`);
-    if (description) info.push(`<p>${description}</p>`);
-    info.push(`<dl class="summary-list">
-      ${graph?.nodes ? `<div><dt>Nodes</dt><dd>${graph.nodes.length}</dd></div>` : ''}
-      ${graph?.nodegroups ? `<div><dt>Node Groups</dt><dd>${graph.nodegroups.length}</dd></div>` : ''}
-      ${graph?.cards ? `<div><dt>Cards</dt><dd>${graph.cards.length}</dd></div>` : ''}
-      ${graph?.edges ? `<div><dt>Edges</dt><dd>${graph.edges.length}</dd></div>` : ''}
-    </dl>`);
-    wkrmInfoElement.innerHTML = info.join('');
+    const info = [textElement('h3', 'Model')];
+    if (name) info.push(textElement('p', `Name: ${name}`));
+    if (wkrm.modelClassName) info.push(textElement('p', `Class: ${wkrm.modelClassName}`));
+    if (subtitle) info.push(textElement('p', `${subtitle}`));
+    if (description) info.push(textElement('p', `${description}`));
+    const summary = document.createElement('dl');
+    summary.className = 'summary-list';
+    const counts: [string, unknown[] | undefined][] = [
+      ['Nodes', graph?.nodes], ['Node Groups', graph?.nodegroups], ['Cards', graph?.cards], ['Edges', graph?.edges],
+    ];
+    for (const [label, items] of counts) {
+      if (!items) continue;
+      const row = document.createElement('div');
+      row.append(textElement('dt', label), textElement('dd', String(items.length)));
+      summary.append(row);
+    }
+    info.push(summary);
+    wkrmInfoElement.replaceChildren(...info);
   }
 
   if (!treeContainer) {
@@ -291,7 +306,7 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
   const buildNodeTree = async (nodeVM: NodeViewModel): Promise<TreeNode> => {
     const pseudoNode = nodeVM.__parentPseudo;
     const node = pseudoNode.node;
-    const childNodes = pseudoNode.childNodes; // Map<string, StaticNode>
+    const childNodes: Map<string, staticTypes.StaticNode> = pseudoNode.childNodes;
 
     // Get nodegroup information for cardinality
     const nodegroupObjs = modelWrapper.getNodegroupObjects();
@@ -307,7 +322,7 @@ async function renderGraph(gm: GraphManager, graphId: string | null): Promise<vo
         return aliasA.localeCompare(aliasB);
       });
 
-      for (const [alias, childNode] of sortedChildEntries) {
+      for (const [alias] of sortedChildEntries) {
         const childVM = await nodeVM.__get(alias);
         children.push(await buildNodeTree(childVM));
       }

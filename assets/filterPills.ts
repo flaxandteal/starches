@@ -28,7 +28,7 @@ export class customFilterPills extends FilterPills {
 
         if (this.customTemplate) {
             this.processTemplate(this.customTemplate);
-            this.initContainer(opts.containerElement)
+            if (opts.containerElement) this.initContainer(opts.containerElement)
         }
     }
 
@@ -38,9 +38,9 @@ export class customFilterPills extends FilterPills {
         }
         const tempContainer = document.createElement("div")
         tempContainer.innerHTML = template
-        const pillContainer = tempContainer.querySelector('[data-pagefind-filters="pill-container"]');
+        const pillContainer = tempContainer.querySelector<HTMLElement>('[data-pagefind-filters="pill-container"]');
         let pillInnerTemplate = null
-        const wrapper = tempContainer.querySelector('[data-pagefind-filters="wrapper"]');
+        const wrapper = tempContainer.querySelector<HTMLElement>('[data-pagefind-filters="wrapper"]');
         if (wrapper) {
             wrapper.innerHTML = "";
             this.wrapper = wrapper;
@@ -62,11 +62,11 @@ export class customFilterPills extends FilterPills {
         }
     }
 
-    initContainer(selector) {
+    initContainer(selector: string) {
         if (!this.customTemplate) {
             return
         }
-        const container = document.querySelector(selector);
+        const container = document.querySelector<HTMLElement>(selector);
         if (!container) {
             console.error(`[Pagefind FilterPills component]: No container found for ${selector} selector`);
             return;
@@ -80,7 +80,7 @@ export class customFilterPills extends FilterPills {
             this.wrapper.setAttribute("aria-labelledby", id)
 
             if (!this.alwaysShow) {
-                this.wrapper.setAttribute("data-pfmod-hidden", true);
+                this.wrapper.setAttribute("data-pfmod-hidden", "true");
             }
 
             // Add accessibility label if not present

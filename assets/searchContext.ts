@@ -4,10 +4,10 @@
  */
 import {
   getConfig,
-  resolveNavigationContextWith,
+  getSiteInstance,
   SearchParams
 } from './managers';
-import { debug, debugError, debugWarn } from './debug';
+import { debugError, debugWarn } from './debug';
 import type { AssetRef } from '@starches/contracts/runtime';
 import { brand } from './generated/brand';
 import { createNavigationContext } from '@starches/core';
@@ -118,11 +118,6 @@ export async function getSelectionPolygon(): Promise<GeoJSON.Polygon | null | un
   return selectionPolygon;
 }
 
-export async function hasSelectionPolygon(): Promise<boolean> {
-  const polygon = await getSelectionPolygon();
-  return polygon != null;
-}
-
 export async function getFilters(): Promise<{[k: string]: string[]} | undefined> {
   const { searchFilters } = await getSearchParams();
   return searchFilters;
@@ -141,10 +136,10 @@ export async function makeSearchQuery(path: string | null, searchParams?: Search
   return buildSearchUrl(path ?? window.location.pathname, searchParams);
 }
 
-window.addEventListener('DOMContentLoaded', async (event) => {
+window.addEventListener('DOMContentLoaded', async () => {
   const config = await getConfig();
 
-  resolveNavigationContextWith(createNavigationContext({
+  getSiteInstance().provide('navigationContext', createNavigationContext({
     storage: config.allowSearchContext ? sessionStorage : undefined,
     storageKey: `${brand.slug}_search_context`,
     onError: debugError

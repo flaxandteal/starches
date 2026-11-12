@@ -8,8 +8,7 @@ const alias = {
   ...workspaceAliases(),
   [`${readBrand('.').npmScope}/hugo-adapter`]: path.resolve(__dirname, './adapters/hugo/cli.ts'),
   [`${readBrand('.').npmScope}/plain-adapter`]: path.resolve(__dirname, './adapters/plain/cli.ts'),
-  '@': path.resolve(__dirname, './assets'),
-  '@utils': path.resolve(__dirname, './utils')
+  '@': path.resolve(__dirname, './assets')
 };
 
 // The builder uses jest; the other packages run in the packages and browser projects.
@@ -27,9 +26,7 @@ export default defineConfig({
         'node_modules/**',
         'assets/__tests__/**',
         'test/**',
-        '**/*.config.ts',
-        'utils/reindex.ts',
-        'utils/preindex.ts'
+        '**/*.config.ts'
       ],
       thresholds: { statements: 3, lines: 3 }
     },

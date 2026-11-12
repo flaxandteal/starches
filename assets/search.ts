@@ -1,13 +1,15 @@
 import { slugify } from '@starches/core';
 import { createSearch } from '@starches/pagefind';
-import type { Search } from '@starches/pagefind';
+import type { Search, SearchOutcome, SearchResult, SearchSettings, SearchFilters } from '@starches/pagefind';
+import type { FeatureCollection } from 'geojson';
+import type { FlatbushManager } from '@starches/map/flatbush-manager.js';
 import type { PolygonFilter } from '@starches/contracts/runtime';
 import { getConfig } from './managers';
 import { getFilters, getTerm, makeSearchQuery, updateSearchParams, getSelectionPolygon } from './searchContext';
-import { debug, debugWarn, debugError } from './debug';
+import { debug, debugError } from './debug';
 import { buildPagefind, slugOfResult } from './pagefind';
 import { loadManifest } from './manifest';
-import { resolveSearchManagerWith, getMap, getMapManager, getFlatbushManager, getNavigationContext, getSiteInstance } from './managers';
+import { getMap, getMapManager, getFlatbushManager, getNavigationContext, getSiteInstance } from './managers';
 import { cards } from './card-store';
 import { buildMarkers } from '@starches/map/markers.js';
 
@@ -16,34 +18,31 @@ export function toggleInstructions(hasResults: boolean) {
   document.querySelectorAll('#map-instructions,#instructions,#help-content').forEach((el) => el.classList.toggle('instructions-hidden', hasResults));
 }
 
-let resolveSearchManager;
-const searchManager: Promise<SearchManager> = new Promise((resolve) => { resolveSearchManager = resolve });
-
-async function handleResults(fg: FeatureCollection, results): Promise<FeatureCollection> {
+async function handleResults(fg: FeatureCollection, results: SearchOutcome): Promise<FeatureCollection> {
   const config = await getConfig();
-  // fg.clearLayers();
-  let resultCount = document.getElementById("result-count");
+  const resultCount = document.getElementById("result-count");
   const map = await getMap();
   if (results.geofilteredResultCount) {
       const layer = map.getLayer('assets-flat');
-      const noTerm = results.geofilteredResultCount > results.unfilteredResultCount
-        && !(results.unfilteredResultCount === 0 && results.geofilteredResultCount < config.maxMapPoints);
+      const unfiltered = results.unfilteredResultCount;
+      const noTerm = unfiltered !== undefined && results.geofilteredResultCount > unfiltered
+        && !(unfiltered === 0 && results.geofilteredResultCount < config.maxMapPoints);
       if (layer) map.setLayoutProperty('assets-flat', 'visibility', noTerm ? 'none' : 'visible');
-      resultCount.innerHTML = `Showing all <strong>${results.geofilteredResultCount}</strong> search results`;
+      if (resultCount) resultCount.innerHTML = `Showing all <strong>${results.geofilteredResultCount}</strong> search results`;
 
-  } else {
+  } else if (resultCount) {
       resultCount.innerHTML = "";
   }
   return buildMarkers(fg, results.results || [], await getFlatbushManager(), config.maxMapPoints, cards, makeSearchQuery, debugError);
 }
 
 class SearchManager {
-  pagefind;
-  lastTerm;
-  lastFilters;
+  pagefind: any;
+  lastTerm?: string;
+  lastFilters?: SearchFilters;
   resultHashes: string[] = [];
-  core: Search;
-  fb;
+  core?: Search;
+  fb?: FlatbushManager;
   _searchSeq = 0;
 
   async initialize() {
@@ -58,7 +57,7 @@ class SearchManager {
           'features': []
       };
       try {
-          instance = await buildPagefind((pagefind, term, settings) => this.searchAction(pagefind, term, settings), term);
+          instance = await buildPagefind((pagefind, term, settings) => this.searchAction(pagefind, term, settings));
       } catch (e) {
           console.error(`Could not load pagefind: ${e}`);
           instance = null;
@@ -68,15 +67,14 @@ class SearchManager {
       if (searchFilters && searchFilters.tags && searchFilters.tags.length) {
           searchFilters.tags.forEach(aria => {
             const elt = document.querySelector(`[aria-label="${aria}"]`);
-            elt.parentElement.click();
+            elt?.parentElement?.click();
           });
       }
 
       if (instance) {
-          instance.on("results", async (results) => {
+          instance.on("results", async (results: SearchOutcome) => {
               const seq = ++this._searchSeq;
               toggleInstructions(results.results.length > 0);
-              await getMap();
               return handleResults(fg, results).then(async (fg) => {
                   if (seq !== this._searchSeq) return;
                   const m = await getMap();
@@ -89,10 +87,10 @@ class SearchManager {
 
                   // The clicked card's position in these hashes is saved for prev/next on the asset page
                   debug("Raw search results:", results.results);
-                  this.resultHashes = results.results.map(r => r.id);
+                  this.resultHashes = results.results.map((r: SearchResult) => r.id);
 
                   this.fb = await getFlatbushManager();
-                  const geoBounds = this.fb && this.fb.bounds;
+                  const geoBounds = this.fb?.bounds ?? undefined;
                   const selectionPolygon = await getSelectionPolygon();
 
                   await updateSearchParams({
@@ -126,7 +124,7 @@ class SearchManager {
       });
 
       this.fb = await getFlatbushManager();
-      const geoBounds = this.fb && this.fb.bounds;
+      const geoBounds = this.fb?.bounds ?? undefined;
       const selectionPolygon = await getSelectionPolygon();
 
       if (term) {
@@ -139,11 +137,6 @@ class SearchManager {
           }
       }
 
-      // Initial breadcrumbs setup
-      let initialFilterTags = [];
-      if (searchFilters && searchFilters.tags) {
-          initialFilterTags = searchFilters.tags;
-      }
       updateSearchParams({
           searchTerm: term,
           searchFilters,
@@ -165,21 +158,21 @@ class SearchManager {
     return this.pagefind;
   }
 
-  async searchAction(pagefind, term: string, settings: SearchFilters) {
+  async searchAction(pagefind: any, term: string, settings: SearchSettings): Promise<SearchOutcome> {
     const mapManager = await getMapManager();
     if (settings && settings.filters) {
         const selectionPolygon = await getSelectionPolygon();
         updateSearchParams({
             searchTerm: term,
             searchFilters: settings.filters,
-            geoBounds: this.fb && this.fb.bounds,
+            geoBounds: this.fb?.bounds ?? undefined,
             selectionPolygon
         });
         if (settings.filters.tags) {
             const registers = settings.filters.tags.map(t => slugify(t));
             const layerManager = await mapManager.getLayerManager();
             await layerManager.blankExcept(registers);
-            registers.map(t => layerManager.ensureRegister(t));
+            registers.forEach(t => layerManager.ensureRegister(t));
         }
     }
 
@@ -193,19 +186,19 @@ class SearchManager {
     mapManager.setMapCover(results.covered);
     if (!results.covered) {
         this.lastTerm = term;
-        this.lastFilters = settings?.filters && JSON.parse(JSON.stringify(settings.filters));
+        this.lastFilters = settings?.filters && structuredClone(settings.filters);
     }
     return results;
   }
 
   // The adapter reads this.fb on each call because it is not set until the first results arrive.
-  makeCore(pagefind, config): Search {
+  makeCore(pagefind: any, config: Awaited<ReturnType<typeof getConfig>>): Search {
     return createSearch({
         text: pagefind,
         viewport: {
             ids: () => this.fb?.__filtered__ ?? null,
             records: async (onHeader) => {
-                const records = this.fb && await this.fb.getFiltered(true);
+                const records = this.fb ? await this.fb.getFiltered(true) as any[] | null : null;
                 if (this.fb?.totalFeatures !== undefined) onHeader?.({ featuresCount: this.fb.totalFeatures });
                 return records;
             },
@@ -220,15 +213,13 @@ class SearchManager {
   }
 };
 
-// SearchManager getter is now in managers.ts
-
-window.addEventListener('DOMContentLoaded', async (event) => {
+window.addEventListener('DOMContentLoaded', async () => {
   const config = await getConfig();
   if (config.hasSearch) {
     const searchManagerInstance = new SearchManager();
     await searchManagerInstance.initialize();
-    resolveSearchManagerWith(searchManagerInstance);
+    getSiteInstance().provide('searchManager', searchManagerInstance);
   } else {
-    resolveSearchManagerWith(undefined);
+    getSiteInstance().provide('searchManager', undefined);
   }
 });

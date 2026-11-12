@@ -21,7 +21,8 @@ function addBlock(config: object) {
 }
 
 async function loadConfig() {
-  const { getConfig } = await import('../config');
+  await import('../config');
+  const { getConfig } = await import('../managers');
   window.dispatchEvent(new Event('DOMContentLoaded'));
   return getConfig();
 }

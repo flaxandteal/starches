@@ -1,28 +1,21 @@
 import * as PagefindModularUI from "@pagefind/modular-ui";
-import { customFilterPills } from "filterPills";
+import type { GeoJSONSource } from "maplibre-gl";
+import { customFilterPills } from "./filterPills";
 
-import { loadCard } from "@starches/pagefind";
+import { loadCard, type SearchOutcome, type SearchSettings } from "@starches/pagefind";
 import { cards } from "./card-store";
 import { makeSearchQuery, readLastViewed, updateSearchParams } from "./searchContext";
 import { getConfig, getNavigationContext, getSiteInstance } from './managers';
 import { debug } from './debug';
 import { brand } from './generated/brand';
 import { loadFilterLabels, loadManifest } from "./manifest";
-import { wrapFetchWithTextFallback } from "@starches/pagefind/pagefind";
 import { renderFilters, addActiveFilter } from "./map-ui";
-
-window.fetch = wrapFetchWithTextFallback(window.fetch);
 
 const slugs = new Map<string, string>();
 
 /** The slug of a result card that has loaded, by Pagefind result id. */
 export const slugOfResult = (id: string): string | undefined => slugs.get(id);
 
-/**
- * Get template text (for non-compiled use like filter templates)
- * @param templatePath - The path to fetch the template from
- * @returns Template text as string
- */
 async function loadTemplateText(templatePath: string): Promise<string> {
     const response = await fetch(templatePath);
     if (!response.ok) {
@@ -31,7 +24,7 @@ async function loadTemplateText(templatePath: string): Promise<string> {
     return await response.text();
 }
 
-export async function buildPagefind(searchAction: (term: string, settings: object, pagefind: any) => Promise<any>) {
+export async function buildPagefind(searchAction: (pagefind: any, term: string, settings: SearchSettings) => Promise<SearchOutcome>) {
 
     const instance = new PagefindModularUI.Instance({
         showImages: false,
@@ -62,7 +55,7 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
                     type: 'FeatureCollection',
                     features: []
                 };
-                const source = window.map.getSource('assets');
+                const source = window.map.getSource<GeoJSONSource>('assets');
                 if (source && 'setData' in source) {
                     source.setData(emptyFeatures);
                 }
@@ -87,17 +80,12 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
         });
     }
 
-    // const designationFilters = new PagefindModularUI.FilterPills({
-    //     containerElement: "#filter-designation",
-    //     filter: "designations",
-    //     alwaysShow: true
-    // });
-
     const filterTemplate = await loadTemplateText('/templates/filter-list-template.html');
     
     instance.add(input);
     instance.on("loading", () => {
-        let rc = document.getElementById("result-count");
+        const rc = document.getElementById("result-count");
+        if (!rc) return;
         rc.innerHTML = "";
         let p = document.createElement("p");
         p.classList = 'fade';
@@ -143,18 +131,18 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
 
     // Get all available filters directly from the index
     const filterList = await instance.__pagefind__.filters() || {};
-    console.debug('[pagefind] filters:', JSON.stringify(Object.keys(filterList)), 'total keys:', Object.keys(filterList).length);
+    debug('[pagefind] filters:', JSON.stringify(Object.keys(filterList)), 'total keys:', Object.keys(filterList).length);
 
     // Load filter value labels (e.g. registry slug → human-readable name)
     const filterLabels = await loadFilterLabels(await loadManifest());
 
     if (Object.keys(filterList).length > 0) {
         renderFilters(Object.keys(filterList));
-        console.debug('[pagefind] renderFilters done, checking mount points');
+        debug('[pagefind] renderFilters done, checking mount points');
 
         for (let [key, items] of Object.entries(filterList)) {
             const mountPoint = document.getElementById(`filter-${key}`);
-            console.debug(`[pagefind] filter "${key}": ${Object.keys(items as object).length} values, mount=#filter-${key} exists=${!!mountPoint}`);
+            debug(`[pagefind] filter "${key}": ${Object.keys(items as object).length} values, mount=#filter-${key} exists=${!!mountPoint}`);
             try {
                 const filters = new customFilterPills({
                     containerElement: `#filter-${key}`,
@@ -170,11 +158,7 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
 
                 instance.add(filters);
                 filters.update();
-                console.debug(`[pagefind] filter "${key}" pills rendered`);
-                console.log('[pagefind] mount element:', mountPoint);
-                console.log('[pagefind] mount innerHTML:', mountPoint?.innerHTML);
-                console.log('[pagefind] filterContent element:', document.getElementById('filterContent'));
-                console.log('[pagefind] tag-content element:', document.getElementById('tag-content'));
+                debug(`[pagefind] filter "${key}" pills rendered`);
             } catch (e) {
                 console.error(`[pagefind] filter "${key}" error:`, e);
             }
@@ -202,7 +186,7 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
                     const location = JSON.parse(locationStr);
                     // Highlight immediately so the pin glows while the camera animates,
                     // then defer the popup to moveend so it lands when the map has settled.
-                    // @ts-expect-error selectFeatureAtCoordinates attached in map.ts
+                    // @ts-expect-error selectFeatureAtCoordinates attached in packages/map/src/map-controller.ts
                     const marker = window.selectFeatureAtCoordinates?.(location[0], location[1]);
                     // Selecting eases the map; the fly interrupts that ease, and its moveend comes before this listener.
                     if (id) site.emit('select', id);
@@ -214,7 +198,7 @@ export async function buildPagefind(searchAction: (term: string, settings: objec
                             ? nearest
                             : { type: 'Feature', geometry: { type: 'Point', coordinates: location }, properties: { hash: id } };
                         debug('[view-on-map] feature:', feature);
-                        // @ts-expect-error showFeaturePopup attached in map.ts
+                        // @ts-expect-error showFeaturePopup attached in packages/map/src/map-controller.ts
                         await window.showFeaturePopup?.(feature);
                     };
                     // Under prefers-reduced-motion MapLibre jumps, and the jump's moveend has already fired.

@@ -1,6 +1,6 @@
-import { Map as MLMap } from 'maplibre-gl';
-import { AlizarinModel, client, RDM, graphManager, staticStore, staticTypes, viewModels, renderers, wasmReady } from './alizarin-loader';
-import { createRecords } from '@starches/core/alizarin';
+import { Map as MLMap, type FillLayerSpecification } from 'maplibre-gl';
+import { client, RDM, graphManager, staticStore, staticTypes, viewModels, renderers, wasmReady } from './alizarin-loader';
+import { createRecords, type AlizarinExports, type LoadedRecord } from '@starches/core/alizarin';
 import { addMarkerImage } from '@starches/map/marker-image.js';
 import {
   getAssetUrlWithContext,
@@ -8,7 +8,7 @@ import {
   getSearchParams as getSearchContextParams,
   makeSearchQuery
 } from './searchContext';
-import { debug, debugError } from './debug';
+import { debug, debugWarn, debugError } from './debug';
 import type { AssetRef } from '@starches/contracts/runtime';
 import { definitionsClient, graphIdForSlug, hasSlugPrefixes, loadManifest, loadPagePlan } from './manifest';
 import { renderPlan, type RenderedPage } from '@starches/templates/runtime/render-plan.js';
@@ -16,27 +16,17 @@ import type { AssetNavigation, AssetRecord } from '@starches/components/context.
 import { brand } from './generated/brand';
 import type { DiscoveredMeta } from '@starches/ros-madair';
 import { parseAssetUrlParams, setupSwapLink, relationsOptions } from './asset-config';
-import { IAssetManager, AssetMetadata, resolveAssetManagerWith, getConfig, getNavigationContext, getSiteInstance } from './managers';
+import { getConfig, getNavigationContext, getSiteInstance } from './managers';
 import { resolveNeighbours } from '@starches/core';
 import { createPagefindResolver } from '@starches/pagefind';
 import type { NavigationResolver } from '@starches/contracts/runtime';
 import { cards } from './card-store';
 import type { ImageInput } from '@starches/components/context.js';
 import './w3c-treegrid.js';
-import './relations-treegrid.js';
 import { FileItemViewModel } from '@alizarin/filelist';
 import { withFullParam } from './asset-url';
 
-// Types and interfaces
-interface Asset {
-  asset: AlizarinModel<any>;
-  meta: AssetMetadata;
-}
-
-interface Dialog {
-  title: string;
-  body: string;
-}
+type Asset = LoadedRecord;
 
 interface TreeGridElement extends HTMLElement {
   data: { listItems: string | string[]; nodeObjectsByAlias: Map<string, any>; nodeSkeleton?: Record<string, any> };
@@ -49,7 +39,6 @@ declare global {
   interface Window {
     archesUrl?: string;
     alizarinAsset?: Asset;
-    showDialog?: (dialogId: string) => void;
   }
 }
 
@@ -61,14 +50,14 @@ let geojsonCounter = 0;
 const RENDERER_OPTIONS = {
   conceptValueToUrl: async () => null,
   domainValueToUrl: async () => null,
-  resourceReferenceToUrl: async (rr) => await rr.getSlug().then(s => s && `?slug=${s}`),
-  geojsonToUrl: async (gfc) => {
+  resourceReferenceToUrl: async (rr: any) => await rr.getSlug().then((s: string) => s && `?slug=${s}`),
+  geojsonToUrl: async (gfc: any) => {
     const json = await gfc.forJson();
     const id = String(geojsonCounter++);
     geojsonRegistry.set(id, json);
     return `#show-geojson-${id}`;
   },
-  extensionToMarkdown: async (vm, _depth: number) => {
+  extensionToMarkdown: async (vm: any, _depth: number) => {
     if (vm instanceof FileItemViewModel && vm.isImage()) {
       const altText = vm.getAltText();
       const caption = (vm.name || "") + (altText? `: ${altText}` : "");
@@ -106,16 +95,16 @@ let geojsonModalMap: MLMap | null = null;
 let assetPageMap: MLMap | null = null;
 
 function showGeojsonModal(geojson: object): void {
-  console.debug('[geojson-modal] showGeojsonModal called, data:', geojson);
+  debug('[geojson-modal] showGeojsonModal called, data:', geojson);
   const dialog = document.getElementById('geojson-dialog') as HTMLDialogElement | null;
-  console.debug('[geojson-modal] dialog element:', dialog);
+  debug('[geojson-modal] dialog element:', dialog);
   if (!dialog) return;
 
   dialog.showModal();
 
   requestAnimationFrame(() => {
     const container = document.getElementById('geojson-dialog__map');
-    console.debug('[geojson-modal] map container:', container, 'dimensions:', container?.offsetWidth, 'x', container?.offsetHeight);
+    debug('[geojson-modal] map container:', container, 'dimensions:', container?.offsetWidth, 'x', container?.offsetHeight);
     if (!container) return;
 
     // Clean up any previous map
@@ -126,11 +115,11 @@ function showGeojsonModal(geojson: object): void {
 
     // Reuse the asset page map's style, or fall back to the same tile source
     const sourceMap = assetPageMap || (window as any).map;
-    console.debug('[geojson-modal] sourceMap:', !!sourceMap, 'assetPageMap:', !!assetPageMap);
+    debug('[geojson-modal] sourceMap:', !!sourceMap, 'assetPageMap:', !!assetPageMap);
     const style = (sourceMap && typeof sourceMap.getStyle === 'function')
-      ? JSON.parse(JSON.stringify(sourceMap.getStyle()))
+      ? structuredClone(sourceMap.getStyle())
       : 'https://tiles.openfreemap.org/styles/bright';
-    console.debug('[geojson-modal] style type:', typeof style === 'string' ? style : 'cloned object');
+    debug('[geojson-modal] style type:', typeof style === 'string' ? style : 'cloned object');
 
     geojsonModalMap = new MLMap({
       container,
@@ -141,9 +130,9 @@ function showGeojsonModal(geojson: object): void {
       zoom: 1,
     });
 
-    geojsonModalMap.on('error', (e: any) => console.error('[geojson-modal] map error:', e));
+    geojsonModalMap.on('error', (e: any) => debugError('[geojson-modal] map error:', e));
     geojsonModalMap.on('load', () => {
-      console.debug('[geojson-modal] map loaded');
+      debug('[geojson-modal] map loaded');
       if (!geojsonModalMap) return;
 
       geojsonModalMap.addSource('geojson-preview', {
@@ -266,11 +255,12 @@ function buildSkeletonForNode(modelWrapper: any, nodeId: string, visited: Set<st
 }
 
 // Rendering functions
-async function renderAssetForDebug(asset: Asset): Promise<Record<string, Dialog>> {
+async function renderAssetForDebug(asset: Asset): Promise<void> {
+  // Alizarin awaits each callback and passes nodeToUrl the node, though its types say synchronous and a string.
   const alizarinRenderer = new renderers.MarkdownRenderer({
     ...RENDERER_OPTIONS,
-    nodeToUrl: (node: staticTypes.StaticNode) => `@${node.alias}`
-  });
+    nodeToUrl: (node: any) => `@${node.alias}`
+  } as unknown as ConstructorParameters<typeof renderers.MarkdownRenderer>[0]);
 
   let markdown = await alizarinRenderer.render(asset.asset);
 
@@ -282,12 +272,11 @@ async function renderAssetForDebug(asset: Asset): Promise<Record<string, Dialog>
   returnElt.href = "../asset-list/?model=" + asset.asset.__.wkrm.graphId;
   returnElt.innerText = "List all resources for this model";
   const assetElt = document.getElementById('asset') || document.getElementById('asset-overview');
+  if (!assetElt) throw new Error('No #asset or #asset-overview element');
   assetElt.appendChild(returnElt);
   const treegridElt = document.createElement('tree-grid');
   assetElt.appendChild(treegridElt);
   const nodes = asset.asset.__.getNodeObjectsByAlias();
-
-  setupDialogLinks();
 
   const nodeObjectsByAlias = asset.asset.__.getNodeObjectsByAlias();
   const nodeSkeleton = buildNodeSkeleton(asset.asset.__);
@@ -304,13 +293,6 @@ async function renderAssetForDebug(asset: Asset): Promise<Record<string, Dialog>
   addAssetToMap(asset);
 
   provideRecord(asset, { markdown, nodes, images: [], publicView: false });
-
-  return buildImageDialogs([], asset.meta.title);
-}
-
-interface ImageRef {
-  image: any;
-  index: number;
 }
 
 async function extractImageList(imageList: any[]): Promise<ImageInput[]> {
@@ -321,7 +303,7 @@ async function extractImageList(imageList: any[]): Promise<ImageInput[]> {
     const image = imageList[0];
 
     if (!image) {
-      console.warn("Missing image", imageList);
+      debugWarn("Missing image", imageList);
       return;
     }
 
@@ -365,60 +347,31 @@ async function extractImageList(imageList: any[]): Promise<ImageInput[]> {
       originalUrl: await image.url,
       alt: (await image._file && await image._file.alt_text) || (await image.name),
       type: (await image._file && await image._file.type) || (await image.type),
-      caption: caption
+      caption: caption ?? ''
     });
   }));
 
   return images;
 }
 
-async function renderPublic(asset: Asset): Promise<Record<string, Dialog>> {
+async function renderPublic(asset: Asset): Promise<void> {
   const nodes = asset.asset.__.getNodeObjectsByAlias();
   const content = await renderPagePlan(asset);
 
   const hasImages = await asset.asset.__has('images');
-  let imageArray = (await Promise.all(((hasImages ? await asset.asset.images : null) || []).map(async (i) => {
+  let imageArray = (await Promise.all(((hasImages ? await asset.asset.images : null) || []).map(async (i: any) => {
     if (!i || !i[0] || !(await i[0])) {
       return null;
     }
     const isPublic = (await i._.visibility).includes("Public");
     const webOrder = await i[0]._file && Number.isInteger(await i[0]._file.index);
     return isPublic && webOrder ? i : null;
-  }))).filter(a => a !== null).sort((a: Object, b: Object) => a[0]._file.index - b[0]._file.index);
+  }))).filter(a => a !== null).sort((a: any, b: any) => a[0]._file.index - b[0]._file.index);
 
   const assetImages = await extractImageList(imageArray);
   provideRecord(asset, { nodes, images: assetImages, publicView: true, content });
 
   addAssetToMap(asset);
-  setupDialogLinks();
-
-  return {};
-}
-
-function setupDialogLinks(): void {
-  const dialogLinks = document.getElementsByClassName("dialog-link");
-  for (const link of dialogLinks) {
-    link.addEventListener("click", function(this: HTMLElement) {
-      const dialogId = this.getAttribute("data-dialog-id");
-      if (dialogId) {
-        window.showDialog?.(dialogId);
-      }
-    });
-  }
-}
-
-async function buildImageDialogs(images: ImageRef[], assetTitle: string): Promise<Record<string, Dialog>> {
-  const dialogs: Record<string, Dialog> = {};
-
-  for (const { image, index } of images) {
-    const isVideo = image.type && image.type.startsWith("video");
-    dialogs[`image_${index}`] = {
-      title: `<h3>Image for ${assetTitle}</h3>\n<h4>${await image.external_cross_reference}</h4>`,
-      body: isVideo ? `<video src='${image.url.__clean}' preload="none" muted />` : `<img src='${image.url.__clean}' />`
-    };
-  }
-
-  return dialogs;
 }
 
 function addAssetToMap(asset: Asset) {
@@ -437,26 +390,22 @@ function addAssetToMap(asset: Asset) {
     assetPageMap = map;
     map.on('load', async () => {
       await addMarkerImage(map as any);
-      const source = map.addSource('assets', {
+      map.addSource('assets', {
         type: 'geojson',
         data: asset.meta.geometry,
       });
-      const sourceMarker = map.addSource('assets-marker', {
+      map.addSource('assets-marker', {
         type: 'geojson',
         data: {
           type: "Feature",
           properties: {},
           geometry: {
             "type": "Point",
-            "coordinates": asset.meta.location,
+            "coordinates": location,
           }
         }
       });
-      let paint: {
-        'fill-color': string,
-        'fill-opacity': number,
-        'fill-outline-color'?: string | null
-      } = {
+      let paint: FillLayerSpecification['paint'] = {
         'fill-color': '#a88',
         'fill-opacity': 0.8,
       };
@@ -520,19 +469,19 @@ function addAssetToMap(asset: Asset) {
       });
     });
   } else {
-    document.getElementById('map').classList = 'map-hidden';
+    const mapElt = document.getElementById('map');
+    if (mapElt) mapElt.className = 'map-hidden';
   }
 }
 
 // Asset page manager
-class AssetManager implements IAssetManager {
+class AssetManager {
   private records: ReturnType<typeof createRecords> | null = null;
   private asset: Asset | null = null;
-  private dialogs: Record<string, Dialog> = {};
 
   async initialize(): Promise<void> {
     this.records = createRecords(
-      { client, graphManager, staticStore, RDM, viewModels, wasmReady },
+      { client, graphManager, staticStore, RDM, viewModels: viewModels as AlizarinExports['viewModels'], wasmReady },
       { paths: definitionsClient(await loadManifest()), customDatatypes: { tm65centrepoint: 'non-localized-string' } }
     );
     await this.records.init();
@@ -571,27 +520,8 @@ class AssetManager implements IAssetManager {
       throw new Error("No asset loaded");
     }
 
-    this.dialogs = publicView ? await renderPublic(this.asset) : await renderAssetForDebug(this.asset);
-
-    this.setupShowDialog();
-    debug("Dialogs configured:", Object.keys(this.dialogs));
-  }
-
-  private setupShowDialog(): void {
-    window.showDialog = (dialogId: string) => {
-      const dialog = this.dialogs[dialogId];
-      if (!dialog) {
-        throw new Error(`Could not find dialog: ${dialogId}`);
-      }
-
-      const headingEl = document.getElementById("map-dialog__heading");
-      const contentEl = document.getElementById("map-dialog__content");
-      const dialogEl = document.getElementById("map-dialog") as HTMLDialogElement | null;
-
-      if (headingEl) headingEl.innerHTML = dialog.title;
-      if (contentEl) contentEl.innerHTML = dialog.body;
-      dialogEl?.showModal();
-    };
+    if (publicView) await renderPublic(this.asset);
+    else await renderAssetForDebug(this.asset);
   }
 
   getAsset(): Asset | null {
@@ -657,7 +587,7 @@ async function setupAssetNavigation(current: AssetRef): Promise<void> {
 }
 
 // UI setup functions
-async function setupBackLinks(currentSlug: string): Promise<void> {
+async function setupBackLinks(): Promise<void> {
   // A back link to the page the person came from returns to that exact URL; others carry the URL's search params.
   // The lastViewedAsset in sessionStorage handles the focus/scroll behavior separately
   const searchParams = await getSearchContextParams();
@@ -787,7 +717,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   const assetManagerInstance = new AssetManager();
 
   await assetManagerInstance.initialize();
-  resolveAssetManagerWith(assetManagerInstance);
 
   const config = await getConfig();
   const { slug, publicView } = parseAssetUrlParams(config);
@@ -797,7 +726,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   await Promise.all([
     assetManagerInstance.render(publicView),
     setupRegistryInfo(asset),
-    setupBackLinks(slug)
+    setupBackLinks()
   ]);
 
   // TODO: Make hardcoded check for Sketchfab to display 3D asset more flexible
@@ -823,7 +752,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   setupAssetTitle(asset.meta.title, asset.asset.__.wkrm.modelName, asset.meta.resourceinstanceid, asset.asset.__.wkrm.graphId, publicView);
   setupSwapLink(slug, publicView, config);
 
-  const legacyRecord = await setupLegacyRecord(asset, publicView);
+  await setupLegacyRecord(asset, publicView);
   setupDemoWarning(asset);
 
   formatTimeElements();

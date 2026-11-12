@@ -1,6 +1,6 @@
-import { StarchesConfiguration, resolveConfigurationWith, getConfig } from './managers';
+import { StarchesConfiguration, resolveConfigurationWith } from './managers';
 import { readConfigBlock } from './config-block';
-import { debugWarn } from './debug';
+import { debug, debugWarn } from './debug';
 import { brand } from './generated/brand';
 import { normaliseConfig } from './generated/config-runtime.js';
 
@@ -18,14 +18,11 @@ function buildConfig() {
   for (const key of unknownKeys) debugWarn(`config: ${key}: unknown key`);
   for (const warning of warnings ?? []) debugWarn(`config: ${warning}`);
   const hasSearch = !!document.getElementById(`${brand.slug}-has-search`) || !!window.STARCHES_HAS_SEARCH;
-  const loadedConfiguration: StarchesConfiguration = { ...config, hasSearch };
-  console.debug("Loaded Starches configuration", loadedConfiguration);
+  const loadedConfiguration = { ...config, hasSearch } as StarchesConfiguration;
+  debug("Loaded Starches configuration", loadedConfiguration);
   resolveConfigurationWith(loadedConfiguration);
 }
 
-// Re-export for backward compatibility
-export { getConfig };
-
-window.addEventListener('DOMContentLoaded', async (event) => {
+window.addEventListener('DOMContentLoaded', async () => {
   buildConfig();
 });

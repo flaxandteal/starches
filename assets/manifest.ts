@@ -93,12 +93,12 @@ export function recordIndexPath(manifest: Manifest | null, graphId: string): str
 }
 
 export function hasSlugPrefixes(manifest: Manifest | null): boolean {
-  return Object.values(manifest?.models ?? {}).some((model) => model.slugPrefixes?.length);
+  return Object.values(manifest?.models ?? {}).some((model) => model?.slugPrefixes?.length);
 }
 
 export function graphIdForSlug(manifest: Manifest | null, slug: string): string | null {
   for (const [graphId, model] of Object.entries(manifest?.models ?? {})) {
-    if (model.slugPrefixes?.some((prefix) => slug.startsWith(prefix))) return graphId;
+    if (model?.slugPrefixes?.some((prefix) => slug.startsWith(prefix))) return graphId;
   }
   return null;
 }

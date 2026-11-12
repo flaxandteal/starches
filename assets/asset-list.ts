@@ -1,21 +1,12 @@
-import { AlizarinModel, client, RDM, graphManager, staticStore, viewModels, wasmReady, slugify } from './alizarin-loader';
-import { createRecords } from '@starches/core/alizarin';
+import { client, RDM, graphManager, staticStore, viewModels, wasmReady, slugify } from './alizarin-loader';
+import { createRecords, type AlizarinExports, type LoadedRecord, type RecordMetadata } from '@starches/core/alizarin';
 import { debug } from './debug';
 import { definitionsClient, loadManifest, recordIndexPath } from './manifest';
-import { IAssetManager, AssetMetadata, resolveAssetManagerWith } from './managers';
 
-// Types and interfaces
 interface AssetUrlParams {
   model: string;
   publicView: boolean;
 }
-
-interface Asset {
-  asset: AlizarinModel<any>;
-  meta: AssetMetadata;
-}
-
-type AssetList = Asset[];
 
 // URL parameter parsing (distinct from search context params)
 function parseAssetUrlParams(): AssetUrlParams {
@@ -34,16 +25,39 @@ function parseAssetUrlParams(): AssetUrlParams {
   };
 }
 
-// Asset loading
-async function loadAssetList(model: string, gm: typeof graphManager): Promise<AssetList> {
-  const rmvm = await gm.loadGraph(model);
-  console.log('Loaded rmvm');
-  const assets = await rmvm.allSummaries();
-  console.log('Loaded asset from graph manager');
-  return Promise.all(assets.map((asset) => getAssetMetadata(asset).then(meta => { return { asset, meta }; })));
+async function loadGraphManager(): Promise<typeof graphManager> {
+  const records = createRecords(
+    { client, graphManager, staticStore, RDM, viewModels: viewModels as AlizarinExports['viewModels'], wasmReady },
+    {
+      paths: definitionsClient(await loadManifest(), { recordIndex: true }),
+      customDatatypes: {
+        tm65centrepoint: 'non-localized-string',
+        // Arches 7 'reference' datatype: render values as text
+        reference: 'non-localized-string',
+      },
+    }
+  );
+  const gm = await records.init();
+  debug("Alizarin initialized");
+  return gm;
 }
 
-async function getAssetMetadata(asset: AlizarinModel<any>): Promise<AssetMetadata> {
+async function loadAssetList(model: string, gm: typeof graphManager): Promise<LoadedRecord[]> {
+  debug("Loading assets for model:", model);
+  if (!model) {
+    throw new Error("No model provided - add ?model=<model-id> to the URL");
+  }
+  const rmvm = await gm.loadGraph(model);
+  const assets = await rmvm.allSummaries();
+  const assetList = await Promise.all(assets.map(async (asset) => ({ asset, meta: await getAssetMetadata(asset) })));
+  debug("Assets loaded");
+  if (assetList.length === 0) {
+    throw new Error("No assets found for model: " + model);
+  }
+  return assetList;
+}
+
+async function getAssetMetadata(asset: LoadedRecord['asset']): Promise<RecordMetadata> {
   return {
     resourceinstanceid: `${await asset.id}`,
     geometry: null,
@@ -52,104 +66,29 @@ async function getAssetMetadata(asset: AlizarinModel<any>): Promise<AssetMetadat
   };
 }
 
-// Rendering
-async function renderAssets(assetList: AssetList): Promise<void> {
-  const groups = new Map<string, [string, string][]>();
+/** Lists the records under a heading per model; names are set as text because Arches editors type them. */
+export async function renderAssets(assetList: LoadedRecord[], assetElement: HTMLElement): Promise<void> {
+  const groups = new Map<string, [string, HTMLLIElement][]>();
   for (const { asset, meta } of assetList) {
     const modelName = asset.__.wkrm.modelName;
     if (!groups.has(modelName)) {
       groups.set(modelName, []);
     }
-
-    groups.get(modelName)!.push(
-      [
-        meta.title,
-        `<li><a href='../asset/?slug=${await asset.getSlug()}&full=true'>${await asset.getName() || '(untitled)'}</a></li>`
-      ]
-    );
+    const link = document.createElement('a');
+    link.href = `../asset/?slug=${await asset.getSlug()}&full=true`;
+    link.textContent = await asset.getName() || '(untitled)';
+    const item = document.createElement('li');
+    item.append(link);
+    groups.get(modelName)!.push([meta.title, item]);
   }
 
-  const assetElement = document.getElementById('asset-overview');
-  if (!assetElement) return;
-  for (const [ modelName, rows ] of Array.from(groups.entries())) {
-    assetElement.innerHTML += `
-    <h1>${modelName}</h1>
-    <ul>
-    ${rows.sort(([a, a2], [b, b2]) => a && a.localeCompare(b)).map(a => a[1]).join('\n')}
-    </ul>
-    `;
-  }
-}
-
-// Asset list manager
-class AssetManager implements IAssetManager {
-  private graphManager: typeof graphManager | null = null;
-  private assetList: AssetList | null = null;
-  private _model: string = '';
-  private _publicView: boolean = true;
-
-  async initialize(): Promise<void> {
-    const records = createRecords(
-      { client, graphManager, staticStore, RDM, viewModels, wasmReady },
-      {
-        paths: definitionsClient(await loadManifest(), { recordIndex: true }),
-        customDatatypes: {
-          tm65centrepoint: 'non-localized-string',
-          // Arches 7 'reference' datatype: render values as text
-          reference: 'non-localized-string',
-        },
-      }
-    );
-    this.graphManager = await records.init();
-    debug("Alizarin initialized");
-  }
-
-  getGraphManager(): typeof graphManager | null {
-    return this.graphManager;
-  }
-
-  setUrlParams(model: string, publicView: boolean): void {
-    this._model = model;
-    this._publicView = publicView;
-  }
-
-  async loadAssetFromUrl(): Promise<Asset> {
-    const model = this._model;
-    debug("Loading asset:", model, "publicView:", this._publicView);
-
-    if (!model) {
-      throw new Error("No model provided - add ?model=<model-id> to the URL");
-    }
-
-    if (!this.graphManager) {
-      throw new Error("AssetManager not initialized");
-    }
-
-    this.assetList = await loadAssetList(model, this.graphManager);
-
-    debug("Assets loaded");
-
-    if (this.assetList.length === 0) {
-      throw new Error("No assets found for model: " + model);
-    }
-
-    return this.assetList[0];
-  }
-
-  async render(publicView: boolean): Promise<void> {
-    if (!this.assetList) {
-      throw new Error("No assets loaded");
-    }
-
-    await renderAssets(this.assetList);
-  }
-
-  getAsset(): Asset | null {
-    return this.assetList ? this.assetList[0] : null;
-  }
-
-  getAssetList(): AssetList | null {
-    return this.assetList;
+  for (const [modelName, rows] of groups) {
+    const heading = document.createElement('h1');
+    heading.textContent = modelName;
+    const list = document.createElement('ul');
+    rows.sort(([a], [b]) => a ? a.localeCompare(b) : 0);
+    for (const [, item] of rows) list.append(item);
+    assetElement.append(heading, list);
   }
 }
 
@@ -162,7 +101,7 @@ async function setupResourceModelInfo(gm: typeof graphManager): Promise<void> {
     Array.from(gm.wkrms).map(async ([modelClassName, wkrm]) => {
       try {
         const res = await fetch(`/${recordIndexPath(manifest, wkrm.graphId)}`);
-        console.log(`Checking resources for ${modelClassName} (graphId: ${wkrm.graphId}) - response status: ${res.status}`);
+        debug(`Checking resources for ${modelClassName} (graphId: ${wkrm.graphId}) - response status: ${res.status}`);
         if (!res.ok) return { modelClassName, graphId: wkrm.graphId, hasResources: false };
         const data = await res.json();
         const hasResources = Array.isArray(data) ? data.length > 0 : !!data;
@@ -173,16 +112,17 @@ async function setupResourceModelInfo(gm: typeof graphManager): Promise<void> {
     })
   );
 
-  let innerHtml = "<ul>";
+  const list = document.createElement('ul');
   for (const { modelClassName, graphId, hasResources } of items) {
-    if (hasResources) {
-      innerHtml += `<li><a href="?model=${graphId}">${modelClassName}</a></li>`;
-    } else {
-      innerHtml += `<li><span class="disabled">${modelClassName}</span></li>`;
-    }
+    const label = document.createElement(hasResources ? 'a' : 'span');
+    label.textContent = modelClassName;
+    if (hasResources) label.setAttribute('href', `?model=${graphId}`);
+    else label.className = 'disabled';
+    const item = document.createElement('li');
+    item.append(label);
+    list.append(item);
   }
-  innerHtml += "</ul>";
-  dfcRegistryElement.innerHTML = innerHtml;
+  dfcRegistryElement.replaceChildren(list);
 }
 
 function formatTimeElements(): void {
@@ -192,30 +132,18 @@ function formatTimeElements(): void {
   });
 }
 
-// Main entry point
 window.addEventListener('DOMContentLoaded', async () => {
-  const assetManagerInstance = new AssetManager();
-
-  await assetManagerInstance.initialize();
-  resolveAssetManagerWith(assetManagerInstance);
-
+  const gm = await loadGraphManager();
   const { model, publicView } = parseAssetUrlParams();
-  assetManagerInstance.setUrlParams(model, publicView);
-  await assetManagerInstance.loadAssetFromUrl();
+  const assetList = await loadAssetList(model, gm);
 
-  // Run UI setup tasks concurrently where possible
-  // Render content and set up map separately so a render error doesn't block the map
-  const renderResult = Promise.all([
-    assetManagerInstance.render(publicView),
-    setupResourceModelInfo(assetManagerInstance.getGraphManager())
+  const assetElement = document.getElementById('asset-overview');
+  await Promise.all([
+    assetElement && renderAssets(assetList, assetElement),
+    setupResourceModelInfo(gm)
   ]);
 
-  await renderResult;
-
   formatTimeElements();
-
-  // Store current model for browser back button focus behavior
-  sessionStorage.setItem('lastViewedModel', model);
 
   history.pushState({}, "", `?model=${model}&full=${!publicView}`);
 }, { once: true });

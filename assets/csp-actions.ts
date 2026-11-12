@@ -21,15 +21,5 @@ document.addEventListener('click', (e: Event) => {
       navigator.clipboard.writeText(document.location.href);
       break;
     }
-
-    case 'reset-view': {
-      e.preventDefault();
-      // @ts-expect-error resetView attached in map.ts
-      if (typeof window.resetView === 'function') {
-        // @ts-expect-error resetView attached in map.ts
-        window.resetView();
-      }
-      break;
-    }
   }
 });

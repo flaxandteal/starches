@@ -25,7 +25,7 @@ const host: MapPageHost = {
 instance.provide('mapHost', host);
 
 instance.provide('selectionPolygon', {
-  current: getSelectionPolygon,
+  current: async () => (await getSelectionPolygon()) ?? null,
   async update(selectionPolygon) {
     await updateSearchParams({ ...(await getSearchParams()), selectionPolygon });
     const sm = await getSearchManager();

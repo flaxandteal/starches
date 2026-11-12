@@ -4,6 +4,7 @@
 
 import { siteInstance } from '@starches/core';
 import type { CoreApi, NavigationContext } from '@starches/contracts/runtime';
+import type { FlatbushManager } from '@starches/map/flatbush-manager.js';
 
 export interface ILayerManager {
     blankExcept(except: string[]): Promise<void>;
@@ -35,32 +36,12 @@ export interface INavigationContext {
   load(): NavigationContext | null;
 }
 
-export interface IFlatbushManager {
-  bounds: null | [number, number, number, number];
-  getFiltered(withMetadata?: boolean): Promise<any>;
-  nearest(loc: [number, number], regcode: number | undefined): Promise<any>;
-  setFiltered(val: any): void;
-}
-
-export interface AssetMetadata {
-  resourceinstanceid: string;
-  geometry: any;
-  location: [number, number] | null;
-  title: string;
-}
-
-export interface IAssetManager {
-  initialize(): Promise<void>;
-  loadAssetFromUrl(): Promise<{ asset: any; meta: AssetMetadata }>;
-  render(publicView: boolean): Promise<void>;
-  getAsset(): { asset: any; meta: AssetMetadata } | null;
-}
-
 export class StarchesConfiguration {
   [key: string]: any;
-  minSearchZoom?: number;
-  minSearchLength?: number;
-  maxMapPoints?: number;
+  // Always set: the config normaliser fills their defaults.
+  minSearchZoom!: number;
+  minSearchLength!: number;
+  maxMapPoints!: number;
   hasSearch?: boolean;
   allowSearchContext?: boolean;
 }
@@ -76,30 +57,7 @@ export function getSiteInstance(): CoreApi {
   return siteInstance();
 }
 
-export function resolvePrimaryMapWith(map: any): void {
-  getSiteInstance().provide('map', map);
-}
-
-export function resolveMapManagerWith(manager: IMapManager): void {
-  getSiteInstance().provide('mapManager', manager);
-}
-
-export function resolveSearchManagerWith(manager: ISearchManager): void {
-  getSiteInstance().provide('searchManager', manager);
-}
-
-export function resolveFlatbushManagerWith(manager?: IFlatbushManager): void {
-  getSiteInstance().provide('flatbushManager', manager);
-}
-
-export function resolveNavigationContextWith(navigation: INavigationContext): void {
-  getSiteInstance().provide('navigationContext', navigation);
-}
-
-export function resolveAssetManagerWith(manager: IAssetManager): void {
-  getSiteInstance().provide('assetManager', manager);
-}
-
+// Quartz's own config.ts override imports this.
 export function resolveConfigurationWith(config: StarchesConfiguration): void {
   getSiteInstance().provide('config', config);
 }
@@ -116,16 +74,12 @@ export function getSearchManager(): Promise<ISearchManager> {
   return getSiteInstance().get('searchManager');
 }
 
-export function getFlatbushManager(): Promise<IFlatbushManager> {
+export function getFlatbushManager(): Promise<FlatbushManager | undefined> {
   return getSiteInstance().get('flatbushManager');
 }
 
 export function getNavigationContext(): Promise<INavigationContext> {
   return getSiteInstance().get('navigationContext');
-}
-
-export function getAssetManager(): Promise<IAssetManager> {
-  return getSiteInstance().get('assetManager');
 }
 
 export function getConfig(): Promise<StarchesConfiguration> {
