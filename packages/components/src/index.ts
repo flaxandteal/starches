@@ -13,3 +13,5 @@ export type { ImageFigure } from './figure.js';
 export type { ImageGallery } from './image-gallery.js';
 export type { ImageGrid } from './image-grid.js';
 export type { VideoPlayer } from './video.js';
+export type { RenderRow, Treegrid, TreegridCell, TreegridColumn, TreegridData, TreegridRow } from './components/record/treegrid/treegrid.js';
+export type { RelationsTreegrid, RelationsTreegridData, RelationsTreegridItem } from './components/record/relations-treegrid/relations-treegrid.js';

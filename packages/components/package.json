@@ -33,6 +33,8 @@
     "./src/site-header.ts",
     "./src/skip-link.ts",
     "./src/video.ts",
+    "./src/components/record/treegrid/treegrid.ts",
+    "./src/components/record/relations-treegrid/relations-treegrid.ts",
     "./dist/**/*.js"
   ],
   "exports": {
@@ -180,6 +182,16 @@
       "source": "./src/page-components.ts",
       "types": "./dist/page-components.d.ts",
       "default": "./dist/page-components.js"
+    },
+    "./treegrid": {
+      "source": "./src/components/record/treegrid/treegrid.ts",
+      "types": "./dist/components/record/treegrid/treegrid.d.ts",
+      "default": "./dist/components/record/treegrid/treegrid.js"
+    },
+    "./relations-treegrid": {
+      "source": "./src/components/record/relations-treegrid/relations-treegrid.ts",
+      "types": "./dist/components/record/relations-treegrid/relations-treegrid.d.ts",
+      "default": "./dist/components/record/relations-treegrid/relations-treegrid.js"
     }
   },
   "files": [

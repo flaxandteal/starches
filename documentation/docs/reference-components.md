@@ -172,6 +172,61 @@ The record content comes only from `record.content`, the model's page plan rende
 
 `<slug>-relations` (module `components/relations`) lists the current record's related records, one native `<details>` per relationship (open by default; Enter and Space toggle it). It reads the record from the asset page provider and the `relations` and `modelName` values from the site instance, so it is only for sites with `ros_madair` set; it is not in the default component set, so a CLI-built site lists it; the base `asset.html` places it in `aside` and registers it only inside that condition, and `get('relations')` never resolves on a site without it. The fetch is a `@lit/task` keyed on the record id and runs on page load: a named spinner while it is pending, nothing when there are no relations or the provider fails. It renders in light DOM with the `related-resources-banner__*` class names so theme CSS applies, including the size of the `<summary>` targets. Links are `?slug=…`, with `&full=true` outside the public view. The `label` attribute is the heading text.
 
+## The treegrid
+
+`<slug>-treegrid` (module `components/treegrid`) shows rows of data as a tree you can open and close, following the W3C APG treegrid pattern. It takes three properties:
+
+- `data: { ariaLabel?, columns, rows }`:
+  - `columns` is `{ label, width? }[]`.
+  - Each row is `{ cells?, children?, expanded?, value? }`. A row with `children` can be opened and starts open unless `expanded` is `false`.
+  - A cell is either a string or `{ text, title?, className?, pill?, href? }`. `href` goes through `safeUrl`.
+  - Setting new data closes and opens rows as the data says again, and gives the first row the tab stop.
+- `renderRow: (row, level) => content[]`: the row hook. It returns what to show in each cell, one entry per column, as a string or a Lit template, and the element puts each in its `<td>`. Use it when the plain cells are not enough: markdown values or a button in a cell. `row.value` carries whatever the hook needs; the element never reads it. A click handler in the hook's own template replaces the old record grid's `onLinkClick`.
+- `label` (attribute): the grid's accessible name. If it is not set, `data.ariaLabel` is used, and then "Tree Grid".
+
+`toggleExpandAll()` opens every row; called again, it puts the rows back as the data starts them. It returns `true` while every row is open.
+
+The keyboard and focus behaviour is the `TreegridNavigation` controller (`controllers/treegrid-navigation.ts`):
+
+- **One tab stop.** At first it is the first row. After that it is the row last focused, and the links and buttons in that row join the tab order.
+- **Up and Down** move between the rows that are showing.
+- **Right** opens a closed row, then moves into its cells.
+- **Left** closes an open row, then moves to its parent; from a cell, it moves one cell left and then back to the row.
+- **Home and End** go to the first and last row, or to the first and last cell when focus is in a cell.
+- **Control+Home and Control+End** go to the first and last row, keeping the column.
+- **Enter** in a row's first cell opens or closes the row. Enter anywhere else, such as on a link, is left to the browser.
+- **Mouse:** clicking the arrow, or double-clicking a row, opens or closes it.
+- Arrows held with Shift, Alt or Meta are ignored, and so is the browser's own handling of Left, Right, Home and End in an `<input>`.
+- There is no type-ahead: none of the old grids had it.
+
+How the old grids map onto it:
+
+- **The graph page** (`<graph-treegrid>`): its data is already this shape. Set `data` as it is now.
+- **The record page's full view** (`<tree-grid>`):
+  - one row per node, with `cells` holding name, alias and datatype;
+  - the value as `value`, drawn by a `renderRow` hook as markdown with a Raw button;
+  - lists of more than five values start with `expanded: false`;
+  - "Show all nodes" builds the rows with the empty nodes merged in from the graph skeleton;
+  - "Expand all nodes" is `toggleExpandAll()`.
+
+  The page owns the two buttons and the raw-value dialog. Wiring this up comes with the record page's move into its package.
+- **`<relations-treegrid>`** is a wrapper that turns `{ outgoing, incoming, resolveModelName }` into two groups of rows. It keeps its unprefixed tag and its `aria-label` attribute for external projects (MIGRATION-NOTES 52).
+
+```ts
+// before: <graph-treegrid>
+const grid = document.createElement('graph-treegrid');
+grid.setAttribute('aria-label', 'Graph structure');
+grid.data = { columns, rows };
+
+// after
+import '@<scope>/components/treegrid';
+const grid = document.createElement('<slug>-treegrid');
+grid.label = 'Graph structure';
+grid.data = { columns, rows };
+```
+
+Styles use the `color.surface.*`, `color.text.*`, `color.action.primary*` and `color.border.strong` tokens. Each level indents its first cell by 2.5ch, down to 30 levels.
+
 ## The search trail and the result pager
 
 `<slug>-search-trail` (module `components/search-trail`) lists the search that led to the record (term, filters, map area) and links back to it. `<slug>-result-pager` (module `components/result-pager`) shows Previous, "Result n of m" and Next. Both read `record.navigation` from the asset page provider and place nothing themselves from page code. Text is bound through Lit, so a term containing markup shows as text. The page script fills `navigation` from the saved search context; the elements never read search state.
