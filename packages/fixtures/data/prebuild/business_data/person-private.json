@@ -1,0 +1,44 @@
+{
+  "business_data": {
+    "resources": [
+      {
+        "metadata": {},
+        "resourceinstance": {
+          "descriptors": {},
+          "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+          "legacyid": "person-11",
+          "name": "Kit Marrowby",
+          "resourceinstanceid": "0cf712f5-bdff-5fa8-ac60-99d1016804f1"
+        },
+        "tiles": [
+          {
+            "data": {
+              "380599bf-5bdf-5326-933c-e44f23b4ae75": {
+                "en": {
+                  "direction": "ltr",
+                  "value": "Kit Marrowby"
+                }
+              }
+            },
+            "nodegroup_id": "380599bf-5bdf-5326-933c-e44f23b4ae75",
+            "parenttile_id": null,
+            "resourceinstance_id": "0cf712f5-bdff-5fa8-ac60-99d1016804f1",
+            "sortorder": 0,
+            "tileid": "ce33d9d6-9263-5f58-bde8-ff25a61a050e"
+          },
+          {
+            "data": {
+              "2914c562-058b-5120-bc4b-bc539f401fd4": "ceb45d18-e22e-5c93-aa21-f8fe1030402d"
+            },
+            "nodegroup_id": "2914c562-058b-5120-bc4b-bc539f401fd4",
+            "parenttile_id": null,
+            "resourceinstance_id": "0cf712f5-bdff-5fa8-ac60-99d1016804f1",
+            "sortorder": 0,
+            "tileid": "3e8b5090-0a01-5a39-abfc-0e881458e9dc"
+          }
+        ],
+        "tiles_loaded": true
+      }
+    ]
+  }
+}

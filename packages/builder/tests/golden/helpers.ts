@@ -8,7 +8,7 @@ import { stringify } from "yaml";
 const require = createRequire(import.meta.url);
 // The fixtures package shares the builder's npm scope, so a rename needs no change here.
 const scope = require("../../package.json").name.split("/")[0];
-const FIXTURE_PREBUILD = path.join(path.dirname(require.resolve(`${scope}/fixtures/package.json`)), "data/prebuild");
+export const FIXTURE_PREBUILD = path.join(path.dirname(require.resolve(`${scope}/fixtures/package.json`)), "data/prebuild");
 /** Copies the fixtures, as shipped, into a temp working directory. */
 export function seedWorkDir(): string {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "golden-"));

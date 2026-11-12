@@ -460,7 +460,7 @@ describe('prefill', () => {
     const byFile = (sources: { resources: string }[]) => [...sources].sort((a, b) => a.resources.localeCompare(b.resources));
     const withoutPrefix = (sources: Record<string, unknown>[]) => byFile(sources.map(({ slugPrefix, ...rest }) => rest) as { resources: string }[]);
     expect(withoutPrefix(config.sources)).toEqual(withoutPrefix(legacy.sources));
-    expect(config.sources.map((source: { slugPrefix: string }) => source.slugPrefix)).toEqual(['PERSON_', 'PLACE_PRIVATE_', 'PLACE_PUBLIC_']);
+    expect(config.sources.map((source: { slugPrefix: string }) => source.slugPrefix)).toEqual(['PERSON_PRIVATE_', 'PERSON_', 'PLACE_PRIVATE_', 'PLACE_PUBLIC_']);
 
     const hand = legacy.graphs.Place;
     expect(config.graphs.Place).toEqual({

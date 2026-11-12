@@ -11,7 +11,7 @@ const jsonFiles = (dir: string): string[] =>
     .filter((e) => e.isFile() && e.name.endsWith('.json'))
     .map((e) => join(e.parentPath, e.name));
 
-const businessFiles = ['place-public', 'place-private', 'place-missing-id', 'person'];
+const businessFiles = ['place-public', 'place-private', 'place-missing-id', 'person', 'person-private'];
 const resources = (name: string) => readJson(`prebuild/business_data/${name}.json`).business_data.resources;
 const allResources = businessFiles.flatMap(resources);
 const cases: Record<string, { key: string; resourceinstanceid: string | null }[]> = readJson('cases.json');
@@ -121,7 +121,7 @@ describe('fixture files', () => {
 
   it('every source in prebuild.json points at a business data file', () => {
     const { sources } = readJson('prebuild/prebuild.json');
-    expect(sources.map((s: any) => s.resources)).toEqual(['place-public', 'place-private', 'person'].map((n) => `prebuild/business_data/${n}.json`));
+    expect(sources.map((s: any) => s.resources)).toEqual(['place-public', 'place-private', 'person', 'person-private'].map((n) => `prebuild/business_data/${n}.json`));
     for (const s of sources) expect(() => readFileSync(join(data, s.resources))).not.toThrow();
   });
 });
@@ -204,6 +204,16 @@ describe('cases', () => {
       const [links] = valuesOf(r, 'related_person');
       expect(personIds).toContain(links[0].resourceId);
     }
+  });
+
+  it('a public place points at the private person, who is only in person-private.json', () => {
+    const [privatePerson] = resources('person-private');
+    expect(privatePerson.__scopes).toBeUndefined();
+    expect(cases['private-person'].map((c) => c.resourceinstanceid)).toEqual([privatePerson.resourceinstance.resourceinstanceid]);
+    const [place] = forCase('links-to-private');
+    expect(place.__scopes).toEqual(['public']);
+    const [links] = valuesOf(place, 'related_person');
+    expect(links[0].resourceId).toBe(privatePerson.resourceinstance.resourceinstanceid);
   });
 
   it('both registers are used', () => {

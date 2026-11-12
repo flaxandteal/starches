@@ -46,6 +46,7 @@ exports[`builder output over the fixtures (includePrivate: true) writes the defi
     "business_data/harrow-mill-0cca4d.json",
     "business_data/iris-dunmore-3b3d55.json",
     "business_data/joss-wrenfield-7d087e.json",
+    "business_data/kit-marrowby-0cf712.json",
     "business_data/quill-bridge-c2acf3.json",
     "business_data/quill-cairn-69fbcd.json",
     "business_data/quill-chapel-45c962.json",
@@ -520,6 +521,17 @@ exports[`builder output over the fixtures (includePrivate: true) writes the defi
               "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
               "name": "Fenn Calloway",
               "resourceinstanceid": "08cb3725-ad63-54c8-83a9-24d4ee45d846",
+            },
+          },
+          {
+            "resourceinstance": {
+              "descriptors": {
+                "name": "Kit Marrowby",
+                "slug": "kit-marrowby-0cf712",
+              },
+              "graph_id": "91e13029-1637-5fbb-ac8a-2dd0c6502cc7",
+              "name": "Kit Marrowby",
+              "resourceinstanceid": "0cf712f5-bdff-5fa8-ac60-99d1016804f1",
             },
           },
           {
@@ -2106,6 +2118,20 @@ exports[`builder output over the fixtures (includePrivate: true) writes the page
       "title": "Joss Wrenfield",
     },
     "url": "/asset/?slug=joss-wrenfield-7d087e",
+    "word_count": 2,
+  },
+  {
+    "anchors": [],
+    "content": "Kit Marrowby",
+    "filters": {
+      "designations": [],
+      "tags": [],
+    },
+    "meta": {
+      "slug": "kit-marrowby-0cf712",
+      "title": "Kit Marrowby",
+    },
+    "url": "/asset/?slug=kit-marrowby-0cf712",
     "word_count": 2,
   },
   {

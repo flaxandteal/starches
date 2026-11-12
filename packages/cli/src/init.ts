@@ -13,11 +13,11 @@ export function builderBin(): string {
   return process.env[`${brand.slug.toUpperCase()}_BUILDER_BIN`] ?? createRequire(import.meta.url).resolve(`${brand.npmScope}/builder`);
 }
 
-/** Runs the builder bin with `args`, and throws if it exits non-zero. */
-export function runBuilder(args: string[]): void {
+/** Runs the builder bin with `args` in `siteDir`, where it reads the site config and prebuild/, and throws if it exits non-zero. */
+export function runBuilder(args: string[], siteDir: string): void {
   // The CLI has already read the site config and printed its legacy warnings, so the builder does not repeat them.
   const env = { ...process.env, [LEGACY_WARNED_ENV]: '1' };
-  const result = spawnSync(process.execPath, [builderBin(), ...args], { stdio: 'inherit', env });
+  const result = spawnSync(process.execPath, [builderBin(), ...args], { cwd: siteDir, stdio: 'inherit', env });
   if (result.status !== 0) throw new Error(`builder ${args[0]} exited with ${result.status ?? result.signal}`);
 }
 

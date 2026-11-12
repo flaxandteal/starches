@@ -1,11 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
+import fs from "fs";
 import path from "path";
 
 import { cli_etl, cli_index } from "../../src/cli/index";
-import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "./helpers";
-import { definitions, fgbFeatures, flatbushIds, pagefindRecords } from "./normalise";
+import { FIXTURE_PREBUILD, inDir, quietly, removeWorkDirs, trackedWorkDir } from "./helpers";
+import { definitions, fgbFeatures, flatbushIds, listFiles, pagefindRecords } from "./normalise";
 
-const BUSINESS_DATA = ["place-public", "place-private", "person"];
+const BUSINESS_DATA = ["place-public", "place-private", "person", "person-private"];
+const PRIVATE_PERSON_NAME = "Kit Marrowby";
 
 /**
  * Builds the fixtures and snapshots every output kind. One call per test file: the builder keeps
@@ -49,6 +51,20 @@ export function defineBuildTests(includePrivate: boolean, configure: (workDir: s
 
     it("writes the definitions", () => {
       expect(definitions(siteDir)).toMatchSnapshot();
+    });
+
+    it(includePrivate ? "publishes the private person" : "keeps the private person out of the public place that points at it", () => {
+      const cases = JSON.parse(fs.readFileSync(path.join(FIXTURE_PREBUILD, "../cases.json"), "utf8"));
+      const [place] = cases["links-to-private"];
+      const [person] = cases["private-person"];
+      const recordDir = path.join(siteDir, "definitions/business_data");
+      const records = listFiles(recordDir).map((file) => fs.readFileSync(path.join(recordDir, file), "utf8"));
+      const placeRecord = records.find((record) => JSON.parse(record).resourceinstance?.resourceinstanceid === place.resourceinstanceid);
+      expect(placeRecord).toContain(person.resourceinstanceid);
+      expect(placeRecord).not.toContain(PRIVATE_PERSON_NAME);
+      const naming = records.filter((record) => record.includes(PRIVATE_PERSON_NAME)).length;
+      if (includePrivate) expect(naming).toBeGreaterThan(0);
+      else expect(naming).toBe(0);
     });
   });
 }

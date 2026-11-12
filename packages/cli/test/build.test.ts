@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { brand } from '@starches/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pickAdapter } from '../src/adapter.js';
@@ -10,7 +10,7 @@ import { build } from '../src/build.js';
 const STUB = `import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const args = process.argv.slice(2);
-if (process.env.STUB_LOG) appendFileSync(process.env.STUB_LOG, args.join(' ') + '\\n');
+if (process.env.STUB_LOG) appendFileSync(process.env.STUB_LOG, args.join(' ') + ' cwd=' + process.cwd() + '\\n');
 if (process.env.STUB_FAIL === args[0]) process.exit(3);
 if (args[0] === 'init') {
   const prebuild = join(args[2], 'prebuild');
@@ -60,14 +60,32 @@ describe('build', () => {
     mkdirSync(out);
     await build({ siteDir: site, out, adapter: pickAdapter(site) });
     const calls = readFileSync(log, 'utf8').trim().split('\n');
-    expect(calls.map((call) => call.split(' ')[0])).toEqual(['etl', 'etl', 'etl', 'index']);
+    expect(calls.map((call) => call.split(' ')[0])).toEqual(['etl', 'etl', 'etl', 'etl', 'index']);
     expect(calls[0]).toContain('place-public.json');
     expect(calls[0]).toContain(`--prefix PL_ --site ${out}`);
-    expect(calls[3]).toContain(`--site ${out}`);
+    expect(calls[4]).toContain(`--site ${out}`);
     expect(existsSync(join(out, `${brand.slug}-components.js`))).toBe(true);
     expect(existsSync(join(out, `${brand.slug}-templates.html`))).toBe(true);
     expect(existsSync(join(out, 'js', 'precompiled-templates.js'))).toBe(false);
     expect(readFileSync(join(out, `${brand.slug}-theme.css`), 'utf8')).toContain(`${brand.cssPrefix}-color-text-default:`);
+  });
+
+  it('runs the builder in the site folder, from another folder or from inside another site', async () => {
+    const site = fixtureSite();
+    const cwd = process.cwd();
+    for (const from of [tempDir(), fixtureSite()]) {
+      writeFileSync(log, '');
+      process.chdir(from);
+      try {
+        await build({ siteDir: relative(from, site), out: join(tempDir(), 'out'), adapter: pickAdapter(site) });
+      } finally {
+        process.chdir(cwd);
+      }
+      const calls = readFileSync(log, 'utf8').trim().split('\n');
+      expect(calls).toHaveLength(5);
+      for (const call of calls) expect(call.split(' cwd=')[1]).toBe(site);
+      expect(calls[0]).toContain(`--file ${join(site, 'prebuild/business_data/place-public.json')} `);
+    }
   });
 
   it('writes and prints one bundle per page type', async () => {

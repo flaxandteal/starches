@@ -12,19 +12,19 @@
         "tiles": [
           {
             "data": {
-              "02150463-ebb5-51a3-947f-ac5ca7b40d2c": {
+              "1e7e5a58-6983-5b7e-8ecc-718b987c5e7b": "e4e6fafb-cc1c-543b-b7d8-ded9aa6b2694",
+              "ec6bffbe-df73-50df-9efb-1eff3e91933a": {
                 "en": {
                   "direction": "ltr",
-                  "value": "A chapel recorded for the Brindle area."
+                  "value": "Brindle Chapel"
                 }
-              },
-              "e90f5526-0b14-581d-8c46-a958b4f8cafa": "295dcb58-8b38-5110-a86e-61baf8f99977"
+              }
             },
-            "nodegroup_id": "dc45df1b-ad76-54c6-abb7-02e79b3b629c",
+            "nodegroup_id": "985efe9d-183f-55fd-9736-46ccd5e6dd0e",
             "parenttile_id": null,
             "resourceinstance_id": "42a1fd5b-4262-5676-962f-5a8dbd9f283e",
             "sortorder": 0,
-            "tileid": "012f2a65-2cb6-587d-97b0-bf335b1b8238"
+            "tileid": "cd9db63e-4eb7-5536-9f8f-472754a93d1f"
           },
           {
             "data": {
@@ -43,54 +43,19 @@
           },
           {
             "data": {
-              "80468870-acda-59ee-be3a-96051aeddd99": "cc840675-195a-57ef-81f8-743fd83bd9de"
-            },
-            "nodegroup_id": "80468870-acda-59ee-be3a-96051aeddd99",
-            "parenttile_id": null,
-            "resourceinstance_id": "42a1fd5b-4262-5676-962f-5a8dbd9f283e",
-            "sortorder": 0,
-            "tileid": "25394081-617e-5852-a44b-e2b7e6082442"
-          },
-          {
-            "data": {
-              "1e7e5a58-6983-5b7e-8ecc-718b987c5e7b": "e4e6fafb-cc1c-543b-b7d8-ded9aa6b2694",
-              "ec6bffbe-df73-50df-9efb-1eff3e91933a": {
+              "02150463-ebb5-51a3-947f-ac5ca7b40d2c": {
                 "en": {
                   "direction": "ltr",
-                  "value": "Brindle Chapel"
+                  "value": "A chapel recorded for the Brindle area."
                 }
-              }
+              },
+              "e90f5526-0b14-581d-8c46-a958b4f8cafa": "295dcb58-8b38-5110-a86e-61baf8f99977"
             },
-            "nodegroup_id": "985efe9d-183f-55fd-9736-46ccd5e6dd0e",
+            "nodegroup_id": "dc45df1b-ad76-54c6-abb7-02e79b3b629c",
             "parenttile_id": null,
             "resourceinstance_id": "42a1fd5b-4262-5676-962f-5a8dbd9f283e",
             "sortorder": 0,
-            "tileid": "cd9db63e-4eb7-5536-9f8f-472754a93d1f"
-          },
-          {
-            "data": {
-              "0027fee6-5b45-5177-93d3-c7b2f5368f4d": {
-                "features": [
-                  {
-                    "geometry": {
-                      "coordinates": [
-                        -6.798,
-                        54.482
-                      ],
-                      "type": "Point"
-                    },
-                    "properties": {},
-                    "type": "Feature"
-                  }
-                ],
-                "type": "FeatureCollection"
-              }
-            },
-            "nodegroup_id": "75305c4b-50e5-58bf-8cc3-65502e3b7e05",
-            "parenttile_id": null,
-            "resourceinstance_id": "42a1fd5b-4262-5676-962f-5a8dbd9f283e",
-            "sortorder": 0,
-            "tileid": "a333239f-0015-587b-aefd-5cbdbc2340bd"
+            "tileid": "012f2a65-2cb6-587d-97b0-bf335b1b8238"
           },
           {
             "data": {
@@ -124,6 +89,41 @@
             "resourceinstance_id": "42a1fd5b-4262-5676-962f-5a8dbd9f283e",
             "sortorder": 0,
             "tileid": "1f33e699-8655-5003-b5b7-54b8b9fad32a"
+          },
+          {
+            "data": {
+              "0027fee6-5b45-5177-93d3-c7b2f5368f4d": {
+                "features": [
+                  {
+                    "geometry": {
+                      "coordinates": [
+                        -6.798,
+                        54.482
+                      ],
+                      "type": "Point"
+                    },
+                    "properties": {},
+                    "type": "Feature"
+                  }
+                ],
+                "type": "FeatureCollection"
+              }
+            },
+            "nodegroup_id": "75305c4b-50e5-58bf-8cc3-65502e3b7e05",
+            "parenttile_id": null,
+            "resourceinstance_id": "42a1fd5b-4262-5676-962f-5a8dbd9f283e",
+            "sortorder": 0,
+            "tileid": "a333239f-0015-587b-aefd-5cbdbc2340bd"
+          },
+          {
+            "data": {
+              "80468870-acda-59ee-be3a-96051aeddd99": "cc840675-195a-57ef-81f8-743fd83bd9de"
+            },
+            "nodegroup_id": "80468870-acda-59ee-be3a-96051aeddd99",
+            "parenttile_id": null,
+            "resourceinstance_id": "42a1fd5b-4262-5676-962f-5a8dbd9f283e",
+            "sortorder": 0,
+            "tileid": "25394081-617e-5852-a44b-e2b7e6082442"
           },
           {
             "data": {

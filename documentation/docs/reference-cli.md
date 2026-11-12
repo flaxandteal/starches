@@ -90,6 +90,10 @@ Runs the builder's `etl` for each source in the site config, then `index`, then,
 
 Each source's slugs start with its `slugPrefix` from the site config. A failing step stops the build and the error names it.
 
+The builder runs in the site directory, whichever directory you call `build` from. `--out` is relative to where you call it.
+
+A build publishes only what it produced. It first deletes the record outputs of the last build: `prebuild/preindex/`, `prebuild/fgb/`, and `definitions/business_data/`, `fgb/` and `cards/` under `--out`. So a record you delete or make private, or one an earlier `--include-private` build published, does not survive into the next build.
+
 When you run the builder yourself, `etl --site <dir>` (default `docs`) and `index --site <dir>` must name the same folder: `index` reads each resource's business data from `<site>/definitions/business_data`.
 
 ## `{{ cli }} template init <model>`

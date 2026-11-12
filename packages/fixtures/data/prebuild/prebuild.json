@@ -18,6 +18,9 @@
     }
   },
   "allowMissingIds": true,
+  "referenceSources": [
+    "prebuild/business_data/person.*\\.json"
+  ],
   "indexes": {
     "map": {
       "join": "pagefind"
@@ -41,6 +44,13 @@
     {
       "resources": "prebuild/business_data/person.json",
       "slugPrefix": "PE_",
+      "searchFor": [
+        "91e13029-1637-5fbb-ac8a-2dd0c6502cc7"
+      ]
+    },
+    {
+      "resources": "prebuild/business_data/person-private.json",
+      "slugPrefix": "PV_",
       "searchFor": [
         "91e13029-1637-5fbb-ac8a-2dd0c6502cc7"
       ]

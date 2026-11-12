@@ -3,7 +3,7 @@
 
 const PLACE_STEMS = ["Harrow", "Quill", "Tarn", "Brindle", "Ashby", "Corvin", "Dunmere", "Elder", "Fenwick", "Gorse"];
 const PLACE_KINDS = ["Mill", "Chapel", "Bridge", "Cairn"];
-const PERSON_NAMES = ["Ada Pellow", "Bram Tolliver", "Cora Veldt", "Dov Ankerby", "Esme Rushworth", "Fenn Calloway", "Gwen Hartnoll", "Hale Mortimer", "Iris Dunmore", "Joss Wrenfield"];
+const PERSON_NAMES = ["Ada Pellow", "Bram Tolliver", "Cora Veldt", "Dov Ankerby", "Esme Rushworth", "Fenn Calloway", "Gwen Hartnoll", "Hale Mortimer", "Iris Dunmore", "Joss Wrenfield", "Kit Marrowby"];
 const ROLES = ["Curator", "Owner", "Surveyor"];
 const KIND_TYPES = { Mill: "Mill", Chapel: "Church", Bridge: "Bridge", Cairn: "Cairn" };
 
@@ -11,6 +11,9 @@ const KIND_TYPES = { Mill: "Mill", Chapel: "Church", Bridge: "Bridge", Cairn: "C
 const PRIVATE = [14, 15, 16, 17];
 const LONG_DESCRIPTION_PLACE = 18;
 const NO_ID_PLACE = 13;
+// A public place that points at the one private person.
+const LINKS_TO_PRIVATE_PLACE = 23;
+const PRIVATE_PERSON = 11;
 
 const pad = (n) => String(n).padStart(2, "0");
 const placeKey = (n) => `place-${pad(n)}`;
@@ -53,7 +56,7 @@ function placeRows(n) {
   const base = `${stem} ${kind}`;
   const key = placeKey(n);
   const register = n % 2 === 0 ? "Register A" : "Register B";
-  const related = RELATED.includes(n) ? personKey(1) : n % 5 === 0 ? personKey((n % 10) + 1) : "";
+  const related = RELATED.includes(n) ? personKey(1) : n === LINKS_TO_PRIVATE_PLACE ? personKey(PRIVATE_PERSON) : n % 5 === 0 ? personKey((n % 10) + 1) : "";
 
   const names = [];
   names.push([base, MULTI_NAME_NO_PRIMARY.includes(n) ? "Alternative" : "Primary"]);
@@ -112,6 +115,7 @@ function placeRows(n) {
   if (PRIVATE.includes(n)) cases.push("private");
   if (n === LONG_DESCRIPTION_PLACE) cases.push("long-description");
   if (RELATED.includes(n)) cases.push("related-resource");
+  if (n === LINKS_TO_PRIVATE_PLACE) cases.push("links-to-private");
   if (n === 21) cases.push("register-a");
   if (n === 22) cases.push("register-b");
 
@@ -122,7 +126,8 @@ function personRows(n) {
   return {
     key: personKey(n),
     rows: [{ ResourceID: personKey(n), person_name: PERSON_NAMES[n - 1], person_role: ROLES[n % ROLES.length] }],
-    cases: n === 1 ? ["related-resource-target"] : [],
+    cases: n === 1 ? ["related-resource-target"] : n === PRIVATE_PERSON ? ["private-person"] : [],
+    private: n === PRIVATE_PERSON,
   };
 }
 
@@ -131,7 +136,7 @@ const range = (count) => Array.from({ length: count }, (_, i) => i + 1);
 export const PLACE_COLUMNS = ["ResourceID", "name_value", "name_use_type", "street", "suburb", "postcode", "county", "description", "description_type", "classification_label", "classification_types", "classification_note", "geometry_feature", "register", "related_person"];
 export const PERSON_COLUMNS = ["ResourceID", "person_name", "person_role"];
 export const PLACES = range(40).map(placeRows);
-export const PEOPLE = range(10).map(personRows);
+export const PEOPLE = range(11).map(personRows);
 
 export const CASES = {
   "multi-name-with-primary": "Several names, one of them use type Primary",
@@ -145,6 +150,8 @@ export const CASES = {
   "long-description": "A Summary description of more than 2,000 characters",
   "related-resource": "Points at a Person through resource-instance-list",
   "related-resource-target": "The Person that related-resource places point at",
+  "links-to-private": "A public place that points at a private Person through resource-instance-list",
+  "private-person": "In person-private.json, whose source is not public",
   "register-a": "Register is Register A",
   "register-b": "Register is Register B",
 };
