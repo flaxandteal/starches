@@ -80,3 +80,16 @@ describe('siteInstance', () => {
     expect(await siteInstance().get('map')).toBe('shared');
   });
 });
+
+describe('siteInstance error logging', () => {
+  it('logs an error event once and still runs a site listener', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const own = vi.fn();
+    const failure = new Error('boom');
+    siteInstance().on('error', own);
+    siteInstance().emit('error', failure);
+    expect(log.mock.calls).toEqual([[failure]]);
+    expect(own).toHaveBeenCalledWith(failure);
+    log.mockRestore();
+  });
+});

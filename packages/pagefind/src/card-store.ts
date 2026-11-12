@@ -19,6 +19,9 @@ export function createCardStore(options: { manifest: BuildManifest | null | Prom
       file = options.fetch(`/${path}`).then((response) => {
         if (!response.ok) throw new Error(`${path} returned ${response.status}`);
         return response.json();
+      }).catch((e) => {
+        files.delete(path);
+        throw e;
       });
       files.set(path, file);
     }

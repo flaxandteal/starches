@@ -48,7 +48,11 @@ export function createSiteInstance({ target = new EventTarget() }: { target?: Ev
 
 let instance: CoreApi | undefined;
 
-/** The page's one site instance, created on first use. */
+/** The page's one site instance, created on first use; it logs every `error` event, since the debug helpers are stripped from production. */
 export function siteInstance(): CoreApi {
-  return (instance ??= createSiteInstance());
+  if (!instance) {
+    instance = createSiteInstance();
+    instance.on('error', (error) => console.error(error));
+  }
+  return instance;
 }

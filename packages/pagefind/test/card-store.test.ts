@@ -40,4 +40,13 @@ describe('createCardStore', () => {
     await expect(createCardStore({ manifest: missing, fetch: fetcher() }).get('h1')).rejects.toThrow('404');
     await expect(createCardStore({ manifest: null, fetch: fetcher() }).get('h1')).rejects.toThrow('no card store');
   });
+
+  it('retries a file whose fetch failed, rather than caching the failure', async () => {
+    const fetch = fetcher();
+    fetch.mockRejectedValueOnce(new Error('offline'));
+    const cards = createCardStore({ manifest: single, fetch });
+    await expect(cards.get('h1')).rejects.toThrow('offline');
+    expect(await cards.get('h1')).toEqual({ title: 'One' });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 });
