@@ -50,7 +50,7 @@ A Hugo site can still set runtime keys as Hugo params. The adapter maps these ol
 | `isProduction` | `boolean` |  | Set by the layout. False turns on debug logging. |
 | `components` | `any` |  | Default components to bundle, read at build time: "*" ships them all, a list ships only those named. |
 | `sources` | `object`[] |  | The business data files to build from, each with the slug prefix of its records and the graphs to take from it. |
-| `indexes` | `object` |  | The site's own indexers by name, and cards (the card store's options). use is a module relative to the site whose default export is an Indexer, and defaults to the entry's name; the rest of the entry is that indexer's options, checked against its configSchema. The built-in indexers are set under map.index and search.index, and run unless set to false there. |
+| `indexes` | `object` |  | The site's own indexers by name. use is a module relative to the site whose default export is an Indexer, and defaults to the entry's name; the rest of the entry is that indexer's options, checked against its configSchema. The built-in indexers are set under map.index and search.index, and run unless set to false there. The card store's options are search.cards. |
 | `indexes.<name>.use` | `string` |  | The indexer module, relative to the site. |
 | `permissionsFile` | `string` |  | A file holding permissions, relative to the site, read in place of the permissions key to keep them out of the site config. |
 | `customDatatypes` | `object` |  | A custom Arches datatype to the built-in datatype it is read as, such as non-localized-string. |
@@ -214,6 +214,9 @@ Search settings.
 | `useCustomInput` | `boolean` |  | Bind search to an input the site provides instead of rendering one. |
 | `filterLabels` | `object` |  | Display label for each filter, keyed by filter name. Keys are kept as written. |
 | `index` | `any` |  | Options for the built-in Pagefind indexer, which has none yet; false leaves it out. |
+| `cards` | `object` |  | Options for the card store, which holds each result's card. |
+| `cards.store` | `"single" or "sharded"` |  | single writes one cards file; sharded writes shards plus an index from hash to shard. |
+| `cards.shardSize` | `integer` |  | Cards per shard when the store is sharded. |
 
 ## `relations`
 

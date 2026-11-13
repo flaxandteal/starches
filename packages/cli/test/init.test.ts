@@ -226,7 +226,7 @@ describe('init', () => {
     await run(site);
     const folder = join(site, CONFIG_FOLDER);
     expect(readdirSync(folder).sort()).toEqual(['components.yaml', 'graphs', 'map.yaml', 'permissions.yaml', 'prebuild.yaml', 'search.yaml', 'theme.yaml']);
-    expect(Object.keys(parse(readFileSync(join(folder, 'prebuild.yaml'), 'utf8')))).toEqual(['models', 'sources']);
+    expect(Object.keys(parse(readFileSync(join(folder, 'prebuild.yaml'), 'utf8')))).toEqual(['models', 'sources', 'referenceSources']);
     expect(readFileSync(join(folder, 'components.yaml'), 'utf8')).toBe(`# Every ${brand.name} component is included; list names instead to ship only those.\n\ncomponents: "*"\n`);
     expect(readFileSync(join(folder, 'theme.yaml'), 'utf8')).toContain('#   tokens:\n#     color:\n#       text:\n');
     const { config, warnings } = readSiteFile(site);
@@ -479,6 +479,13 @@ describe('prefill', () => {
     expect(config.permissions.Person).toEqual({ '': true, person_name: true, person_role: true });
     expect(JSON.stringify(config.graphs)).not.toContain('"search"');
     for (const model of Object.values(config.permissions)) expect(typeof model).toBe('object');
+  });
+
+  it('lists as referenceSources the business data files whose records other records link to', async () => {
+    const { config } = await prefilled();
+    expect([...config.referenceSources].sort()).toEqual(['prebuild/business_data/person-private\\.json$', 'prebuild/business_data/person\\.json$']);
+    const pattern = new RegExp(config.referenceSources[0]);
+    expect(pattern.test('prebuild/business_data/place-public.json')).toBe(false);
   });
 
   it('frames the business data geometry, or falls back to a neutral view', async () => {

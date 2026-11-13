@@ -9,12 +9,12 @@ import { pagefindRecords } from "./normalise";
 
 const BUSINESS_DATA = ["place-public", "place-private", "person"];
 
-/** Builds the fixtures with `indexes.cards` set to `cards`, and returns the site directory. */
+/** Builds the fixtures with `search.cards` set to `cards`, and returns the site directory. */
 export async function buildWithCards(cards: object): Promise<string> {
   const workDir = trackedWorkDir();
   const configFile = path.join(workDir, "prebuild/prebuild.json");
   const config = JSON.parse(fs.readFileSync(configFile, "utf8"));
-  config.indexes = { cards };
+  config.search = { cards };
   fs.writeFileSync(configFile, JSON.stringify(config));
   await quietly(() => inDir(workDir, async () => {
     for (const name of BUSINESS_DATA) {

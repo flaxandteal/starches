@@ -157,22 +157,32 @@ export function homeFor(box: number[] | undefined): { center: number[]; zoom: nu
   return { center: [round((west + east) / 2), round((south + north) / 2)], zoom };
 }
 
-/** One `sources` entry per business data file, and the box around every geometry in them. */
-function readBusinessData(siteDir: string, geometryIds: Set<string>): { sources: Json[]; box?: number[] } {
+/** The ids a tile value links to: the `resourceId` of each related-resource entry, whether the node holds one or a list. */
+function linkedIds(value: unknown): string[] {
+  const entries = Array.isArray(value) ? value : [value];
+  return entries.flatMap((entry) => (typeof entry?.resourceId === 'string' ? [entry.resourceId] : []));
+}
+
+/** One `sources` entry per business data file, the files holding records that other records link to, and the box around every geometry in them. */
+function readBusinessData(siteDir: string, geometryIds: Set<string>): { sources: Json[]; referenceSources: string[]; box?: number[] } {
   const dir = join(siteDir, 'prebuild', 'business_data');
   const sources: Json[] = [];
+  const idsByFile = new Map<string, string[]>();
+  const linked = new Set<string>();
   let box: number[] | undefined;
   const extend = ([lon, lat]: number[]) => {
     box = box ? [Math.min(box[0], lon), Math.min(box[1], lat), Math.max(box[2], lon), Math.max(box[3], lat)] : [lon, lat, lon, lat];
   };
-  if (!existsSync(dir)) return { sources };
+  if (!existsSync(dir)) return { sources, referenceSources: [] };
   for (const file of readdirSync(dir).filter((name) => name.endsWith('.json')).sort()) {
     const resources: Json[] = JSON.parse(readFileSync(join(dir, file), 'utf8')).business_data?.resources ?? [];
     const searchFor = new Set<string>();
+    idsByFile.set(file, resources.map((resource) => resource.resourceinstance?.resourceinstanceid));
     for (const resource of resources) {
       if (resource.resourceinstance?.graph_id) searchFor.add(resource.resourceinstance.graph_id);
       for (const tile of resource.tiles ?? []) {
         for (const [nodeId, value] of Object.entries<any>(tile.data ?? {})) {
+          for (const id of linkedIds(value)) linked.add(id);
           if (!geometryIds.has(nodeId)) continue;
           for (const feature of value?.features ?? []) eachPosition(feature.geometry?.coordinates, extend);
         }
@@ -181,13 +191,16 @@ function readBusinessData(siteDir: string, geometryIds: Set<string>): { sources:
     const slugPrefix = `${basename(file, '.json').toUpperCase().replace(/[^A-Z0-9]+/g, '_')}_`;
     sources.push({ resources: `prebuild/business_data/${file}`, slugPrefix, searchFor: [...searchFor] });
   }
-  return { sources, box };
+  const referenceSources = [...idsByFile]
+    .filter(([, ids]) => ids.some((id) => linked.has(id)))
+    .map(([file]) => `prebuild/business_data/${file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+  return { sources, referenceSources, box };
 }
 
 /** The site config init writes, filled from the graphs and business data in `prebuild/` and the page files. */
 export function prefillSiteConfig(siteDir: string, graphs: SiteGraph[]): Json {
   const geometryIds = new Set(graphs.flatMap(({ graph }) => graph.nodes.filter((node) => node.datatype === GEOMETRY_DATATYPE).map((node) => node.nodeid)));
-  const { sources, box } = readBusinessData(siteDir, geometryIds);
+  const { sources, referenceSources, box } = readBusinessData(siteDir, geometryIds);
   const models: Json = {};
   const graphEntries: Json = {};
   for (const { id, file, graph } of graphs) {
@@ -201,6 +214,7 @@ export function prefillSiteConfig(siteDir: string, graphs: SiteGraph[]): Json {
     models,
     graphs: graphEntries,
     sources,
+    ...(referenceSources.length > 0 && { referenceSources }),
     permissions: sitePermissions(siteDir, graphs, graphEntries),
   };
 }
@@ -211,7 +225,7 @@ const PREBUILD_KEYS = ['models', 'sources', 'referenceSources', 'customDatatypes
 const KEY_COMMENTS: Record<string, string> = {
   map: ' Map settings; see documentation/docs/configuration.md. Most reach the page; presets never do.\n presets: named map views a page picks with `map: <name>` in its front matter. home frames the geometry in prebuild/business_data.',
   components: ` Every ${brand.name} component is included; list names instead to ship only those.`,
-  prebuild: ' The data to build from, filled in by init from prebuild/. Never reaches a page.\n models: graph id to its model file in prebuild/graphs/resource_models/.\n sources: the business data, one entry per file.',
+  prebuild: ' The data to build from, filled in by init from prebuild/. Never reaches a page.\n models: graph id to its model file in prebuild/graphs/resource_models/.\n sources: the business data, one entry per file.\n referenceSources: the files holding records that other records link to, loaded so linked records show their names.',
   graphs: ' How this graph is indexed. names comes from the model\'s name descriptor; a field marked "a guess" is not from the model, so check it.',
   permissions: ' Which nodegroups of each graph are public: the ones a page file or graphs entry uses. Anything left out stays private. Never reaches a page.',
 };

@@ -19,7 +19,7 @@ export { spatialEmitter, type MapIndexConfig } from "@starches/map/indexer";
 
 /** An indexer with its options from the site config (`{}` for the core emitters). */
 export interface PlannedIndexer {
-  /** Where its options are set: `map.index`, `search.index` or `indexes.<name>`. */
+  /** Where its options are set: `map.index`, `search.index`, `search.cards` or `indexes.<name>`. */
   key: string;
   indexer: Indexer;
   config: Record<string, unknown>;
@@ -59,7 +59,6 @@ async function toolIndexers({ config = {}, siteDir, forArches }: EmitterOptions)
     planned.push({ key: "map.index", indexer: spatialEmitter({ slimFgb: true, ...options }), config: options });
   }
   for (const [key, entry] of Object.entries(config.indexes ?? {})) {
-    if (key === "cards") continue;
     const { use = key, ...options } = entry;
     planned.push({ key: `indexes.${key}`, indexer: await loadIndexer(key, use, siteDir), config: options });
   }
@@ -92,7 +91,7 @@ export async function plannedIndexers(options: EmitterOptions): Promise<PlannedI
   const core = [...graphEmitters(options), ...(options.forArches ? [archesBusinessDataEmitter] : [])];
   return [
     ...await toolIndexers(options),
-    ...core.map((indexer) => ({ key: `indexes.${indexer.name}`, indexer, config: indexer === cardsEmitter ? { ...options.config?.indexes?.cards } : {} })),
+    ...core.map((indexer) => ({ key: indexer === cardsEmitter ? "search.cards" : `indexes.${indexer.name}`, indexer, config: indexer === cardsEmitter ? { ...options.config?.search?.cards } : {} })),
   ];
 }
 

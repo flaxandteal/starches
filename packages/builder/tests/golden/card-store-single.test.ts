@@ -39,8 +39,8 @@ describe("card store, single mode", () => {
   });
 
   it("rejects an unknown store mode before anything runs", async () => {
-    const planned = [{ key: "indexes.cards", indexer: cardsEmitter, config: { store: "zipped" } }];
+    const planned = [{ key: "search.cards", indexer: cardsEmitter, config: { store: "zipped" } }];
     const ctx = { outDir: ".", workDir: ".", includePrivate: false, minify: false, warn: () => {}, shared: {}, preindex: { assetMetadata: [], registriesSet: new Set<string>() }, permittedModels: [], filterNames: [] };
-    await expect(runEmitters(noEntries(), planned, ctx)).rejects.toThrow("indexes.cards.store");
+    await expect(runEmitters(noEntries(), planned, ctx)).rejects.toThrow("search.cards.store");
   });
 });

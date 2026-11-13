@@ -112,6 +112,15 @@ function buildOnlySubkeys(config) {
         anyOf: [{ const: false }, { type: "object", additionalProperties: false, properties: {} }],
         description: "Options for the built-in Pagefind indexer, which has none yet; false leaves it out.",
       },
+      cards: {
+        type: "object",
+        additionalProperties: false,
+        description: "Options for the card store, which holds each result's card.",
+        properties: {
+          store: { enum: ["single", "sharded"], description: "single writes one cards file; sharded writes shards plus an index from hash to shard." },
+          shardSize: { type: "integer", minimum: 1, description: "Cards per shard when the store is sharded." },
+        },
+      },
     },
     theme: {
       tokens: { type: "object", description: "Design token overrides for the theme, as nested YAML: see the design tokens reference." },
@@ -127,7 +136,7 @@ export function composeSiteSchema(config, prebuild) {
     $schema: config.$schema,
     $id: "https://schemas.invalid/contracts/site.schema.json",
     title: "SiteFile",
-    description: "site.yaml, or the config folder flattened to the same shape: all of a site's config. Runtime keys reach the page; models, sources, graphs, indexes, permissions, the other build keys and the build keys under a runtime key (map.presets, map.index, search.index, theme.tokens) never do.",
+    description: "site.yaml, or the config folder flattened to the same shape: all of a site's config. Runtime keys reach the page; models, sources, graphs, indexes, permissions, the other build keys and the build keys under a runtime key (map.presets, map.index, search.index, search.cards, theme.tokens) never do.",
     type: "object",
     additionalProperties: false,
     properties: {},

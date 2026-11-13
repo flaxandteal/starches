@@ -5,7 +5,7 @@ import { SITE_FILE } from "@starches/contracts/node";
 
 const SAMPLE_SITE_YAML = `# All of this site's config, grouped by feature. Runtime keys (map, search, asset, theme, components and so on)
 # reach the page; the build keys (models, sources, graphs, indexes, permissions, pages, and map.presets,
-# map.index, search.index and theme.tokens) never do.
+# map.index, search.index, search.cards and theme.tokens) never do.
 # Schema: packages/contracts/schemas/site.schema.json. Guide: documentation/docs/configuration.md.
 
 map:

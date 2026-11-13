@@ -27,7 +27,7 @@ An indexer may only return `outputs` keys that the manifest schema defines under
 
 ## Choosing indexers
 
-The built-in indexers sit with their feature in the site config: Pagefind's options under `search.index`, the map's under `map.index`. Both run unless set to `false`. Each entry of `indexes` runs one of the site's own indexers: `use` is a module path relative to the site whose default export is an `Indexer` (without `use`, the entry's own name is used), and the rest of the entry is that indexer's options. `indexes.cards` holds the card store's options. `indexes.map` and `indexes.pagefind` are refused.
+The built-in indexers sit with their feature in the site config: Pagefind's options under `search.index`, the map's under `map.index`. Both run unless set to `false`. Each entry of `indexes` runs one of the site's own indexers: `use` is a module path relative to the site whose default export is an `Indexer` (without `use`, the entry's own name is used), and the rest of the entry is that indexer's options. `search.cards` holds the card store's options. `indexes.map`, `indexes.pagefind` and `indexes.cards` are refused.
 
 ```yaml
 map:

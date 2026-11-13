@@ -33,7 +33,7 @@ A page that needs its own map view names a preset in its front matter (`map: wid
 ```
 
 - **One file, one key.** `<key>.yaml` holds the top-level key it is named after, written as it would be in `site.yaml`, so `map.yaml` starts with `map:`. Moving a section out of `site.yaml` is cut and paste.
-- **A feature's file holds all its settings,** whether they reach the page or not. `map.yaml` holds the map's runtime settings, its presets (`map.presets`) and its indexer's options (`map.index`); `search.yaml` holds the Pagefind indexer's (`search.index`); `theme.yaml` holds the design tokens (`theme.tokens`). The page never gets those four: the loader strips them before it writes the page's config.
+- **A feature's file holds all its settings,** whether they reach the page or not. `map.yaml` holds the map's runtime settings, its presets (`map.presets`) and its indexer's options (`map.index`); `search.yaml` holds the Pagefind indexer's (`search.index`) and the card store's (`search.cards`); `theme.yaml` holds the design tokens (`theme.tokens`). The page never gets those five: the loader strips them before it writes the page's config.
 - **`prebuild.yaml` holds several keys:** any keys that never reach a page and have no file of their own. That is `sources`, `referenceSources`, `models` and `customDatatypes`, and the build switches `allowMissingIds`, `maxGeometryStringLength`, `permissionsFile` and `pages` if a site sets them. A key that reaches the page is an error there.
 - **`graphs/<name>.yaml` holds one graph's entry**, without a `graphs:` line, named as the graph is in `models`. The `"*"` default entry goes in `graphs.yaml`.
 - **A key set in two files is a build error** naming both, and so is a site with both `site.yaml` and the folder.
@@ -93,7 +93,7 @@ A small site can keep every key in one `site.yaml` at the site root. This is the
 
 ```yaml
 # Runtime settings reach the page, in its config block; map.presets, map.index,
-# search.index and theme.tokens never do.
+# search.index, search.cards and theme.tokens never do.
 search:
   minSearchLength: 3
   allowSearchContext: true
@@ -183,7 +183,7 @@ permissions:                 # or permissionsFile: a path, to keep them out of t
 pages: {{ product_slug }}/pages     # folder of page templates; this is the default
 ```
 
-The page config block (`<script type="application/json" id="{{ product_slug }}-config">`) carries only the runtime keys: the keys of the runtime config schema. `models`, `graphs`, `sources`, `indexes`, `permissions` and `pages` never reach a page, and nor do the build keys under a runtime key: `map.presets`, `map.index`, `search.index` and `theme.tokens`. So permissions can sit in the site config safely. To keep them out of the site repository anyway, point `permissionsFile` at another file.
+The page config block (`<script type="application/json" id="{{ product_slug }}-config">`) carries only the runtime keys: the keys of the runtime config schema. `models`, `graphs`, `sources`, `indexes`, `permissions` and `pages` never reach a page, and nor do the build keys under a runtime key: `map.presets`, `map.index`, `search.index`, `search.cards` and `theme.tokens`. So permissions can sit in the site config safely. To keep them out of the site repository anyway, point `permissionsFile` at another file.
 
 The builder, the CLI, the plain adapter and the theme build read the site config from Node through one loader (`readSiteFile` in `packages/contracts/src/site-file.ts`). Hugo reads `site.yaml` as `site.Data.site` and the folder as `site.Data.siteconfig`, through mounts the CLI's `init` adds to a YAML Hugo config (and prints for any other). A site has only one of the two, and Hugo skips the mount whose source is missing:
 
@@ -244,7 +244,7 @@ A theme that overrides a page partial must include the config partial, `{{ '{{ p
 
 ## The old locations
 
-Every older location from before the site config still works, and warns once per build naming the key and where it goes. The site config (`site.yaml` or the folder) wins over all of them. The earlier layout of the site config itself (`search.minSearchZoom`, top-level `presets` and `tokens`, `indexes.map`, `indexes.pagefind` and `data.yaml`) is not read: the build stops on each, naming the key, and `MIGRATION-NOTES.md` says where it went. `components: []` now ships no default components; `"*"` ships them all.
+Every older location from before the site config still works, and warns once per build naming the key and where it goes. The site config (`site.yaml` or the folder) wins over all of them. The earlier layout of the site config itself (`search.minSearchZoom`, top-level `presets` and `tokens`, `indexes.map`, `indexes.pagefind`, `indexes.cards` and `data.yaml`) is not read: the build stops on each, naming the key, and `MIGRATION-NOTES.md` says where it went. `components: []` now ships no default components; `"*"` ships them all.
 
 | Old location | Read by | Moves to |
 |---|---|---|

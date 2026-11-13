@@ -60,7 +60,7 @@ describe('composeSiteSchema', () => {
     const runtime = JSON.parse(composedText());
     const buildOnly = (key: string) => Object.keys(site.properties[key].properties).filter((name) => !(name in runtime.properties[key].properties));
     expect(buildOnly('map')).toEqual(['presets', 'index']);
-    expect(buildOnly('search')).toEqual(['index']);
+    expect(buildOnly('search')).toEqual(['index', 'cards']);
     expect(buildOnly('theme')).toEqual(['tokens']);
     expect(runtime.properties.map.properties).toHaveProperty('minSearchZoom');
   });

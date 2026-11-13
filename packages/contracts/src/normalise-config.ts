@@ -29,7 +29,7 @@ export function merge(base: Json, over: Json): Json {
   return out;
 }
 
-/** The site config keys that reach a page: the runtime keys, without the build keys site.yaml keeps under them (map.presets, map.index, search.index, theme.tokens). */
+/** The site config keys that reach a page: the runtime keys, without the build keys site.yaml keeps under them (map.presets, map.index, search.index, search.cards, theme.tokens). */
 export function pageConfig(site: Json): Json {
   const page: Json = {};
   for (const [key, value] of Object.entries(site)) {

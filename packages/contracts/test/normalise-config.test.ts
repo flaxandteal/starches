@@ -33,7 +33,7 @@ describe('pageConfig', () => {
   it('keeps the runtime keys and strips the build keys, top-level and under map, search and theme', () => {
     const site = {
       map: { minSearchZoom: 6, features: { draw: {} }, presets: { home: { zoom: 3 } }, index: { category: 'Type' } },
-      search: { minSearchLength: 3, index: false },
+      search: { minSearchLength: 3, index: false, cards: { store: 'sharded' } },
       theme: { name: 'default', tokens: { color: { text: '#000' } } },
       components: '*',
       models: { g1: { name: 'Place' } },

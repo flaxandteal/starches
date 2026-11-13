@@ -103,10 +103,10 @@ With `FOR_ARCHES=true` the build is for importing back into Arches: `spatial` is
 
 A result card needs a title, link, location, thumbnail and the model's card fields. The builder writes those for every record to a **card store**, keyed by the record's Pagefind hash, so the front end reads small files it already knows the path of (from the manifest) rather than one Pagefind fragment per card. Each card holds `title`, `url`, `slug`, `location`, `thumbnailUrl`, `thumbnailAltText` and the card fields (the excerpt is `rawContent`), without the geometry. Empty values are left out.
 
-`indexes.cards` chooses the layout:
+`search.cards` chooses the layout:
 
 ```json
-"indexes": { "cards": { "store": "sharded", "shardSize": 200 } }
+"search": { "cards": { "store": "sharded", "shardSize": 200 } }
 ```
 
 | `store` | Files | Use |

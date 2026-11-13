@@ -188,7 +188,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 
 26. **A site's own code in `site.ts`** (task 177). If `<projectFolder>/site.ts` exists it is bundled first into every page's components bundle, on the Hugo and the CLI route, and awaited before the components load; an error it throws is emitted as `error` and the page keeps working. It may use `siteInstance()` from `@<scope>/core` and the map registry from `@<scope>/map`. `init` writes a commented example. A site without `site.ts` gets the same bundle as before. A Hugo site needs the project-folder mount from `init`'s snippet. See `howto-customise-from-your-site.md`.
 
-27. **A card store in the build output** (task 186). Every build now writes `cards/cards.json` (or `cards/<n>.json` shards with `indexes.cards.store: "sharded"`) and lists it as `outputs.cards` in the manifest. Nothing reads it yet and Pagefind `meta` is unchanged, so no site change is needed. Hugo sites that copy the output folder by name should include `cards/`.
+27. **A card store in the build output** (task 186). Every build now writes `cards/cards.json` (or `cards/<n>.json` shards with `search.cards.store: "sharded"`) and lists it as `outputs.cards` in the manifest. Nothing reads it yet and Pagefind `meta` is unchanged, so no site change is needed. Hugo sites that copy the output folder by name should include `cards/`.
 
 28. **Write Quartz's four Handlebars-only asset blocks in the page plan** (task 185). In `<projectFolder>/pages/<model slug>.md`:
 
@@ -427,7 +427,8 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     | `presets.map.<name>` (`presets.yaml`) | `map.presets.<name>` (`map.yaml`) |
     | `indexes.map` (`join`, `category`, `slimFgb`); `indexes.map: false` | `map.index`; `map.index: false` |
     | `indexes.pagefind`; `indexes.pagefind: false` | `search.index`; `search.index: false` |
-    | `indexes.<own>` (`use: ./x.js`), `indexes.cards` | unchanged; `indexes.yaml` only when a site has one |
+    | `indexes.cards` (`store`, `shardSize`); in the first version of 220 it stayed under `indexes` | `search.cards` (`search.yaml`); `indexes.cards` stops the build, naming `search.cards` |
+    | `indexes.<own>` (`use: ./x.js`) | unchanged; `indexes.yaml` only when a site has one |
     | `data.yaml` | `prebuild.yaml`, the same keys |
     | `tokens` (`tokens.yaml`, or v2's `<projectFolder>/theme/tokens.json`) | `theme.tokens` (`theme.yaml`), written as YAML |
     | `components: []` for all | `components: "*"`; a list still ships only those, so `[]` ships none |

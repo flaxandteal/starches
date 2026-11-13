@@ -15,7 +15,7 @@ function site(files: Record<string, unknown>): string {
 }
 
 const LEGACY = {
-  'prebuild/prebuild.json': { sources: [{ resources: 'a.json' }], indexes: { cards: { store: 'sharded' } } },
+  'prebuild/prebuild.json': { sources: [{ resources: 'a.json' }], search: { cards: { store: 'sharded' } } },
   'prebuild/graphs.json': { models: { g1: { name: 'Place' } } },
   'prebuild/permissions.json': { Place: { '': true } },
   [`${brand.projectFolder}/site.json`]: { components: ['map'] },
@@ -35,7 +35,7 @@ describe('readSiteFile', () => {
     const { config, warnings } = readSiteFile(site(LEGACY));
     expect(config).toEqual({
       sources: [{ resources: 'a.json' }],
-      indexes: { cards: { store: 'sharded' } },
+      search: { cards: { store: 'sharded' } },
       models: { g1: { name: 'Place' } },
       permissions: { Place: { '': true } },
       components: ['map'],
@@ -43,7 +43,7 @@ describe('readSiteFile', () => {
     });
     expect(warnings).toEqual([
       'prebuild/prebuild.json: deprecated, move sources to site.yaml',
-      'prebuild/prebuild.json: deprecated, move indexes to site.yaml',
+      'prebuild/prebuild.json: deprecated, move search to site.yaml',
       'prebuild/graphs.json: deprecated, move models to site.yaml',
       `${brand.projectFolder}/site.json: deprecated, move components to site.yaml`,
       `${brand.projectFolder}/theme/tokens.json: deprecated, move theme to site.yaml`,
@@ -52,9 +52,9 @@ describe('readSiteFile', () => {
   });
 
   it('lets site.yaml win over the legacy files, key by key', () => {
-    const { config } = readSiteFile(site({ ...LEGACY, 'site.yaml': 'components: [result-card]\nindexes:\n  cards: { shardSize: 5 }\n' }));
+    const { config } = readSiteFile(site({ ...LEGACY, 'site.yaml': 'components: [result-card]\nsearch:\n  cards: { shardSize: 5 }\n' }));
     expect(config.components).toEqual(['result-card']);
-    expect(config.indexes).toEqual({ cards: { store: 'sharded', shardSize: 5 } });
+    expect(config.search).toEqual({ cards: { store: 'sharded', shardSize: 5 } });
     expect(config.sources).toEqual([{ resources: 'a.json' }]);
   });
 
@@ -73,6 +73,14 @@ describe('readSiteFile', () => {
     const dir = site({ 'site.yaml': 'indexes:\n  map: { join: pagefind }\n' });
     expect(() => readSiteFile(dir)).toThrow(`${join(dir, 'site.yaml')}: indexes.map: not allowed; The site's own indexers by name`);
     expect(() => readSiteFile(dir)).toThrow('The built-in indexers are set under map.index and search.index');
+  });
+
+  it('refuses indexes.cards, naming search.cards, and reads it there', () => {
+    const dir = site({ 'site.yaml': 'indexes:\n  cards: { store: sharded }\n' });
+    expect(() => readSiteFile(dir)).toThrow(`${join(dir, 'site.yaml')}: indexes.cards: not allowed; The site's own indexers by name`);
+    expect(() => readSiteFile(dir)).toThrow("The card store's options are search.cards");
+    expect(readSiteFile(site({ 'site.yaml': 'search:\n  cards: { store: sharded, shardSize: 5 }\n' })).config).toEqual({ search: { cards: { store: 'sharded', shardSize: 5 } } });
+    expect(() => readSiteFile(site({ 'site.yaml': 'search:\n  cards: { store: zipped }\n' }))).toThrow('search.cards.store');
   });
 
   it('refuses the keys that moved into their feature', () => {
@@ -152,9 +160,9 @@ describe('readSiteFile with the config folder', () => {
 
   it('lays the folder over the legacy files, as site.yaml is', () => {
     const { config, warnings } = readSiteFile(site({ ...LEGACY, ...FOLDER }));
-    expect(config.indexes).toEqual({ cards: { store: 'sharded' } });
+    expect(config.search).toEqual({ minSearchLength: 3, cards: { store: 'sharded' } });
     expect(config.sources).toEqual([{ resources: 'a.json' }]);
-    expect(warnings).toContain('prebuild/prebuild.json: deprecated, move indexes to site.yaml');
+    expect(warnings).toContain('prebuild/prebuild.json: deprecated, move search to site.yaml');
   });
 
   it('refuses a site with both site.yaml and the folder', () => {

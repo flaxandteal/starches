@@ -1,6 +1,6 @@
 {{- /* The runtime keys of the site config, spelled as written. The build keys, such as graphs, sources, indexes and permissions, and the build keys kept under a runtime key, are left out so they never reach a page. A test holds the build keys under map, search and theme to the site schema. */ -}}
 {{- $site := partialCached (printf "%s/site-data.html" site.Data.brand.slug) "site-data" -}}
-{{- $buildKeys := dict "map" (slice "presets" "index") "search" (slice "index") "theme" (slice "tokens") -}}
+{{- $buildKeys := dict "map" (slice "presets" "index") "search" (slice "index" "cards") "theme" (slice "tokens") -}}
 {{- $runtime := dict -}}
 {{- range $key := partialCached (printf "%s/runtime-keys.html" site.Data.brand.slug) "runtime-keys" -}}
 {{- if isset $site $key -}}

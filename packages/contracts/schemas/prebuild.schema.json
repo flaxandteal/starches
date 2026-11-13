@@ -33,8 +33,8 @@
     },
     "indexes": {
       "type": "object",
-      "description": "The site's own indexers by name, and cards (the card store's options). use is a module relative to the site whose default export is an Indexer, and defaults to the entry's name; the rest of the entry is that indexer's options, checked against its configSchema. The built-in indexers are set under map.index and search.index, and run unless set to false there.",
-      "propertyNames": { "not": { "enum": ["map", "pagefind"] } },
+      "description": "The site's own indexers by name. use is a module relative to the site whose default export is an Indexer, and defaults to the entry's name; the rest of the entry is that indexer's options, checked against its configSchema. The built-in indexers are set under map.index and search.index, and run unless set to false there. The card store's options are search.cards.",
+      "propertyNames": { "not": { "enum": ["map", "pagefind", "cards"] } },
       "additionalProperties": {
         "type": "object",
         "properties": { "use": { "type": "string", "description": "The indexer module, relative to the site." } }
