@@ -1,11 +1,14 @@
 // @vitest-environment node
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { brand } from '@starches/contracts/runtime';
+import { filesManifest } from '@starches/ui-build';
+import { writeBuiltFiles } from './built-files';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const hasHugo = spawnSync('hugo', ['version']).status === 0;
@@ -23,15 +26,18 @@ const PAGES: Record<string, { element: string; classic: string[] }> = {
 };
 
 const pages: Record<string, string> = {};
+let files: ReturnType<typeof writeBuiltFiles>;
+let site = '';
 
 beforeAll(() => {
   if (!hasHugo) return;
-  const site = join(work, 'site');
+  site = join(work, 'site');
   const write = (path: string, text: string) => {
     mkdirSync(dirname(join(site, path)), { recursive: true });
     writeFileSync(join(site, path), text);
   };
   write('site.yaml', 'title: Test\n');
+  files = writeBuiltFiles(site);
   for (const page of Object.keys(PAGES)) {
     write(`layouts/_default/${page}-page.html`, `{{ partial "${brand.slug}/${page}.html" . }}`);
     write(`content/${page}.md`, `---\ntitle: ${page}\nlayout: ${page}-page\nincludeSearch: true\n---\n`);
@@ -62,19 +68,20 @@ beforeAll(() => {
 
 describe.skipIf(!hasHugo)('the page partials', () => {
   describe.each(Object.entries(PAGES))('%s', (page, { element, classic }) => {
-    it('places its element and loads one module script, the page bundle, after its classic scripts', () => {
+    it('places its element and loads one module script, the page bundle, after its classic scripts, each by its hashed name with its integrity', () => {
       const html = pages[page];
       expect(html).toContain(element);
-      const modules = [...html.matchAll(/<script type="module" src="([^"]+)">/g)].map((m) => m[1]);
-      expect(modules).toEqual([`/${brand.slug}-${page}.js`]);
-      const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
-      expect(scripts).toEqual([...classic.map((name) => `/${brand.slug}-${name}.js`), `/${brand.slug}-${page}.js`]);
+      const tag = (name: string) => `src="/${files[name].file}" integrity="${files[name].integrity}" crossorigin="anonymous"></script>`;
+      const modules = [...html.matchAll(/<script type="module" (src="[^"]+"[^>]*><\/script>)/g)].map((m) => m[1]);
+      expect(modules).toEqual([tag(page)]);
+      const scripts = [...html.matchAll(/<script\b[^>]*\b(src="[^"]+"[^>]*><\/script>)/g)].map((m) => m[1]);
+      expect(scripts).toEqual([...classic, page].map(tag));
     });
 
     it('has the config block and the theme link', () => {
       const html = pages[page];
       expect(html).toMatch(new RegExp(`<script type="application/json" id="${brand.configElementId}">\\{`));
-      expect(html).toContain(`<link rel="stylesheet" href="/${brand.slug}-theme.css">`);
+      expect(html).toContain(`<link rel="stylesheet" href="/${files.theme.file}" integrity="sha384-theme" crossorigin="anonymous">`);
     });
 
     it('has no inline script, no style attribute and nothing from unpkg', () => {
@@ -88,7 +95,9 @@ describe.skipIf(!hasHugo)('the page partials', () => {
   });
 
   it.each(Object.keys(PAGES))('%s links the page look with no theme named, and nothing of GOV.UK', (page) => {
-    expect(pages[page]).toMatch(/<link rel="stylesheet" href="\/css\/asset-theme\.css">/);
+    const [, href, integrity] = pages[page].match(/<link rel="stylesheet" href="(\/css\/asset-theme\.[0-9a-f]{96}\.css)" integrity="([^"]+)" crossorigin="anonymous">/)!;
+    const bytes = readFileSync(join(site, 'public', href));
+    expect(integrity.replaceAll('&#43;', '+')).toBe(`sha384-${createHash('sha384').update(bytes).digest('base64')}`);
     expect(pages[page]).not.toContain('govuk');
     expect(pages[page]).not.toContain('cleangov');
   });
@@ -117,6 +126,23 @@ describe.skipIf(!hasHugo)('the page partials', () => {
   });
 
   it.each(['map', 'asset', 'asset-list'])("%s links MapLibre's stylesheet from the site's own files", (page) => {
-    expect(pages[page]).toContain('<link rel="stylesheet" href="/maplibre-gl.css">');
+    expect(pages[page]).toContain(`<link rel="stylesheet" href="/${files['maplibre-gl'].file}" integrity="sha384-maplibre-gl" crossorigin="anonymous">`);
+  });
+
+  it('stops the build, saying to run build first, when the manifest is missing', () => {
+    rmSync(join(site, 'static'), { recursive: true });
+    const out = spawnSync('hugo', ['--source', site, '--destination', join(site, 'public-unbuilt')], { encoding: 'utf8' });
+    expect(out.status).not.toBe(0);
+    expect(out.stderr).toContain(`static/${brand.slug}-files.json is missing: run the CLI's \`build --out static\` before Hugo`);
+  });
+
+  it('stops the build, naming the file and what was built, when the manifest lacks a page bundle', () => {
+    const { map, ...rest } = files;
+    mkdirSync(join(site, 'static'), { recursive: true });
+    writeFileSync(join(site, 'static', filesManifest), JSON.stringify(rest));
+    const out = spawnSync('hugo', ['--source', site, '--destination', join(site, 'public-partial')], { encoding: 'utf8' });
+    expect(map.file).toContain('-map-');
+    expect(out.status).not.toBe(0);
+    expect(out.stderr).toMatch(/the build wrote no "map" \(it wrote asset, asset-list, .*\): run the CLI's `build --out static` again/);
   });
 });

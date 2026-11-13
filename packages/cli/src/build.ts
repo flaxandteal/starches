@@ -1,8 +1,8 @@
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { brand } from '@starches/contracts';
 import { CONFIG_FOLDER, loadSiteFile, SITE_FILE } from '@starches/contracts/node';
-import { pages } from '@starches/ui-build';
+import { filesManifest, pages } from '@starches/ui-build';
 import type { Adapter } from './adapter.js';
 import { runBuilder } from './init.js';
 
@@ -42,8 +42,10 @@ export async function build({ siteDir, out, includePrivate = false, adapter }: B
     runBuilder(['index', '--definitions', prebuild, '--preindex', join(prebuild, 'preindex'), '--site', builderOut, ...privateFlag], siteDir),
   );
   await step('ui bundle', () => adapter.bundle?.({ siteDir, out, components: adapter.components?.(siteDir), theme: adapter.theme?.(siteDir), plugins: adapter.plugins?.(siteDir) }));
+  const manifest = join(out, filesManifest);
+  if (!existsSync(manifest)) return;
+  const files = JSON.parse(readFileSync(manifest, 'utf8'));
   for (const page of Object.keys(pages)) {
-    const file = join(out, `${brand.slug}-${page}.js`);
-    if (existsSync(file)) console.log(`page bundle: ${file}`);
+    if (files[page]) console.log(`page bundle: ${join(out, files[page].file)}`);
   }
 }

@@ -40,11 +40,11 @@ describe('page bundles', () => {
     const out = outDir();
     const built = await buildUi({ siteDir: siteFrom(), outDir: out, components: ['result-card'] });
     for (const page of ['map', 'asset', 'asset-list', 'graph-detail', 'chrome']) {
-      expect(existsSync(join(out, `${slug}-${page}.js`))).toBe(true);
+      expect(basename(built.pages[page].module)).toMatch(new RegExp(`^${slug}-${page}-[A-Z0-9]{8}\\.js$`));
+      expect(existsSync(built.pages[page].module)).toBe(true);
     }
     expect(readdirSync(out).filter((file) => file.startsWith(`${slug}-chunk-`)).length).toBeGreaterThan(0);
-    expect(basename(built.pages.map.module)).toBe(`${slug}-map.js`);
-    expect(built.pages.map.classic.map((file) => basename(file))).toEqual([`${slug}-csp-actions.js`, `${slug}-pagefind-wasm-fallback.js`]);
+    expect(built.pages.map.classic.map((file) => basename(file).replace(/-[A-Z0-9]{8}\.js$/, ''))).toEqual([`${slug}-csp-actions`, `${slug}-pagefind-wasm-fallback`]);
     expect(text(built.pages.map.files)).toContain('mapbox-gl-draw');
     // The page code itself, which a bare import loses if the package's `sideEffects` list is applied to it.
     expect(text(built.pages.map.files)).toContain('"polygonFilter"');
@@ -61,7 +61,7 @@ describe('page bundles', () => {
     for (const name of ['"skip-link"', '"site-header"', '"breadcrumbs"', '"page-header"', '"site-footer"']) expect(text(built.pages.chrome.files)).toContain(name);
     expect(built.pages.chrome.files.filter((file) => built.pages.map.files.includes(file) && basename(file).startsWith(`${slug}-chunk-`)).length).toBeGreaterThan(0);
     expect(text(built.pages.map.files)).not.toContain('maplibre-arcgis');
-    expect(readdirSync(out).filter((file) => /-(draw|arcgis|relations)\.js$/.test(file))).toEqual([]);
+    expect(readdirSync(out).filter((file) => /-(draw|arcgis|relations)-[A-Z0-9]{8}\.js$/.test(file))).toEqual([]);
   });
 
   it('bundles a site-provided library from the site\'s own node_modules', async () => {

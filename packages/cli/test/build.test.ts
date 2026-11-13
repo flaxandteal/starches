@@ -6,6 +6,7 @@ import { brand } from '@starches/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pickAdapter } from '../src/adapter.js';
 import { build } from '../src/build.js';
+import { filesManifest } from '@starches/ui-build';
 
 const STUB = `import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,6 +54,9 @@ afterEach(() => {
   delete process.env.STUB_FAIL;
 });
 
+// A file the build wrote, by its name in the manifest.
+const built = (out: string, name: string) => join(out, JSON.parse(readFileSync(join(out, filesManifest), 'utf8'))[name].file);
+
 describe('build', () => {
   it('runs etl per source, then index, then the UI bundle, in order', async () => {
     const site = fixtureSite();
@@ -64,10 +68,10 @@ describe('build', () => {
     expect(calls[0]).toContain('place-public.json');
     expect(calls[0]).toContain(`--prefix PL_ --site ${out}`);
     expect(calls[4]).toContain(`--site ${out}`);
-    expect(existsSync(join(out, `${brand.slug}-components.js`))).toBe(true);
+    expect(existsSync(built(out, 'components'))).toBe(true);
     expect(existsSync(join(out, `${brand.slug}-templates.html`))).toBe(true);
     expect(existsSync(join(out, 'js', 'precompiled-templates.js'))).toBe(false);
-    expect(readFileSync(join(out, `${brand.slug}-theme.css`), 'utf8')).toContain(`${brand.cssPrefix}-color-text-default:`);
+    expect(readFileSync(built(out, 'theme'), 'utf8')).toContain(`${brand.cssPrefix}-color-text-default:`);
   });
 
   it('runs the builder in the site folder, from another folder or from inside another site', async () => {
@@ -95,7 +99,7 @@ describe('build', () => {
     try {
       await build({ siteDir: site, out, adapter: pickAdapter(site) });
       const printed = log.mock.calls.map(([line]) => String(line)).filter((line) => line.startsWith('page bundle: '));
-      const pages = ['map', 'asset', 'asset-list', 'graph-detail', 'chrome'].map((page) => join(out, `${brand.slug}-${page}.js`));
+      const pages = ['map', 'asset', 'asset-list', 'graph-detail', 'chrome'].map((page) => built(out, page));
       expect(printed).toEqual(pages.map((file) => `page bundle: ${file}`));
       for (const file of pages) expect(existsSync(file)).toBe(true);
     } finally {
@@ -115,7 +119,7 @@ describe('build', () => {
     writeFileSync(join(site, 'site.yaml'), yaml);
     const plain = join(tempDir(), 'out');
     await build({ siteDir: site, out: plain, adapter: pickAdapter(site) });
-    const css = (dir: string) => readFileSync(join(dir, `${brand.slug}-theme.css`), 'utf8');
+    const css = (dir: string) => readFileSync(built(dir, 'theme'), 'utf8');
     expect(css(out)).not.toBe(css(plain));
     writeFileSync(join(site, 'site.yaml'), `${yaml}components: [no-such-component]\n`);
     await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/ui bundle failed.*no-such-component/);
@@ -131,7 +135,7 @@ describe('build', () => {
     const plain = join(tempDir(), 'out');
     writeFileSync(siteJson, '{}');
     await build({ siteDir: site, out: plain, adapter: pickAdapter(site) });
-    const css = (dir: string) => readFileSync(join(dir, `${brand.slug}-theme.css`), 'utf8');
+    const css = (dir: string) => readFileSync(built(dir, 'theme'), 'utf8');
     expect(css(out)).not.toBe(css(plain));
     writeFileSync(siteJson, '{"theme":{"name":"defualt"}}');
     await expect(build({ siteDir: site, out: join(tempDir(), 'out'), adapter: pickAdapter(site) })).rejects.toThrow(/ui bundle failed.*did you mean "default"/);
@@ -153,7 +157,7 @@ describe('build', () => {
     writeFileSync(join(site, brand.projectFolder, 'site.json'), '{"components":["map"],"map":{"plugins":["map/centre-marker.ts"]}}');
     const out = join(tempDir(), 'out');
     await build({ siteDir: site, out, adapter: pickAdapter(site) });
-    expect(readFileSync(join(out, `${brand.slug}-components.js`), 'utf8')).toContain('"centreMarker"');
+    expect(readFileSync(built(out, 'components'), 'utf8')).toContain('"centreMarker"');
   });
 
   it('reads the Hugo map plugins from the params Hugo resolves', async () => {
@@ -192,7 +196,7 @@ describe('build', () => {
     try {
       const out = join(tempDir(), 'out');
       await build({ siteDir: site, out, adapter: pickAdapter(site, 'hugo') });
-      expect(readFileSync(join(out, `${brand.slug}-components.js`), 'utf8')).toContain('result-card');
+      expect(readFileSync(built(out, 'components'), 'utf8')).toContain('result-card');
     } finally {
       process.env.PATH = path;
     }
@@ -203,7 +207,7 @@ describe('build', () => {
     process.env.STUB_FAIL = 'index';
     const out = join(tempDir(), 'out');
     await expect(build({ siteDir: site, out, adapter: pickAdapter(site) })).rejects.toThrow(/^index failed/);
-    expect(existsSync(join(out, `${brand.slug}-components.js`))).toBe(false);
+    expect(existsSync(join(out, filesManifest))).toBe(false);
   });
 
   it('refuses a site with no site.yaml or legacy config', async () => {

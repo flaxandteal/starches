@@ -63,7 +63,8 @@ node CHECKOUT/packages/cli/dist/bin.js build --out static
 - `{{ product_slug }}-manifest.json`: where the build put each output, read by the pages;
 - `fgb/`, `flatbush.bin` and `flatbush.json`: the map features and the index that joins them to search results;
 - `definitions/`, `cards/` and `page-plans/`: the models and the compiled page templates;
-- `{{ product_slug }}-components.js`, a page bundle per page type (`{{ product_slug }}-map.js` and others) with their shared chunks, and the theme stylesheet.
+- the components bundle, a page bundle per page type with their shared chunks, the theme stylesheet and MapLibre's stylesheet, each named with a content hash (`{{ product_slug }}-map-<hash>.js`);
+- `{{ product_slug }}-files.json`: those names, each with its `integrity`, read by the partials.
 
 It also writes the builder's working files under `prebuild/` (`preindex/`, `fgb/`), which `prebuild/.gitignore` keeps out of git.
 

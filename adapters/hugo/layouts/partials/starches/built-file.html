@@ -1,0 +1,8 @@
+{{- /* A file `build` wrote, by logical name (`map`, `chrome`, `theme`, `maplibre-gl`…): returns its hashed URL and its integrity. */ -}}
+{{- $files := partialCached (printf "%s/built-files.html" site.Data.brand.slug) "built-files" -}}
+{{- $file := index $files . -}}
+{{- if not $file -}}
+{{- $names := slice }}{{ range $name, $_ := $files }}{{ $names = $names | append $name }}{{ end -}}
+{{- errorf "the build wrote no %q (it wrote %s): run the CLI's `build --out static` again" . (delimit $names ", ") -}}
+{{- end -}}
+{{- return dict "url" ($file.file | relURL) "integrity" $file.integrity -}}

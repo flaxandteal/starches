@@ -1,0 +1,6 @@
+{{- /* The manifest `build --out static` writes: each built file's hashed name and integrity, by logical name. Call through partialCached. */ -}}
+{{- $path := printf "static/%s-files.json" site.Data.brand.slug -}}
+{{- if not (os.FileExists $path) -}}
+{{- errorf "%s is missing: run the CLI's `build --out static` before Hugo, so the pages link the bundles it writes" $path -}}
+{{- end -}}
+{{- return transform.Unmarshal (os.ReadFile $path) -}}

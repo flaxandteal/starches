@@ -135,6 +135,22 @@ The site is deployed to Azure Storage as a static website. Routing is configured
 - Excludes static assets, pagefind files, and images from the fallback
 - JSON files served with `application/json` MIME type
 
+## Caching
+
+Every file the CLI's `build` writes for the pages to link has a content hash in its name: the page bundles (`<slug>-map-<hash>.js` and the others), the chrome, the components bundle, the two classic scripts, the chunks, the theme stylesheet and MapLibre's stylesheet. Hugo fingerprints `asset-theme.css` the same way. A changed file gets a new name, so a long cache on all of them is safe:
+
+```
+Cache-Control: public, max-age=31536000, immutable
+```
+
+Keep a short cache, or none, on the HTML pages and on `<slug>-files.json`, the list of the current names. A page from before a deploy keeps linking the files it was built with, so leave the old files in place until those pages have expired from caches; `build` adds new files beside them and deletes none.
+
+### Subresource integrity
+
+Each `<script>` and `<link rel="stylesheet">` for those files carries `integrity="sha384-…"` and `crossorigin="anonymous"`, so the browser refuses a file whose bytes have changed since the build. The hashes come from `<slug>-files.json`.
+
+A page bundle's chunks are imported by the bundle (`import`), not linked from the HTML, so no `integrity` attribute reaches them. They are covered by their hashed names and, where the site sets one, by a content security policy with `script-src 'self'`.
+
 ## Hosting Alternatives
 
 Since the output is a static site in `docs/`, it can be hosted on any static file server:

@@ -1,5 +1,8 @@
 {{- if not (.Page.Store.Get "asset-style-loaded-flag") -}}
-<link rel="stylesheet" href="{{ "maplibre-gl.css" | relURL }}">
+{{- /* A site without MapLibre installed has no stylesheet for it. */ -}}
+{{- with index (partialCached (printf "%s/built-files.html" site.Data.brand.slug) "built-files") "maplibre-gl" }}
+<link rel="stylesheet" href="{{ .file | relURL }}" integrity="{{ .integrity }}" crossorigin="anonymous">
+{{- end }}
 <link rel="stylesheet" href="{{ "css/map.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/asset-list.css" | absURL }}">
 <link rel="stylesheet" href="{{ "pagefind/pagefind-modular-ui.css" | absURL }}" />

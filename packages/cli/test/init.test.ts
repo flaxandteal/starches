@@ -87,7 +87,7 @@ describe('init', () => {
     const { created } = await run(site);
     expect(created).toHaveLength(15);
     const baseof = readFileSync(join(site, 'layouts/_default/baseof.html'), 'utf8');
-    for (const part of [`partial "${brand.slug}/head.html"`, `partial "${brand.slug}/site-header.html"`, '<main id="main" tabindex="-1">', `partial "${brand.slug}/site-footer.html"`, `${brand.slug}-chrome.js`]) expect(baseof).toContain(part);
+    for (const part of [`partial "${brand.slug}/head.html"`, `partial "${brand.slug}/site-header.html"`, '<main id="main" tabindex="-1">', `partial "${brand.slug}/site-footer.html"`, `partial "${brand.slug}/built-file.html" "chrome"`]) expect(baseof).toContain(part);
     const single = readFileSync(join(site, 'layouts/_default/single.html'), 'utf8');
     expect(single).toContain(`<${brand.elementPrefix}-page-header heading="{{ .Title }}"`);
     expect(single).toContain(`trail="{{ partial "${brand.slug}/trail.html" . | jsonify }}"`);

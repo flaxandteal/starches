@@ -31,16 +31,26 @@ your-site/layouts/partials/starches/map.html
 
 ### What a page partial loads
 
-The partials build no JavaScript. The CLI's `build --out static` writes one bundle per page type (`<slug>-map.js`, `<slug>-asset.js`, `<slug>-asset-list.js`, `<slug>-graph-detail.js`), the chunks they share, the two classic scripts (`<slug>-csp-actions.js`, `<slug>-pagefind-wasm-fallback.js`) and MapLibre's stylesheet (`maplibre-gl.css`). Run it before `hugo`, and again when your config, components or `site.ts` change.
+The partials build no JavaScript. The CLI's `build --out static` writes one bundle per page type (`map`, `asset`, `asset-list`, `graph-detail`), the chrome, the chunks they share, the two classic scripts (`csp-actions`, `pagefind-wasm-fallback`), the theme stylesheet and MapLibre's stylesheet. Each file's name carries a content hash (`<slug>-map-<hash>.js`), and `static/<slug>-files.json` lists them, by those names, with each one's `integrity`. Run `build` before `hugo`, and again when your config, components or `site.ts` change. Without `<slug>-files.json`, or with one that lacks a file a partial links, Hugo stops and says to run `build`.
+
+Link a built file by its name with the `built-file.html` partial, which returns its URL and integrity:
+
+```go-html-template
+{{ with partial "<slug>/built-file.html" "maplibre-gl" }}
+<link rel="stylesheet" href="{{ .url }}" integrity="{{ .integrity }}" crossorigin="anonymous">
+{{ end }}
+```
+
+The names are `map`, `asset`, `asset-list`, `graph-detail`, `chrome`, `components`, `csp-actions`, `pagefind-wasm-fallback`, `theme` and `maplibre-gl` (only when MapLibre is installed). Never link a built file by its file name: it changes with every change to the file.
 
 A page partial, and an override of one, holds:
 
 - the config block: `{{ partial "<slug>/config.html" . }}`;
 - the component templates and the theme link: `{{ partial "<slug>/component-templates.html" . }}` and `{{ partial "<slug>/theme-link.html" . }}`;
 - the page's elements;
-- its scripts: `{{ partial "<slug>/page-scripts.html" (dict "page" . "type" "map") }}`, with the page type as `type`. It links the classic scripts that page needs and then its bundle, one `<script type="module" src>`.
+- its scripts: `{{ partial "<slug>/page-scripts.html" (dict "page" . "type" "map") }}`, with the page type as `type`. It links the classic scripts that page needs and then its bundle, one `<script type="module" src>`, each with its `integrity`.
 
-Each bundle holds the components its page template places, whatever `components` lists, and the site's `site.ts` and map plugins, so an override that places a component the base partial does not place gets it only if that component is in the same page's bundle. Draw, ArcGIS basemaps and relations are in a page's bundle when config turns them on. MapLibre's stylesheet is linked with `<link rel="stylesheet" href="{{ "maplibre-gl.css" | relURL }}">`.
+Each bundle holds the components its page template places, whatever `components` lists, and the site's `site.ts` and map plugins, so an override that places a component the base partial does not place gets it only if that component is in the same page's bundle. Draw, ArcGIS basemaps and relations are in a page's bundle when config turns them on. MapLibre's stylesheet is linked through `built-file.html` as above.
 
 ## Template Customization
 

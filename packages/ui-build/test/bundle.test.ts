@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { brand } from '@starches/contracts';
@@ -20,7 +20,7 @@ describe('buildUi', () => {
   it('bundles with no overrides and writes an empty templates file', async () => {
     const { file, templates, overrides } = await buildUi({ siteDir: siteFrom(), outDir: outDir() });
     const code = readFileSync(file, 'utf8');
-    expect(file.endsWith(`${slug}-components.js`)).toBe(true);
+    expect(basename(file)).toMatch(new RegExp(`^${slug}-components-[A-Z0-9]{8}\\.js$`));
     expect(overrides).toEqual([]);
     expect(code).toContain('result-card');
     expect(readFileSync(templates, 'utf8').trim()).toBe('');
@@ -51,8 +51,9 @@ describe('buildUi', () => {
 
   it("copies MapLibre's stylesheet beside the bundles", async () => {
     const out = outDir();
-    await buildUi({ siteDir: siteFrom(), outDir: out });
-    expect(readFileSync(join(out, 'maplibre-gl.css'), 'utf8')).toContain('.maplibregl-map');
+    const { files } = await buildUi({ siteDir: siteFrom(), outDir: out });
+    expect(files['maplibre-gl'].file).toMatch(/^maplibre-gl-[A-Z0-9]{8}\.css$/);
+    expect(readFileSync(join(out, files['maplibre-gl'].file), 'utf8')).toContain('.maplibregl-map');
   });
 
   it('an unknown component name fails and names the available ones', async () => {

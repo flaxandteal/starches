@@ -4,6 +4,8 @@
   Include once per page.
 */}}
 {{- if not (.Page.Store.Get "csp-actions-loaded") -}}
-<script src="{{ printf "%s-csp-actions.js" site.Data.brand.slug | relURL }}"></script>
+{{- with partial (printf "%s/built-file.html" site.Data.brand.slug) "csp-actions" }}
+<script src="{{ .url }}" integrity="{{ .integrity }}" crossorigin="anonymous"></script>
+{{- end }}
 {{- .Page.Store.Set "csp-actions-loaded" true -}}
 {{- end -}}

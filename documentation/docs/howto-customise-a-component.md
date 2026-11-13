@@ -108,7 +108,15 @@ Each component file becomes one `<template data-<slug>="<name>">` holding the `.
 - **Hugo sites** need nothing extra: the components bundle partial emits the templates from `<projectFolder>/components/` before its script, on every page that registers components. No ui-build step is needed for this.
 - **Other sites** run `buildUi({siteDir, outDir})` from the ui-build package, which writes `<outDir>/<slug>-templates.html` to paste or include in the page.
 
-The components script, `<outDir>/<slug>-components.js`, holds only the components you list; load it with `<script type="module" src>`. To ship only some of the default components, list them in `site.yaml` as `components: [result-card]` (`init` writes `components: "*"`). `"*"` or no `components` ships every default component, and an unknown name fails the build and lists the valid ones. A site's cost is its own files. The bundle is about 28 KB gzipped.
+The components script, `<outDir>/<slug>-components-<hash>.js`, holds only the components you list. Its name changes with its content, so do not type it: mark the place in your page and `build` writes the tags there, with each file's `integrity`, every time it runs:
+
+```html
+<head>
+  <!-- <slug> theme components --><!-- /<slug> -->
+</head>
+```
+
+The names inside the first comment are the files to link, in order: `components`, `theme`, `chrome`, a page type (`map`, `asset`, `asset-list`, `graph-detail`), `csp-actions`, `pagefind-wasm-fallback` and `maplibre-gl`. `build` fills every such pair in the `.html` files under its `--out` folder, linking each file relative to the page, and replaces what it wrote last time. `<outDir>/<slug>-files.json` lists the same files for a site that writes its pages some other way. To ship only some of the default components, list them in `site.yaml` as `components: [result-card]` (`init` writes `components: "*"`). `"*"` or no `components` ships every default component, and an unknown name fails the build and lists the valid ones. A site's cost is its own files. The bundle is about 28 KB gzipped.
 
 ## Content Security Policy
 

@@ -129,8 +129,8 @@ export function siteEntry(sitePath: string, componentPaths: string[]): string {
   ].join('\n');
 }
 
-/** Bundles one ES module per page type, with the components its template places, the config-gated add-ons and the site's own code, sharing chunks between them; plus the two classic scripts. */
-export async function buildPages(siteDir: string, outDir: string, packagesDir: string, shared: BuildOptions, site: SiteCode): Promise<Record<string, PageScripts>> {
+/** Bundles one ES module per page type, with the components its template places, the config-gated add-ons and the site's own code, sharing chunks between them; plus the two classic scripts. `scripts` is each entry's written file, by name. */
+export async function buildPages(siteDir: string, outDir: string, packagesDir: string, shared: BuildOptions, site: SiteCode): Promise<{ pages: Record<string, PageScripts>; scripts: Record<string, string> }> {
   const assetsDir = join(packagesDir, '..', 'assets');
   const config: Json = loadSiteFile(siteDir).config;
   const extras = addOns(config, packagesDir);
@@ -194,14 +194,17 @@ export async function buildPages(siteDir: string, outDir: string, packagesDir: s
   });
   Object.assign(metafile.outputs, classic.metafile!.outputs);
 
-  const output = (name: string) => Object.keys(metafile.outputs).find((path) => basename(path) === `${brand.slug}-${name}.js`)!;
+  // The names carry a content hash, so each output is found by the entry it was built from.
+  const output = (name: string) => Object.keys(metafile.outputs).find((path) => metafile.outputs[path].entryPoint === `entry:${name}`)!;
   const pageClassic: Record<string, string[]> = { map: classicNames, asset: ['csp-actions'], 'asset-list': classicNames, 'graph-detail': [], chrome: [] };
   const written = (path: string) => join(outDir, basename(path));
   const result: Record<string, PageScripts> = {};
+  const scripts: Record<string, string> = {};
   for (const [page] of built) {
     const classic = pageClassic[page];
     const files = new Set([...classic, page].flatMap((name) => filesOf(metafile, output(name))));
-    result[page] = { classic: classic.map((name) => written(output(name))), module: written(output(page)), files: [...files].map(written) };
+    for (const name of [...classic, page]) scripts[name] = written(output(name));
+    result[page] = { classic: classic.map((name) => scripts[name]), module: scripts[page], files: [...files].map(written) };
   }
-  return result;
+  return { pages: result, scripts };
 }

@@ -14,6 +14,8 @@
   Uses an external script (not inline) for CSP compatibility.
 */}}
 {{- if not (.Page.Store.Get "pagefind-wasm-fallback-loaded") -}}
-<script src="{{ printf "%s-pagefind-wasm-fallback.js" site.Data.brand.slug | relURL }}"></script>
+{{- with partial (printf "%s/built-file.html" site.Data.brand.slug) "pagefind-wasm-fallback" }}
+<script src="{{ .url }}" integrity="{{ .integrity }}" crossorigin="anonymous"></script>
+{{- end }}
 {{- .Page.Store.Set "pagefind-wasm-fallback-loaded" true -}}
 {{- end -}}

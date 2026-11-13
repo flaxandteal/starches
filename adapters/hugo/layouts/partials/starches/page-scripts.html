@@ -2,4 +2,6 @@
 {{- $slug := site.Data.brand.slug -}}
 {{- if in (slice "map" "asset-list") .type }}{{ partial (printf "%s/pagefind-wasm-fallback.html" $slug) .page }}{{ end -}}
 {{- if ne .type "graph-detail" }}{{ partial (printf "%s/csp-actions.html" $slug) .page }}{{ end }}
-<script type="module" src="{{ printf "%s-%s.js" $slug .type | relURL }}"></script>
+{{- with partial (printf "%s/built-file.html" $slug) .type }}
+<script type="module" src="{{ .url }}" integrity="{{ .integrity }}" crossorigin="anonymous"></script>
+{{- end }}

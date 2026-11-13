@@ -1,5 +1,5 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { brand } from '@starches/contracts';
 import { buildUi } from '../src/bundle.js';
@@ -22,7 +22,7 @@ const prefix = brand.cssPrefix;
 describe('buildUi theme', () => {
   it('writes the default theme when the site has no tokens file', async () => {
     const { theme } = await buildUi({ siteDir: siteWithTokens(), outDir: outDir() });
-    expect(theme.endsWith(`${brand.slug}-theme.css`)).toBe(true);
+    expect(basename(theme)).toMatch(new RegExp(`^${brand.slug}-theme-[A-Z0-9]{8}\\.css$`));
     expect(readFileSync(theme, 'utf8')).toContain(`${prefix}-color-text-default:`);
   });
 

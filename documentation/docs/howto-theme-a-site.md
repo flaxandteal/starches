@@ -67,7 +67,7 @@ Darken the text colour (or lighten the background) until the ratio reaches the n
 
 ## Link the stylesheet
 
-`build` writes `<slug>-theme.css` next to the components bundle. In Hugo, the `theme.html` partial outputs the `<link rel="stylesheet">` for it. It is a stylesheet link, not an inline style, so a strict content security policy allows it.
+`build` writes `<slug>-theme-<hash>.css` next to the components bundle; the hash changes with its content. In Hugo, the `theme.html` partial outputs the `<link rel="stylesheet">` for it, with its `integrity`, through `built-file.html` (see [Customization](customization.md#what-a-page-partial-loads)). It is a stylesheet link, not an inline style, so a strict content security policy allows it.
 
 The map, asset and asset list partials link it themselves, once per page and whatever the site config says, so a Hugo theme with its own `<head>` needs nothing added there. The `baseof.html` that `init` writes links it too, through `theme-link.html`. The map, asset, asset list and graph partials also link `asset-theme.css`: the title banner, breadcrumbs, buttons, spacing and tabs, drawn from the theme's tokens. It needs no setting; a site changes it by changing its tokens.
 

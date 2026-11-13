@@ -1,11 +1,12 @@
-import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brand } from '@starches/contracts';
 import { build, type BuildOptions } from 'esbuild';
 import { buildPages, generatedEntries, pluginImport, siteEntry, type PageScripts } from './pages.js';
 import { writeTheme } from './theme.js';
+import { hashedName, writeFilesManifest, writeTags, type BuiltFile } from './files.js';
 import { checkCardFields, componentModules, defaultComponents, findOverrides, siteProvided, templatesHtml, type FoundOverride } from './resolve-overrides.js';
 
 export interface BuildUiOptions {
@@ -33,6 +34,8 @@ export interface BuildUiResult {
   overrides: FoundOverride[];
   /** Per page type, the page bundle and its classic scripts, as written to `outDir`. */
   pages: Record<string, PageScripts>;
+  /** What `filesManifest` holds: each file a page links, by logical name, with its integrity. */
+  files: Record<string, BuiltFile>;
 }
 
 // This file sits two levels below the folder holding `components/` and `contracts/`, both as source and inside the bundled CLI.
@@ -47,7 +50,7 @@ function mapLibreDir(): string | undefined {
   }
 }
 
-/** Bundles the components, the site's `site.ts` if it has one, and its map plugins to `<outDir>/<slug>-components.js`, one bundle per page type (see `buildPages`), writes the site's component files as `<outDir>/<slug>-templates.html`, the theme as `<outDir>/<slug>-theme.css`, and copies MapLibre's stylesheet, when it is installed, to `<outDir>/maplibre-gl.css`. */
+/** Bundles the components, the site's `site.ts` if it has one, and its map plugins to `<outDir>/<slug>-components-<hash>.js`, one bundle per page type (see `buildPages`), writes the site's component files as `<outDir>/<slug>-templates.html`, the theme as `<outDir>/<slug>-theme-<hash>.css`, and copies MapLibre's stylesheet, when it is installed, to `<outDir>/maplibre-gl-<hash>.css`. Then writes `filesManifest` and fills the marked places in the HTML under `outDir` (see `writeTags`). */
 export async function buildUi({ siteDir, outDir, manifest, components = '*', theme, plugins = [], configNormaliser = `${brand.npmScope}/contracts` }: BuildUiOptions): Promise<BuildUiResult> {
   // The entries import site.ts and the plugins by path; a relative one would be read as a package name.
   siteDir = resolve(siteDir);
@@ -67,7 +70,6 @@ export async function buildUi({ siteDir, outDir, manifest, components = '*', the
     if (!existsSync(path)) throw new Error(`map.plugins: ${plugin} is not in ${join(siteDir, brand.projectFolder)}`);
     return pluginImport(path, plugin);
   });
-  const file = join(outDir, `${brand.slug}-components.js`);
   const sitePath = join(siteDir, brand.projectFolder, 'site.ts');
   const staticImports = imports.map((path) => `import ${JSON.stringify(path)};`).join('\n');
   const entry = existsSync(sitePath) ? siteEntry(sitePath, imports) : staticImports;
@@ -83,18 +85,29 @@ export async function buildUi({ siteDir, outDir, manifest, components = '*', the
     nodePaths: [siteModules],
     external: siteProvided.filter((library) => !existsSync(join(siteModules, library.replace('/*', '')))),
     format: 'esm',
+    entryNames: '[name]-[hash]',
     minify: true,
     target: 'es2022',
   };
-  await build({
+  const bundled = await build({
     ...shared,
     entryPoints: [{ in: 'entry:components', out: `${brand.slug}-components` }],
     plugins: [generatedEntries({ components: [entry, ...pluginImports].join('\n') }, packagesDir)],
+    metafile: true,
     outdir: outDir,
   });
-  const pages = await buildPages(siteDir, outDir, packagesDir, shared, { sitePath: existsSync(sitePath) ? sitePath : undefined, pluginImports, pageComponents, configNormaliser });
-  if (maplibre) copyFileSync(join(maplibre, 'dist', 'maplibre-gl.css'), join(outDir, 'maplibre-gl.css'));
+  const outputs = bundled.metafile!.outputs;
+  const file = join(outDir, basename(Object.keys(outputs).find((path) => outputs[path].entryPoint === 'entry:components')!));
+  const { pages, scripts } = await buildPages(siteDir, outDir, packagesDir, shared, { sitePath: existsSync(sitePath) ? sitePath : undefined, pluginImports, pageComponents, configNormaliser });
+  const linked: Record<string, string> = { ...scripts, components: file, theme: writeTheme(siteDir, outDir, theme) };
+  if (maplibre) {
+    const source = join(maplibre, 'dist', 'maplibre-gl.css');
+    linked['maplibre-gl'] = join(outDir, hashedName('maplibre-gl', '.css', readFileSync(source)));
+    copyFileSync(source, linked['maplibre-gl']);
+  }
   const templates = join(outDir, `${brand.slug}-templates.html`);
   writeFileSync(templates, `${templatesHtml(overrides)}\n`);
-  return { file, templates, theme: writeTheme(siteDir, outDir, theme), overrides, pages };
+  const files = writeFilesManifest(outDir, linked);
+  writeTags(outDir, files);
+  return { file, templates, theme: linked.theme, overrides, pages, files };
 }

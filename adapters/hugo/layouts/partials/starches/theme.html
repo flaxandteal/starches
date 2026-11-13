@@ -1,1 +1,3 @@
-{{- printf `<link rel="stylesheet" href="%s">` (printf "%s-theme.css" site.Data.brand.slug | relURL) | safeHTML -}}
+{{- with partial (printf "%s/built-file.html" site.Data.brand.slug) "theme" -}}
+<link rel="stylesheet" href="{{ .url }}" integrity="{{ .integrity }}" crossorigin="anonymous">
+{{- end -}}

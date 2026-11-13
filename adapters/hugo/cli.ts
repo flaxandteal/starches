@@ -40,7 +40,7 @@ const BASEOF = `<!doctype html>
 {{ partial "${brand.slug}/head.html" . }}
 {{ partial "${brand.slug}/theme-link.html" . }}
 {{ partial "${brand.slug}/page-style.html" . }}
-<script type="module" src="{{ "${brand.slug}-chrome.js" | relURL }}"></script>
+{{ with partial "${brand.slug}/built-file.html" "chrome" }}<script type="module" src="{{ .url }}" integrity="{{ .integrity }}" crossorigin="anonymous"></script>{{ end }}
 </head>
 <body>
 {{ partial "${brand.slug}/site-header.html" . }}

@@ -4,6 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { writeBuiltFiles } from './built-files';
 
 const root = path.resolve(__dirname, '..');
 const hasHugo = spawnSync('hugo', ['version']).status === 0;
@@ -35,6 +36,7 @@ function build(name: string, extraFrontMatter = '', extras: SiteExtras = {}): st
   writeFileSync(stringsFile, strings);
   mkdirSync(path.join(site, 'data'), { recursive: true });
   cpSync(path.join(root, 'data/brand.json'), path.join(site, 'data/brand.json'));
+  writeBuiltFiles(site);
   const header = extras.withHeader ? `{{ partial "${brand.projectFolder}/site-header.html" . }}` : '';
   writeFileSync(path.join(site, 'layouts/index.html'), `${header}{{ partial "${brand.projectFolder}/map.html" . }}`);
   mkdirSync(path.join(site, 'content'), { recursive: true });
@@ -100,7 +102,7 @@ describe.skipIf(!hasHugo)('map partial', () => {
     expect(themed).toContain('Site help');
     expect(themed).not.toContain('id="instructions"');
     expect(themed).toContain('<div class="offcanvas-body" id="map-offcanvas__content">');
-    expect(themed).toContain(`<link rel="stylesheet" href="/${brand.slug}-theme.css">`);
+    expect(themed).toContain(`<link rel="stylesheet" href="/${brand.slug}-theme-HASH.css" integrity="sha384-theme" crossorigin="anonymous">`);
   });
 
   it('keeps its own search box and prompt, with no bottom sheet, and links the theme, when none is configured', () => {
@@ -109,7 +111,7 @@ describe.skipIf(!hasHugo)('map partial', () => {
     expect(page).toContain('<div id="instructions">');
     expect(page).toContain('<p>Search above to find assets.</p>');
     expect(page).not.toContain('map-offcanvas');
-    expect(page).toContain('-theme.css');
+    expect(page).toContain(`${brand.slug}-theme-HASH.css`);
   }, 120000);
 
   it('moves the search box and filters into the site header, once, when the page has the header', () => {
