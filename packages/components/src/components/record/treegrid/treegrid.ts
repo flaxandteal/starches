@@ -158,13 +158,13 @@ export class Treegrid extends LitElement {
   ];
 
   @property({ attribute: false })
-  accessor data: TreegridData | undefined;
+  data: TreegridData | undefined;
 
   @property({ attribute: false })
-  accessor renderRow: RenderRow | undefined;
+  renderRow: RenderRow | undefined;
 
   @property()
-  accessor label: string | undefined;
+  label: string | undefined;
 
   private nav = new TreegridNavigation(this);
   private expandedAll = false;

@@ -23,11 +23,16 @@ export class ResultPager extends LitElement {
     `,
   ];
 
-  @property() accessor label: string = 'Search results';
-  @property({ attribute: 'prev-label' }) accessor prevLabel: string = 'Previous';
-  @property({ attribute: 'next-label' }) accessor nextLabel: string = 'Next';
-  @property({ attribute: 'result-label' }) accessor resultLabel: string = 'Result';
-  @property({ attribute: 'of-label' }) accessor ofLabel: string = 'of';
+  @property()
+  label: string = 'Search results';
+  @property({ attribute: 'prev-label' })
+  prevLabel: string = 'Previous';
+  @property({ attribute: 'next-label' })
+  nextLabel: string = 'Next';
+  @property({ attribute: 'result-label' })
+  resultLabel: string = 'Result';
+  @property({ attribute: 'of-label' })
+  ofLabel: string = 'of';
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
 
   connectedCallback(): void {

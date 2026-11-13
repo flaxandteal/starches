@@ -28,8 +28,10 @@ export class Breadcrumbs extends LitElement {
     `,
   ];
 
-  @property() accessor label: string = 'Breadcrumb';
-  @property({ type: Array }) accessor trail: PageLink[] = [];
+  @property()
+  label: string = 'Breadcrumb';
+  @property({ type: Array })
+  trail: PageLink[] = [];
 
   createRenderRoot() {
     return rendersInLight('breadcrumbs') ? this : super.createRenderRoot();

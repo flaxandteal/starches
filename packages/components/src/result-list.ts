@@ -202,10 +202,14 @@ export class ResultList extends LitElement {
     `,
   ];
 
-  @property({ attribute: false }) accessor ids: string[] = [];
-  @property({ attribute: false }) accessor load: (id: string) => Promise<CardData> = async () => ({});
-  @property({ attribute: false }) accessor focusId: string | undefined;
-  @property({ attribute: false }) accessor selectedId: string | undefined;
+  @property({ attribute: false })
+  ids: string[] = [];
+  @property({ attribute: false })
+  load: (id: string) => Promise<CardData> = async () => ({});
+  @property({ attribute: false })
+  focusId: string | undefined;
+  @property({ attribute: false })
+  selectedId: string | undefined;
 
   private cards = new LazyCards(this);
   private focused: string | undefined;

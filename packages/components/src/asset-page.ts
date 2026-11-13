@@ -9,7 +9,8 @@ import { define } from './define.js';
 export class AssetPage extends LitElement {
   static styles = css`:host { display: contents; }`;
 
-  @property({ attribute: false }) accessor record: AssetRecord | undefined;
+  @property({ attribute: false })
+  record: AssetRecord | undefined;
   private provider = new ContextProvider(this, { context: recordContext });
 
   willUpdate(): void {

@@ -62,9 +62,11 @@ export class Nodegroup extends LitElement {
     `,
   ];
 
-  @property({ attribute: false }) accessor data: RenderedGroup | undefined;
+  @property({ attribute: false })
+  data: RenderedGroup | undefined;
   /** `data`, then `data` with its handler values formatted once they are. */
-  @state() accessor shown: RenderedGroup | undefined;
+  @state()
+  shown: RenderedGroup | undefined;
 
   createRenderRoot() {
     return rendersInLight('nodegroup') ? this : super.createRenderRoot();

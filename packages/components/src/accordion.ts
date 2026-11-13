@@ -43,7 +43,8 @@ export class Accordion extends LitElement {
     `,
   ];
 
-  @property({ type: Boolean, reflect: true }) accessor open: boolean = false;
+  @property({ type: Boolean, reflect: true })
+  open: boolean = false;
 
   constructor() {
     super();

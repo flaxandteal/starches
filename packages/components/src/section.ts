@@ -28,7 +28,8 @@ export class Section extends LitElement {
     `,
   ];
 
-  @property({ attribute: false }) accessor data: RenderedSection | undefined;
+  @property({ attribute: false })
+  data: RenderedSection | undefined;
   private openAll = new OpenAllController(this);
 
   createRenderRoot() {

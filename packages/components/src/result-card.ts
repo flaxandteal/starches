@@ -12,7 +12,8 @@ import { card, structure } from './styles.js';
 export class ResultCard extends LitElement {
   static styles = [structure, card];
 
-  @property({ attribute: false }) accessor data: Record<string, unknown> = {};
+  @property({ attribute: false })
+  data: Record<string, unknown> = {};
 
   connectedCallback(): void {
     super.connectedCallback();

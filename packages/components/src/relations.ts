@@ -11,7 +11,8 @@ type ModelName = (graphId: string) => string | undefined;
 
 /** The current record's related records, grouped by relationship, each group a native disclosure. */
 export class Relations extends LitElement {
-  @property() accessor label: string = 'Related resources';
+  @property()
+  label: string = 'Related resources';
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
   private instance = consumeInstance(this);
 

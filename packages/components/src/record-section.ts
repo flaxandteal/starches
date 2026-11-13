@@ -20,7 +20,8 @@ export function sectionSlug(title: string): string {
 export class RecordSection extends LitElement {
   static styles = structure;
 
-  @property() accessor name: string | undefined;
+  @property()
+  name: string | undefined;
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
 
   // A light-DOM section inside this element's shadow root would still be out of reach of the page's stylesheets.

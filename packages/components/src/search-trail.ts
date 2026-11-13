@@ -21,10 +21,14 @@ export class SearchTrail extends LitElement {
     `,
   ];
 
-  @property() accessor label: string = 'Search trail';
-  @property({ attribute: 'back-label' }) accessor backLabel: string = 'Return to search';
-  @property({ attribute: 'search-label' }) accessor searchLabel: string = 'Search';
-  @property({ attribute: 'area-label' }) accessor areaLabel: string = 'Area: Map selection applied';
+  @property()
+  label: string = 'Search trail';
+  @property({ attribute: 'back-label' })
+  backLabel: string = 'Return to search';
+  @property({ attribute: 'search-label' })
+  searchLabel: string = 'Search';
+  @property({ attribute: 'area-label' })
+  areaLabel: string = 'Area: Map selection applied';
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
 
   connectedCallback(): void {

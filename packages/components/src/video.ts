@@ -55,14 +55,21 @@ export class VideoPlayer extends LitElement {
     `,
   ];
 
-  @property() accessor src: string = '';
+  @property()
+  src: string = '';
   /** The video's title: the embed's frame title and the play button's name. */
-  @property() accessor label: string = 'Video';
-  @property() accessor captions: string = '';
-  @property({ attribute: 'captions-lang' }) accessor captionsLang: string = 'en';
-  @property() accessor thumbnail: string = '';
-  @property() accessor duration: string = '';
-  @state() accessor playing = false;
+  @property()
+  label: string = 'Video';
+  @property()
+  captions: string = '';
+  @property({ attribute: 'captions-lang' })
+  captionsLang: string = 'en';
+  @property()
+  thumbnail: string = '';
+  @property()
+  duration: string = '';
+  @state()
+  playing = false;
 
   // The poster button goes once activated, so focus moves to the player that replaced it, and a file starts as asked.
   updated(changed: PropertyValues): void {

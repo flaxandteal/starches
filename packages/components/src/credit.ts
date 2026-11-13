@@ -20,7 +20,8 @@ export class Credit extends LitElement {
     `,
   ];
 
-  @property() accessor label: string = 'Built by';
+  @property()
+  label: string = 'Built by';
 
   connectedCallback(): void {
     super.connectedCallback();

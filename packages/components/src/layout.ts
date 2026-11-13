@@ -55,10 +55,11 @@ export function adoptLayoutSheet(el: LitElement, name: string): void {
   if (sheet && !root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
 }
 
-/** The element class that renders only the page template `name`; one function call per class, because esbuild shares a lowered private field across classes made in one loop. */
+/** The element class that renders only the page template `name`; experimental decorators are not allowed on a class expression, hence the declaration. */
 function layoutOnlyElement(name: string): CustomElementConstructor {
-  return class extends LitElement {
-    @property({ attribute: false }) accessor data: Record<string, unknown> = {};
+  class LayoutOnly extends LitElement {
+    @property({ attribute: false })
+    data: Record<string, unknown> = {};
 
     connectedCallback(): void {
       super.connectedCallback();
@@ -69,7 +70,8 @@ function layoutOnlyElement(name: string): CustomElementConstructor {
       const layout = pageTemplate(name);
       return layout ? renderLayout(layout, this.data) : null;
     }
-  };
+  }
+  return LayoutOnly;
 }
 
 /** Defines `<elementPrefix>-<name>` for each page template whose name has no component yet; it renders only that layout. */

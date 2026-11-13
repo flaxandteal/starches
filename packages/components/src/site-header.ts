@@ -68,17 +68,28 @@ export class SiteHeader extends LitElement {
     `,
   ];
 
-  @property() accessor name: string = '';
-  @property() accessor href: string = '/';
-  @property() accessor logo: string = '';
-  @property({ attribute: 'logo-alt' }) accessor logoAlt: string = '';
-  @property({ type: Array }) accessor links: PageLink[] = [];
-  @property({ attribute: 'nav-label' }) accessor navLabel: string = 'Main';
-  @property() accessor heading: string = '';
-  @property({ attribute: 'heading-href' }) accessor headingHref: string = '';
-  @property({ attribute: 'search-href' }) accessor searchHref: string = '';
-  @property({ attribute: 'search-position' }) accessor searchPosition: string = 'start';
-  @property({ attribute: 'search-label' }) accessor searchLabel: string = 'Search the records';
+  @property()
+  name: string = '';
+  @property()
+  href: string = '/';
+  @property()
+  logo: string = '';
+  @property({ attribute: 'logo-alt' })
+  logoAlt: string = '';
+  @property({ type: Array })
+  links: PageLink[] = [];
+  @property({ attribute: 'nav-label' })
+  navLabel: string = 'Main';
+  @property()
+  heading: string = '';
+  @property({ attribute: 'heading-href' })
+  headingHref: string = '';
+  @property({ attribute: 'search-href' })
+  searchHref: string = '';
+  @property({ attribute: 'search-position' })
+  searchPosition: string = 'start';
+  @property({ attribute: 'search-label' })
+  searchLabel: string = 'Search the records';
 
   createRenderRoot() {
     return rendersInLight('site-header') ? this : super.createRenderRoot();

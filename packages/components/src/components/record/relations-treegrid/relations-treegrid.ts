@@ -43,10 +43,10 @@ export class RelationsTreegrid extends LitElement {
   static styles = [structure];
 
   @property({ attribute: false })
-  accessor data: RelationsTreegridData | undefined;
+  data: RelationsTreegridData | undefined;
 
   @property({ attribute: 'aria-label' })
-  accessor label: string | null = null;
+  label: string | null = null;
 
   render() {
     if (!this.data) return nothing;

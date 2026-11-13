@@ -23,7 +23,8 @@ export class Notice extends LitElement {
     `,
   ];
 
-  @property() accessor message: string = '';
+  @property()
+  message: string = '';
 
   connectedCallback(): void {
     super.connectedCallback();

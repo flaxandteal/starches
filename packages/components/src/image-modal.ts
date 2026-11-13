@@ -60,8 +60,10 @@ export class ImageModal extends LitElement {
     `,
   ];
 
-  @property({ attribute: false }) accessor images: ImageInput[] = [];
-  @state() accessor index = 0;
+  @property({ attribute: false })
+  images: ImageInput[] = [];
+  @state()
+  index = 0;
   private opener?: HTMLElement;
 
   private get dialog(): HTMLDialogElement {

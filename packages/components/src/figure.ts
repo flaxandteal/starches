@@ -30,11 +30,16 @@ export class ImageFigure extends LitElement {
     `,
   ];
 
-  @property() accessor src: string = '';
-  @property() accessor alt: string = '';
-  @property() accessor caption: string = '';
-  @property() accessor credit: string = '';
-  @property() accessor original: string = '';
+  @property()
+  src: string = '';
+  @property()
+  alt: string = '';
+  @property()
+  caption: string = '';
+  @property()
+  credit: string = '';
+  @property()
+  original: string = '';
 
   render() {
     const caption = [this.caption, this.credit].filter(Boolean).join(' ');

@@ -37,8 +37,10 @@ export class SiteFooter extends LitElement {
     `,
   ];
 
-  @property({ type: Array }) accessor links: PageLink[] = [];
-  @property({ attribute: 'nav-label' }) accessor navLabel: string = 'Footer';
+  @property({ type: Array })
+  links: PageLink[] = [];
+  @property({ attribute: 'nav-label' })
+  navLabel: string = 'Footer';
 
   createRenderRoot() {
     return rendersInLight('site-footer') ? this : super.createRenderRoot();

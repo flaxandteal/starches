@@ -19,9 +19,12 @@ export class PdfExport extends LitElement {
     `,
   ];
 
-  @property() accessor label: string = 'Download PDF';
-  @property({ attribute: 'busy-label' }) accessor busyLabel: string = 'Preparing PDF';
-  @property({ attribute: 'error-label' }) accessor errorLabel: string = 'The PDF could not be made. Try again.';
+  @property()
+  label: string = 'Download PDF';
+  @property({ attribute: 'busy-label' })
+  busyLabel: string = 'Preparing PDF';
+  @property({ attribute: 'error-label' })
+  errorLabel: string = 'The PDF could not be made. Try again.';
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
   private download = new Task(this, {
     task: ([record]) => downloadRecordPdf(record!),

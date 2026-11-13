@@ -33,9 +33,12 @@ export class RecordTabs extends LitElement {
     `,
   ];
 
-  @property() accessor label: string = 'Record sections';
-  @property({ attribute: 'empty-label' }) accessor emptyLabel: string = 'This record has no page set up yet.';
-  @state() accessor selected: number = 0;
+  @property()
+  label: string = 'Record sections';
+  @property({ attribute: 'empty-label' })
+  emptyLabel: string = 'This record has no page set up yet.';
+  @state()
+  selected: number = 0;
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
 
   private async onKeydown(event: KeyboardEvent): Promise<void> {

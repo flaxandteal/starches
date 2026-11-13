@@ -17,12 +17,18 @@ export class ResultCount extends LitElement {
     `,
   ];
 
-  @property({ type: Number }) accessor shown: number | undefined;
-  @property({ type: Number }) accessor total: number | undefined;
-  @property({ type: Boolean }) accessor first: boolean = false;
-  @property({ attribute: 'label-all' }) accessor labelAll: string = 'Showing all {shown} search results';
-  @property({ attribute: 'label-first' }) accessor labelFirst: string = 'Showing first {shown} search results';
-  @property({ attribute: 'label-first-of' }) accessor labelFirstOf: string = 'Showing first {shown} / {total} search results';
+  @property({ type: Number })
+  shown: number | undefined;
+  @property({ type: Number })
+  total: number | undefined;
+  @property({ type: Boolean })
+  first: boolean = false;
+  @property({ attribute: 'label-all' })
+  labelAll: string = 'Showing all {shown} search results';
+  @property({ attribute: 'label-first' })
+  labelFirst: string = 'Showing first {shown} search results';
+  @property({ attribute: 'label-first-of' })
+  labelFirstOf: string = 'Showing first {shown} / {total} search results';
 
   connectedCallback(): void {
     super.connectedCallback();

@@ -15,12 +15,17 @@ const modalTag = unsafeStatic(`${brand.elementPrefix}-image-modal`);
 
 /** The record's images in a Swiper carousel, with its own image modal when `show-modal` is set; hides itself with no images. Renders in the light DOM so the page's Swiper styles apply. */
 export class ImageGallery extends LitElement {
-  @property() accessor config: string = 'hero';
-  @property({ attribute: 'show-modal', converter: (value: string | null) => value !== null && value !== 'false' }) accessor showModal: boolean = false;
-  @property({ type: Number }) accessor count: number | undefined;
-  @property({ type: Array }) accessor images: ImageInput[] = [];
+  @property()
+  config: string = 'hero';
+  @property({ attribute: 'show-modal', converter: (value: string | null) => value !== null && value !== 'false' })
+  showModal: boolean = false;
+  @property({ type: Number })
+  count: number | undefined;
+  @property({ type: Array })
+  images: ImageInput[] = [];
   /** Whether autoplay is stopped; it starts stopped for a visitor who asks for reduced motion. */
-  @state() accessor paused = reducedMotion();
+  @state()
+  paused = reducedMotion();
   shown: ImageInput[] = [];
   private record = new ContextConsumer(this, { context: recordContext, subscribe: true });
   private swiper = new SwiperController(this);

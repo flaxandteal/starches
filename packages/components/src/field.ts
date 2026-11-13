@@ -73,9 +73,11 @@ export class Field extends LitElement {
     `,
   ];
 
-  @property({ attribute: false }) accessor data: RenderedField | undefined;
+  @property({ attribute: false })
+  data: RenderedField | undefined;
   /** `data`, then `data` with its handler values formatted once they are. */
-  @state() accessor shown: RenderedField | undefined;
+  @state()
+  shown: RenderedField | undefined;
 
   connectedCallback(): void {
     super.connectedCallback();

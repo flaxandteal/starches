@@ -22,8 +22,10 @@ export class SkipLink extends LitElement {
     `,
   ];
 
-  @property() accessor target: string = 'main';
-  @property() accessor label: string = 'Skip to main content';
+  @property()
+  target: string = 'main';
+  @property()
+  label: string = 'Skip to main content';
 
   createRenderRoot() {
     return rendersInLight('skip-link') ? this : super.createRenderRoot();

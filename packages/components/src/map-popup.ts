@@ -14,7 +14,8 @@ export class MapPopup extends LitElement {
   // MapLibre looks for a focusable child in the light DOM, so the popup moves focus in through the host.
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
-  @property({ attribute: false }) accessor data: Record<string, unknown> = {};
+  @property({ attribute: false })
+  data: Record<string, unknown> = {};
 
   connectedCallback(): void {
     super.connectedCallback();

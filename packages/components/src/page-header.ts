@@ -25,8 +25,10 @@ export class PageHeader extends LitElement {
     `,
   ];
 
-  @property() accessor heading: string = '';
-  @property() accessor lead: string = '';
+  @property()
+  heading: string = '';
+  @property()
+  lead: string = '';
 
   createRenderRoot() {
     return rendersInLight('page-header') ? this : super.createRenderRoot();
