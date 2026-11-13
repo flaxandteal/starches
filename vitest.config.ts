@@ -21,7 +21,6 @@ export default defineConfig({
       reporter: ['text', 'json', 'html'],
       exclude: [
         'node_modules/**',
-        'assets/__tests__/**',
         'test/**',
         '**/*.config.ts'
       ],
@@ -35,7 +34,7 @@ export default defineConfig({
           name: 'unit',
           globals: true,
           environment: 'jsdom',
-          setupFiles: ['./assets/__tests__/setup.ts'],
+          setupFiles: ['./test/setup.ts'],
           include: ['**/*.test.ts', 'scripts/**/*.test.mjs'],
           exclude: [...exclude, '**/*.browser.test.ts']
         }

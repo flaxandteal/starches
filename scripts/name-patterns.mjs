@@ -18,13 +18,13 @@ export function readBrand(root) {
   return brand;
 }
 
-// Package name, dependency key, import specifier and Hugo mount target, for one npm scope.
+// Package name, dependency key, import or test-mock specifier and Hugo mount target, for one npm scope.
 export function packageRefPatterns(scope) {
   const ref = `${escapeRegExp(scope)}/[^"'\\s]+`;
   return [
     new RegExp(`"name"\\s*:\\s*"${ref}"`, "g"),
     new RegExp(`"${ref}"\\s*:`, "g"),
-    new RegExp(`(?:\\bfrom\\s*|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)["']${ref}["']`, "g"),
+    new RegExp(`(?:\\bfrom\\s*|\\bimport\\s*\\(?\\s*|\\b(?:require|mock|doMock)\\s*\\(\\s*)["']${ref}["']`, "g"),
     new RegExp(`\\btarget\\s*=\\s*"assets/${ref}"`, "g"),
   ];
 }

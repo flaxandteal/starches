@@ -136,6 +136,24 @@ describe.skipIf(!hasHugo)('the page partials', () => {
     expect(out.stderr).toContain(`static/${brand.slug}-files.json is missing: run the CLI's \`build --out static\` before Hugo`);
   });
 
+  it('builds the asset list without the Pagefind fallback when the site has no search', () => {
+    const { map, 'pagefind-wasm-fallback': fallback, ...rest } = files;
+    mkdirSync(join(site, 'static'), { recursive: true });
+    writeFileSync(join(site, 'static', filesManifest), JSON.stringify(rest));
+    rmSync(join(site, 'content/map.md'));
+    try {
+      const out = spawnSync('hugo', ['--source', site, '--destination', join(site, 'public-record-only')], { encoding: 'utf8' });
+      expect(out.status, out.stdout + out.stderr).toBe(0);
+      const html = readFileSync(join(site, 'public-record-only/asset-list/index.html'), 'utf8');
+      expect(html).toContain(files['asset-list'].file);
+      expect(html).toContain(files['csp-actions'].file);
+      expect(html).not.toContain(fallback.file);
+      expect(map.file).toContain('-map-');
+    } finally {
+      writeFileSync(join(site, 'content/map.md'), `---\ntitle: map\nlayout: map-page\nincludeSearch: true\n---\n`);
+    }
+  });
+
   it('stops the build, naming the file and what was built, when the manifest lacks a page bundle', () => {
     const { map, ...rest } = files;
     mkdirSync(join(site, 'static'), { recursive: true });

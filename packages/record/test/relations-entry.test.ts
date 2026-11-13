@@ -9,7 +9,7 @@ describe('relations-entry', () => {
     const provider = { related: vi.fn() };
     vi.doMock(`${brand.npmScope}/core/page`, () => ({ getSiteInstance: () => instance, getConfig: async () => ({ relations }) }));
     vi.doMock(`${brand.npmScope}/ros-madair`, () => ({ createRelations: () => provider }));
-    await import('../relations-entry');
+    await import('../src/relations-entry');
     return { instance, provider };
   };
 

@@ -1,9 +1,9 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { brand } from '@starches/contracts';
 import { buildUi } from '../src/bundle.js';
-import { placesRecordMap } from '../src/pages.js';
+import { buildPages, placesRecordMap } from '../src/pages.js';
 import { outDir, siteFrom } from './fixtures/site.js';
 
 const slug = brand.slug;
@@ -50,7 +50,7 @@ describe('page bundles', () => {
     expect(text(built.pages.map.files)).toContain('"polygonFilter"');
     expect(text(built.pages.map.files)).toContain('"result-count"');
     expect(text(built.pages.asset.files)).toContain('"legacy-record"');
-    expect(text(built.pages.asset.files)).toContain('"tree-grid"');
+    expect(text(built.pages.asset.files)).toContain('"toggle-empty-nodes"');
     expect(text(built.pages['asset-list'].files)).toContain('"asset-overview"');
     expect(text(built.pages['graph-detail'].files)).toContain('"graph-selector"');
     // The components each page template places, whatever the site lists.
@@ -134,6 +134,23 @@ describe('page bundles', () => {
     expect(placesRecordMap(siteDir, {}, true)).toBe(true);
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+
+  it('a site with only the record package gets the record pages, the asset list without search, and no Pagefind script', async () => {
+    const repoPackages = new URL('../..', import.meta.url).pathname;
+    // Inside the repo, so the generated entries still resolve the workspace packages.
+    const packagesDir = join(mkdtempSync(join(siteFrom(), 'installed-')), 'packages');
+    mkdirSync(packagesDir);
+    for (const name of ['record', 'core', 'components', 'contracts', 'templates']) symlinkSync(join(repoPackages, name), join(packagesDir, name));
+    const shared = { conditions: ['source'], bundle: true, format: 'esm' as const, target: 'es2022', external: ['swiper', 'swiper/*', 'html-to-pdfmake'] };
+    const site = { pluginImports: [], configNormaliser: `${brand.npmScope}/contracts` };
+    const { pages } = await buildPages(siteFrom(), outDir(), packagesDir, shared, site);
+    expect(Object.keys(pages).sort()).toEqual(['asset', 'asset-list', 'chrome', 'graph-detail']);
+    expect(text(pages['asset-list'].files)).toContain('"asset-overview"');
+    expect(text(pages['asset-list'].files)).not.toContain('"searchManager"');
+    expect(pages['asset-list'].classic.map((file) => basename(file))).toEqual([`${slug}-csp-actions.js`]);
+    const all = await buildUi({ siteDir: siteFrom(), outDir: outDir() });
+    expect(text(all.pages['asset-list'].files)).toContain('"searchManager"');
   });
 
   it('every page but the chrome reads its config with the normaliser it is given', async () => {

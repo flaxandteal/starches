@@ -12,7 +12,7 @@ A package's `package.json` `exports` lists its doors: the only paths another pac
 | `core` | `.`, `/alizarin`, `/page`, `/csp-actions` | the records runtime, only for pages with detail records; `/page` is the page start-up (it needs the DOM); `/csp-actions` is a classic script |
 | `pagefind` | `.`, `/indexer`, `/page`, `/search-ui`, `/wasm-fallback` | the indexer runs in Node; `/page` is the search state every page with results reads; `/search-ui` is the modular UI, kept out of `/page` so the asset page never loads it; `/wasm-fallback` is a classic script |
 | `search` | `/map-page`, `/search` | the map page entry, and the search manager the asset-list page also loads |
-| `record` | `/record-page`, `/alizarin-loader` | the record page entry; the Alizarin loader, which `assets/asset-list.ts` and `assets/graph-detail.ts` import until those pages move |
+| `record` | `/record-page`, `/asset-list-page`, `/graph-page`, `/relations-entry` | the entries of the record, asset list and graph pages, which all read records with Alizarin; `/relations-entry` provides the Rós Madair relations, and the build adds it to the record and graph pages when the config has `relations` |
 | `map` | `.`, `/indexer`, `/map-element`, `/map-features`, `/record-map`, `/draw`, `/arcgis`, `/markers`, `/marker-image` | the indexer runs in Node; the rest are below |
 | `templates` | `.`, `/runtime` | the runtime runs in the browser, with no parser |
 | `components` | `.`, one per element (`/result-card`, ...), `/page-components` | below |
@@ -115,15 +115,17 @@ The Pagefind indexer (Node only) is the `/indexer` door (`src/indexer/`): `pagef
 
 The search/map page: the code that joins the map and Pagefind, so neither of those packages depends on the other. `map-page.ts` is the map page entry (`/map-page`); it loads `map-glue.ts` (the host, `selectionPolygon` and `polygonFilter` the map element reads) and `search.ts` (the `SearchManager`: Pagefind results to map markers, layers and the cover; `/search`, which the asset-list page loads too). `managers.ts` holds the map getters (`getMap`, `getMapManager`, `getFlatbushManager`, `getSearchManager`) that only this page uses. It depends on core, pagefind, map and components; a site gets it with the map (`init` adds it unless `map.index` is false).
 
-## Record page (`record`)
+## Record pages (`record`)
 
-The record (asset) page. It depends on core, components, templates and Alizarin, and not on the map or Pagefind: a site without a map or search installs neither.
+The record (asset) page, the asset list and the graph page. It depends on core, components, templates and Alizarin, and not on the map or Pagefind: a site without a map or search installs neither.
 
 - `record-page.ts` (`/record-page`) is the entry: it starts the page on `DOMContentLoaded`.
 - `store.ts` is the page store. `AssetManager` loads the record once with Alizarin, and the store hands it to the page furniture through the asset page's context (`setRecord`), with its images (`extractImageList`), its page plan and the plan's `map` switch. It is the only module that uses Alizarin (`alizarin-loader.ts`; `alizarin-loader-inline.ts` is the inline-WASM variant).
 - `navigation.ts` has `NavigationController`, a reactive controller on the asset page: prev/next and the links back to the results. It runs only when the site instance has `searchContext`, which the build's `search-navigation` add-on provides from Pagefind when the site installs it. Without search the page has no prev/next and keeps the template's back links.
 - `page-parts.ts` holds the parts too small to be components: the title and model line, the registry list, the demo warning, the legacy record and the dates. They render with Lit's `render()`, not hand-built DOM.
-- `debug-view.ts` is the full view (`?full=true`), a tree grid of every node (`w3c-treegrid.js`). It is development only, so the store loads it with `import()` and a public view never downloads it. Its geometry links open the map package's preview (`geojsonPreview` on the site instance) when the record map is bundled. A later debug package is where it belongs.
+- `debug-view.ts` is the full view (`?full=true`): every node in the components' treegrid, with its "Show all nodes" and "Expand all nodes" buttons and the Raw dialog, which shows a row's tile data. `recordRows` turns the rendered record into treegrid rows; a row hook draws the value as markdown and the Raw button. It is development only, so the store loads it with `import()` and a public view never downloads it. Its geometry links open the map package's preview (`geojsonPreview` on the site instance) when the record map is bundled. A later debug package is where it belongs.
+- `asset-list-page.ts` (`/asset-list-page`) lists a model's records. The build adds the search package's search manager to it when the site installs search; without it the page still builds.
+- `graph-page.ts` (`/graph-page`) shows a model's node and card trees in the treegrid (`card-renderer.ts` builds the card tree), and with Rós Madair a search for the model's resources. It reads `relations` from the site instance's config.
 - `asset-config.ts` and `asset-url.ts` read the URL's `slug` and `full`.
 
 ## Map (`map`)
@@ -250,4 +252,4 @@ The default theme as design tokens: DTCG JSON in three tiers (primitive, semanti
 ## Hugo adapter config (`adapters/hugo/config`)
 
 - `normaliseHugoConfig(raw)` turns the config Hugo emits into canonical config and calls contracts' `normaliseConfig`. It matches keys with case and underscores ignored (Hugo lowercases keys), moves the legacy snake_case keys listed in `legacy-aliases.json` to their canonical paths, and turns `"true"` and `"false"` in `default_show_full_asset` into booleans. A canonical key beats its legacy equivalent.
-- `bundle-config-runtime.mjs` bundles it with the generated key tables into `assets/generated/config-runtime.js`, which `graph-detail.ts` and `relations-entry.ts` in `assets/` still read (`npm run gen:config-runtime`). The bundle exports it as `normaliseConfig`. The page bundles get it another way: the Hugo adapter passes `@<scope>/hugo-adapter/config` to `buildUi` as `configNormaliser`, and every page entry but the chrome calls core's `startConfig` with it.
+- The page bundles get it through the build: the Hugo adapter passes `@<scope>/hugo-adapter/config` to `buildUi` as `configNormaliser`, and every page entry but the chrome calls core's `startConfig` with it.

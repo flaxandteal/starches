@@ -26,6 +26,8 @@ describe("countOccurrences", () => {
     const { dir } = repo({
       "assets/a.ts": 'const a = "starches"; // Starches\n',
       "assets/b.ts": "import { x } from '@starches/contracts';\n",
+      "assets/c.ts": "import '@starches/components/treegrid';\n",
+      "assets/d.test.ts": "vi.mock('@starches/core/page', () => ({}));\n",
       "package.json": '{ "name": "@starches/foo", "dependencies": { "@starches/bar": "1" } }\n',
       "hugo.toml": 'target = "assets/@starches/map"\n',
       "package-lock.json": '"starches"\n',

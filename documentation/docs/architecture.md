@@ -103,14 +103,9 @@ quartz-starches/
 
 ## Frontend Entry Points
 
-Each TypeScript file in `assets/` is a standalone entry point for a page type, bundled by Vite:
+Every page's entry is a package door (see the packages reference): the search/map page is `@<scope>/search/map-page`, and the record, asset list and graph pages are `@<scope>/record/record-page`, `/asset-list-page` and `/graph-page`.
 
-| Entry Point | Purpose |
-|-------------|---------|
-| `asset-list.ts` | A model's records, listed |
-| `graph-detail.ts` | A model's graph |
-
-The search/map page and the record page are not in `assets/`: their entries are `packages/search/src/map-page.ts` and `packages/record/src/record-page.ts` (see the packages reference).
+`assets/` holds no page code. What is left there is for Hugo, which fetches it by name: `gtm.js` (the analytics snippet, a Hugo template that `head.html` executes), and `index.ts` with its `modules.d.ts` (the home page banner, which reads Hugo's `@params` and which the QLD theme builds with `js.Build`).
 
 ## Key Technologies
 

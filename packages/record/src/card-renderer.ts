@@ -1,4 +1,4 @@
-import { staticTypes } from '@starches/record/alizarin-loader';
+import { staticTypes } from './alizarin-loader.js';
 
 type StaticNode = staticTypes.StaticNode;
 type StaticNodegroup = staticTypes.StaticNodegroup;

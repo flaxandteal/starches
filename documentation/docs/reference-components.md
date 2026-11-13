@@ -201,16 +201,18 @@ The keyboard and focus behaviour is the `TreegridNavigation` controller (`contro
 
 How the old grids map onto it:
 
-- **The graph page** (`<graph-treegrid>`): its data is already this shape. Set `data` as it is now.
+- **The graph page** (`<graph-treegrid>`): its data is already this shape, so it sets `data` as it was and the default cells draw it.
 - **The record page's full view** (`<tree-grid>`):
-  - one row per node, with `cells` holding name, alias and datatype;
-  - the value as `value`, drawn by a `renderRow` hook as markdown with a Raw button;
+  - one row per node, its name, value, alias, datatype and path held in `value`;
+  - a `renderRow` hook draws them, the value as markdown, with a Raw button;
   - lists of more than five values start with `expanded: false`;
   - "Show all nodes" builds the rows with the empty nodes merged in from the graph skeleton;
   - "Expand all nodes" is `toggleExpandAll()`.
 
-  The page owns the two buttons and the raw-value dialog. Wiring this up comes with the record page's move into its package.
+  The full view (`packages/record/src/debug-view.ts`) owns the two buttons and the raw-value dialog.
 - **`<relations-treegrid>`** is a wrapper that turns `{ outgoing, incoming, resolveModelName }` into two groups of rows. It keeps its unprefixed tag and its `aria-label` attribute for external projects (MIGRATION-NOTES 52).
+
+A site that places either element in its own templates lists it in `components` (`treegrid`, `relations-treegrid`); neither is in the default set.
 
 ```ts
 // before: <graph-treegrid>

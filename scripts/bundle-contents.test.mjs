@@ -230,12 +230,12 @@ describe("the page bundles buildUi writes", () => {
     expect(source).not.toContain(":instance");
   }, 60000);
 
-  it("each page loads one copy of Lit, and the pages with no components none", async () => {
+  it("each page loads one copy of Lit, and the asset list, which renders none, no copy", async () => {
     const siteDir = mkdtempSync(join(tmpdir(), "page-bundles-"));
     const { pages } = await buildUi({ siteDir, outDir: mkdtempSync(join(tmpdir(), "page-bundles-out-")) });
     expect(litVersions(pages.map.files)).toBe(1);
     expect(litVersions(pages.asset.files)).toBe(1);
+    expect(litVersions(pages["graph-detail"].files)).toBe(1);
     expect(litVersions(pages["asset-list"].files)).toBe(0);
-    expect(litVersions(pages["graph-detail"].files)).toBe(0);
   }, 60000);
 });

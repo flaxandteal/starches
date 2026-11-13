@@ -12,7 +12,6 @@
   "scripts": {
     "generate-icon-bundle": "node scripts/generate-icon-bundle.mjs",
     "generate-wasm-fallback": "node scripts/generate-wasm-fallback.mjs",
-    "gen:config-runtime": "node adapters/hugo/config/bundle-config-runtime.mjs assets/generated/config-runtime.js",
     "gen:types": "node packages/contracts/scripts/gen-types.mjs",
     "build:cli": "npm run gen:types && node scripts/build-cli.mjs",
     "build:packages": "npm run gen:types && node scripts/build-packages.mjs",

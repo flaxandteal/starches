@@ -5,8 +5,10 @@
   "license": "AGPL-3.0-only",
   "sideEffects": [
     "./src/record-page.ts",
+    "./src/asset-list-page.ts",
+    "./src/graph-page.ts",
+    "./src/relations-entry.ts",
     "./src/alizarin-loader.ts",
-    "./src/w3c-treegrid.js",
     "./dist/**/*.js"
   ],
   "exports": {
@@ -15,10 +17,20 @@
       "types": "./dist/record-page.d.ts",
       "default": "./dist/record-page.js"
     },
-    "./alizarin-loader": {
-      "source": "./src/alizarin-loader.ts",
-      "types": "./dist/alizarin-loader.d.ts",
-      "default": "./dist/alizarin-loader.js"
+    "./asset-list-page": {
+      "source": "./src/asset-list-page.ts",
+      "types": "./dist/asset-list-page.d.ts",
+      "default": "./dist/asset-list-page.js"
+    },
+    "./graph-page": {
+      "source": "./src/graph-page.ts",
+      "types": "./dist/graph-page.d.ts",
+      "default": "./dist/graph-page.js"
+    },
+    "./relations-entry": {
+      "source": "./src/relations-entry.ts",
+      "types": "./dist/relations-entry.d.ts",
+      "default": "./dist/relations-entry.js"
     }
   },
   "files": [
@@ -32,8 +44,7 @@
     "@starches/core": "3.0.0-next.0",
     "@starches/templates": "3.0.0-next.0",
     "alizarin": "https://github.com/flaxandteal/alizarin/releases/download/v2.0.0-alpha.130/alizarin-2.0.0-alpha.130.tgz",
-    "lit": "^3.0.0",
-    "marked": "^15.0.7"
+    "lit": "^3.0.0"
   },
   "peerDependencies": {
     "@starches/ros-madair": "3.0.0-next.0"

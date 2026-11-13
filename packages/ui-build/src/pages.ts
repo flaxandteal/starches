@@ -6,12 +6,12 @@ import { parse } from '@starches/templates';
 import { build, type BuildOptions, type Metafile, type Plugin } from 'esbuild';
 import { componentModules } from './resolve-overrides.js';
 
-/** Each page type: its entries, each a package door (`search/map-page`) or a file stem under `assets/`, and the components its template places; every page also loads `chrome`. */
+/** Each page type: its entries, each a package door (`search/map-page`), the first its own and any others loaded when installed, and the components its template places; every page also loads `chrome`. */
 export const pages: Record<string, { entries: string[]; components: string[] }> = {
   map: { entries: ['search/map-page'], components: ['map', 'map-features', 'result-card', 'result-list', 'map-popup'] },
   asset: { entries: ['record/record-page'], components: ['asset-page', 'record-tabs', 'search-trail', 'result-pager', 'image-gallery', 'relations', 'pdf-export'] },
-  'asset-list': { entries: ['asset-list', 'search/search'], components: [] },
-  'graph-detail': { entries: ['graph-detail'], components: [] },
+  'asset-list': { entries: ['record/asset-list-page', 'search/search'], components: [] },
+  'graph-detail': { entries: ['record/graph-page'], components: [] },
   chrome: { entries: [], components: ['skip-link', 'site-header', 'breadcrumbs', 'page-header', 'site-footer'] },
 };
 
@@ -91,7 +91,7 @@ function addOns(config: Json, packagesDir: string): Record<string, string> {
       `siteInstance().provide('searchContext', { getSearchParams, makeSearchQuery, getAssetUrlWithContext, writeLastViewed });`,
     ].join('\n');
   }
-  if (config.relations) found.relations = `import ${JSON.stringify(join(packagesDir, '..', 'assets', 'relations-entry.ts'))};`;
+  if (config.relations) found.relations = `import ${JSON.stringify(`${brand.npmScope}/record/relations-entry`)};`;
   return found;
 }
 
@@ -131,15 +131,14 @@ export function siteEntry(sitePath: string, componentPaths: string[]): string {
 
 /** Bundles one ES module per page type, with the components its template places, the config-gated add-ons and the site's own code, sharing chunks between them; plus the two classic scripts. `scripts` is each entry's written file, by name. */
 export async function buildPages(siteDir: string, outDir: string, packagesDir: string, shared: BuildOptions, site: SiteCode): Promise<{ pages: Record<string, PageScripts>; scripts: Record<string, string> }> {
-  const assetsDir = join(packagesDir, '..', 'assets');
   const config: Json = loadSiteFile(siteDir).config;
   const extras = addOns(config, packagesDir);
   const pageAddOns: Record<string, string[]> = { map: ['draw', 'arcgis'], asset: ['relations', 'search-navigation'], 'graph-detail': ['relations'] };
   const installed = (name: string) => existsSync(join(packagesDir, name));
   const recordMap = placesRecordMap(siteDir, config, installed('map'));
-  // A site builds the pages whose packages it installed; the `assets/` entries exist only in this repository.
-  const available = (entry: string) => (entry.includes('/') ? installed(entry.split('/')[0]) : existsSync(join(assetsDir, `${entry}.ts`)));
-  const built = Object.entries(pages).filter(([, { entries }]) => entries.every(available));
+  const entryInstalled = (entry: string) => installed(entry.split('/')[0]);
+  // A site builds the pages whose own package it installed; the chrome has none.
+  const built = Object.entries(pages).filter(([, { entries }]) => entries.length === 0 || entryInstalled(entries[0]));
   const scope = (path: string) => JSON.stringify(`${brand.npmScope}/${path}`);
   const contents: Record<string, string> = {
     ...extras,
@@ -166,8 +165,7 @@ export async function buildPages(siteDir: string, outDir: string, packagesDir: s
     const lines = (pageAddOns[page] ?? []).filter((name) => name in extras).map((name) => `import "entry:${name}";`);
     // The chrome reads no config; every other page's code waits on it.
     if (entries.length > 0) lines.push('import "entry:config";');
-    // The `assets/` entries move into packages page by page; once they all have, every entry is a door.
-    lines.push(...entries.map((entry) => (entry.includes('/') ? `import ${scope(entry)};` : `import ${JSON.stringify(join(assetsDir, `${entry}.ts`))};`)));
+    lines.push(...entries.filter(entryInstalled).map((entry) => `import ${scope(entry)};`));
     lines.push(site.sitePath ? siteEntry(site.sitePath, [`entry:${page}-body`]) : `import "entry:${page}-body";`);
     contents[page] = lines.join('\n');
   }
@@ -201,7 +199,7 @@ export async function buildPages(siteDir: string, outDir: string, packagesDir: s
   const result: Record<string, PageScripts> = {};
   const scripts: Record<string, string> = {};
   for (const [page] of built) {
-    const classic = pageClassic[page];
+    const classic = pageClassic[page].filter((name) => name !== 'pagefind-wasm-fallback' || installed('pagefind'));
     const files = new Set([...classic, page].flatMap((name) => filesOf(metafile, output(name))));
     for (const name of [...classic, page]) scripts[name] = written(output(name));
     result[page] = { classic: classic.map((name) => scripts[name]), module: scripts[page], files: [...files].map(written) };

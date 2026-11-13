@@ -120,6 +120,11 @@ export class Treegrid extends LitElement {
         color: ${token('color.text.link')};
       }
 
+      img {
+        max-width: 100%;
+        height: auto;
+      }
+
       .pill {
         display: inline-block;
         padding: 0 ${token('space.xs')};

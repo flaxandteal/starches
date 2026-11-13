@@ -1,6 +1,8 @@
 {{- /* The page bundle `build` wrote for this page type, after the classic scripts it needs. Call with (dict "page" . "type" "map"). */ -}}
 {{- $slug := site.Data.brand.slug -}}
-{{- if in (slice "map" "asset-list") .type }}{{ partial (printf "%s/pagefind-wasm-fallback.html" $slug) .page }}{{ end -}}
+{{- /* The asset list builds without search, and then there is no fallback script to link. */ -}}
+{{- $fallback := index (partialCached (printf "%s/built-files.html" $slug) "built-files") "pagefind-wasm-fallback" -}}
+{{- if or (eq .type "map") (and (eq .type "asset-list") $fallback) }}{{ partial (printf "%s/pagefind-wasm-fallback.html" $slug) .page }}{{ end -}}
 {{- if ne .type "graph-detail" }}{{ partial (printf "%s/csp-actions.html" $slug) .page }}{{ end }}
 {{- with partial (printf "%s/built-file.html" $slug) .type }}
 <script type="module" src="{{ .url }}" integrity="{{ .integrity }}" crossorigin="anonymous"></script>

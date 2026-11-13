@@ -43,6 +43,8 @@ export const componentModules: Record<string, string> = {
   breadcrumbs: 'components/breadcrumbs',
   'page-header': 'components/page-header',
   'site-footer': 'components/site-footer',
+  treegrid: 'components/treegrid',
+  'relations-treegrid': 'components/relations-treegrid',
 };
 
 /** Libraries the site installs itself, so the components bundle leaves them out. */

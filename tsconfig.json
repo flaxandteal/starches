@@ -23,6 +23,5 @@
     /* Workspace packages resolve to their TypeScript sources; published ones to dist/ */
     "customConditions": ["source"]
   },
-  "include": ["assets", "packages/record/src"],
-  "exclude": ["assets/__tests__"]
+  "include": ["assets", "packages/record/src"]
 }

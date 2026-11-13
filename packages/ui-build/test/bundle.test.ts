@@ -49,6 +49,15 @@ describe('buildUi', () => {
     expect(readFileSync(file, 'utf8')).toContain('"map-features"');
   });
 
+  it('a list naming the treegrids bundles both elements, which the default set leaves out', async () => {
+    const { file } = await buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['relations-treegrid', 'treegrid'] });
+    const code = readFileSync(file, 'utf8');
+    expect(code).toContain('"relations-treegrid"');
+    expect(code).toMatch(/\w\("treegrid",\w+\)/);
+    const defaults = await buildUi({ siteDir: siteFrom(), outDir: outDir() });
+    expect(readFileSync(defaults.file, 'utf8')).not.toContain('"relations-treegrid"');
+  });
+
   it("copies MapLibre's stylesheet beside the bundles", async () => {
     const out = outDir();
     const { files } = await buildUi({ siteDir: siteFrom(), outDir: out });

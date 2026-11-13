@@ -1,5 +1,5 @@
 {{- if not (.Page.Store.Get "graph-detail-loaded-flag") -}}
-{{ $css := resources.Get "graph-detail.css" -}}
+{{ $css := partial (printf "%s/graph-detail.css" site.Data.brand.slug) . | resources.FromString "css/graph-detail.css" -}}
 {{ if hugo.IsProduction }}
   {{ $css = $css | minify | fingerprint }}
 {{ end }}

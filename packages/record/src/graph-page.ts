@@ -16,15 +16,15 @@
 // which sets the absolute /wasm/ URL (with base64 fallback). Importing wasmReady
 // straight from 'alizarin' uses the package's auto-init with a page-relative URL,
 // which 404s at the /graph/ route and serves the HTML error page as "wasm".
-import { graphManager, client, staticStore, RDM, staticTypes, viewModels, wasmReady } from '@starches/record/alizarin-loader';
+import { graphManager, client, staticStore, RDM, staticTypes, viewModels, wasmReady } from './alizarin-loader.js';
 import { createRecords } from '@starches/core/alizarin';
 import type { GraphManager, ResourceModelWrapper, interfaces } from 'alizarin';
-import { debug, debugError, definitionsClient, loadManifest, readConfigBlock, getSiteInstance } from '@starches/core/page';
-import { buildCardTree } from './card-renderer';
-import { normaliseConfig } from './generated/config-runtime.js';
+import { debug, debugError, definitionsClient, loadManifest, getConfig, getSiteInstance } from '@starches/core/page';
+import { buildCardTree } from './card-renderer.js';
 import type { RosMadairRelations, ModelResource, ModelResourceSearch } from '@starches/ros-madair';
-// Registers the <graph-treegrid> W3C-APG accessible treegrid web component.
-import './graph-treegrid.js';
+import { brand } from '@starches/contracts/runtime';
+import type { TreegridCell, TreegridData, TreegridRow } from '@starches/components';
+import '@starches/components/treegrid';
 
 type WKRM = interfaces.IWKRM;
 type NodeViewModel = ReturnType<ResourceModelWrapper<any>['getRoot']>;
@@ -35,33 +35,11 @@ let relationsProvider: RosMadairRelations | null = null;
 /** One card node, as produced by buildCardTree (interface is not exported). */
 type CardTreeNode = ReturnType<typeof buildCardTree>[number];
 
-// --- Treegrid data model (consumed by <graph-treegrid>) ---
-
-type TreeGridCell =
-  | string
-  | { text?: string; title?: string; className?: string; pill?: boolean; href?: string };
-
-interface TreeGridRow {
-  cells: TreeGridCell[];
-  children?: TreeGridRow[];
-  expanded?: boolean;
-}
-
-interface TreeGridData {
-  ariaLabel?: string;
-  columns: { label: string; width?: string }[];
-  rows: TreeGridRow[];
-}
-
-interface TreeGridElement extends HTMLElement {
-  data: TreeGridData;
-}
-
 type GraphView = 'nodes' | 'cards';
 
 /** Which tree is currently shown, and the built data for both views. */
 let currentView: GraphView = 'nodes';
-let builtViews: { nodes: TreeGridData; cards: TreeGridData } | null = null;
+let builtViews: { nodes: TreegridData; cards: TreegridData } | null = null;
 
 /** Graph currently displayed, and the in-progress resource-by-model search. */
 let currentGraphId: string | null = null;
@@ -100,7 +78,7 @@ interface TreeNode {
 }
 
 /** Convert a node-schema TreeNode into a treegrid row (recursively). */
-function nodeTreeToRow(node: TreeNode): TreeGridRow {
+function nodeTreeToRow(node: TreeNode): TreegridRow {
   // Cardinality is only meaningful on a collector (the nodegroup root node).
   const isCollector = node.nodeid === node.nodegroupId;
   return {
@@ -116,8 +94,8 @@ function nodeTreeToRow(node: TreeNode): TreeGridRow {
 }
 
 /** Convert a card-tree node into a treegrid row; its widgets become leaf rows. */
-function cardTreeToRow(card: CardTreeNode): TreeGridRow {
-  const widgetRows: TreeGridRow[] = (card.widgets || [])
+function cardTreeToRow(card: CardTreeNode): TreegridRow {
+  const widgetRows: TreegridRow[] = (card.widgets || [])
     .filter((w) => w.visible !== false)
     .map((w) => ({
       cells: [
@@ -125,9 +103,9 @@ function cardTreeToRow(card: CardTreeNode): TreeGridRow {
         { text: w.nodeAlias || '', pill: !!w.nodeAlias },
         'field',
         '',
-      ] as TreeGridCell[],
+      ] as TreegridCell[],
     }));
-  const childCardRows: TreeGridRow[] = (card.children || []).map(cardTreeToRow);
+  const childCardRows: TreegridRow[] = (card.children || []).map(cardTreeToRow);
   return {
     cells: [
       { text: card.name || card.nodegroupAlias || '(card)', title: card.description || undefined },
@@ -154,11 +132,10 @@ function renderActiveTree(): void {
     return;
   }
 
-  const grid = document.createElement('graph-treegrid') as TreeGridElement;
-  grid.setAttribute('aria-label', data.ariaLabel || 'Graph structure');
-  treeContainer.appendChild(grid);
-  // Set data after connection so the element's connectedCallback has run.
+  const grid = document.createElement(`${brand.elementPrefix}-treegrid`);
+  grid.label = data.ariaLabel || 'Graph structure';
   grid.data = data;
+  treeContainer.appendChild(grid);
 }
 
 function populateGraphSelector(gm: GraphManager, currentGraphId: string | null): void {
@@ -340,7 +317,7 @@ export async function renderGraph(gm: GraphManager, graphId: string | null): Pro
 
   const graphLabel = meta?.name || wkrm.modelClassName || 'Graph';
 
-  const nodeView: TreeGridData = {
+  const nodeView: TreegridData = {
     ariaLabel: `${graphLabel} node structure`,
     columns: [
       { label: 'Node', width: '40%' },
@@ -354,7 +331,7 @@ export async function renderGraph(gm: GraphManager, graphId: string | null): Pro
   // Card tree — the Arches card/widget hierarchy, derived purely from the
   // static graph (no resource instance needed). Best-effort: fall back to an
   // empty card view if the graph lacks card data.
-  let cardRows: TreeGridRow[] = [];
+  let cardRows: TreegridRow[] = [];
   try {
     const cardTree = buildCardTree(
       modelWrapper.graph,
@@ -366,7 +343,7 @@ export async function renderGraph(gm: GraphManager, graphId: string | null): Pro
     debugError('Failed to build card tree', error);
   }
 
-  const cardView: TreeGridData = {
+  const cardView: TreegridData = {
     ariaLabel: `${graphLabel} card structure`,
     columns: [
       { label: 'Card / Field', width: '45%' },
@@ -498,8 +475,8 @@ function renderModelResults(): void {
 
   status.textContent = `Showing ${modelSearchResults.length} of ${modelSearch.totalResources}`;
 
-  const grid = document.createElement('graph-treegrid') as TreeGridElement;
-  grid.setAttribute('aria-label', 'Resources of this model');
+  const grid = document.createElement(`${brand.elementPrefix}-treegrid`);
+  grid.label = 'Resources of this model';
   container.appendChild(grid);
   grid.data = {
     ariaLabel: 'Resources of this model',
@@ -507,7 +484,7 @@ function renderModelResults(): void {
     rows: modelSearchResults.map((r) => ({
       cells: [
         { text: r.name || '(untitled)', href: `../asset/?slug=${encodeURIComponent(r.slug)}&full=true` },
-      ] as TreeGridCell[],
+      ] as TreegridCell[],
     })),
   };
 
@@ -530,8 +507,7 @@ function setupResourceSearch(): void {
 }
 
 async function initializeGraphPage(): Promise<void> {
-  const relationsConfig = normaliseConfig(readConfigBlock() ?? {}).config.relations;
-  relationsProvider = relationsConfig ? await getSiteInstance().get<RosMadairRelations>('relations') : null;
+  relationsProvider = (await getConfig()).relations ? await getSiteInstance().get<RosMadairRelations>('relations') : null;
   const gm: GraphManager = await initializeAlizarin();
   const graphId: string | null = getGraphIdFromUrl();
 
