@@ -28,6 +28,10 @@ packages/components/src/
 - **Other packages import only through the package's doors,** never from a path inside it. `package.json` `exports` lists `@<scope>/components`, for everything except the elements, and one door per element (`@<scope>/components/result-card`), because importing an element's module registers its tag and a page bundles only the elements it places. Inside the package, import by relative path.
 - **Group by feature, not by kind.** A new component goes in the feature folder a reader would look in first. A controller or context used by only one feature still lives in `controllers/` or `context/`, so readers always know where that kind of code is.
 
+### The map package's elements
+
+`packages/map` has three elements, each in its feature folder with its controller and test beside it: `element/map-element.ts`, `list/map-features.ts` and `record/record-map.ts`. They follow this page, with one difference. MapLibre's stylesheet targets `.maplibregl-*` from the page, so the map and the record map render in light DOM. The few rules they need to work at all (the skip link's hiding, the record map's box) are a `css` sheet in the module, adopted on the document once in `connectedCallback`, not `static styles`. Everything else about their look is the theme's.
+
 ## A component file
 
 Members go in this order, top to bottom (**ours**: Lit sets no order). Leave out any that are empty.

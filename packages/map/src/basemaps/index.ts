@@ -1,7 +1,7 @@
 import type { CoreApi } from '@starches/contracts/runtime';
 import type { BasemapConfig, IBasemapLoader } from '../config.js';
-import { mapRegistry } from '../registry.js';
-import type { ExtensionPoints } from '../registry.js';
+import { mapRegistry } from '../features/registry.js';
+import type { ExtensionPoints } from '../features/registry.js';
 import { RasterBasemapLoader } from './raster.js';
 import { MapLibreStyleBasemapLoader } from './style.js';
 

@@ -280,7 +280,7 @@ Attributes: `label` (default button text, "Download PDF"), `busy-label`, `error-
 
 ## The map
 
-`<slug>-map` (module `map/map-element`, from `packages/map/src/map-element.ts`) is the page's map. The Hugo partial `<slug>/map-element.html` places it from the page front matter and registers its module; the page then calls the components bundle partial after the map bundle, which provides what the element reads.
+`<slug>-map` (module `map/map-element`, from `packages/map/src/element/map-element.ts`) is the page's map. The Hugo partial `<slug>/map-element.html` places it from the page front matter and registers its module; the page then calls the components bundle partial after the map bundle, which provides what the element reads.
 
 Attributes:
 
@@ -289,7 +289,7 @@ Attributes:
 - `primary`: on a page with several maps, the one provided as `map`; with none marked, the first to load.
 - `toolbar-label`: the toolbar's accessible name (i18n key `<slug>_map_toolbar`).
 
-The element renders a `.map` container in its light DOM, so MapLibre's stylesheet and the theme's control styles apply. `MapController` (`map-controller.ts`) owns the MapLibre map: on connect it reads `config`, `mapHost` and `selectionPolygon` from the site instance, loads the spatial index, basemaps and overlays, adds the record layers and runs the features `map.features` lists; on disconnect it tears the features down and removes the map. Layer colours and sizes are the `map.*` design tokens, read once from the element (`readPaint` in `paint.ts`).
+The element renders a `.map` container in its light DOM, so MapLibre's stylesheet and the theme's control styles apply. `MapController` (`element/map-controller.ts`) owns the MapLibre map: on connect it reads `config`, `mapHost` and `selectionPolygon` from the site instance, loads the spatial index, basemaps and overlays, adds the record layers and runs the features `map.features` lists; on disconnect it tears the features down and removes the map. Layer colours and sizes are the `map.*` design tokens, read once from the element (`readPaint` in `layers/paint.ts`).
 
 It provides `map` (the primary map), `mapManager` (`setMapCover`, `getLayerManager`), `flatbushManager` and `mapLoad` on the site instance, and sets `window.map`, `window.resetView`, `window.selectFeatureAtCoordinates` and `window.showFeaturePopup` for the page scripts that still read them.
 
@@ -297,7 +297,7 @@ The zoom, compass and reset buttons form one toolbar (`role="toolbar"`); the arr
 
 ## The map feature list
 
-`<slug>-map-features` (module `map/map-features`, from `packages/map/src/map-features.ts`) lists the records in the map's current view as links, so a person who cannot use the map gets the same information and actions. It is a separate element placed after the map; the Hugo partial `<slug>/map-features.html` outputs it, and `map.html` includes it only when `map.featureList` is `true`. With the key unset the page is byte-identical to before.
+`<slug>-map-features` (module `map/map-features`, from `packages/map/src/list/map-features.ts`) lists the records in the map's current view as links, so a person who cannot use the map gets the same information and actions. It is a separate element placed after the map; the Hugo partial `<slug>/map-features.html` outputs it, and `map.html` includes it only when `map.featureList` is `true`. With the key unset the page is byte-identical to before.
 
 - Records are the ids the spatial index places in each `bounds` event, nearest the map centre first, cut to `maxMapPoints`. The count uses `<slug>-result-count` ("n places in this area", or "First n of m places" when cut) and the entries are a `<slug>-result-list`, so only entries scrolled into view load their card. A card's title, link and excerpt come from the same fragment the map popup reads.
 - Enter on an entry emits `select` with its record id and keeps focus; the map highlights the place and centres on it without taking focus. A second Enter on that entry follows its link, and a click on the link always does.

@@ -15,9 +15,9 @@ Task numbers (`030`, `119`, ...) refer to `.claude/tasks/<id>-*.md`. Each has th
 | Area | Old location | New location | Kind | Tasks |
 |---|---|---|---|---|
 | Search URL params, prev/next, search context | `assets/searchContext.ts` | `packages/pagefind/src/url-params.ts` and `navigation-source.ts`, `packages/core/src/navigation.ts`; shim in `packages/pagefind/src/page/search-context.ts` | moved + fixed | 030, 032, 037, 038, 089, 090, 143, 225 |
-| Search decision (gates, cache, viewport join, polygon, cap) | `assets/search.ts` | `packages/pagefind/src/search.ts`; shim in `packages/search/src/search.ts`. The polygon filter moved to `packages/map/src/polygon-filter.ts` | moved + fixed | 036, 043, 088, 133, 225 |
+| Search decision (gates, cache, viewport join, polygon, cap) | `assets/search.ts` | `packages/pagefind/src/search.ts`; shim in `packages/search/src/search.ts`. The polygon filter moved to `packages/map/src/search/polygon-filter.ts` | moved + fixed | 036, 043, 088, 133, 225 |
 | Site-wide promises ("managers") | `assets/managers.ts` | `packages/core/src/create-instance.ts`; shim in `packages/core/src/page/managers.ts`, the map getters in `packages/search/src/managers.ts` | moved + new | 040, 050, 225 |
-| Spatial index and map viewport | `assets/fbwrapper.ts`, `assets/map.ts` | `packages/map/src/spatial.ts`, `viewport.ts`, `flatbush-manager.ts` (was `assets/fbwrapper.ts`); markers, icons, controls, popup, reset control and layer manager in `packages/map/src/` | moved + fixed | 041, 042, 133, 153 |
+| Spatial index and map viewport | `assets/fbwrapper.ts`, `assets/map.ts` | `packages/map/src/search/` (`spatial.ts`, `viewport.ts`, `flatbush-manager.ts`) (was `assets/fbwrapper.ts`); markers, icons, popup and layer manager in `packages/map/src/layers/`, controls and reset control in `features/` | moved + fixed | 041, 042, 133, 153 |
 | Pagefind access | `assets/pagefind.ts`, `assets/search.ts` | `packages/pagefind/src/pagefind.ts`; `assets/pagefind-fragment.ts` | moved + fixed | 016, 044 |
 | Loading a record through Alizarin | `assets/asset.ts` | `packages/core/src/alizarin.ts` | moved | 045, 046, 085 |
 | `slugify` | Alizarin, via `assets/alizarin-loader.ts` | `packages/core/src/slugify.ts` | moved | 035, 036 |
@@ -67,7 +67,7 @@ The table in core-justification ("What remains in `assets/`") gives line counts 
 | `searchContext.ts` | 445 → 259 | Wiring `window.location`, `sessionStorage` and the brand key into the navigation context; push or replace history; breadcrumbs | URL parsing and building → the Pagefind tool; the navigation context and prev/next → core | 030, 032, 037, 038, 089 |
 | `search.ts` | 381 → 241 | Pagefind UI wiring, filter side effects, result markers, saving the context | The search decision → `createSearch().run()` in core; `slugify` off Alizarin | 036, 043, 065, 088 |
 | `managers.ts` | 256 → 152 | Interfaces and `getSiteInstance()` | Seven window promise pairs → one `createSiteInstance` registry | 040 |
-| `fbwrapper.ts` (now `packages/map/src/flatbush-manager.ts`) | 138 → 136 | `FlatbushManager`, same public surface; `#filter-warning` toggle | Index loading and viewport state → `spatial.ts`, `viewport.ts` | 041, 042 |
+| `fbwrapper.ts` (now `packages/map/src/search/flatbush-manager.ts`) | 138 → 136 | `FlatbushManager`, same public surface; `#filter-warning` toggle | Index loading and viewport state → `spatial.ts`, `viewport.ts` | 041, 042 |
 | `pagefind.ts` | 324 → 262 | Pagefind UI, filter pills, result templates | `window.fetch` `.txt` fallback → `wrapFetchWithTextFallback` in core | 044, 068, 076 |
 | `map.ts` | 1007 → 972 | The map page | Polygon clip → `clipToPolygon` in core; paths from the manifest; basemap presets | 015, 018, 042, 060, 065 |
 | `asset.ts` | 1630 → 1462 | Detail page render; MAR/MAL prefix routing | Alizarin set-up and loading → `createRecords` in core; relations → Rós Madair package | 015, 018, 030, 045, 048, 061, 085, 090 |
@@ -98,7 +98,7 @@ The table in core-justification ("What remains in `assets/`") gives line counts 
 | `config-block.ts` | Reads the page's one JSON config block. | 017 |
 | `manifest.ts` | Reads paths from the build manifest, once per page, with fallbacks to the old fixed paths. | 015, 064, 068 |
 | `ids.ts` | Loads `ids.json` (hash to id and slug). To be retired (see section 6). | 030 |
-| `markers.ts` (now `packages/map/src/markers.ts`) | Draws map markers from the spatial index, with no fragment fetch per marker. | 065 |
+| `markers.ts` (now `packages/map/src/layers/markers.ts`) | Draws map markers from the spatial index, with no fragment fetch per marker. | 065 |
 | `result-list.ts` | Loads a result card only when it scrolls into view. | 076 |
 | `asset-config.ts` | The asset page's config reads, pulled out so they can be tested. | 061 |
 | `asset-url.ts` | Keeps the search params when the asset page rewrites its URL. | 090 |
@@ -248,7 +248,7 @@ These are the removal candidates for the tidy pass. "Q" numbers are core-justifi
 
 | Code | Where | Status | Ref |
 |---|---|---|---|
-| `bounds` and `results` events | `map/src/viewport.ts`, `core/src/search.ts`, `create-instance.ts` | Nothing subscribes | Q2, Q3 |
+| `bounds` and `results` events | `map/src/search/viewport.ts`, `core/src/search.ts`, `create-instance.ts` | Nothing subscribes | Q2, Q3 |
 | `use(plugin)` version check | `core/src/create-instance.ts` | No plugin exists yet; `"^1"` skips the check | Q4 |
 | `extend` / `extensions` | `core/src/create-instance.ts` | One user (`packages/map/src/config.ts`) | Q5 |
 | `pagefindTextSearch` | `core/src/pagefind.ts` | No caller; shape differs from the contract | Q6 |
@@ -262,7 +262,7 @@ These are the removal candidates for the tidy pass. "Q" numbers are core-justifi
 | `ids.json` and `assets/ids.ts` | builder `ids.ts`, `assets/ids.ts` | In use, but the direction (2026-10-21) is to retire them | 019, 030 |
 | Slim FGB option | builder `locations.ts` | On by default when joined (P9) | 016, 168 |
 
-Not new code, but with a removal point to set: the FGB-only fallback in `packages/map/src/spatial.ts` (Q10).
+Not new code, but with a removal point to set: the FGB-only fallback in `packages/map/src/search/spatial.ts` (Q10).
 
 ## 7. Round 2
 

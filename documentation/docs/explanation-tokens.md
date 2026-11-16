@@ -94,7 +94,7 @@ The palette starts from Flax & Teal's teal and flax, deepened so that every pair
 | `scale.width.page` | `1140px` | the old base stylesheet's page width (`cleangov.css`, removed in task 207) |
 | `card.gap` | `space.sm` (`0.5rem`) | `packages/components/src/styles/card.ts` |
 
-The map values. Most are the fallback the map uses when the variable is not set (the fallbacks live in `packages/map/src/paint.ts`); where the default look differs, the Source column gives the fallback it replaces:
+The map values. Most are the fallback the map uses when the variable is not set (the fallbacks live in `packages/map/src/layers/paint.ts`); where the default look differs, the Source column gives the fallback it replaces:
 
 | Token | Value | Source |
 |---|---|---|
@@ -117,9 +117,9 @@ The map values. Most are the fallback the map uses when the variable is not set 
 | `map.draw.vertex-radius` | `3` | `assets/map.ts:664` |
 | `map.draw.vertex-stroke-radius` | `5` | `assets/map.ts:665` |
 | `map.draw.vertex-stroke-color` | `#ffffff` | `assets/map.ts:666` |
-| `map.marker.color` | `#a8362c` | madder; was `#09549f`, `packages/map/src/icons.ts:21` |
-| `map.marker.icon-color` | `#ffffff` | `packages/map/src/icons.ts:22` |
-| `map.marker.selected-color` | `#ffffff` | `packages/map/src/icons.ts:23` |
+| `map.marker.color` | `#a8362c` | madder; was `#09549f`, `packages/map/src/layers/icons.ts:21` |
+| `map.marker.icon-color` | `#ffffff` | `packages/map/src/layers/icons.ts:22` |
+| `map.marker.selected-color` | `#ffffff` | `packages/map/src/layers/icons.ts:23` |
 | `map.marker.selected-icon-color` | `#a8362c` | madder; was `#09549f`, `assets/map-icons.ts:24` |
 | `map.marker.pulse-color` | `#a8362c` | madder; was `#09549f` |
 | `map.cluster.circle-color` | `#24575c` | teal; was `#09549f` |

@@ -190,7 +190,7 @@ export async function buildPagefind(searchAction: (pagefind: any, term: string, 
                     const location = JSON.parse(locationStr);
                     // Highlight immediately so the pin glows while the camera animates,
                     // then defer the popup to moveend so it lands when the map has settled.
-                    // @ts-expect-error selectFeatureAtCoordinates attached in packages/map/src/map-controller.ts
+                    // @ts-expect-error selectFeatureAtCoordinates attached in packages/map/src/element/map-controller.ts
                     const marker = window.selectFeatureAtCoordinates?.(location[0], location[1]);
                     // Selecting eases the map; the fly interrupts that ease, and its moveend comes before this listener.
                     if (id) site.emit('select', id);
@@ -202,7 +202,7 @@ export async function buildPagefind(searchAction: (pagefind: any, term: string, 
                             ? nearest
                             : { type: 'Feature', geometry: { type: 'Point', coordinates: location }, properties: { hash: id } };
                         debug('[view-on-map] feature:', feature);
-                        // @ts-expect-error showFeaturePopup attached in packages/map/src/map-controller.ts
+                        // @ts-expect-error showFeaturePopup attached in packages/map/src/element/map-controller.ts
                         await window.showFeaturePopup?.(feature);
                     };
                     // Under prefers-reduced-motion MapLibre jumps, and the jump's moveend has already fired.

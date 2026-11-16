@@ -1,5 +1,5 @@
-import type { MapFeature, MapLoadState } from '../feature.js';
-import { OverlayToggleControl, overlayOptionsFromConfig } from '../controls.js';
+import type { MapFeature, MapLoadState } from './feature.js';
+import { OverlayToggleControl, overlayOptionsFromConfig } from './controls.js';
 
 /** The checkbox list of overlays, top left; absent when the config has no overlays. */
 export const overlayTogglesFeature: MapFeature = {

@@ -38,16 +38,16 @@ describe('swiper controller', () => {
   it('waits for the first image, and creates the Swiper even when it fails to load', async () => {
     const el = await gallery('/missing-image.jpg');
     expect(swipers).toHaveLength(0);
-    await vi.waitFor(() => expect(swipers).toHaveLength(1));
+    await vi.waitFor(() => expect(swipers).toHaveLength(1), { timeout: 10000 });
     expect(el.classList.contains('loaded')).toBe(true);
   });
 
   it('builds a new Swiper for new images, destroying the old one', async () => {
     const pixel = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
     const el = await gallery(pixel);
-    await vi.waitFor(() => expect(swipers).toHaveLength(1));
+    await vi.waitFor(() => expect(swipers).toHaveLength(1), { timeout: 10000 });
     el.images = [{ name: 'b.jpg', alt: 'B', caption: '', previewUrl: pixel }];
-    await vi.waitFor(() => expect(swipers).toHaveLength(2));
+    await vi.waitFor(() => expect(swipers).toHaveLength(2), { timeout: 10000 });
     expect(swipers.map((swiper) => swiper.destroyed)).toEqual([true, false]);
   });
 

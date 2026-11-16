@@ -1,5 +1,5 @@
 import { GeolocateControl } from 'maplibre-gl';
-import type { MapFeature } from '../feature.js';
+import type { MapFeature } from './feature.js';
 
 /** MapLibre's geolocate button; `maxZoom` defaults to one zoom past the smallest search zoom. */
 export const geolocateFeature: MapFeature = {

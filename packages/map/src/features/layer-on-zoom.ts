@@ -1,4 +1,4 @@
-import type { MapFeature } from '../feature.js';
+import type { MapFeature } from './feature.js';
 
 /** What the map page and the layer manager read to add and order the zoomed-out asset layer. */
 export interface LayerOnZoomService {

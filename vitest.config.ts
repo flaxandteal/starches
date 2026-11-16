@@ -45,7 +45,7 @@ export default defineConfig({
         test: {
           name: 'packages',
           environment: 'node',
-          include: ['packages/{core,pagefind,map,search,record,ros-madair,templates,ui-build,cli,contracts,tokens,components}/test/**/*.test.ts'],
+          include: ['packages/{core,pagefind,map,search,record,ros-madair,templates,ui-build,cli,contracts,tokens,components}/test/**/*.test.ts', 'packages/map/src/**/*.test.ts'],
           exclude: [...configDefaults.exclude, '**/*.browser.test.ts'],
           testTimeout: 60000
         }

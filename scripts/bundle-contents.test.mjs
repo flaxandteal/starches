@@ -102,7 +102,7 @@ describe("the map page", () => {
   it("its bundles hold one copy of Lit, in the components bundle with the map element", async () => {
     const result = await build({ ...pageComponentsOptions("map", PAGE_COMPONENTS.map), write: false });
     const components = Object.keys(result.metafile.inputs);
-    expect(components).toContain("packages/map/src/map-element.ts");
+    expect(components).toContain("packages/map/src/element/map-element.ts");
     const pages = await Promise.all(["map-glue", "search"].map(inputsOf));
     expect(litCopies([components, ...pages])).toBe(1);
   }, 60000);

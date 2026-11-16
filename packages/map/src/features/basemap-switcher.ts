@@ -1,5 +1,5 @@
-import type { MapFeature, MapLoadState } from '../feature.js';
-import { BasemapSwitchControl, basemapOptionsFromConfig } from '../controls.js';
+import type { MapFeature, MapLoadState } from './feature.js';
+import { BasemapSwitchControl, basemapOptionsFromConfig } from './controls.js';
 
 /** The radio list of basemaps, top left. */
 export const basemapSwitcherFeature: MapFeature = {

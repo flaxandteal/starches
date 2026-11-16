@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
-const ICONS_SOURCE = resolve(ROOT, 'packages/map/src/icons.ts');
-const OUTPUT_FILE = resolve(ROOT, 'packages/map/src/icons-svg-bundle.ts');
+const ICONS_SOURCE = resolve(ROOT, 'packages/map/src/layers/icons.ts');
+const OUTPUT_FILE = resolve(ROOT, 'packages/map/src/layers/icons-svg-bundle.ts');
 const BASE_URL = 'https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined';
 
 /** Extract unique icon names from the defaultCategoryIcons object in icons.ts */

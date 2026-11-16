@@ -41,4 +41,4 @@ The map add-on owns these. `mapRegistry(instance)` from `@<scope>/map` returns t
 |---|---|
 | `basemap-loader` | `canLoad(config)`, `load(map, basemapId, config, insertBefore?)` |
 | `overlay-type` | `type`, `load(map, overlay)` |
-| `map-feature` | `name`, `setup(ctx)`; the interface is in `packages/map/src/feature.ts` |
+| `map-feature` | `name`, `setup(ctx)`; the interface is in `packages/map/src/features/feature.ts` |

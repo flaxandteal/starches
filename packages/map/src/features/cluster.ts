@@ -1,7 +1,7 @@
 import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature, MapSourceDataEvent } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
-import type { MapFeature } from '../feature.js';
-import type { MapPaint } from '../paint.js';
+import type { MapFeature } from './feature.js';
+import type { MapPaint } from '../layers/paint.js';
 
 export const CLUSTER_SOURCE = 'assets-clustered';
 export const CLUSTER_LAYER = 'clusters';

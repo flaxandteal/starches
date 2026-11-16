@@ -4,12 +4,12 @@
   "type": "module",
   "license": "AGPL-3.0-only",
   "sideEffects": [
-    "./src/map-element.ts",
-    "./src/map-features.ts",
-    "./src/record-map.ts",
-    "./dist/map-element.js",
-    "./dist/map-features.js",
-    "./dist/record-map.js"
+    "./src/element/map-element.ts",
+    "./src/list/map-features.ts",
+    "./src/record/record-map.ts",
+    "./dist/element/map-element.js",
+    "./dist/list/map-features.js",
+    "./dist/record/record-map.js"
   ],
   "exports": {
     ".": {
@@ -23,24 +23,24 @@
       "default": "./dist/indexer/index.js"
     },
     "./map-element": {
-      "source": "./src/map-element.ts",
-      "types": "./dist/map-element.d.ts",
-      "default": "./dist/map-element.js"
+      "source": "./src/element/map-element.ts",
+      "types": "./dist/element/map-element.d.ts",
+      "default": "./dist/element/map-element.js"
     },
     "./map-features": {
-      "source": "./src/map-features.ts",
-      "types": "./dist/map-features.d.ts",
-      "default": "./dist/map-features.js"
+      "source": "./src/list/map-features.ts",
+      "types": "./dist/list/map-features.d.ts",
+      "default": "./dist/list/map-features.js"
     },
     "./record-map": {
-      "source": "./src/record-map.ts",
-      "types": "./dist/record-map.d.ts",
-      "default": "./dist/record-map.js"
+      "source": "./src/record/record-map.ts",
+      "types": "./dist/record/record-map.d.ts",
+      "default": "./dist/record/record-map.js"
     },
     "./draw": {
-      "source": "./src/draw.ts",
-      "types": "./dist/draw.d.ts",
-      "default": "./dist/draw.js"
+      "source": "./src/features/draw.ts",
+      "types": "./dist/features/draw.d.ts",
+      "default": "./dist/features/draw.js"
     },
     "./arcgis": {
       "source": "./src/basemaps/arcgis.ts",
@@ -48,14 +48,14 @@
       "default": "./dist/basemaps/arcgis.js"
     },
     "./markers": {
-      "source": "./src/markers.ts",
-      "types": "./dist/markers.d.ts",
-      "default": "./dist/markers.js"
+      "source": "./src/layers/markers.ts",
+      "types": "./dist/layers/markers.d.ts",
+      "default": "./dist/layers/markers.js"
     },
     "./marker-image": {
-      "source": "./src/marker-image.ts",
-      "types": "./dist/marker-image.d.ts",
-      "default": "./dist/marker-image.js"
+      "source": "./src/layers/marker-image.ts",
+      "types": "./dist/layers/marker-image.d.ts",
+      "default": "./dist/layers/marker-image.js"
     }
   },
   "files": [
