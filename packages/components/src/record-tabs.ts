@@ -8,7 +8,7 @@ import { define } from './utils/define.js';
 import { sectionSlug } from './record-section.js';
 import { structure } from './styles/structure.js';
 import { token } from './styles/token.js';
-import './notice.js';
+import './components/layout/notice/notice.js';
 import './record-section.js';
 
 const sectionTag = unsafeStatic(`${brand.elementPrefix}-record-section`);

@@ -8,11 +8,11 @@ How every component in `packages/components` is laid out and written. These rule
 packages/components/src/
   index.ts          the package's one door: everything other packages may use
   components/       the custom elements, grouped by feature
-    layout/         site-header, site-footer, skip-link, breadcrumbs, page-header
+    layout/         site-header, site-footer, skip-link, breadcrumbs, page-header, notice, credit
     record/         asset-page, record-tabs, record-section, nodegroup, field, section, accordion
     media/          image-gallery, image-grid, image-modal, figure, video
     search/         result-card, result-list, result-pager, result-count, search-trail, map-popup
-    export/         pdf-export, pdf-document
+    export/         pdf-export, and pdf-document (its plain document builder)
   controllers/      reactive controllers: behaviour shared between components (Vue's composables)
   context/          @lit/context contexts: state shared down the tree (Vue's store)
   styles/           CSS shared by several components: tokens, focus ring, screen-reader text, reduced motion

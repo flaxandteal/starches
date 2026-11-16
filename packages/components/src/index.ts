@@ -10,7 +10,7 @@ export { structure } from './styles/structure.js';
 export { reducedMotion } from './utils/reduced-motion.js';
 // Each element registers its tag on import, so it is reached through its own door; these are its types.
 export type { ResultCard } from './components/search/result-card/result-card.js';
-export type { MapPopup } from './map-popup.js';
+export type { MapPopup } from './components/search/map-popup/map-popup.js';
 export type { ResultList } from './components/search/result-list/result-list.js';
 export type { ImageFigure } from './figure.js';
 export type { ImageGallery } from './image-gallery.js';

@@ -6,32 +6,32 @@
   "sideEffects": [
     "./src/components/record/accordion/accordion.ts",
     "./src/asset-page.ts",
-    "./src/breadcrumbs.ts",
-    "./src/credit.ts",
+    "./src/components/layout/breadcrumbs/breadcrumbs.ts",
+    "./src/components/layout/credit/credit.ts",
     "./src/field.ts",
     "./src/figure.ts",
     "./src/image-gallery.ts",
     "./src/image-grid.ts",
     "./src/image-modal.ts",
-    "./src/map-popup.ts",
+    "./src/components/search/map-popup/map-popup.ts",
     "./src/nodegroup.ts",
-    "./src/notice.ts",
+    "./src/components/layout/notice/notice.ts",
     "./src/page-components.ts",
-    "./src/page-header.ts",
-    "./src/pdf-export.ts",
+    "./src/components/layout/page-header/page-header.ts",
+    "./src/components/export/pdf-export/pdf-export.ts",
     "./src/record-content.ts",
     "./src/record-section.ts",
     "./src/record-tabs.ts",
     "./src/relations.ts",
     "./src/components/search/result-card/result-card.ts",
-    "./src/result-count.ts",
+    "./src/components/search/result-count/result-count.ts",
     "./src/components/search/result-list/result-list.ts",
-    "./src/result-pager.ts",
-    "./src/search-trail.ts",
+    "./src/components/search/result-pager/result-pager.ts",
+    "./src/components/search/search-trail/search-trail.ts",
     "./src/section.ts",
-    "./src/site-footer.ts",
-    "./src/site-header.ts",
-    "./src/skip-link.ts",
+    "./src/components/layout/site-footer/site-footer.ts",
+    "./src/components/layout/site-header/site-header.ts",
+    "./src/components/layout/skip-link/skip-link.ts",
     "./src/video.ts",
     "./src/components/record/treegrid/treegrid.ts",
     "./src/components/record/relations-treegrid/relations-treegrid.ts",
@@ -54,19 +54,19 @@
       "default": "./dist/components/search/result-list/result-list.js"
     },
     "./result-count": {
-      "source": "./src/result-count.ts",
-      "types": "./dist/result-count.d.ts",
-      "default": "./dist/result-count.js"
+      "source": "./src/components/search/result-count/result-count.ts",
+      "types": "./dist/components/search/result-count/result-count.d.ts",
+      "default": "./dist/components/search/result-count/result-count.js"
     },
     "./notice": {
-      "source": "./src/notice.ts",
-      "types": "./dist/notice.d.ts",
-      "default": "./dist/notice.js"
+      "source": "./src/components/layout/notice/notice.ts",
+      "types": "./dist/components/layout/notice/notice.d.ts",
+      "default": "./dist/components/layout/notice/notice.js"
     },
     "./credit": {
-      "source": "./src/credit.ts",
-      "types": "./dist/credit.d.ts",
-      "default": "./dist/credit.js"
+      "source": "./src/components/layout/credit/credit.ts",
+      "types": "./dist/components/layout/credit/credit.d.ts",
+      "default": "./dist/components/layout/credit/credit.js"
     },
     "./section": {
       "source": "./src/section.ts",
@@ -109,14 +109,14 @@
       "default": "./dist/record-section.js"
     },
     "./search-trail": {
-      "source": "./src/search-trail.ts",
-      "types": "./dist/search-trail.d.ts",
-      "default": "./dist/search-trail.js"
+      "source": "./src/components/search/search-trail/search-trail.ts",
+      "types": "./dist/components/search/search-trail/search-trail.d.ts",
+      "default": "./dist/components/search/search-trail/search-trail.js"
     },
     "./result-pager": {
-      "source": "./src/result-pager.ts",
-      "types": "./dist/result-pager.d.ts",
-      "default": "./dist/result-pager.js"
+      "source": "./src/components/search/result-pager/result-pager.ts",
+      "types": "./dist/components/search/result-pager/result-pager.d.ts",
+      "default": "./dist/components/search/result-pager/result-pager.js"
     },
     "./image-gallery": {
       "source": "./src/image-gallery.ts",
@@ -129,14 +129,14 @@
       "default": "./dist/relations.js"
     },
     "./pdf-export": {
-      "source": "./src/pdf-export.ts",
-      "types": "./dist/pdf-export.d.ts",
-      "default": "./dist/pdf-export.js"
+      "source": "./src/components/export/pdf-export/pdf-export.ts",
+      "types": "./dist/components/export/pdf-export/pdf-export.d.ts",
+      "default": "./dist/components/export/pdf-export/pdf-export.js"
     },
     "./map-popup": {
-      "source": "./src/map-popup.ts",
-      "types": "./dist/map-popup.d.ts",
-      "default": "./dist/map-popup.js"
+      "source": "./src/components/search/map-popup/map-popup.ts",
+      "types": "./dist/components/search/map-popup/map-popup.d.ts",
+      "default": "./dist/components/search/map-popup/map-popup.js"
     },
     "./figure": {
       "source": "./src/figure.ts",
@@ -154,29 +154,29 @@
       "default": "./dist/video.js"
     },
     "./skip-link": {
-      "source": "./src/skip-link.ts",
-      "types": "./dist/skip-link.d.ts",
-      "default": "./dist/skip-link.js"
+      "source": "./src/components/layout/skip-link/skip-link.ts",
+      "types": "./dist/components/layout/skip-link/skip-link.d.ts",
+      "default": "./dist/components/layout/skip-link/skip-link.js"
     },
     "./site-header": {
-      "source": "./src/site-header.ts",
-      "types": "./dist/site-header.d.ts",
-      "default": "./dist/site-header.js"
+      "source": "./src/components/layout/site-header/site-header.ts",
+      "types": "./dist/components/layout/site-header/site-header.d.ts",
+      "default": "./dist/components/layout/site-header/site-header.js"
     },
     "./breadcrumbs": {
-      "source": "./src/breadcrumbs.ts",
-      "types": "./dist/breadcrumbs.d.ts",
-      "default": "./dist/breadcrumbs.js"
+      "source": "./src/components/layout/breadcrumbs/breadcrumbs.ts",
+      "types": "./dist/components/layout/breadcrumbs/breadcrumbs.d.ts",
+      "default": "./dist/components/layout/breadcrumbs/breadcrumbs.js"
     },
     "./page-header": {
-      "source": "./src/page-header.ts",
-      "types": "./dist/page-header.d.ts",
-      "default": "./dist/page-header.js"
+      "source": "./src/components/layout/page-header/page-header.ts",
+      "types": "./dist/components/layout/page-header/page-header.d.ts",
+      "default": "./dist/components/layout/page-header/page-header.js"
     },
     "./site-footer": {
-      "source": "./src/site-footer.ts",
-      "types": "./dist/site-footer.d.ts",
-      "default": "./dist/site-footer.js"
+      "source": "./src/components/layout/site-footer/site-footer.ts",
+      "types": "./dist/components/layout/site-footer/site-footer.d.ts",
+      "default": "./dist/components/layout/site-footer/site-footer.js"
     },
     "./page-components": {
       "source": "./src/page-components.ts",

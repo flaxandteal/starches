@@ -94,6 +94,12 @@ describe('bind', () => {
     expect(source).not.toMatch(/unsafeHTML/);
   });
 
+  it('map-popup puts markdown in its template only through markdownHtml', async () => {
+    const { default: source } = await import('../src/components/search/map-popup/map-popup.ts?raw');
+    expect(source).toMatch(/markdownHtml\(String\(excerpt/);
+    expect(source).not.toMatch(/unsafeHTML/);
+  });
+
   it('markdownHtml passes only sanitised markdown to unsafeHTML', async () => {
     const { default: source } = await import('../src/utils/markdown.ts?raw');
     const uses = source.match(/unsafeHTML\([^)]*\)/g) ?? [];

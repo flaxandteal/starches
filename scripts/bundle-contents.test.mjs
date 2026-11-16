@@ -184,7 +184,7 @@ describe("the PDF export", () => {
 
   it("the asset components bundle holds it, with html-to-pdfmake left to the site", async () => {
     const result = await build({ ...pageComponentsOptions("asset", PAGE_COMPONENTS.asset), write: false });
-    expect(Object.keys(result.metafile.inputs)).toContain("packages/components/src/pdf-document.ts");
+    expect(Object.keys(result.metafile.inputs)).toContain("packages/components/src/components/export/pdf-document/pdf-document.ts");
     const text = result.outputFiles?.map((f) => f.text).join("") ?? "";
     expect(text).toContain("html-to-pdfmake");
   }, 60000);

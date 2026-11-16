@@ -1,9 +1,21 @@
 import { brand } from '@starches/contracts';
+import type { LitElement } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../components/record/accordion/accordion.js';
 import '../components/search/result-card/result-card.js';
 import type { Accordion } from '../components/record/accordion/accordion.js';
 import type { ResultCard } from '../components/search/result-card/result-card.js';
+import '../components/layout/breadcrumbs/breadcrumbs.js';
+import '../components/layout/credit/credit.js';
+import '../components/layout/notice/notice.js';
+import '../components/layout/page-header/page-header.js';
+import '../components/layout/site-footer/site-footer.js';
+import '../components/layout/site-header/site-header.js';
+import '../components/layout/skip-link/skip-link.js';
+import '../components/search/map-popup/map-popup.js';
+import '../components/search/result-count/result-count.js';
+import '../components/search/result-pager/result-pager.js';
+import '../components/search/search-trail/search-trail.js';
 
 function styleOnlyTemplate(name: string, css: string): void {
   const template = document.createElement('template');
@@ -45,5 +57,15 @@ describe('LayoutSheet', () => {
     accordion.remove();
     document.body.append(accordion);
     expect(accordion.shadowRoot!.adoptedStyleSheets).toHaveLength(count);
+  });
+
+  it.each([
+    'breadcrumbs', 'credit', 'map-popup', 'notice', 'page-header', 'result-count',
+    'result-pager', 'search-trail', 'site-footer', 'site-header', 'skip-link',
+  ])("%s adopts the page template's sheet last", async (name) => {
+    styleOnlyTemplate(name, ':host { outline-offset: 7px; }');
+    const el = await mount<LitElement>(name);
+    expect(el.shadowRoot!.adoptedStyleSheets.at(-1)!.cssRules[0].cssText).toBe(':host { outline-offset: 7px; }');
+    expect(getComputedStyle(el).outlineOffset).toBe('7px');
   });
 });
