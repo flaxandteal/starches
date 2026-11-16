@@ -3,9 +3,9 @@ import { brand } from '@starches/contracts';
 import { cdp, commands, userEvent } from '@vitest/browser/context';
 import type { RenderedSection } from '@starches/templates/runtime';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import '../../../section.js';
+import '../section/section.js';
 import type { Accordion } from './accordion.js';
-import type { Section } from '../../../section.js';
+import type { Section } from '../section/section.js';
 import { expectNoAxeViolations } from '../../../../test/axe.js';
 
 // Files under src are type-checked; the command is registered in vitest.config.ts.

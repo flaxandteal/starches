@@ -100,10 +100,16 @@ describe('bind', () => {
     expect(source).not.toMatch(/unsafeHTML/);
   });
 
-  it('markdownHtml passes only sanitised markdown to unsafeHTML', async () => {
+  it('markdown.ts passes only sanitised markdown or HTML to unsafeHTML', async () => {
     const { default: source } = await import('../src/utils/markdown.ts?raw');
     const uses = source.match(/unsafeHTML\([^)]*\)/g) ?? [];
-    expect(uses).toHaveLength(1);
-    expect(uses[0]).toMatch(/^unsafeHTML\(markdownToSafeHtml\(/);
+    expect(uses).toEqual(['unsafeHTML(markdownToSafeHtml(source)', 'unsafeHTML(DOMPurify.sanitize(source)']);
+  });
+
+  it('field values put markdown and HTML blocks in templates only through markdown.ts', async () => {
+    const { default: source } = await import('../src/utils/field-values.ts?raw');
+    expect(source).toMatch(/return markdownHtml\(value\.text\)/);
+    expect(source).toMatch(/return sanitisedHtml\(block\.html\)/);
+    expect(source).not.toMatch(/unsafeHTML|DOMPurify\.sanitize/);
   });
 });

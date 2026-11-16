@@ -1,11 +1,11 @@
 import { brand } from '@starches/contracts';
 import { commands } from '@vitest/browser/context';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import '../../../asset-page.js';
+import '../../record/asset-page/asset-page.js';
 import '../result-pager/result-pager.js';
 import './search-trail.js';
-import type { AssetPage } from '../../../asset-page.js';
-import type { AssetNavigation, AssetRecord } from '../../../context.js';
+import type { AssetPage } from '../../record/asset-page/asset-page.js';
+import type { AssetNavigation, AssetRecord } from '../../../context/record.js';
 import type { SearchTrail } from './search-trail.js';
 import { expectNoAxeViolations } from '../../../../test/axe.js';
 

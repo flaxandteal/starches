@@ -2,7 +2,7 @@
 
 ## Getting the site instance
 
-A component never looks at `window` for the site instance (`provide`, `get`, `on`, `emit`). It reads it through `@lit/context`, from `packages/components/src/context.ts`:
+A component never looks at `window` for the site instance (`provide`, `get`, `on`, `emit`). It reads it through `@lit/context`, from `context/instance.ts` (all three are exported from `@<scope>/components`):
 
 - `instanceContext` is the context key, `Symbol.for('<slug>:instance')`. The key is a global symbol so that two bundles that each carry a copy of the module still match.
 - `provideInstance(element, instance)` makes the instance available to everything below `element` (a plain element such as `document.body` works) and returns the `ContextProvider`; `setValue` on it replaces the instance and subscribed components update.
@@ -47,7 +47,7 @@ define('greeting', Greeting);
 ```
 
 - The tag comes from the configurable element prefix, so a component registers through `define()` and not `@customElement`. Each module also adds an `HTMLElementTagNameMap` entry keyed by that prefix.
-- Experimental decorators are not allowed on a class expression: declare the class (see `layoutOnlyElement` in `layout.ts`).
+- Experimental decorators are not allowed on a class expression: declare the class (see `layoutOnlyElement` in `components/layout/layout-only/layout-only.ts`).
 
 ## One components bundle per page
 
@@ -159,7 +159,7 @@ Parts: `details`, `summary`, `body`. Tokens: `accordion.border`, `accordion.padd
 
 ## The asset page
 
-`<slug>-asset-page` (module `components/asset-page`) wraps an asset page and hands its record to the elements below it through `@lit/context`. It has no styling (`display: contents`) and renders a `<slot>`. The page script sets its `record` property (an `AssetRecord`: `id`, `graphId`, `title`, `publicView`, `markdown` (the full view only), `nodes`, `images`, `navigation`, `content`); a record set before the element is defined is kept. Furniture reads it with a `ContextConsumer` on `recordContext` from `components/context`. Define `asset-page` before the furniture that reads it: a consumer that connects before any provider exists is never told about one added later.
+`<slug>-asset-page` (module `components/asset-page`) wraps an asset page and hands its record to the elements below it through `@lit/context`. It has no styling (`display: contents`) and renders a `<slot>`. The page script sets its `record` property (an `AssetRecord`: `id`, `graphId`, `title`, `publicView`, `markdown` (the full view only), `nodes`, `images`, `navigation`, `content`); a record set before the element is defined is kept. Furniture reads it with `@consume` (and `@state()`) on `recordContext`, which is in `context/record.ts` and exported from `@<scope>/components`. Define `asset-page` before the furniture that reads it: a consumer that connects before any provider exists is never told about one added later.
 
 The base `asset.html` puts the page in four plain areas, `data-area="header"`, `main`, `aside` and `actions`; the theme lays them out.
 

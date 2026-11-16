@@ -5,8 +5,8 @@ import htmlToPdfmake from "html-to-pdfmake";
 import type { Html } from "@starches/templates";
 import type { RenderedGroup, RenderedPage, Value } from "@starches/templates/runtime";
 import { markdownToSafeHtml } from "../../../utils/safe-html.js";
-import type { AssetRecord, ImageInput } from "../../../context.js";
-import { formatValues } from "../../../field.js";
+import type { AssetRecord, ImageInput } from "../../../context/record.js";
+import { formatValues } from "../../../utils/field-values.js";
 
 export interface PdfImage {
     dataUrl: string;

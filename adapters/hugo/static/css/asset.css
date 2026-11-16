@@ -14,6 +14,7 @@
   height: auto;
   max-height: 24rem;
   object-fit: cover;
+  cursor: pointer;
 }
 
 .swiper-slide.coverflow img {

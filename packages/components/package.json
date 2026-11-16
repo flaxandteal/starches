@@ -5,34 +5,34 @@
   "license": "AGPL-3.0-only",
   "sideEffects": [
     "./src/components/record/accordion/accordion.ts",
-    "./src/asset-page.ts",
+    "./src/components/record/asset-page/asset-page.ts",
     "./src/components/layout/breadcrumbs/breadcrumbs.ts",
     "./src/components/layout/credit/credit.ts",
-    "./src/field.ts",
-    "./src/figure.ts",
-    "./src/image-gallery.ts",
-    "./src/image-grid.ts",
-    "./src/image-modal.ts",
+    "./src/components/record/field/field.ts",
+    "./src/components/media/figure/figure.ts",
+    "./src/components/media/image-gallery/image-gallery.ts",
+    "./src/components/media/image-grid/image-grid.ts",
+    "./src/components/media/image-modal/image-modal.ts",
     "./src/components/search/map-popup/map-popup.ts",
-    "./src/nodegroup.ts",
+    "./src/components/record/nodegroup/nodegroup.ts",
     "./src/components/layout/notice/notice.ts",
     "./src/page-components.ts",
     "./src/components/layout/page-header/page-header.ts",
     "./src/components/export/pdf-export/pdf-export.ts",
-    "./src/record-content.ts",
-    "./src/record-section.ts",
-    "./src/record-tabs.ts",
-    "./src/relations.ts",
+    "./src/components/record/record-content/record-content.ts",
+    "./src/components/record/record-section/record-section.ts",
+    "./src/components/record/record-tabs/record-tabs.ts",
+    "./src/components/record/relations/relations.ts",
     "./src/components/search/result-card/result-card.ts",
     "./src/components/search/result-count/result-count.ts",
     "./src/components/search/result-list/result-list.ts",
     "./src/components/search/result-pager/result-pager.ts",
     "./src/components/search/search-trail/search-trail.ts",
-    "./src/section.ts",
+    "./src/components/record/section/section.ts",
     "./src/components/layout/site-footer/site-footer.ts",
     "./src/components/layout/site-header/site-header.ts",
     "./src/components/layout/skip-link/skip-link.ts",
-    "./src/video.ts",
+    "./src/components/media/video/video.ts",
     "./src/components/record/treegrid/treegrid.ts",
     "./src/components/record/relations-treegrid/relations-treegrid.ts",
     "./dist/**/*.js"
@@ -69,9 +69,9 @@
       "default": "./dist/components/layout/credit/credit.js"
     },
     "./section": {
-      "source": "./src/section.ts",
-      "types": "./dist/section.d.ts",
-      "default": "./dist/section.js"
+      "source": "./src/components/record/section/section.ts",
+      "types": "./dist/components/record/section/section.d.ts",
+      "default": "./dist/components/record/section/section.js"
     },
     "./accordion": {
       "source": "./src/components/record/accordion/accordion.ts",
@@ -79,34 +79,34 @@
       "default": "./dist/components/record/accordion/accordion.js"
     },
     "./nodegroup": {
-      "source": "./src/nodegroup.ts",
-      "types": "./dist/nodegroup.d.ts",
-      "default": "./dist/nodegroup.js"
+      "source": "./src/components/record/nodegroup/nodegroup.ts",
+      "types": "./dist/components/record/nodegroup/nodegroup.d.ts",
+      "default": "./dist/components/record/nodegroup/nodegroup.js"
     },
     "./field": {
-      "source": "./src/field.ts",
-      "types": "./dist/field.d.ts",
-      "default": "./dist/field.js"
+      "source": "./src/components/record/field/field.ts",
+      "types": "./dist/components/record/field/field.d.ts",
+      "default": "./dist/components/record/field/field.js"
     },
     "./asset-page": {
-      "source": "./src/asset-page.ts",
-      "types": "./dist/asset-page.d.ts",
-      "default": "./dist/asset-page.js"
+      "source": "./src/components/record/asset-page/asset-page.ts",
+      "types": "./dist/components/record/asset-page/asset-page.d.ts",
+      "default": "./dist/components/record/asset-page/asset-page.js"
     },
     "./record-content": {
-      "source": "./src/record-content.ts",
-      "types": "./dist/record-content.d.ts",
-      "default": "./dist/record-content.js"
+      "source": "./src/components/record/record-content/record-content.ts",
+      "types": "./dist/components/record/record-content/record-content.d.ts",
+      "default": "./dist/components/record/record-content/record-content.js"
     },
     "./record-tabs": {
-      "source": "./src/record-tabs.ts",
-      "types": "./dist/record-tabs.d.ts",
-      "default": "./dist/record-tabs.js"
+      "source": "./src/components/record/record-tabs/record-tabs.ts",
+      "types": "./dist/components/record/record-tabs/record-tabs.d.ts",
+      "default": "./dist/components/record/record-tabs/record-tabs.js"
     },
     "./record-section": {
-      "source": "./src/record-section.ts",
-      "types": "./dist/record-section.d.ts",
-      "default": "./dist/record-section.js"
+      "source": "./src/components/record/record-section/record-section.ts",
+      "types": "./dist/components/record/record-section/record-section.d.ts",
+      "default": "./dist/components/record/record-section/record-section.js"
     },
     "./search-trail": {
       "source": "./src/components/search/search-trail/search-trail.ts",
@@ -119,14 +119,14 @@
       "default": "./dist/components/search/result-pager/result-pager.js"
     },
     "./image-gallery": {
-      "source": "./src/image-gallery.ts",
-      "types": "./dist/image-gallery.d.ts",
-      "default": "./dist/image-gallery.js"
+      "source": "./src/components/media/image-gallery/image-gallery.ts",
+      "types": "./dist/components/media/image-gallery/image-gallery.d.ts",
+      "default": "./dist/components/media/image-gallery/image-gallery.js"
     },
     "./relations": {
-      "source": "./src/relations.ts",
-      "types": "./dist/relations.d.ts",
-      "default": "./dist/relations.js"
+      "source": "./src/components/record/relations/relations.ts",
+      "types": "./dist/components/record/relations/relations.d.ts",
+      "default": "./dist/components/record/relations/relations.js"
     },
     "./pdf-export": {
       "source": "./src/components/export/pdf-export/pdf-export.ts",
@@ -139,19 +139,19 @@
       "default": "./dist/components/search/map-popup/map-popup.js"
     },
     "./figure": {
-      "source": "./src/figure.ts",
-      "types": "./dist/figure.d.ts",
-      "default": "./dist/figure.js"
+      "source": "./src/components/media/figure/figure.ts",
+      "types": "./dist/components/media/figure/figure.d.ts",
+      "default": "./dist/components/media/figure/figure.js"
     },
     "./image-grid": {
-      "source": "./src/image-grid.ts",
-      "types": "./dist/image-grid.d.ts",
-      "default": "./dist/image-grid.js"
+      "source": "./src/components/media/image-grid/image-grid.ts",
+      "types": "./dist/components/media/image-grid/image-grid.d.ts",
+      "default": "./dist/components/media/image-grid/image-grid.js"
     },
     "./video": {
-      "source": "./src/video.ts",
-      "types": "./dist/video.d.ts",
-      "default": "./dist/video.js"
+      "source": "./src/components/media/video/video.ts",
+      "types": "./dist/components/media/video/video.d.ts",
+      "default": "./dist/components/media/video/video.js"
     },
     "./skip-link": {
       "source": "./src/components/layout/skip-link/skip-link.ts",

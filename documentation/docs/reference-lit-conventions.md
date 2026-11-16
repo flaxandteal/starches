@@ -8,13 +8,13 @@ How every component in `packages/components` is laid out and written. These rule
 packages/components/src/
   index.ts          the package's one door: everything other packages may use
   components/       the custom elements, grouped by feature
-    layout/         site-header, site-footer, skip-link, breadcrumbs, page-header, notice, credit
-    record/         asset-page, record-tabs, record-section, nodegroup, field, section, accordion
+    layout/         site-header, site-footer, skip-link, breadcrumbs, page-header, notice, credit, layout-only
+    record/         asset-page, record-tabs, record-section, record-content, nodegroup, field, section, relations, accordion
     media/          image-gallery, image-grid, image-modal, figure, video
     search/         result-card, result-list, result-pager, result-count, search-trail, map-popup
     export/         pdf-export, and pdf-document (its plain document builder)
   controllers/      reactive controllers: behaviour shared between components (Vue's composables)
-  context/          @lit/context contexts: state shared down the tree (Vue's store)
+  context/          @lit/context contexts: state shared down the tree (Vue's store): the site instance, the record, open-all
   styles/           CSS shared by several components: tokens, focus ring, screen-reader text, reduced motion
   utils/            plain functions: safe URLs, sanitised markdown, page templates, element definition
 ```
@@ -37,7 +37,7 @@ Members go in this order, top to bottom (**ours**: Lit sets no order). Leave out
 3. internal reactive state (`@state`)
 4. context (`@consume`, `@provide`)
 5. controllers, as class fields
-6. lifecycle callbacks, in the order Lit calls them: `connectedCallback`, `willUpdate`, `updated`, `disconnectedCallback`
+6. lifecycle callbacks, in the order Lit calls them: `createRenderRoot`, `connectedCallback`, `willUpdate`, `updated`, `disconnectedCallback`
 7. event handlers (`private onToggle`)
 8. `render()`, then any private render helpers it calls
 
@@ -101,20 +101,22 @@ protected motion = new Motion(this);
 ```
 
 - `@consume` sets the field but does not mark it changed, so add `@state()` when `willUpdate` reads it from `changed`.
+- A `ContextConsumer` field becomes `@consume` + `@state()` on a field of the context's type, and keeps its privacy: `private record = new ContextConsumer(this, { context: recordContext, subscribe: true })` becomes `@consume({ context: recordContext, subscribe: true }) @state() private record?: AssetRecord`, read as `this.record` instead of `this.record.value`.
+- A provider element puts `@provide` above `@property` on the value it hands down (`asset-page`), in place of a `ContextProvider` field and a `setValue` in `willUpdate`.
 - A controller the class reads (`this.cards.loaded`) is `private`. A controller only created for its hooks is `protected`: `noUnusedLocals` rejects a `private` field that is never read.
 - Controllers run their hooks in the order the fields create them. Keep that order when moving fields, and say why in one line where it matters.
 
-Repeated lifecycle boilerplate becomes a controller. Seventeen components override `connectedCallback` only to call `adoptLayoutSheet(this, '<name>')`. That becomes one field:
+Repeated lifecycle boilerplate becomes a controller. Components that overrode `connectedCallback` only to adopt their page template's sheet now have one field:
 
 ```ts
 protected layoutSheet = new LayoutSheet(this, 'accordion');
 ```
 
-`LayoutSheet` is in `controllers/layout-sheet.ts`. Until every component has moved to it, the other components still call `adoptLayoutSheet` from the same module.
+`LayoutSheet` is in `controllers/layout-sheet.ts`.
 
 ## Styles
 
-Styles live **in the component**, in `static styles` with the `css` tag. Lit calls this "almost always" the best way ([Styles](https://lit.dev/docs/components/styles/)). Shared styles come from `styles/` and go first in the array. Never load a stylesheet with `<link>`.
+Styles live **in the component**, in `static styles` with the `css` tag. Lit calls this "almost always" the best way ([Styles](https://lit.dev/docs/components/styles/)). Shared styles come from `styles/` and go first in the array. Never load a stylesheet with `<link>`. A component that renders into the page instead of a shadow root (`createRenderRoot()` returns `this`: `image-gallery`, `relations`) has no styles of its own; the theme styles its classes.
 
 Write the CSS the way a stylesheet is written:
 
@@ -172,7 +174,7 @@ static styles = [
 
 ## Templates
 
-- **No `innerHTML`, `unsafeHTML` or `unsafeSVG`.** The one exception is sanitised markdown, which goes only through `utils/markdown.ts` (`markdownHtml(text)`). That function is the one place reviewed for it. The sanitiser itself, `markdownToSafeHtml` in `utils/safe-html.ts`, has no Lit in it, so `bind()` and the PDF export use it without pulling in the directive.
+- **No `innerHTML`, `unsafeHTML` or `unsafeSVG`.** The one exception is sanitised content, which goes only through `utils/markdown.ts`: `markdownHtml(text)` for markdown and `sanitisedHtml(html)` for a planned HTML block. That module is the one place reviewed for it. The sanitiser itself, `markdownToSafeHtml` in `utils/safe-html.ts`, has no Lit in it, so `bind()` and the PDF export use it without pulling in the directive.
 - **No `style=` attributes and no `styleMap`.** Set a class, or a CSS custom property on the host for a value only known at run time (`this.style.setProperty('--x', ...)`, from a controller).
 - **Every URL from data goes through `safeUrl`.**
 - Bind properties with `.prop=`, booleans with `?attr=`, and events with `@event=`. Never call `addEventListener` on the element's own template.

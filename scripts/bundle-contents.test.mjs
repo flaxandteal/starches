@@ -130,21 +130,21 @@ describe("the asset page", () => {
     const inputs = await inputsOf(entry);
     expect(inputs).toContain(entryFile(entry));
     expect(inputs.filter((path) => /node_modules\/(lit|lit-html|lit-element|@lit\/reactive-element|@lit\/task)\//.test(path))).toEqual([]);
-    expect(inputs.filter((path) => path.includes("components/src/relations.ts"))).toEqual([]);
+    expect(inputs.filter((path) => path.includes("components/src/components/record/relations/relations.ts"))).toEqual([]);
   }, 60000);
 
   it("its bundles hold one copy of Lit, in the components bundle with the asset-page and relations elements", async () => {
     const result = await build({ ...pageComponentsOptions("asset", PAGE_COMPONENTS.asset), write: false });
     const components = Object.keys(result.metafile.inputs);
-    expect(components).toContain("packages/components/src/asset-page.ts");
-    expect(components).toContain("packages/components/src/relations.ts");
+    expect(components).toContain("packages/components/src/components/record/asset-page/asset-page.ts");
+    expect(components).toContain("packages/components/src/components/record/relations/relations.ts");
     const pages = await Promise.all(["relations-entry"].map(inputsOf));
     expect(litCopies([components, ...pages])).toBe(1);
   }, 60000);
 });
 
 describe("the image gallery", () => {
-  const inController = (path) => path.includes("packages/components/src/swiper-controller.ts");
+  const inController = (path) => path.includes("packages/components/src/controllers/swiper.ts");
 
   it.each(["asset", "index"])("the %s bundle does not include it", async (entry) => {
     const inputs = await inputsOf(entry);
@@ -168,7 +168,7 @@ describe("the default components bundle", () => {
     const result = await build({ ...pageComponentsOptions("components", modules), write: false });
     const inputs = Object.keys(result.metafile.inputs);
     expect(inputs.filter((path) => path.includes("/result-card/result-card.ts"))).toHaveLength(1);
-    expect(inputs.filter((path) => path.includes("components/src/relations.ts") || path.includes("node_modules/@lit/task/"))).toEqual([]);
+    expect(inputs.filter((path) => path.includes("components/src/components/record/relations/relations.ts") || path.includes("node_modules/@lit/task/"))).toEqual([]);
   }, 60000);
 });
 
@@ -195,7 +195,7 @@ describe("the PDF export", () => {
     const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
     const result = await build({ ...pageComponentsOptions("components", modules), write: false });
     const inputs = Object.keys(result.metafile.inputs);
-    expect(inputs).toContain("packages/components/src/asset-page.ts");
+    expect(inputs).toContain("packages/components/src/components/record/asset-page/asset-page.ts");
     expect(inputs.filter((path) => path.includes("pdf-document"))).toEqual([]);
     const text = result.outputFiles?.map((f) => f.text).join("") ?? "";
     expect(text).not.toContain("html-to-pdfmake");
@@ -225,7 +225,7 @@ describe("the page bundles buildUi writes", () => {
     const all = text([...new Set(Object.values(pages).flatMap((page) => page.files))]);
     expect(all).toContain('"result-list"');
     expect(all).not.toMatch(/Symbol\.for\([^)]*:instance/);
-    const source = ["packages/core/src/create-instance.ts", "packages/components/src/context.ts"].map((file) => readFileSync(file, "utf8")).join("\n");
+    const source = ["packages/core/src/create-instance.ts", "packages/components/src/context/instance.ts"].map((file) => readFileSync(file, "utf8")).join("\n");
     expect(source).toContain("createContext");
     expect(source).not.toContain(":instance");
   }, 60000);

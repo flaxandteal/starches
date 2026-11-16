@@ -3,7 +3,7 @@ import { Task, TaskStatus } from '@lit/task';
 import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { recordContext, type AssetRecord } from '../../../context.js';
+import { recordContext, type AssetRecord } from '../../../context/record.js';
 import { define } from '../../../utils/define.js';
 import { downloadRecordPdf } from '../pdf-document/pdf-document.js';
 import { structure } from '../../../styles/structure.js';

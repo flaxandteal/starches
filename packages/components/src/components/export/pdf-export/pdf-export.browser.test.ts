@@ -1,10 +1,10 @@
 import { brand } from '@starches/contracts';
 import { commands } from '@vitest/browser/context';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import '../../../asset-page.js';
+import '../../record/asset-page/asset-page.js';
 import './pdf-export.js';
-import type { AssetPage } from '../../../asset-page.js';
-import type { AssetRecord } from '../../../context.js';
+import type { AssetPage } from '../../record/asset-page/asset-page.js';
+import type { AssetRecord } from '../../../context/record.js';
 import type { PdfExport } from './pdf-export.js';
 import { downloadRecordPdf } from '../pdf-document/pdf-document.js';
 import { expectNoAxeViolations } from '../../../../test/axe.js';
