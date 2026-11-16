@@ -138,8 +138,6 @@ Write the CSS the way a stylesheet is written:
   5. motion: `transition`, `animation`, `transform`;
 - design values come from `token(...)`, never from literal colours or sizes.
 
-The layout costs nothing in the page: `build` minifies the static CSS of every `css` template in the workspace packages as it bundles them (`packages/ui-build/src/minify-css.ts`), leaving the `${…}` interpolations as written. A template with a string that runs across an interpolation, or a JavaScript escape other than `\\`, is left as written.
-
 ```ts
 // before
 static styles = [
