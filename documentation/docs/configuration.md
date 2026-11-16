@@ -317,6 +317,8 @@ Create a `.env` file in the project root:
 | `STARCHES_INCLUDE_PRIVATE` | No | Set to `1` to include private/non-public resources |
 | `HUGO_MODULE_WORKSPACE` | No | Path to Hugo workspace file for parallel development (set by `npm run dev`) |
 
+The builder installs Pagefind from the fork's `v1.5.2-catalogue.1` release, which has Linux, Windows and FreeBSD binaries but none for macOS yet. On a Mac the install fails until the release's build is re-run; until then, build the index on Linux.
+
 ## Content Front Matter
 
 Hugo content pages use YAML front matter for the page's words, pictures and routing. See [Templates](templates.md) for the front matter of map and asset pages.

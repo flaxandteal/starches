@@ -54,7 +54,7 @@ Each bundle holds the components its page template places, whatever `components`
 
 ## Template Customization
 
-Search result cards, the map popup and the asset page are components. Override one with an HTML file under `components/` in your project folder, or write a page template for the asset page. The one plain template is `static/templates/filter-list-template.html` (one filter option); place your own at the same path in your site to replace it.
+Search result cards, the map popup and the asset page are components. Override one with an HTML file under `components/` in your project folder, or write a page template for the asset page. The search box, filters and result count are components too (`search-input`, `search-filters`, `result-count`), styled through their parts.
 
 See [Templates](templates.md) for the variables each template gets.
 

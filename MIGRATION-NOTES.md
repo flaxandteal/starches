@@ -460,3 +460,29 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
 57. **Record and media components in feature folders** (task 236). The element doors (`@<scope>/components/asset-page`, `image-gallery`, …) and everything exported from `@<scope>/components` are unchanged.
     - **Gallery images no longer set `cursor: pointer` inline.** The element renders into the page, so it has no stylesheet of its own, and components set no `style=`. The base `css/asset.css` now has `cursor: pointer` on `.swiper-slide img`, so a site that links it keeps the pointer. A theme that does not link it (QLD, see note 35) adds `.swiper-slide img { cursor: pointer; }` to its gallery CSS; until then its gallery images show the default cursor.
     - **Importing the PDF export no longer defines `<elementPrefix>-field`.** `pdf-document` took `formatValues` from the field element's module, which defined the element as it loaded. A page that places `<elementPrefix>-field` registers `components/field` itself, as it does for any element.
+58. **Search runs on Pagefind 1.5's core API, with search components and a search store** (task 240).
+    - **Builder:** Pagefind is the fork's `v1.5.2-catalogue.1` release. Re-run `index` with the new builder: the 1.5 front end needs a 1.5 index. Record hashes are unchanged (the builder's golden tests). **The release has no macOS binaries yet** (GitHub runner capacity): installing the builder on a Mac fails until the release run is re-run.
+    - **The modular UI is gone.** `@pagefind/modular-ui`, its `.pagefind-modular-*` classes, the filter pills and the link to `pagefind/pagefind-modular-ui.css` are removed. Pagefind still writes that stylesheet into `/pagefind/`, so an old link does not 404, but nothing uses it.
+    - **The map page places three components:**
+      - `#search` holds `<elementPrefix>-search-input`. A theme's own `<input id="search">` is still bound, whatever `search.useCustomInput` says (the modular UI did the same); that key no longer changes anything.
+      - `#result-count` holds `<elementPrefix>-result-count search`.
+      - `map-filters.html` puts `<elementPrefix>-search-filters labels="…"` in `#filterContent`. Its labels come from `filter_labels` and `search.filterLabels`, translated by `<slug>_filter_label_<name>`.
+    - **No longer read:**
+      - `#filter-tabs-container` and `#tag-content`;
+      - the `filter-tab-template` and `filter-content-template` templates;
+      - `#<slug>-filter-labels` and `#<slug>-filter-i18n`;
+      - `static/templates/filter-list-template.html`.
+    - **Active filter chips** are inside the filters component now; a theme's `.tag-list.tag-dark.my-0` list is no longer filled.
+    - **Styling:** all three render in shadow DOM. Style them through their parts:
+      - search input: `form`, `input`, `clear`;
+      - filters: `names`, `name`, `group`, `value`, `active`, `chip`, `remove`;
+      - count: `count`, `loading`.
+    - **Map glue and plugins:** search state is in `searchStore` (`@<scope>/pagefind/store`), on nanostores. Read it with `subscribe` or `listen`, and write the term or filters with `searchStore.term.set` and `setFilter`. The `searchManager` service now offers `retriggerSearch()` in place of `getPagefindInstance().retriggerSearch()`.
+    - **Pagefind runs on the page's thread** (`noWorker`): Pagefind 1.5 would search in a worker, which the `.txt` fetch fallback cannot reach. No CSP change is needed.
+    - **The QLD theme repo needs these changes.** Tried on the Quartz scratch copy, where the map e2e passes 8/8:
+      - In `partials/search-map.html`:
+        - put `<elementPrefix>-result-count search` in place of the `<span>` inside `#result-count`;
+        - put `<elementPrefix>-search-filters labels="{{ $labels | jsonify | htmlEscape }}"` in place of everything inside `#filterContent` (the two templates, `#filter-tabs-container` and `#tag-content`), with `$labels` worked out as in `map-filters.html`;
+        - delete `ul#active-filters`.
+      - In `partials/<slug>/map.html`, `partials/<slug>/asset-list.html` and `partials/head.html`, drop the `pagefind/pagefind-modular-ui.css` link.
+      - Its `#search` input and `#search-clear` button keep working as they are.

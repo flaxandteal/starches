@@ -29,10 +29,6 @@ time[pubdate=""]:before {
     display: none; /* TODO: once there are entries, reopen this */
 }
 
-.pagefind-modular-list-thumb {
-    display: none
-}
-
 #filter-warning {
     font-size: 120%;
     padding: 10px;

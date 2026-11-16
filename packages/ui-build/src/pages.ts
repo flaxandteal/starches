@@ -8,7 +8,7 @@ import { componentModules } from './resolve-overrides.js';
 
 /** Each page type: its entries, each a package door (`search/map-page`), the first its own and any others loaded when installed, and the components its template places; every page also loads `chrome`. */
 export const pages: Record<string, { entries: string[]; components: string[] }> = {
-  map: { entries: ['search/map-page'], components: ['map', 'map-features', 'result-card', 'result-list', 'map-popup'] },
+  map: { entries: ['search/map-page'], components: ['map', 'map-features', 'result-card', 'result-list', 'result-count', 'search-input', 'search-filters', 'map-popup'] },
   asset: { entries: ['record/record-page'], components: ['asset-page', 'record-tabs', 'search-trail', 'result-pager', 'image-gallery', 'relations', 'pdf-export'] },
   'asset-list': { entries: ['record/asset-list-page', 'search/search'], components: [] },
   'graph-detail': { entries: ['record/graph-page'], components: [] },

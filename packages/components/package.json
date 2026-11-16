@@ -28,6 +28,8 @@
     "./src/components/search/result-list/result-list.ts",
     "./src/components/search/result-pager/result-pager.ts",
     "./src/components/search/search-trail/search-trail.ts",
+    "./src/components/search/search-filters/search-filters.ts",
+    "./src/components/search/search-input/search-input.ts",
     "./src/components/record/section/section.ts",
     "./src/components/layout/site-footer/site-footer.ts",
     "./src/components/layout/site-header/site-header.ts",
@@ -57,6 +59,16 @@
       "source": "./src/components/search/result-count/result-count.ts",
       "types": "./dist/components/search/result-count/result-count.d.ts",
       "default": "./dist/components/search/result-count/result-count.js"
+    },
+    "./search-input": {
+      "source": "./src/components/search/search-input/search-input.ts",
+      "types": "./dist/components/search/search-input/search-input.d.ts",
+      "default": "./dist/components/search/search-input/search-input.js"
+    },
+    "./search-filters": {
+      "source": "./src/components/search/search-filters/search-filters.ts",
+      "types": "./dist/components/search/search-filters/search-filters.d.ts",
+      "default": "./dist/components/search/search-filters/search-filters.js"
     },
     "./notice": {
       "source": "./src/components/layout/notice/notice.ts",
@@ -200,12 +212,15 @@
   "dependencies": {
     "@lit/context": "^1.1.6",
     "@lit/task": "^1.0.3",
+    "@nanostores/lit": "^0.2.3",
     "@starches/contracts": "3.0.0-next.0",
     "@starches/core": "3.0.0-next.0",
+    "@starches/pagefind": "3.0.0-next.0",
     "@starches/templates": "3.0.0-next.0",
     "dompurify": "^3.3.1",
     "lit": "^3.0.0",
-    "marked": "^15.0.7"
+    "marked": "^15.0.7",
+    "nanostores": "^1.5.5"
   },
   "peerDependencies": {
     "@starches/ros-madair": "3.0.0-next.0",

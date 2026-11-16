@@ -16,6 +16,8 @@ export const componentModules: Record<string, string> = {
   'result-card': 'components/result-card',
   'result-list': 'components/result-list',
   'result-count': 'components/result-count',
+  'search-input': 'components/search-input',
+  'search-filters': 'components/search-filters',
   notice: 'components/notice',
   credit: 'components/credit',
   map: 'map/map-element',

@@ -22,9 +22,9 @@ There are three kinds of template:
 
 These can be used as-is or overridden by placing a file at the same path in your project's `layouts/` directory.
 
-### Filter list template
+### Search filters
 
-`filter-list-template.html` in `static/templates/` is plain HTML for one filter pill. The search script fetches it from `/templates/filter-list-template.html` and fills it in, so a site overrides it by placing its own file at that path.
+The map page's filters are the `<elementPrefix>-search-filters` component, placed by `map-filters.html`. Its `labels` attribute holds each filter's display name, from `filter_labels` in the site params or `search.filterLabels` in the site config, translated by a `<slug>_filter_label_<name>` i18n key when there is one. Style it through its parts: `names`, `name`, `group`, `value`, `active`, `chip` and `remove`.
 
 ---
 

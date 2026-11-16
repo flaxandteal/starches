@@ -14,8 +14,7 @@ export interface IMapManager {
 }
 
 export interface ISearchManager {
-  search(term: string): Promise<any>;
-  getPagefindInstance(): Promise<any>;
+  retriggerSearch(): Promise<void>;
 }
 
 export function getMap(): Promise<any> {

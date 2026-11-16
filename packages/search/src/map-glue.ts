@@ -26,8 +26,7 @@ instance.provide('selectionPolygon', {
   async update(selectionPolygon) {
     await updateSearchParams({ ...(await getSearchParams()), selectionPolygon });
     const sm = await getSearchManager();
-    const pagefind = await sm?.getPagefindInstance();
-    pagefind?.retriggerSearch();
+    void sm?.retriggerSearch();
   }
 } satisfies SelectionPolygonService);
 

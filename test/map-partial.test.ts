@@ -98,7 +98,7 @@ describe.skipIf(!hasHugo)('map partial', () => {
 
   it("renders the site's search partial, help and bottom sheet, and links the named theme", () => {
     expect(themed).toContain('<div class="site-search"><input id="search" type="text"><div id="result-count"></div></div>');
-    expect(themed).not.toContain('<div id="search"></div>');
+    expect(themed).not.toContain(`<${brand.elementPrefix}-search-input>`);
     expect(themed).toContain('Site help');
     expect(themed).not.toContain('id="instructions"');
     expect(themed).toContain('<div class="offcanvas-body" id="map-offcanvas__content">');
@@ -107,7 +107,8 @@ describe.skipIf(!hasHugo)('map partial', () => {
 
   it('keeps its own search box and prompt, with no bottom sheet, and links the theme, when none is configured', () => {
     const page = build('searching', 'includeSearch: true\n');
-    expect(page).toContain('<div id="search"></div>');
+    expect(page).toContain(`<div id="search"><${brand.elementPrefix}-search-input></${brand.elementPrefix}-search-input></div>`);
+    expect(page).toContain(`<div id="result-count" class="result-count"><${brand.elementPrefix}-result-count search></${brand.elementPrefix}-result-count></div>`);
     expect(page).toContain('<div id="instructions">');
     expect(page).toContain('<p>Search above to find assets.</p>');
     expect(page).not.toContain('map-offcanvas');
@@ -120,10 +121,15 @@ describe.skipIf(!hasHugo)('map partial', () => {
     expect(header).toContain('heading="Ravensfold register"');
     expect(header).toContain('search-position="start"');
     expect(header).not.toContain('search-href=');
-    expect(header).toMatch(/<div slot="search">\s*<div id="search"><\/div>[\s\S]*id="filterContent"/);
+    expect(header).toMatch(new RegExp(`<div slot="search">\\s*<div id="search"><${brand.elementPrefix}-search-input></${brand.elementPrefix}-search-input></div>[\\s\\S]*id="filterContent"[\\s\\S]*<${brand.elementPrefix}-search-filters labels=`));
     expect(page.match(/id="search"/g)).toHaveLength(1);
     expect(page.match(/id="filterContent"/g)).toHaveLength(1);
     expect(page.slice(page.indexOf('id="search-column"'))).toContain('<div id="result-count"');
+  }, 120000);
+
+  it('gives the filters their display names from the site params', () => {
+    const page = build('filter-labels', 'includeSearch: true\n', { params: `  ${brand.slug}:\n    filter_labels:\n      tags: Registers\n` });
+    expect(page).toContain(`<${brand.elementPrefix}-search-filters labels="{&#34;tags&#34;:&#34;Registers&#34;}">`);
   }, 120000);
 
   it("leaves a site's search partial in the results column, with no search in the header", () => {

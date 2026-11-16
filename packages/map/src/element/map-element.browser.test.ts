@@ -56,7 +56,7 @@ async function mount({ features = {}, fb, register, instance = createSiteInstanc
     geoBounds: async () => undefined,
   });
   instance.provide('selectionPolygon', { current: async () => null, update: async () => {} });
-  instance.provide('searchManager', { getPagefindInstance: async () => ({ retriggerSearch() {} }) });
+  instance.provide('searchManager', { retriggerSearch: async () => {} });
 
   const wrapper = document.createElement('div');
   // The spatial index load toggles this page element.

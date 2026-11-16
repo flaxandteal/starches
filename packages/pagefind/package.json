@@ -34,6 +34,11 @@
       "source": "./src/page/pagefind.ts",
       "types": "./dist/page/pagefind.d.ts",
       "default": "./dist/page/pagefind.js"
+    },
+    "./store": {
+      "source": "./src/search-store.ts",
+      "types": "./dist/search-store.d.ts",
+      "default": "./dist/search-store.js"
     }
   },
   "files": [
@@ -42,7 +47,7 @@
   "dependencies": {
     "@starches/contracts": "3.0.0-next.0",
     "@starches/core": "3.0.0-next.0",
-    "@pagefind/modular-ui": "https://github.com/flaxandteal/pagefind/releases/download/v1.3.0-map-compatibility.5/pagefind-modular-ui-v1.3.0-map-compatibility.5.tar.gz"
+    "nanostores": "^1.5.5"
   },
   "peerDependencies": {
     "@starches/builder": "^2.0.0-alpha.120",

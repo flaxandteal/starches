@@ -64,7 +64,7 @@ async function mount(maxMapPoints = 1000) {
     geoBounds: async () => undefined,
   });
   instance.provide('selectionPolygon', { current: async () => null, update: async () => {} });
-  instance.provide('searchManager', { getPagefindInstance: async () => ({ retriggerSearch() {} }) });
+  instance.provide('searchManager', { retriggerSearch: async () => {} });
 
   const wrapper = document.createElement('div');
   wrapper.innerHTML = '<div id="filter-warning"></div>';

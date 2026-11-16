@@ -42,7 +42,7 @@ export interface MapPageHost extends MapHost {
 }
 
 interface SearchManager {
-  getPagefindInstance(): Promise<{ retriggerSearch(): void }>;
+  retriggerSearch(): Promise<void>;
 }
 
 const fallbackStyle: StyleSpecification = {
@@ -170,8 +170,7 @@ async function updateBounds(instance: CoreApi, map: TargetingMap) {
   }
 
   const sm = await instance.get<SearchManager>('searchManager');
-  const pagefind = await sm.getPagefindInstance();
-  pagefind.retriggerSearch();
+  void sm.retriggerSearch();
 }
 
 async function createLayerManager(instance: CoreApi, host: MapHost, paint: MapPaint): Promise<LayerManager | undefined> {

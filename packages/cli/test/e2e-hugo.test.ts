@@ -101,7 +101,7 @@ describe.skipIf(reason !== null && !required)('fresh Hugo site: init, build, hug
     try {
       const page = await browser.newPage();
       await page.goto(url);
-      await page.locator('.pagefind-modular-input').fill('Quill');
+      await page.locator(`${brand.elementPrefix}-search-input input`).fill('Quill');
       await page.keyboard.press('Enter');
       const link = page.locator(`${brand.slug}-result-card a`, { hasText: 'Quill' });
       await link.first().waitFor();

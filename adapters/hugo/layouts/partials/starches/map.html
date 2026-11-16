@@ -4,7 +4,6 @@
 <link rel="stylesheet" href="{{ .file | relURL }}" integrity="{{ .integrity }}" crossorigin="anonymous">
 {{- end }}
 <link rel="stylesheet" href="{{ "css/map.css" | absURL }}">
-<link rel="stylesheet" href="{{ "pagefind/pagefind-modular-ui.css" | absURL }}" />
 <link rel="stylesheet" href="{{ "css/map-controls.css" | absURL }}">
 <link rel="stylesheet" href="{{ "css/custom.css" | absURL }}">
 {{ partial (printf "%s/theme-link.html" site.Data.brand.slug) . }}
@@ -28,10 +27,10 @@
         {{ partial . $ }}
         {{ else }}
         {{ if not (.Page.Store.Get "header-search") }}
-        <div id="search"></div>
+        <div id="search">{{ printf "<%s-search-input></%s-search-input>" site.Data.brand.elementPrefix site.Data.brand.elementPrefix | safeHTML }}</div>
         {{ partial "starches/map-filters.html" . }}
         {{ end }}
-        <div id="result-count" class="result-count"></div>
+        <div id="result-count" class="result-count">{{ printf "<%s-result-count search></%s-result-count>" site.Data.brand.elementPrefix site.Data.brand.elementPrefix | safeHTML }}</div>
         {{ with $helpContent }}
         <button id="help-toggle" class="starches-help-toggle" aria-expanded="true" aria-controls="help-content">
           {{ i18n "starches_help_toggle_label" }}

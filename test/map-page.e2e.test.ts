@@ -30,7 +30,7 @@ async function openPage(query: string): Promise<{ page: Page; requests: string[]
   return { page, requests };
 }
 
-const resultCount = (page: Page) => () => page.locator('#result-count').innerText();
+const resultCount = (page: Page) => () => page.locator('#result-count [role="status"]').innerText();
 
 type Selection = { selected: string[]; inView: boolean; cards: number; glow: number; moving: boolean; log: (string | null)[] };
 

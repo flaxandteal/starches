@@ -9,7 +9,7 @@
 {{ printf "<%s-site-header" $prefix | safeHTML }} name="{{ $chrome.name }}" href="{{ "/" | relURL }}"{{ with $logo.src }} logo="{{ . | relURL }}"{{ end }}{{ with $logo.alt }} logo-alt="{{ . }}"{{ end }} links="{{ $chrome.nav | jsonify | string }}" heading="{{ $chrome.heading }}"{{ if not .IsHome }} heading-href="{{ "/" | relURL }}"{{ end }}{{ if not .Params.includeSearch }} search-href="{{ "/" | relURL }}"{{ end }} search-position="{{ $chrome.searchPosition }}">
 {{- if $search }}
 <div slot="search">
-<div id="search"></div>
+<div id="search">{{ printf "<%s-search-input></%s-search-input>" $prefix $prefix | safeHTML }}</div>
 {{ partial (printf "%s/map-filters.html" $slug) . }}
 </div>
 {{- end -}}

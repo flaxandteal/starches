@@ -67,7 +67,7 @@ describe('buildUi', () => {
 
   it('an unknown component name fails and names the available ones', async () => {
     await expect(buildUi({ siteDir: siteFrom(), outDir: outDir(), components: ['no-such'] })).rejects.toThrow(
-      'Unknown component "no-such"; available: result-card, result-list, result-count, notice, credit, map, map-features',
+      'Unknown component "no-such"; available: result-card, result-list, result-count, search-input, search-filters, notice, credit, map',
     );
   });
 

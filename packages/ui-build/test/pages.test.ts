@@ -101,7 +101,7 @@ describe('page bundles', () => {
     // Relative, as the CLI passes it.
     const { pages } = await buildUi({ siteDir: relative(process.cwd(), siteDir), outDir: outDir(), plugins: ['map/centre-marker.ts'] });
     // The page code registers DOMContentLoaded listeners, so it must not wait behind the awaited site.ts.
-    expect(text(staticFiles(pages.map.module))).toContain('"result-count"');
+    expect(text(staticFiles(pages.map.module))).toContain('"searchManager"');
     expect(text(staticFiles(pages.asset.module))).toContain('"legacy-record"');
     for (const page of ['map', 'asset', 'asset-list', 'graph-detail']) {
       // The entry awaits site.ts, then imports the components.

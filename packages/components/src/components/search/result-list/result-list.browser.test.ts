@@ -1,4 +1,5 @@
 import { brand } from '@starches/contracts';
+import { searchStore } from '@starches/pagefind/store';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import './result-list.js';
 import type { ResultList } from '../../../index.js';
@@ -301,6 +302,30 @@ describe('result-list', () => {
       await waitFor(() => expect(cardCount(el)).toBe(abcd.length));
       expect(itemOf(el, 'b').getAttribute('aria-current')).toBe('true');
       await expectNoAxeViolations(el);
+    });
+  });
+
+  describe('search', () => {
+    const idsOf = (el: ResultList) => [...el.shadowRoot!.querySelectorAll<HTMLElement>('li:not([data-leaving])')].map(li => li.dataset.id);
+
+    afterEach(() => {
+      searchStore.results.set([]);
+      searchStore.selectedId.set(undefined);
+    });
+
+    it('lists the store results and marks the store selection; without search it keeps its own ids', async () => {
+      const { box: scroller } = box('height: 300px; overflow: auto;');
+      searchStore.results.set([{ id: 'r1' }, { id: 'r2' }]);
+      searchStore.selectedId.set('r2');
+      const el = list(scroller, loadFrom(), { search: true });
+      const own = list(scroller, loadFrom(), { ids: ['r9'] });
+      await waitFor(() => expect(idsOf(el)).toEqual(['r1', 'r2']));
+      expect(el.shadowRoot!.querySelector('li[data-id="r2"]')!.getAttribute('aria-current')).toBe('true');
+
+      searchStore.results.set([{ id: 'r3' }]);
+      await el.updateComplete;
+      expect(idsOf(el)).toEqual(['r3']);
+      expect(idsOf(own)).toEqual(['r9']);
     });
   });
 });

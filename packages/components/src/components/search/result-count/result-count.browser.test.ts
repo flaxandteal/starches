@@ -1,4 +1,5 @@
 import { brand } from '@starches/contracts';
+import { searchStore } from '@starches/pagefind/store';
 import { afterEach, describe, expect, it } from 'vitest';
 import './result-count.js';
 import type { ResultCount } from './result-count.js';
@@ -72,6 +73,27 @@ describe('result-count', () => {
     const el = await count({ shown: 2 });
     expect(status(el).querySelector('p')?.textContent).toBe('Showing all 2 search results');
     await expectNoAxeViolations(el);
+  });
+
+  it('with search, counts the store results and says when a search is running', async () => {
+    const el = await count({ search: true });
+    searchStore.loading.set(true);
+    await el.updateComplete;
+    expect(status(el).textContent?.trim()).toBe('Searching...');
+    searchStore.results.set([{ id: 'a' }, { id: 'b' }]);
+    searchStore.loading.set(false);
+    await el.updateComplete;
+    expect(status(el).textContent?.replace(/\s+/g, ' ').trim()).toBe('Showing all 2 search results');
+    searchStore.results.set([]);
+    await el.updateComplete;
+    expect(status(el).textContent?.trim()).toBe('');
+  });
+
+  it('without search, ignores the store', async () => {
+    searchStore.results.set([{ id: 'a' }]);
+    const el = await count({ shown: 4 });
+    expect(status(el).textContent?.replace(/\s+/g, ' ').trim()).toBe('Showing all 4 search results');
+    searchStore.results.set([]);
   });
 
   it('passes axe', async () => {

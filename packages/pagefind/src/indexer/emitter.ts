@@ -19,10 +19,9 @@ export function pagefindResult(ctx: BuildContext, asker: string): PagefindResult
 }
 
 /** Pagefind hash of every indexed record, keyed by slug. */
-export async function catalogueHashes(index: pagefind.PagefindIndex): Promise<{[slug: string]: string}> {
-    const catalogue = await index.getIndexCatalogue();
+export function catalogueHashes(catalogue: pagefind.GetIndexCatalogueResponse): {[slug: string]: string} {
     if (!catalogue.entries) {
-        throw Error((catalogue as any).errors || "No entries in catalogue");
+        throw Error(catalogue.errors.join("\n") || "No entries in catalogue");
     }
     return catalogue.entries.reduce((agg: {[key: string]: string}, [hash, entry]: [string, string]) => {
         const entryData = safeJsonParse<{ meta?: { slug?: string } }>(entry, `pagefind entry with hash ${hash}`);
@@ -44,8 +43,8 @@ export function pagefindEmitter(): Indexer {
     async build(_entries, ctx) {
       const assetMetadata = ctx.preindex.assetMetadata as Asset[];
       const { registriesSet } = ctx.preindex;
-      const { index } = await buildPagefind({ assetMetadata, registriesSet }, ctx.outDir, ctx.includePrivate, ctx.permittedModels, ctx.filterNames);
-      const hashes = assetMetadata.length > 0 ? await catalogueHashes(index) : {};
+      const { catalogue } = await buildPagefind({ assetMetadata, registriesSet }, ctx.outDir, ctx.includePrivate, ctx.permittedModels, ctx.filterNames);
+      const hashes = assetMetadata.length > 0 ? catalogueHashes(catalogue) : {};
       if (assetMetadata.length === 0) {
         ctx.warn("No asset metadata was found");
       }

@@ -16,11 +16,11 @@ type Entry = { page: string; rule: string; selector: string; wcag: string };
 const key = (e: Pick<Entry, 'page' | 'rule' | 'selector'>) => `${e.page} | ${e.rule} | ${e.selector}`;
 
 const PAGES: Record<string, { path: string; ready: (page: Page) => Promise<unknown> }> = {
-  'search-home': { path: '', ready: page => page.locator('.pagefind-modular-input').waitFor() },
+  'search-home': { path: '', ready: page => page.locator(`${brand.elementPrefix}-search-input input`).waitFor() },
   'map-after-search': {
     path: '?searchTerm=Quill',
     ready: async page => {
-      await page.waitForFunction(() => /Showing/.test(document.querySelector('#result-count')?.textContent ?? ''));
+      await page.locator('#result-count [role="status"]', { hasText: 'Showing' }).waitFor();
       await page.waitForFunction(tag => !!document.querySelector(`${tag}-result-list`)?.shadowRoot?.querySelector(`${tag}-result-card`), brand.slug);
     }
   },

@@ -75,8 +75,9 @@ export async function buildPagefind(
     await index.writeFiles({
         outputPath: `${publicFolder}/pagefind`
     });
+    // Each call rebuilds the index in memory, so the emitter reads the hashes from this one.
     const catalogue = await index.getIndexCatalogue();
     console.log("Added", catalogue?.entries?.length ?? 0, "entries in catalogue");
 
-    return { index };
+    return { catalogue };
 }

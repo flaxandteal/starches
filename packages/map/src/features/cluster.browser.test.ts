@@ -21,7 +21,7 @@ async function mount() {
   const instance = createSiteInstance();
   instance.provide('flatbushManager', { pointOf: () => undefined, getFiltered: async () => null, setFiltered: () => {}, filter: () => {} });
   instance.provide('selectionPolygon', { current: async () => null, update: async () => {} });
-  instance.provide('searchManager', { getPagefindInstance: async () => ({ retriggerSearch() {} }) });
+  instance.provide('searchManager', { retriggerSearch: async () => {} });
   instance.provide('config', {
     minSearchZoom: 10,
     map: { basemaps: [{ id: 'blank', label: 'Blank', config: { type: 'raster', tiles: `${location.origin}/no-tiles/{z}/{x}/{y}.png`, attribution: 'None' } }], features: { cluster: {} } },

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { toggleInstructions } from '../src/search';
 
-vi.mock('/packages/pagefind/src/page/pagefind.ts', () => ({ buildPagefind: vi.fn() }));
+vi.mock('/packages/pagefind/src/page/pagefind.ts', () => ({ loadPagefind: vi.fn(), mountSearchUi: vi.fn() }));
 
 describe('toggleInstructions', () => {
   afterEach(() => { document.body.innerHTML = ''; });

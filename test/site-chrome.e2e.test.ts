@@ -47,10 +47,10 @@ describe.skipIf(reason !== null && !process.env.SITE_E2E_REQUIRED)('a fresh init
     const page = await browser.newPage();
     await page.goto(base);
     const header = page.locator(`${brand.elementPrefix}-site-header`);
-    await page.locator('.pagefind-modular-input').waitFor();
+    await page.locator(`${brand.elementPrefix}-search-input input`).waitFor();
     expect(await header.locator('div[part="top"] nav a').allInnerTexts()).toEqual(['Home']);
     expect(await header.locator('div[part="lower"] h1').innerText()).toBe('Heritage register');
-    expect(await page.locator(`${brand.elementPrefix}-site-header > [slot="search"] #search .pagefind-modular-input`).count()).toBe(1);
+    expect(await page.locator(`${brand.elementPrefix}-site-header > [slot="search"] #search ${brand.elementPrefix}-search-input input`).count()).toBe(1);
     expect(await page.locator('#search-column #search').count()).toBe(0);
     expect(await page.locator('#search-column #results').count()).toBe(1);
     await page.close();
@@ -59,9 +59,9 @@ describe.skipIf(reason !== null && !process.env.SITE_E2E_REQUIRED)('a fresh init
   it('searches from the header as the visitor types, and keeps the term in the URL', async () => {
     const page = await browser.newPage();
     await page.goto(base);
-    await page.locator('#search .pagefind-modular-input').fill('Quill');
-    await page.waitForFunction(() => /Showing/.test(document.querySelector('#result-count')?.textContent ?? ''));
-    expect(await page.locator('#result-count').innerText()).toMatch(/Showing all 4/);
+    await page.locator(`#search ${brand.elementPrefix}-search-input input`).fill('Quill');
+    await page.locator('#result-count [role="status"]', { hasText: 'Showing' }).waitFor();
+    expect(await page.locator('#result-count [role="status"]').innerText()).toMatch(/Showing all 4/);
     await page.waitForFunction(() => new URL(location.href).searchParams.get('searchTerm') === 'Quill');
     await page.close();
   });
@@ -73,9 +73,9 @@ describe.skipIf(reason !== null && !process.env.SITE_E2E_REQUIRED)('a fresh init
     expect(await header.locator('div[part="lower"] p[part="heading"] a').getAttribute('href')).toBe('/');
     await header.locator('form[role="search"] input').fill('Quill');
     await header.locator('form[role="search"] input').press('Enter');
-    await page.waitForFunction(() => /Showing/.test(document.querySelector('#result-count')?.textContent ?? ''));
+    await page.locator('#result-count [role="status"]', { hasText: 'Showing' }).waitFor();
     expect(new URL(page.url()).searchParams.get('searchTerm')).toBe('Quill');
-    expect(await page.locator('#search .pagefind-modular-input').inputValue()).toBe('Quill');
+    expect(await page.locator(`#search ${brand.elementPrefix}-search-input input`).inputValue()).toBe('Quill');
     await page.goBack();
     await page.waitForURL(/asset\//);
     await page.close();

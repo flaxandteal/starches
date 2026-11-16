@@ -11,7 +11,7 @@ packages/components/src/
     layout/         site-header, site-footer, skip-link, breadcrumbs, page-header, notice, credit, layout-only
     record/         asset-page, record-tabs, record-section, record-content, nodegroup, field, section, relations, accordion
     media/          image-gallery, image-grid, image-modal, figure, video
-    search/         result-card, result-list, result-pager, result-count, search-trail, map-popup
+    search/         result-card, result-list, result-pager, result-count, search-trail, map-popup, search-input, search-filters
     export/         pdf-export, and pdf-document (its plain document builder)
   controllers/      reactive controllers: behaviour shared between components (Vue's composables)
   context/          @lit/context contexts: state shared down the tree (Vue's store): the site instance, the record, open-all
@@ -117,6 +117,21 @@ protected layoutSheet = new LayoutSheet(this, 'accordion');
 ```
 
 `LayoutSheet` is in `controllers/layout-sheet.ts`.
+
+### The search store
+
+Search state lives in `searchStore` (`@<scope>/pagefind/store`), a [nanostores](https://github.com/nanostores/nanostores) module, not in context, so the map glue and site plugins read the same values without a component. A component reads it through a `StoreController` or `MultiStoreController` field from `@nanostores/lit`, takes `.value` or `.values` at the top of `render()`, and changes it only from an event handler, with the store's actions (`setFilter`) or an atom's `set`.
+
+```ts
+private store = new MultiStoreController(this, [searchStore.available, searchStore.filters, searchStore.total]);
+
+render() {
+  const [available, selected, total] = this.store.values;
+  ...
+}
+```
+
+`result-list` and `result-count` read the store only with their `search` attribute, because `map-features` gives them its own values.
 
 ## Styles
 

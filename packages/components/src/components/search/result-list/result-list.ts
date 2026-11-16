@@ -1,6 +1,8 @@
 import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
+import { MultiStoreController } from '@nanostores/lit';
+import { resultIds, searchStore } from '@starches/pagefind/store';
 import { repeat } from 'lit/directives/repeat.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { LazyCards } from '../../../controllers/lazy-cards.js';
@@ -13,7 +15,7 @@ import { token } from '../../../styles/token.js';
 
 export type CardData = Record<string, unknown>;
 
-/** Ordered list of result cards for `ids`; each card's data comes from `load(id)` only once it is in view. `focusId` focuses that result's link; `selectedId` marks its card and keeps it in view, and a `deselect` event says it has left `ids`. */
+/** Ordered list of result cards for `ids`; each card's data comes from `load(id)` only once it is in view. `focusId` focuses that result's link; `selectedId` marks its card and keeps it in view, and a `deselect` event says it has left `ids`. With `search`, `ids`, `selectedId` and `focusId` come from the search store. */
 export class ResultList extends LitElement {
   static styles = [
     structure,
@@ -63,11 +65,21 @@ export class ResultList extends LitElement {
   @property({ attribute: false })
   selectedId: string | undefined;
 
+  @property({ type: Boolean })
+  search: boolean = false;
+
   // Controllers run in the order they are created: SelectedInView scrolls before Motion measures where cards ended up.
   private cards = new LazyCards(this);
   protected selectedInView = new SelectedInView(this);
   protected motion = new Motion(this);
   private focused: string | undefined;
+  private store = new MultiStoreController(this, [resultIds, searchStore.selectedId, searchStore.focusId]);
+
+  // The controllers read ids and selectedId from the host, so the store's values are copied there before they run.
+  protected willUpdate(): void {
+    if (!this.search) return;
+    [this.ids, this.selectedId, this.focusId] = this.store.values;
+  }
 
   protected updated(): void {
     if (this.focusId && this.focusId !== this.focused && this.focusCard(this.focusId)) this.focused = this.focusId;
