@@ -4,6 +4,7 @@ import { brand } from '@starches/contracts';
 import { loadSiteFile } from '@starches/contracts/node';
 import { parse } from '@starches/templates';
 import { build, type BuildOptions, type Metafile, type Plugin } from 'esbuild';
+import { minifyCssPlugin } from './minify-css.js';
 import { componentModules } from './resolve-overrides.js';
 
 /** Each page type: its entries, each a package door (`search/map-page`), the first its own and any others loaded when installed, and the components its template places; every page also loads `chrome`. */
@@ -173,7 +174,7 @@ export async function buildPages(siteDir: string, outDir: string, packagesDir: s
   const modules = await build({
     ...shared,
     entryPoints: built.map(([name]) => ({ in: `entry:${name}`, out: `${brand.slug}-${name}` })),
-    plugins: [generatedEntries(contents, packagesDir)],
+    plugins: [minifyCssPlugin(packagesDir), generatedEntries(contents, packagesDir)],
     splitting: true,
     chunkNames: `${brand.slug}-chunk-[hash]`,
     metafile: true,

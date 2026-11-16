@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { brand } from '@starches/contracts';
 import { build, type BuildOptions } from 'esbuild';
 import { buildPages, generatedEntries, pluginImport, siteEntry, type PageScripts } from './pages.js';
+import { minifyCssPlugin } from './minify-css.js';
 import { writeTheme } from './theme.js';
 import { hashedName, writeFilesManifest, writeTags, type BuiltFile } from './files.js';
 import { checkCardFields, componentModules, defaultComponents, findOverrides, siteProvided, templatesHtml, type FoundOverride } from './resolve-overrides.js';
@@ -92,7 +93,7 @@ export async function buildUi({ siteDir, outDir, manifest, components = '*', the
   const bundled = await build({
     ...shared,
     entryPoints: [{ in: 'entry:components', out: `${brand.slug}-components` }],
-    plugins: [generatedEntries({ components: [entry, ...pluginImports].join('\n') }, packagesDir)],
+    plugins: [minifyCssPlugin(packagesDir), generatedEntries({ components: [entry, ...pluginImports].join('\n') }, packagesDir)],
     metafile: true,
     outdir: outDir,
   });

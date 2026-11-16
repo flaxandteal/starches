@@ -69,6 +69,10 @@ async function main() {
   const budgets = JSON.parse(readFileSync("bench/budgets.json", "utf8"));
   const rows = [];
   let failed = 0;
+  const uiBuild = "packages/ui-build/dist/index.mjs";
+  await build({ entryPoints: ["packages/ui-build/src/index.ts"], outfile: uiBuild, bundle: true, platform: "node", format: "esm", conditions: SOURCE, plugins: [bundleWorkspace()], logLevel: "error" });
+  const { buildUi, pages, minifyCssPlugin } = await import(pathToFileURL(resolve(uiBuild)).href);
+  const minifyCss = minifyCssPlugin(resolve("packages"));
   for (const name of ENTRIES) {
     try {
       const result = await build({ ...bundleOptions(name), outfile: join(dir, `${name}.js`), minify: true });
@@ -83,7 +87,7 @@ async function main() {
 
   try {
     const name = "index-components";
-    const result = await build({ ...pageComponentsOptions("index", PAGE_COMPONENTS.index), outfile: join(dir, `${name}.js`), minify: true });
+    const result = await build({ ...pageComponentsOptions("index", PAGE_COMPONENTS.index), outfile: join(dir, `${name}.js`), minify: true, plugins: [minifyCss] });
     const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
     rows.push({ name, bytes, budget: budgets[name] });
     console.log(`ok   ${name}`);
@@ -94,9 +98,6 @@ async function main() {
 
   // Each page as buildUi writes it: every file the page loads, with every component it can use and every add-on switched on.
   try {
-    const uiBuild = "packages/ui-build/dist/index.mjs";
-    await build({ entryPoints: ["packages/ui-build/src/index.ts"], outfile: uiBuild, bundle: true, platform: "node", format: "esm", conditions: SOURCE, plugins: [bundleWorkspace()], logLevel: "error" });
-    const { buildUi, pages } = await import(pathToFileURL(resolve(uiBuild)).href);
     const siteDir = mkdtempSync(join(dir, "site-"));
     writeFileSync(join(siteDir, "site.yaml"), [
       "map:",
@@ -122,7 +123,7 @@ async function main() {
   try {
     const list = overridesSource.match(/defaultComponents\s*=\s*\[([^\]]*)\]/)[1];
     const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
-    const result = await build({ ...pageComponentsOptions("components", modules), outfile: join(dir, "components.js"), minify: true });
+    const result = await build({ ...pageComponentsOptions("components", modules), outfile: join(dir, "components.js"), minify: true, plugins: [minifyCss] });
     const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
     rows.push({ name: "components", bytes, budget: budgets.components });
     console.log("ok   components");

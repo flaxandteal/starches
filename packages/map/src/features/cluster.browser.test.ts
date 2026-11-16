@@ -64,6 +64,6 @@ describe('cluster', () => {
     expect(map.getZoom()).toBeGreaterThan(4);
     // The expansion zoom splits the cluster into its children, one of which may still be a smaller cluster.
     await waitFor(() => expect(map.querySourceFeatures('assets-clustered').some((f) => f.properties.hash)).toBe(true));
-    expect(map.queryRenderedFeatures({ layers: ['clusters'] }).every((f) => f.properties.point_count < 3)).toBe(true);
+    await waitFor(() => expect(map.queryRenderedFeatures({ layers: ['clusters'] }).every((f) => f.properties.point_count < 3)).toBe(true));
   });
 });
