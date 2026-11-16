@@ -464,7 +464,7 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
     - **Builder:** Pagefind is the fork's `v1.5.2-catalogue.1` release. Re-run `index` with the new builder: the 1.5 front end needs a 1.5 index. Record hashes are unchanged (the builder's golden tests). **The release has no macOS binaries yet** (GitHub runner capacity): installing the builder on a Mac fails until the release run is re-run.
     - **The modular UI is gone.** `@pagefind/modular-ui`, its `.pagefind-modular-*` classes, the filter pills and the link to `pagefind/pagefind-modular-ui.css` are removed. Pagefind still writes that stylesheet into `/pagefind/`, so an old link does not 404, but nothing uses it.
     - **The map page places three components:**
-      - `#search` holds `<elementPrefix>-search-input`. A theme's own `<input id="search">` is still bound, whatever `search.useCustomInput` says (the modular UI did the same); that key no longer changes anything.
+      - `#search` holds `<elementPrefix>-search-input`. A theme's own `<input id="search">` is still bound (the modular UI did the same), so `search.useCustomInput` is gone: see note 59.
       - `#result-count` holds `<elementPrefix>-result-count search`.
       - `map-filters.html` puts `<elementPrefix>-search-filters labels="…"` in `#filterContent`. Its labels come from `filter_labels` and `search.filterLabels`, translated by `<slug>_filter_label_<name>`.
     - **No longer read:**
@@ -486,3 +486,4 @@ Site-side changes found by running a copy of Quartz against `next` (2026-10-19, 
         - delete `ul#active-filters`.
       - In `partials/<slug>/map.html`, `partials/<slug>/asset-list.html` and `partials/head.html`, drop the `pagefind/pagefind-modular-ui.css` link.
       - Its `#search` input and `#search-clear` button keep working as they are.
+59. **Delete `search.useCustomInput`** (tasks 240, 241). A theme's own `<input id="search">` is always bound, so the key did nothing. Setting it, or `search_config.useCustomInput` in page front matter, is now a build error that says it is no longer needed. Delete it from the site config and from any page front matter.

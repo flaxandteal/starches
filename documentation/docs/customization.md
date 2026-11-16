@@ -75,8 +75,6 @@ includeSearch: true
 center: "[144, -22.5]"
 zoom: 4.5
 mobileZoom: 3
-search_config:
-  useCustomInput: true
 ---
 
 Optional page content appears below the map.

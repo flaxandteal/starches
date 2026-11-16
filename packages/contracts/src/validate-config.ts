@@ -28,9 +28,14 @@ function valueAt(data: unknown, instancePath: string): unknown {
   return keys.reduce<any>((at, key) => at?.[key], data);
 }
 
+const noCustomInput = 'no longer needed, a theme\'s own <input id="search"> is always bound';
+
+// Hugo lowercases keys it cannot map back, so `search.usecustominput` is listed too.
 const retiredKeys: Record<string, string> = {
   showGeolocateControl: 'removed, use map.features.geolocate: {} instead',
   changeMapLayerOnZoom: 'removed, use map.features.layerOnZoom: {} instead',
+  'search.useCustomInput': noCustomInput,
+  'search.usecustominput': noCustomInput,
   'asset.render': 'removed, the asset page always renders from the page plan',
   'asset.useCardRendering': 'removed, the asset page always renders from the page plan',
 };

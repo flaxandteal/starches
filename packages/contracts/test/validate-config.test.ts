@@ -47,6 +47,12 @@ describe('validateConfig', () => {
     ]);
   });
 
+  it('says search.useCustomInput is no longer needed', () => {
+    expect(validateConfig({ search: { useCustomInput: true } }).errors).toEqual([
+      'search.useCustomInput: no longer needed, a theme\'s own <input id="search"> is always bound',
+    ]);
+  });
+
   it('accepts the new built-in features and their options', () => {
     const features = { geolocate: { maxZoom: 8 }, layerOnZoom: {}, basemapSwitcher: {}, overlayToggles: {} };
     expect(validateConfig({ map: { features } }).errors).toEqual([]);

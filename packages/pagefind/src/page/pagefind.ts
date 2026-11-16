@@ -38,7 +38,7 @@ export async function loadPagefind(): Promise<PagefindApi> {
 /** Joins the page's search markup to the search store: a site's own input, the clear button, the result list and its view-on-map links. */
 export async function mountSearchUi() {
     const config = await getConfig();
-    // A theme's own `<input id="search">`, which the modular UI also bound whatever `useCustomInput` said.
+    // A theme's own `<input id="search">`, which the modular UI also bound.
     const searchInput = document.getElementById('search');
     if (searchInput instanceof HTMLInputElement) {
         searchInput.addEventListener('input', () => searchStore.term.set(searchInput.value));

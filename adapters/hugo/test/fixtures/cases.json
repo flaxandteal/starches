@@ -64,9 +64,6 @@
       "defaultIcon": "place",
       "defaultColor": "#000"
     },
-    "search_config": {
-      "usecustominput": true
-    },
     "node_config": {
       "collapsednodes": [
         "a-1"

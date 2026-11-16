@@ -43,8 +43,9 @@ export function parseSearchParams(
     params.searchTerm = undefined;
   }
 
-  const parsedFilters = urlFilters && urlFilters !== '{}' && /^[_0-9a-z ."'-:{}@\[\]]*$/i.exec(urlFilters)
-    ? parseJson('searchFilters', urlFilters, warn) : undefined;
+  const candidateFilters = urlFilters && urlFilters !== '{}' ? parseJson('searchFilters', urlFilters, warn) : undefined;
+  const parsedFilters = candidateFilters && typeof candidateFilters === 'object' && !Array.isArray(candidateFilters)
+    ? candidateFilters : undefined;
   if (parsedFilters !== undefined) {
     changed ||= (JSON.stringify(params.searchFilters) !== JSON.stringify(parsedFilters));
     params.searchFilters = parsedFilters;

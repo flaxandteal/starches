@@ -13,4 +13,11 @@ describe('restoreFromUrl', () => {
     expect(searchStore.term.get()).toBe('mill');
     expect(searchStore.filters.get()).toEqual(filters);
   });
+
+  it('restores a filter value containing an ampersand', async () => {
+    const filters = { Type: ['Commercial, Financial & Professional'] };
+    window.history.replaceState({}, '', `/search/?searchFilters=${encodeURIComponent(JSON.stringify(filters))}`);
+    await restoreFromUrl();
+    expect(searchStore.filters.get()).toEqual(filters);
+  });
 });

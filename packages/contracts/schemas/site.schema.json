@@ -710,10 +710,6 @@
           "default": true,
           "description": "Keep the search state when moving between search, detail and back."
         },
-        "useCustomInput": {
-          "type": "boolean",
-          "description": "Bind search to an input the site provides instead of rendering one."
-        },
         "filterLabels": {
           "type": "object",
           "additionalProperties": {

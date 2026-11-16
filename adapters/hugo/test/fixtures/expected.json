@@ -128,7 +128,6 @@
         "filterLabels": {
           "Type": "Kind"
         },
-        "useCustomInput": true,
         "minSearchLength": 4,
         "allowSearchContext": true
       },

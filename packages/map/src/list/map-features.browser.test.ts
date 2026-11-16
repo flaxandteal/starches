@@ -161,7 +161,7 @@ describe('map features', () => {
     await userEvent.keyboard('{Enter}');
     expect(selected).toHaveBeenCalledTimes(1);
     expect(selected).toHaveBeenCalledWith('r2');
-    expect((link.getRootNode() as ShadowRoot).activeElement).toBe(link);
+    await waitFor(() => expect((link.getRootNode() as ShadowRoot).activeElement).toBe(link));
     await waitFor(() => {
       const features = map.querySourceFeatures('assets-selected');
       expect(features.length).toBeGreaterThan(0);

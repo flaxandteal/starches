@@ -140,7 +140,7 @@ describe('Hugo config through validateConfig', () => {
     expect(errors).toEqual(['asset.useCardRendering: removed, the asset page always renders from the page plan']);
     expect(config).toMatchObject({
       isProduction: false,
-      search: { useCustomInput: true, filterLabels: { Type: 'Kind' } },
+      search: { filterLabels: { Type: 'Kind' } },
       map: { pitch: 30, maxMapPoints: 99, apiKeys: { key_one: 'k' }, icons: { defaultIcon: 'place', defaultColor: '#000' } },
       asset: { defaultShowFull: true, collapsedNodes: ['a-1'], useCardRendering: true },
       relations: { wasmModule: 'm.wasm', indexBaseUrl: '/i', rdfBaseUri: 'urn:x' },

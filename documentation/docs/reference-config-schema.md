@@ -211,7 +211,6 @@ Search settings.
 |---|---|---|---|
 | `minSearchLength` | `number` | `4` | Fewest characters a search term needs before a search runs. |
 | `allowSearchContext` | `boolean` | `true` | Keep the search state when moving between search, detail and back. |
-| `useCustomInput` | `boolean` |  | Bind search to an input the site provides instead of rendering one. |
 | `filterLabels` | `object` |  | Display label for each filter, keyed by filter name. Keys are kept as written. |
 | `index` | `any` |  | Options for the built-in Pagefind indexer, which has none yet; false leaves it out. |
 | `cards` | `object` |  | Options for the card store, which holds each result's card. |

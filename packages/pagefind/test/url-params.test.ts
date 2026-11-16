@@ -62,6 +62,16 @@ describe('whitelists and malformed JSON', () => {
     expect(parse('?selectionPolygon=%7B%22type%22%3A').selectionPolygon).toBeUndefined();
   });
 
+  it('keeps filter values with characters outside the old allow-list, such as &', () => {
+    const filters = { Type: ['Commercial, Financial & Professional'] };
+    expect(parse('?searchFilters=' + encodeURIComponent(JSON.stringify(filters))).searchFilters).toEqual(filters);
+  });
+
+  it('drops searchFilters that are not an object', () => {
+    expect(parse('?searchFilters=%5B%22a%22%5D').searchFilters).toBeUndefined();
+    expect(parse('?searchFilters=null').searchFilters).toBeUndefined();
+  });
+
   it('treats empty searchFilters {} as absent', () => {
     expect(parse('?searchFilters=%7B%7D&searchTerm=x').searchFilters).toBeUndefined();
   });
