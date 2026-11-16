@@ -2,7 +2,7 @@ import { brand } from '@starches/contracts';
 import { LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
-import { structure } from '../../../styles.js';
+import { structure } from '../../../styles/structure.js';
 import '../treegrid/treegrid.js';
 import type { TreegridData, TreegridRow } from '../treegrid/treegrid.js';
 

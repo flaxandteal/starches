@@ -1,7 +1,7 @@
 import { brand } from '@starches/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Accordion } from '../src/accordion.js';
-import '../src/accordion.js';
+import type { Accordion } from '../src/components/record/accordion/accordion.js';
+import '../src/components/record/accordion/accordion.js';
 
 describe('experimental decorators take effect', () => {
   afterEach(() => document.body.replaceChildren());

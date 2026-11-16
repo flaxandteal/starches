@@ -5,7 +5,7 @@ import { ContextConsumer } from '@lit/context';
 import { LitElement, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { consumeInstance, recordContext } from './context.js';
-import { define } from './define.js';
+import { define } from './utils/define.js';
 
 type ModelName = (graphId: string) => string | undefined;
 

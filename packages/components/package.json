@@ -4,7 +4,7 @@
   "type": "module",
   "license": "AGPL-3.0-only",
   "sideEffects": [
-    "./src/accordion.ts",
+    "./src/components/record/accordion/accordion.ts",
     "./src/asset-page.ts",
     "./src/breadcrumbs.ts",
     "./src/credit.ts",
@@ -23,9 +23,9 @@
     "./src/record-section.ts",
     "./src/record-tabs.ts",
     "./src/relations.ts",
-    "./src/result-card.ts",
+    "./src/components/search/result-card/result-card.ts",
     "./src/result-count.ts",
-    "./src/result-list.ts",
+    "./src/components/search/result-list/result-list.ts",
     "./src/result-pager.ts",
     "./src/search-trail.ts",
     "./src/section.ts",
@@ -44,14 +44,14 @@
       "default": "./dist/index.js"
     },
     "./result-card": {
-      "source": "./src/result-card.ts",
-      "types": "./dist/result-card.d.ts",
-      "default": "./dist/result-card.js"
+      "source": "./src/components/search/result-card/result-card.ts",
+      "types": "./dist/components/search/result-card/result-card.d.ts",
+      "default": "./dist/components/search/result-card/result-card.js"
     },
     "./result-list": {
-      "source": "./src/result-list.ts",
-      "types": "./dist/result-list.d.ts",
-      "default": "./dist/result-list.js"
+      "source": "./src/components/search/result-list/result-list.ts",
+      "types": "./dist/components/search/result-list/result-list.d.ts",
+      "default": "./dist/components/search/result-list/result-list.js"
     },
     "./result-count": {
       "source": "./src/result-count.ts",
@@ -74,9 +74,9 @@
       "default": "./dist/section.js"
     },
     "./accordion": {
-      "source": "./src/accordion.ts",
-      "types": "./dist/accordion.d.ts",
-      "default": "./dist/accordion.js"
+      "source": "./src/components/record/accordion/accordion.ts",
+      "types": "./dist/components/record/accordion/accordion.d.ts",
+      "default": "./dist/components/record/accordion/accordion.js"
     },
     "./nodegroup": {
       "source": "./src/nodegroup.ts",

@@ -5,10 +5,10 @@ import { property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { recordContext, type ImageInput } from './context.js';
-import { define } from './define.js';
+import { define } from './utils/define.js';
 import type { ImageModal } from './image-modal.js';
 import './image-modal.js';
-import { reducedMotion } from './reduced-motion.js';
+import { reducedMotion } from './utils/reduced-motion.js';
 import { SwiperController, autoplays, swiperConfigs, type SwiperConfigName } from './swiper-controller.js';
 
 const modalTag = unsafeStatic(`${brand.elementPrefix}-image-modal`);

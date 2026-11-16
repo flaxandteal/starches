@@ -87,7 +87,7 @@ describe("a page's components bundle", () => {
   it("carries one copy of Lit for several components", async () => {
     const result = await build({ ...pageComponentsOptions("test", ["components/result-card", "components/notice"]), write: false });
     const inputs = Object.keys(result.metafile.inputs);
-    expect(inputs.filter((path) => path.includes("packages/components/src/result-card.ts"))).toHaveLength(1);
+    expect(inputs.filter((path) => path.includes("/result-card/result-card.ts"))).toHaveLength(1);
     expect(litCopies([inputs])).toBe(1);
   }, 60000);
 });
@@ -167,7 +167,7 @@ describe("the default components bundle", () => {
     const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
     const result = await build({ ...pageComponentsOptions("components", modules), write: false });
     const inputs = Object.keys(result.metafile.inputs);
-    expect(inputs.filter((path) => path.includes("packages/components/src/result-card.ts"))).toHaveLength(1);
+    expect(inputs.filter((path) => path.includes("/result-card/result-card.ts"))).toHaveLength(1);
     expect(inputs.filter((path) => path.includes("components/src/relations.ts") || path.includes("node_modules/@lit/task/"))).toEqual([]);
   }, 60000);
 });

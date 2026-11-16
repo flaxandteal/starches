@@ -16,10 +16,10 @@ packages/components/src/
   controllers/      reactive controllers: behaviour shared between components (Vue's composables)
   context/          @lit/context contexts: state shared down the tree (Vue's store)
   styles/           CSS shared by several components: tokens, focus ring, screen-reader text, reduced motion
-  utils/            plain functions with no Lit in them: safe URLs, markdown, element definition
+  utils/            plain functions: safe URLs, sanitised markdown, page templates, element definition
 ```
 
-- **Each component has its own folder,** named after its tag without the prefix: `components/record/accordion/accordion.ts`. Its test sits beside it as `accordion.test.ts`.
+- **Each component has its own folder,** named after its tag without the prefix: `components/record/accordion/accordion.ts`. Its test sits beside it as `accordion.browser.test.ts`, which the root `browser` project runs in Chromium. A controller's test sits beside the controller the same way.
 - **What an import's path tells you:**
   - `controllers/` → it hooks into a component's update cycle;
   - `context/` → it is shared state;
@@ -78,9 +78,10 @@ constructor() {
 
 // after
 @consume({ context: openAllContext, subscribe: true })
+@state()
 openAll?: OpenAll;
 
-willUpdate(changed: PropertyValues<this>) {
+protected willUpdate(changed: PropertyValues<this>) {
   if (changed.has('openAll') && this.openAll) this.open = this.openAll.open;
 }
 ```
@@ -94,15 +95,22 @@ constructor() {
 }
 
 // after
-private selectedInView = new SelectedInView(this);
-private motion = new Motion(this);
+private cards = new LazyCards(this);
+protected selectedInView = new SelectedInView(this);
+protected motion = new Motion(this);
 ```
+
+- `@consume` sets the field but does not mark it changed, so add `@state()` when `willUpdate` reads it from `changed`.
+- A controller the class reads (`this.cards.loaded`) is `private`. A controller only created for its hooks is `protected`: `noUnusedLocals` rejects a `private` field that is never read.
+- Controllers run their hooks in the order the fields create them. Keep that order when moving fields, and say why in one line where it matters.
 
 Repeated lifecycle boilerplate becomes a controller. Seventeen components override `connectedCallback` only to call `adoptLayoutSheet(this, '<name>')`. That becomes one field:
 
 ```ts
-private layoutSheet = new LayoutSheet(this, 'accordion');
+protected layoutSheet = new LayoutSheet(this, 'accordion');
 ```
+
+`LayoutSheet` is in `controllers/layout-sheet.ts`. Until every component has moved to it, the other components still call `adoptLayoutSheet` from the same module.
 
 ## Styles
 
@@ -164,7 +172,7 @@ static styles = [
 
 ## Templates
 
-- **No `innerHTML`, `unsafeHTML` or `unsafeSVG`.** The one exception is sanitised markdown, which goes only through `utils/markdown.ts` (`markdownHtml(text)`). That function is the one place reviewed for it.
+- **No `innerHTML`, `unsafeHTML` or `unsafeSVG`.** The one exception is sanitised markdown, which goes only through `utils/markdown.ts` (`markdownHtml(text)`). That function is the one place reviewed for it. The sanitiser itself, `markdownToSafeHtml` in `utils/safe-html.ts`, has no Lit in it, so `bind()` and the PDF export use it without pulling in the directive.
 - **No `style=` attributes and no `styleMap`.** Set a class, or a CSS custom property on the host for a value only known at run time (`this.style.setProperty('--x', ...)`, from a controller).
 - **Every URL from data goes through `safeUrl`.**
 - Bind properties with `.prop=`, booleans with `?attr=`, and events with `@event=`. Never call `addEventListener` on the element's own template.

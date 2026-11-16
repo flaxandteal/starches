@@ -1,8 +1,9 @@
 import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { define } from './define.js';
-import { structure, token } from './styles.js';
+import { define } from './utils/define.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 
 /** The player address for a YouTube or Vimeo link, or undefined for anything else, which plays as a file. */
 export function embedUrl(src: string): string | undefined {

@@ -1,9 +1,11 @@
 import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
-import { define } from './define.js';
-import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout, rendersInLight } from './layout.js';
-import { structure, token } from './styles.js';
+import { define } from './utils/define.js';
+import { adoptLayoutSheet } from './controllers/layout-sheet.js';
+import { hasMarkup, pageTemplate, renderLayout, rendersInLight } from './utils/page-template.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 
 /** The first link on the page, shown only while focused, that moves focus to the main content; the target needs `tabindex="-1"` to take focus. */
 export class SkipLink extends LitElement {

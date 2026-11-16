@@ -2,10 +2,12 @@ import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { safeUrl } from './bind.js';
-import { define } from './define.js';
-import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout, rendersInLight } from './layout.js';
-import { structure, token } from './styles.js';
+import { safeUrl } from './utils/safe-url.js';
+import { define } from './utils/define.js';
+import { adoptLayoutSheet } from './controllers/layout-sheet.js';
+import { hasMarkup, pageTemplate, renderLayout, rendersInLight } from './utils/page-template.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 
 /** A link in the page chrome: a breadcrumb, or a header or footer link. */
 export interface PageLink {

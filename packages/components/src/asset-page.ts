@@ -3,7 +3,7 @@ import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { recordContext, type AssetRecord } from './context.js';
-import { define } from './define.js';
+import { define } from './utils/define.js';
 
 /** Wraps an asset page and hands its record to the page furniture below it through context. */
 export class AssetPage extends LitElement {

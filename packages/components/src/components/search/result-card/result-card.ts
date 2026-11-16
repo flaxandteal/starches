@@ -2,11 +2,13 @@ import { brand } from '@starches/contracts/runtime';
 import { LitElement, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { markdownToSafeHtml, safeUrl } from './bind.js';
-import { define } from './define.js';
-import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
-import { card, structure } from './styles.js';
+import { LayoutSheet } from '../../../controllers/layout-sheet.js';
+import { card } from '../../../styles/card.js';
+import { structure } from '../../../styles/structure.js';
+import { define } from '../../../utils/define.js';
+import { markdownHtml } from '../../../utils/markdown.js';
+import { hasMarkup, pageTemplate, renderLayout } from '../../../utils/page-template.js';
+import { safeUrl } from '../../../utils/safe-url.js';
 
 /** Search result card; `data` is the record's meta plus title, url, excerpt, thumbnailUrl, thumbnailAltText, slug and location. */
 export class ResultCard extends LitElement {
@@ -15,10 +17,7 @@ export class ResultCard extends LitElement {
   @property({ attribute: false })
   data: Record<string, unknown> = {};
 
-  connectedCallback(): void {
-    super.connectedCallback();
-    adoptLayoutSheet(this, 'result-card');
-  }
+  protected layoutSheet = new LayoutSheet(this, 'result-card');
 
   render() {
     const layout = pageTemplate('result-card');
@@ -30,7 +29,7 @@ export class ResultCard extends LitElement {
     const hasImage = Boolean(thumbnailUrl);
     const imageSrc = hasImage ? safeUrl(String(thumbnailUrl)) : undefined;
     const imageAlt = String(thumbnailAltText ?? '');
-    const excerptHtml = unsafeHTML(markdownToSafeHtml(String(excerpt ?? '')));
+    const excerptHtml = markdownHtml(String(excerpt ?? ''));
 
     return html`
       <article part="card">

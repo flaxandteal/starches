@@ -1,7 +1,8 @@
 import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html } from 'lit';
-import { define } from './define.js';
-import { structure, token } from './styles.js';
+import { define } from './utils/define.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 
 /** Lays out the figures placed inside it as a grid whose column count follows its own width. */
 export class ImageGrid extends LitElement {

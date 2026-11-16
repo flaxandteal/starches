@@ -3,8 +3,9 @@ import { LitElement, css, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { ImageInput } from './context.js';
-import { define } from './define.js';
-import { structure, token } from './styles.js';
+import { define } from './utils/define.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 
 async function downloadImage(e: Event, url: string): Promise<void> {
   e.preventDefault();

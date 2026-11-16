@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bind } from '../src/bind.js';
+import { bind } from '../src/utils/bind.js';
 
 function render(html: string, data: Record<string, unknown>): HTMLElement {
   const root = document.createElement('div');
@@ -78,16 +78,26 @@ describe('bind', () => {
   });
 
   it('bind.ts sets innerHTML only for data-markdown', async () => {
-    const { default: source } = await import('../src/bind.ts?raw');
+    const { default: source } = await import('../src/utils/bind.ts?raw');
     expect(source.match(/\.innerHTML\s*=/g)).toHaveLength(1);
     expect(source).toMatch(/\.innerHTML = markdownToSafeHtml\(/);
+  });
+
+  it('safe-html.ts sanitises what it parses', async () => {
+    const { default: source } = await import('../src/utils/safe-html.ts?raw');
     expect(source).toMatch(/return DOMPurify\.sanitize\(marked\.parse/);
   });
 
-  it('result-card passes only sanitised markdown to unsafeHTML', async () => {
-    const { default: source } = await import('../src/result-card.ts?raw');
+  it('result-card puts markdown in its template only through markdownHtml', async () => {
+    const { default: source } = await import('../src/components/search/result-card/result-card.ts?raw');
+    expect(source).toMatch(/markdownHtml\(String\(excerpt/);
+    expect(source).not.toMatch(/unsafeHTML/);
+  });
+
+  it('markdownHtml passes only sanitised markdown to unsafeHTML', async () => {
+    const { default: source } = await import('../src/utils/markdown.ts?raw');
     const uses = source.match(/unsafeHTML\([^)]*\)/g) ?? [];
-    expect(uses.length).toBeGreaterThan(0);
-    for (const use of uses) expect(use).toMatch(/^unsafeHTML\(markdownToSafeHtml\(/);
+    expect(uses).toHaveLength(1);
+    expect(uses[0]).toMatch(/^unsafeHTML\(markdownToSafeHtml\(/);
   });
 });

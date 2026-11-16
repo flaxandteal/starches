@@ -3,9 +3,11 @@ import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { recordContext } from './context.js';
-import { define } from './define.js';
-import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
-import { structure, token } from './styles.js';
+import { define } from './utils/define.js';
+import { adoptLayoutSheet } from './controllers/layout-sheet.js';
+import { hasMarkup, pageTemplate, renderLayout } from './utils/page-template.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 
 /** Previous, "Result n of m" and Next for the search the record was opened from; nothing without a search context. */
 export class ResultPager extends LitElement {

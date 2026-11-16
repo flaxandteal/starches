@@ -1,14 +1,17 @@
-export { bind, markdownToSafeHtml, safeUrl } from './bind.js';
-export { define } from './define.js';
-export { definePageComponents, pageTemplate, renderLayout } from './layout.js';
+export { bind } from './utils/bind.js';
+export { markdownToSafeHtml } from './utils/safe-html.js';
+export { safeUrl } from './utils/safe-url.js';
+export { define } from './utils/define.js';
+export { definePageComponents } from './layout.js';
+export { pageTemplate, renderLayout } from './utils/page-template.js';
 export { consumeInstance, instanceContext, provideInstance, recordContext } from './context.js';
 export type { AssetNavigation, AssetRecord, ImageInput } from './context.js';
-export { structure } from './styles.js';
-export { reducedMotion } from './reduced-motion.js';
+export { structure } from './styles/structure.js';
+export { reducedMotion } from './utils/reduced-motion.js';
 // Each element registers its tag on import, so it is reached through its own door; these are its types.
-export type { ResultCard } from './result-card.js';
+export type { ResultCard } from './components/search/result-card/result-card.js';
 export type { MapPopup } from './map-popup.js';
-export type { ResultList } from './result-list.js';
+export type { ResultList } from './components/search/result-list/result-list.js';
 export type { ImageFigure } from './figure.js';
 export type { ImageGallery } from './image-gallery.js';
 export type { ImageGrid } from './image-grid.js';

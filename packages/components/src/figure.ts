@@ -3,10 +3,11 @@ import { LitElement, css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { ImageInput } from './context.js';
-import { define } from './define.js';
+import { define } from './utils/define.js';
 import type { ImageModal } from './image-modal.js';
 import './image-modal.js';
-import { structure, token } from './styles.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 
 const modalTag = unsafeStatic(`${brand.elementPrefix}-image-modal`);
 

@@ -1,17 +1,7 @@
-import DOMPurify from 'dompurify';
-import { marked } from 'marked';
+import { markdownToSafeHtml } from './safe-html.js';
+import { safeUrl } from './safe-url.js';
 
 const URL_ATTRIBUTES = ['href', 'src', 'action', 'formaction'];
-const SAFE_SCHEME = /^(https?|mailto):/i;
-const ANY_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
-
-/** Returns the URL if it is http(s), mailto or relative, else undefined. */
-export function safeUrl(value: string): string | undefined {
-  // Browsers ignore whitespace and control characters inside a scheme ("java\nscript:").
-  const compact = value.replace(/[\u0000- ]/g, '');
-  if (ANY_SCHEME.test(compact) && !SAFE_SCHEME.test(compact)) return undefined;
-  return value;
-}
 
 function lookup(scope: unknown, key: string): unknown {
   if (key === '.') return scope;
@@ -78,11 +68,6 @@ function bindElement(el: Element, scope: unknown): void {
 function inEach(el: Element | null, root: ParentNode): boolean {
   const each = el?.closest('[data-each]');
   return !!each && root.contains(each);
-}
-
-/** Markdown rendered to HTML and sanitised with DOMPurify. */
-export function markdownToSafeHtml(source: string): string {
-  return DOMPurify.sanitize(marked.parse(source, { async: false }));
 }
 
 /** Fills plain HTML from data through data-field, data-attr, data-pass, data-each, data-if and data-markdown. */

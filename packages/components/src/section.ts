@@ -3,11 +3,13 @@ import { LitElement, css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import type { RenderedSection } from '@starches/templates/runtime';
-import { OpenAllController } from './accordion.js';
-import { define } from './define.js';
+import { OpenAllController } from './controllers/open-all.js';
+import { define } from './utils/define.js';
 import { renderHtml } from './field.js';
-import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout, rendersInLight } from './layout.js';
-import { structure, token } from './styles.js';
+import { adoptLayoutSheet } from './controllers/layout-sheet.js';
+import { hasMarkup, pageTemplate, renderLayout, rendersInLight } from './utils/page-template.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 import './nodegroup.js';
 
 const groupTag = unsafeStatic(`${brand.elementPrefix}-nodegroup`);

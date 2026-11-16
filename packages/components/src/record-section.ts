@@ -4,9 +4,9 @@ import { LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { recordContext } from './context.js';
-import { define } from './define.js';
-import { rendersInLight } from './layout.js';
-import { structure } from './styles.js';
+import { define } from './utils/define.js';
+import { rendersInLight } from './utils/page-template.js';
+import { structure } from './styles/structure.js';
 import './section.js';
 
 const sectionTag = unsafeStatic(`${brand.elementPrefix}-section`);

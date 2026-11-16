@@ -1,8 +1,8 @@
 import { brand } from '@starches/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import '../src/result-list.js';
-import type { ResultList } from '../src/index.js';
-import { expectNoAxeViolations } from './axe.js';
+import './result-list.js';
+import type { ResultList } from '../../../index.js';
+import { expectNoAxeViolations } from '../../../../test/axe.js';
 
 // vi.waitFor gives up after 1 s, which a loaded machine can exceed.
 const waitFor = (check: () => unknown) => vi.waitFor(check, { timeout: 10000 });
@@ -226,6 +226,26 @@ describe('result-list', () => {
         expect(inView(scroller, itemOf(el, 'r40'))).toBe(true);
         expect(itemOf(el, 'r40').getAttribute('aria-current')).toBe('true');
       }
+    });
+
+    it('scrolls a newly selected card into view without a change to ids', async () => {
+      stillMotion();
+      const { box: scroller } = box('height: 300px; overflow: auto;');
+      const el = list(scroller, loadFrom(), { selectedId: 'r0' });
+      await waitFor(() => expect(linkOf(el, 'r0')).not.toBeNull());
+      expect(scroller.scrollTop).toBe(0);
+      // With focus outside the list, only the selection itself can scroll the card in.
+      const outside = document.createElement('button');
+      outside.textContent = 'Map';
+      document.body.append(outside);
+      outside.focus();
+
+      el.selectedId = 'r60';
+      await el.updateComplete;
+      expect(scroller.scrollTop).toBeGreaterThan(0);
+      expect(inView(scroller, itemOf(el, 'r60'))).toBe(true);
+      expect(itemOf(el, 'r60').getAttribute('aria-current')).toBe('true');
+      expect(itemOf(el, 'r0').hasAttribute('aria-current')).toBe(false);
     });
 
     it('takes focus only when first selected', async () => {

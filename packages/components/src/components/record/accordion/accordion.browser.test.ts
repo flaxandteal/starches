@@ -1,11 +1,19 @@
+/// <reference types="@vitest/browser/providers/playwright" />
 import { brand } from '@starches/contracts';
 import { cdp, commands, userEvent } from '@vitest/browser/context';
 import type { RenderedSection } from '@starches/templates/runtime';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import '../src/section.js';
-import type { Accordion } from '../src/accordion.js';
-import type { Section } from '../src/section.js';
-import { expectNoAxeViolations } from './axe.js';
+import '../../../section.js';
+import type { Accordion } from './accordion.js';
+import type { Section } from '../../../section.js';
+import { expectNoAxeViolations } from '../../../../test/axe.js';
+
+// Files under src are type-checked; the command is registered in vitest.config.ts.
+declare module '@vitest/browser/context' {
+  interface BrowserCommands {
+    builtTokens: () => Promise<{ css: string }>;
+  }
+}
 
 const sectionTag = `${brand.elementPrefix}-section`;
 const groupTag = `${brand.elementPrefix}-nodegroup`;
@@ -41,7 +49,7 @@ const openStates = (section: Section) => accordions(section).map((a) => details(
 const openAll = (section: Section) => section.shadowRoot!.querySelector<HTMLButtonElement>('[part="open-all"]');
 
 beforeAll(async () => {
-  const result = (await commands.builtTokens()) as unknown as { css: string };
+  const result = await commands.builtTokens();
   sheet.replaceSync(result.css);
   document.adoptedStyleSheets = [sheet];
 });
@@ -103,6 +111,17 @@ describe('accordion', () => {
     await settle(document);
     expect(openStates(section)).toEqual([true, true]);
     expect(button.textContent).toBe('Close all');
+  });
+
+  it('starts a group added after "Close all" closed', async () => {
+    const section = await mount(twoGroups);
+    openAll(section)!.click();
+    await settle(document);
+    expect(openStates(section)).toEqual([false, false]);
+
+    section.data = { ...twoGroups, blocks: [...twoGroups.blocks, group('Dates', 'Built', '1820')] };
+    await settle(document);
+    expect(openStates(section)).toEqual([false, false, false]);
   });
 
   it('has no open-all control for a single group', async () => {

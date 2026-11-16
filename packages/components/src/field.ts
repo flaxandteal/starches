@@ -6,10 +6,13 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import DOMPurify from 'dompurify';
 import type { Html } from '@starches/templates';
 import type { RenderedField, Value } from '@starches/templates/runtime';
-import { markdownToSafeHtml, safeUrl } from './bind.js';
-import { define } from './define.js';
-import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
-import { structure, token } from './styles.js';
+import { markdownToSafeHtml } from './utils/safe-html.js';
+import { safeUrl } from './utils/safe-url.js';
+import { define } from './utils/define.js';
+import { adoptLayoutSheet } from './controllers/layout-sheet.js';
+import { hasMarkup, pageTemplate, renderLayout } from './utils/page-template.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 
 /** A planned HTML block, sanitised with DOMPurify. */
 export function renderHtml(block: Html) {

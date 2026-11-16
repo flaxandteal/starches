@@ -3,10 +3,13 @@ import { LitElement, css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { markdownToSafeHtml, safeUrl } from './bind.js';
-import { define } from './define.js';
-import { adoptLayoutSheet, hasMarkup, pageTemplate, renderLayout } from './layout.js';
-import { card, structure } from './styles.js';
+import { markdownToSafeHtml } from './utils/safe-html.js';
+import { safeUrl } from './utils/safe-url.js';
+import { define } from './utils/define.js';
+import { adoptLayoutSheet } from './controllers/layout-sheet.js';
+import { hasMarkup, pageTemplate, renderLayout } from './utils/page-template.js';
+import { card } from './styles/card.js';
+import { structure } from './styles/structure.js';
 
 /** The map marker popup; `data` is the `popupFields` output with `description` as `excerpt`, plus `location`. */
 export class MapPopup extends LitElement {

@@ -3,7 +3,7 @@ import { brand } from '@starches/contracts/runtime';
 import { LitElement, html, nothing } from 'lit';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { recordContext } from './context.js';
-import { define } from './define.js';
+import { define } from './utils/define.js';
 import './section.js';
 
 const sectionTag = unsafeStatic(`${brand.elementPrefix}-section`);

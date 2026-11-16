@@ -4,9 +4,10 @@ import { brand } from '@starches/contracts/runtime';
 import { LitElement, css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { recordContext } from './context.js';
-import { define } from './define.js';
+import { define } from './utils/define.js';
 import { downloadRecordPdf } from './pdf-document.js';
-import { structure, token } from './styles.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 
 /** A button that downloads the record as a PDF; slot your own `<button>`, or the default one shows. Nothing until the record has its rendered page plan. */
 export class PdfExport extends LitElement {

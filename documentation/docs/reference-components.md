@@ -153,7 +153,7 @@ Parts: `section`, `title` (section and group), `open-all`, `icon`, `row`, `text`
 
 `<slug>-accordion` (module `components/accordion`) is one collapsible item on native `<details>` and `<summary>`, so the browser handles the keyboard (Enter and Space on the summary) and announces the open state; no script mirrors it. Put the heading in the `summary` slot and the body in the default slot. The `open` attribute opens it and reflects the item's state. The nodegroup draws each group through it, open.
 
-A section with two groups or more shows an "Open all / Close all" button above them. It opens or closes every accordion in that section, including any opened or closed by hand, and its label says what the next click does. Another component can offer the same control with `OpenAllController` from the same module: call its `toggle()` from a button, and read `open` for the label.
+A section with two groups or more shows an "Open all / Close all" button above them. It opens or closes every accordion in that section, including any opened or closed by hand, and its label says what the next click does. Another component can offer the same control with `OpenAllController` (`controllers/open-all.ts`, inside the package): call its `toggle()` from a button, and read `open` for the label. The state reaches the accordions through `openAllContext` (`context/open-all.ts`).
 
 Parts: `details`, `summary`, `body`. Tokens: `accordion.border`, `accordion.padding`, `accordion.summary.background`, `accordion.summary.text`, `accordion.icon`, `radius.default`, `space.sm`. The +/− icon turns as it changes, and stops under reduced motion. Events: none. A site restyles it with `accordion.css`; replacing the markup is done in `nodegroup.html`, as Quartz does.
 

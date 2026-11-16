@@ -1,8 +1,8 @@
 import { brand } from '@starches/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
-import '../src/result-card.js';
-import type { ResultCard } from '../src/index.js';
-import { expectNoAxeViolations } from './axe.js';
+import './result-card.js';
+import type { ResultCard } from '../../../index.js';
+import { expectNoAxeViolations } from '../../../../test/axe.js';
 
 const tag = `${brand.elementPrefix}-result-card`;
 const data = {

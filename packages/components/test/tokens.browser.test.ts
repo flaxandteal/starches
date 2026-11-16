@@ -1,7 +1,7 @@
 import { brand } from '@starches/contracts';
 import { commands } from '@vitest/browser/context';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import '../src/result-card.js';
+import '../src/components/search/result-card/result-card.js';
 import type { ResultCard } from '../src/index.js';
 import { expectNoAxeViolations } from './axe.js';
 

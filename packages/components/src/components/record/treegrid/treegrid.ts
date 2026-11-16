@@ -1,10 +1,11 @@
 import { brand } from '@starches/contracts';
 import { LitElement, css, html, nothing, unsafeCSS, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { safeUrl } from '../../../bind.js';
+import { safeUrl } from '../../../utils/safe-url.js';
 import { TreegridNavigation } from '../../../controllers/treegrid-navigation.js';
-import { define } from '../../../define.js';
-import { structure, token } from '../../../styles.js';
+import { define } from '../../../utils/define.js';
+import { structure } from '../../../styles/structure.js';
+import { token } from '../../../styles/token.js';
 
 export interface TreegridColumn {
   label: string;

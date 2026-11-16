@@ -1,7 +1,7 @@
 import { brand } from '@starches/contracts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { definePageComponents, type ResultCard } from '../src/index.js';
-import '../src/result-card.js';
+import '../src/components/search/result-card/result-card.js';
 import { expectNoAxeViolations } from './axe.js';
 
 const tag = `${brand.elementPrefix}-result-card`;

@@ -10,6 +10,7 @@ const WORKSPACES = ["packages", "adapters"];
 const SKIP = new Set(["node_modules", "dist", "target", "static"]);
 // Tests run from the root, with the root's tooling.
 const TESTS = new Set(["test", "tests"]);
+const TEST_FILE = /\.test\.(ts|mjs)$/;
 const SOURCE = /\.(ts|tsx|js|mjs)$/;
 const SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)["']([^"']+)["']/g;
 const TYPE_ONLY = /^\s*(?:import|export)\s+type\b/;
@@ -56,6 +57,7 @@ function dependencyViolations(pkg, pkgDir) {
   const declared = new Set([manifest.name, ...DEPENDENCY_FIELDS.flatMap((field) => Object.keys(manifest[field] ?? {}))]);
   const violations = [];
   for (const path of sourceFiles(pkgDir, new Set([...SKIP, ...TESTS]))) {
+    if (TEST_FILE.test(path)) continue;
     const lines = readFileSync(path, "utf8").split("\n");
     lines.forEach((text, i) => {
       if (TYPE_ONLY.test(text)) return;

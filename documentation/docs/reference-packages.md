@@ -180,7 +180,7 @@ const firstPage = await search.loadNext();
 
 Components own the `components`, `carousel` and `asset` config keys (`schemas/config.part.json`).
 
-Web components for the search UI, and the plain-HTML binding they share. Their tests are `test/*.browser.test.ts`, run in Chromium by the root `browser` project.
+Web components for the search UI, and the plain-HTML binding they share. Their tests are `*.browser.test.ts`, beside the component or controller they test (`src/components/search/result-card/result-card.browser.test.ts`) or, for components not yet moved into folders, in `test/`. The root `browser` project runs them in Chromium.
 
 - `bind(root, data)` fills plain HTML from data through `data-field`, `data-attr`, `data-each`, `data-if` and `data-markdown`. See [binding attributes](reference-binding-attributes.md).
 - A site customises a component with one `<template data-<slug>="<name>">` in the page: its markup (bound with `data-field`) and an optional `<style>`. The card renders that instead of its default. The style is read once into a constructable stylesheet and adopted inside the card, so it is scoped to the card and passes a strict `style-src`.

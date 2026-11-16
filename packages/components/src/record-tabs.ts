@@ -4,9 +4,10 @@ import { LitElement, css, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { unsafeStatic, html as staticHtml } from 'lit/static-html.js';
 import { recordContext } from './context.js';
-import { define } from './define.js';
+import { define } from './utils/define.js';
 import { sectionSlug } from './record-section.js';
-import { structure, token } from './styles.js';
+import { structure } from './styles/structure.js';
+import { token } from './styles/token.js';
 import './notice.js';
 import './record-section.js';
 
