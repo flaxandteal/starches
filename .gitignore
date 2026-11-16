@@ -1,7 +1,7 @@
 .nenv
 hugo
 !adapters/hugo/
-export/
+/export/
 **/.ipynb_checkpoints
 node_modules
 /docs/
