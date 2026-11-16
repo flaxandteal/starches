@@ -1,8 +1,9 @@
 // Reproduces the production build outside Hugo: Hugo's js.Build is esbuild with no type check.
 // Sites install these libraries themselves today, so they stay external here.
 import { build } from "esbuild";
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { gzipSync } from "node:zlib";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readBrand } from "./name-patterns.mjs";
@@ -65,6 +66,28 @@ export function pageComponentsOptions(page, modules) {
   };
 }
 
+/** Raw and gzipped bytes of the files a page loads; each file is gzipped alone, as it is served. */
+export function measure(files) {
+  const contents = files.map((file) => readFileSync(file));
+  return {
+    bytes: contents.reduce((sum, content) => sum + content.length, 0),
+    gzip: contents.reduce((sum, content) => sum + gzipSync(content, { level: 9 }).length, 0),
+  };
+}
+
+/** The size table: raw bytes decide OVER, the gzipped column is what visitors download. */
+export function sizeTable(rows) {
+  const lines = ["entry".padEnd(26) + "bytes".padStart(10) + "gzip".padStart(10) + "budget".padStart(10) + "delta".padStart(10)];
+  let over = 0;
+  for (const { name, bytes, gzip, budget } of rows) {
+    const isOver = budget === undefined || bytes > budget;
+    const delta = budget === undefined ? "no budget" : String(bytes - budget);
+    lines.push(`${isOver ? "OVER" : "ok  "} ${name.padEnd(21)}${String(bytes).padStart(10)}${String(gzip).padStart(10)}${String(budget ?? "-").padStart(10)}${delta.padStart(10)}`);
+    if (isOver) over++;
+  }
+  return { lines, over };
+}
+
 async function main() {
   const budgets = JSON.parse(readFileSync("bench/budgets.json", "utf8"));
   const rows = [];
@@ -72,8 +95,8 @@ async function main() {
   for (const name of ENTRIES) {
     try {
       const result = await build({ ...bundleOptions(name), outfile: join(dir, `${name}.js`), minify: true });
-      const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
-      rows.push({ name, bytes, budget: budgets[name] });
+      const sizes = measure(Object.keys(result.metafile.outputs));
+      rows.push({ name, ...sizes, budget: budgets[name] });
       console.log(`ok   ${name}`);
     } catch {
       console.log(`FAIL ${name}`);
@@ -84,8 +107,8 @@ async function main() {
   try {
     const name = "index-components";
     const result = await build({ ...pageComponentsOptions("index", PAGE_COMPONENTS.index), outfile: join(dir, `${name}.js`), minify: true });
-    const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
-    rows.push({ name, bytes, budget: budgets[name] });
+    const sizes = measure(Object.keys(result.metafile.outputs));
+    rows.push({ name, ...sizes, budget: budgets[name] });
     console.log(`ok   ${name}`);
   } catch {
     console.log("FAIL index-components");
@@ -109,8 +132,8 @@ async function main() {
     const configNormaliser = `${readBrand(".").npmScope}/hugo-adapter/config`;
     const built = await buildUi({ siteDir, outDir: mkdtempSync(join(dir, "out-")), components, configNormaliser });
     for (const [name, { files }] of Object.entries(built.pages)) {
-      const bytes = files.reduce((sum, file) => sum + statSync(file).size, 0);
-      rows.push({ name, bytes, budget: budgets[name] });
+      const sizes = measure(files);
+      rows.push({ name, ...sizes, budget: budgets[name] });
       console.log(`ok   ${name}`);
     }
   } catch (error) {
@@ -123,8 +146,8 @@ async function main() {
     const list = overridesSource.match(/defaultComponents\s*=\s*\[([^\]]*)\]/)[1];
     const modules = [...list.matchAll(/'([^']+)'/g)].map((m) => `components/${m[1]}`);
     const result = await build({ ...pageComponentsOptions("components", modules), outfile: join(dir, "components.js"), minify: true });
-    const bytes = Object.values(result.metafile.outputs).reduce((sum, o) => sum + o.bytes, 0);
-    rows.push({ name: "components", bytes, budget: budgets.components });
+    const sizes = measure(Object.keys(result.metafile.outputs));
+    rows.push({ name: "components", ...sizes, budget: budgets.components });
     console.log("ok   components");
   } catch {
     console.log("FAIL components");
@@ -132,13 +155,9 @@ async function main() {
   }
 
   // Hugo minifies production builds, so budgets are minified bytes.
-  console.log("\nentry".padEnd(26) + "bytes".padStart(10) + "budget".padStart(10) + "delta".padStart(10));
-  for (const { name, bytes, budget } of rows) {
-    const over = budget === undefined || bytes > budget;
-    const delta = budget === undefined ? "no budget" : String(bytes - budget);
-    console.log(`${over ? "OVER" : "ok  "} ${name.padEnd(21)}${String(bytes).padStart(10)}${String(budget ?? "-").padStart(10)}${delta.padStart(10)}`);
-    if (over) failed++;
-  }
+  const table = sizeTable(rows);
+  console.log("\n" + table.lines.join("\n"));
+  failed += table.over;
   process.exit(failed ? 1 : 0);
 }
 

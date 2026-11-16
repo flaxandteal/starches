@@ -38,7 +38,7 @@ Timings are noisy on a busy machine. If a local run fails, run it again when the
 
 ## Reading a failure
 
-- `verify` prints a table of page or bundle, bytes, budget and delta. A row marked `OVER` names the one that grew.
+- `verify` prints a table of page or bundle, bytes, gzip, budget and delta. A row marked `OVER` names the one that grew. Budgets and `OVER` count raw minified bytes; the gzip column is what visitors download, so judge a raw increase by it (whitespace in readable stylesheets adds raw bytes but almost no gzipped ones).
 - `bench-compare` prints one row per bench with the ratio, the baseline and a verdict: `ok`, `FAIL`, or `new` for a bench not yet in the baseline. A `new` bench never fails. The same output is uploaded as `bench-results.json`.
 - A WASM calls row that fails means a render now crosses into WASM more often, even if the time looks fine.
 

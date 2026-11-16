@@ -10,7 +10,7 @@ A running ledger of what has changed on `next` compared with `master`, kept up t
 Every change that affects what visitors download or wait for, or how long a build takes.
 
 How to measure:
-- **Bundle bytes:** `npm run verify` prints a size table per page bundle against `bench/budgets.json`.
+- **Bundle bytes:** `npm run verify` prints a size table per page bundle against `bench/budgets.json`, with gzipped sizes (what visitors download) beside the raw ones.
 - **Benchmarks:** `npm run bench`, then `node scripts/bench-compare.mjs`.
 - **In a browser:** the network panel (requests and bytes) and the performance panel on a local site pointed at `next`.
 
