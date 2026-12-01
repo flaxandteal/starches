@@ -66,9 +66,8 @@ describe('searchTerm validation', () => {
     expect((await paramsFor('?searchTerm=old%20castle')).searchTerm).toBe('old castle');
   });
 
-  it("pins the regex range quirk: '-: admits ( ) + , / but not <", async () => {
-    expect((await paramsFor('?searchTerm=a%2Bb(c)')).searchTerm).toBe('a+b(c)');
-    expect((await paramsFor('?searchTerm=a%3Cb')).searchTerm).toBeUndefined();
+  it('accepts accents and punctuation', async () => {
+    expect((await paramsFor('?searchTerm=D%C3%BAn%20%26%20a%3Cb%3F!')).searchTerm).toBe('Dún & a<b?!');
   });
 });
 
@@ -136,6 +135,17 @@ describe('updateSearchParams history entries', () => {
     const push = vi.spyOn(history, 'pushState');
     const replace = vi.spyOn(history, 'replaceState');
     await updateSearchParams({ searchTerm: 'castle', geoBounds: bounds } as any);
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
+    push.mockRestore();
+    replace.mockRestore();
+  });
+
+  it('replaces the entry on a map move with an accented term', async () => {
+    window.history.replaceState({}, '', '/search/?searchTerm=' + encodeURIComponent('Dún Laoghaire'));
+    const push = vi.spyOn(history, 'pushState');
+    const replace = vi.spyOn(history, 'replaceState');
+    await updateSearchParams({ searchTerm: 'Dún Laoghaire', geoBounds: bounds } as any);
     expect(replace).toHaveBeenCalledTimes(1);
     expect(push).not.toHaveBeenCalled();
     push.mockRestore();

@@ -1,6 +1,8 @@
 import type { SearchParams } from '@starches/contracts/runtime';
+import type { SearchFilters } from './search.js';
 
 export const SEARCH_URL_PARAMS = ['searchTerm', 'geoBounds', 'searchFilters', 'selectionPolygon'] as const;
+const MAX_TERM_LENGTH = 256;
 
 function parseJson(name: string, text: string, warn?: (message: string) => void): any {
   try {
@@ -9,6 +11,19 @@ function parseJson(name: string, text: string, warn?: (message: string) => void)
     warn?.(`Ignoring malformed JSON in URL parameter ${name}`);
     return undefined;
   }
+}
+
+function isBbox(value: unknown): value is [number, number, number, number] {
+  return Array.isArray(value) && value.length === 4 && value.every((n) => Number.isFinite(n));
+}
+
+function stringArraysOnly(filters: Record<string, unknown>, warn?: (message: string) => void): SearchFilters | undefined {
+  const kept: SearchFilters = {};
+  for (const [name, values] of Object.entries(filters)) {
+    if (Array.isArray(values) && values.every((value) => typeof value === 'string')) kept[name] = values;
+    else warn?.(`Ignoring searchFilters.${name}: not a list of strings`);
+  }
+  return Object.keys(kept).length > 0 ? kept : undefined;
 }
 
 /**
@@ -35,7 +50,7 @@ export function parseSearchParams(
 
   const params: SearchParams = base || {};
 
-  if (urlTerm && urlTerm != 'null' && /^[_0-9a-z ."'-:{}@]*$/i.exec(urlTerm)) {
+  if (urlTerm && urlTerm != 'null' && urlTerm.length <= MAX_TERM_LENGTH) {
     changed ||= (params.searchTerm !== urlTerm);
     params.searchTerm = urlTerm;
   } else {
@@ -45,7 +60,7 @@ export function parseSearchParams(
 
   const candidateFilters = urlFilters && urlFilters !== '{}' ? parseJson('searchFilters', urlFilters, warn) : undefined;
   const parsedFilters = candidateFilters && typeof candidateFilters === 'object' && !Array.isArray(candidateFilters)
-    ? candidateFilters : undefined;
+    ? stringArraysOnly(candidateFilters, warn) : undefined;
   if (parsedFilters !== undefined) {
     changed ||= (JSON.stringify(params.searchFilters) !== JSON.stringify(parsedFilters));
     params.searchFilters = parsedFilters;
@@ -54,8 +69,9 @@ export function parseSearchParams(
     params.searchFilters = undefined;
   }
 
-  const parsedBounds = urlBounds && /^[-,\[\]_0-9a-f.{}@]*$/i.exec(urlBounds)
-    ? parseJson('geoBounds', urlBounds, warn) : undefined;
+  const candidateBounds = urlBounds ? parseJson('geoBounds', urlBounds, warn) : undefined;
+  const parsedBounds = isBbox(candidateBounds) ? candidateBounds : undefined;
+  if (candidateBounds !== undefined && parsedBounds === undefined) warn?.('Ignoring geoBounds that are not four numbers');
   if (parsedBounds !== undefined) {
     changed ||= (JSON.stringify(params.geoBounds) !== JSON.stringify(parsedBounds));
     params.geoBounds = parsedBounds;
@@ -64,8 +80,9 @@ export function parseSearchParams(
     params.geoBounds = undefined;
   }
 
-  const parsedPolygon = urlPolygon && /^[-,\[\]_0-9a-z."':{}@]*$/i.exec(urlPolygon)
-    ? parseJson('selectionPolygon', urlPolygon, warn) : undefined;
+  const candidatePolygon = urlPolygon ? parseJson('selectionPolygon', urlPolygon, warn) : undefined;
+  const parsedPolygon = candidatePolygon?.type === 'Polygon' && Array.isArray(candidatePolygon.coordinates)
+    ? candidatePolygon : undefined;
   if (parsedPolygon !== undefined) {
     changed ||= (JSON.stringify(params.selectionPolygon) !== urlPolygon);
     params.selectionPolygon = parsedPolygon;

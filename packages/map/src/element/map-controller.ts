@@ -461,7 +461,12 @@ export class MapController implements ReactiveController {
     const cluster = instance.has('cluster') ? await instance.get<ClusterService>('cluster') : undefined;
 
     if (bounds) {
-      map.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]]);
+      // Bounds come from the URL; a latitude past 90 still throws, and must not stop the layers below.
+      try {
+        map.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]]);
+      } catch (e) {
+        host.debugWarn('Ignoring geoBounds the map cannot fit:', bounds, e);
+      }
     }
 
     await addMarkerImage(map);

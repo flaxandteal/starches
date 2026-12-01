@@ -39,9 +39,13 @@ describe('searchTerm validation', () => {
     expect(parse('?searchTerm=old%20castle').searchTerm).toBe('old castle');
   });
 
-  it("pins the regex range quirk: '-: admits ( ) + , / but not <", () => {
-    expect(parse('?searchTerm=a%2Bb(c)').searchTerm).toBe('a+b(c)');
-    expect(parse('?searchTerm=a%3Cb').searchTerm).toBeUndefined();
+  it.each(['Dún Laoghaire', 'café', 'St. Mary & John', 'where?', 'stop!', 'a<b'])('keeps %s through a round trip', (term) => {
+    expect(parse(buildSearchUrl('/search/', { searchTerm: term }).slice('/search/'.length)).searchTerm).toBe(term);
+  });
+
+  it('drops a term longer than 256 characters', () => {
+    expect(parse('?searchTerm=' + 'a'.repeat(256)).searchTerm).toHaveLength(256);
+    expect(parse('?searchTerm=' + 'a'.repeat(257)).searchTerm).toBeUndefined();
   });
 });
 
@@ -57,6 +61,18 @@ describe('whitelists and malformed JSON', () => {
     expect(warnings).toEqual(['Ignoring malformed JSON in URL parameter geoBounds']);
   });
 
+  it.each(['[1,2]', '{}', '1', '[1,2,3,"4"]', '[1,2,3,null]'])('drops geoBounds %s that are not four numbers, and warns', (bounds) => {
+    const warnings: string[] = [];
+    const [params] = parseSearchParams('?geoBounds=' + encodeURIComponent(bounds), {}, false, m => warnings.push(m));
+    expect(params.geoBounds).toBeUndefined();
+    expect(warnings).toEqual(['Ignoring geoBounds that are not four numbers']);
+  });
+
+  it('drops a selectionPolygon that is not a polygon', () => {
+    expect(parse('?selectionPolygon=' + encodeURIComponent('{"type":"Point","coordinates":[0,0]}')).selectionPolygon).toBeUndefined();
+    expect(parse('?selectionPolygon=%7B%7D').selectionPolygon).toBeUndefined();
+  });
+
   it('drops broken searchFilters and selectionPolygon JSON', () => {
     expect(parse('?searchFilters=%7B%22a%22').searchFilters).toBeUndefined();
     expect(parse('?selectionPolygon=%7B%22type%22%3A').selectionPolygon).toBeUndefined();
@@ -70,6 +86,15 @@ describe('whitelists and malformed JSON', () => {
   it('drops searchFilters that are not an object', () => {
     expect(parse('?searchFilters=%5B%22a%22%5D').searchFilters).toBeUndefined();
     expect(parse('?searchFilters=null').searchFilters).toBeUndefined();
+  });
+
+  it('keeps only searchFilters values that are lists of strings, and warns about the rest', () => {
+    const warnings: string[] = [];
+    const filters = { type: 'A', period: null, count: [1], p: ['x'] };
+    const [params] = parseSearchParams('?searchFilters=' + encodeURIComponent(JSON.stringify(filters)), {}, false, m => warnings.push(m));
+    expect(params.searchFilters).toEqual({ p: ['x'] });
+    expect(warnings).toHaveLength(3);
+    expect(parse('?searchFilters=' + encodeURIComponent('{"type":"A"}')).searchFilters).toBeUndefined();
   });
 
   it('treats empty searchFilters {} as absent', () => {

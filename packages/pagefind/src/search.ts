@@ -40,11 +40,11 @@ function hasAny(filters: SearchFilters | undefined): boolean {
   return !!filters && Object.values(filters).some((values) => values.length > 0);
 }
 
-// A filter present on only one side is not counted as a change.
+// A key missing on one side counts as no values selected.
 function filtersChanged(last: SearchFilters | undefined, next: SearchFilters | undefined): boolean {
-  if (!hasAny(last) || !hasAny(next)) return hasAny(last) !== hasAny(next);
-  for (const key of Object.keys(next!)) {
-    if (last![key] && JSON.stringify(next![key]) !== JSON.stringify(last![key])) return true;
+  const keys = new Set([...Object.keys(last ?? {}), ...Object.keys(next ?? {})]);
+  for (const key of keys) {
+    if (JSON.stringify(last?.[key] ?? []) !== JSON.stringify(next?.[key] ?? [])) return true;
   }
   return false;
 }

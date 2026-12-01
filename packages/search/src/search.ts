@@ -44,7 +44,7 @@ async function handleResults(fg: FeatureCollection, results: SearchOutcome): Pro
 }
 
 // Lives as long as the page, owns the Pagefind instance, and runs a search whenever the store's term or filters change.
-class SearchManager {
+export class SearchManager {
   pagefind: Promise<PagefindApi | null> = Promise.resolve(null);
   lastTerm?: string;
   lastFilters?: SearchFilters;
@@ -126,8 +126,10 @@ class SearchManager {
 
   async showResults(results: SearchOutcome) {
       const seq = ++this._searchSeq;
-      const fg = await handleResults(this.fg, results);
+      // Each search edits its own copy, so an older one finishing late cannot add its markers to a newer one's.
+      const fg = await handleResults({ ...this.fg, features: [...this.fg.features] }, results);
       if (seq !== this._searchSeq) return;
+      this.fg = fg;
       const m = await getMap();
       m.getSource('assets').setData(fg);
 

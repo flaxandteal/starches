@@ -82,6 +82,16 @@ describe('createSearch text path', () => {
     expect(text.search).toHaveBeenCalledTimes(4);
   });
 
+  it('re-searches when a second filter is added or a filter key is removed', async () => {
+    const { search, text } = setup();
+    await search.run('church', { filters: { type: ['A'] } }, zoomed);
+    await search.run('church', { filters: { type: ['A'], period: ['B'] } }, zoomed);
+    expect(text.search).toHaveBeenCalledTimes(2);
+    expect(text.search.mock.calls[1][1]).toEqual({ filters: { type: ['A'], period: ['B'] } });
+    await search.run('church', { filters: { period: ['B'] } }, zoomed);
+    expect(text.search).toHaveBeenCalledTimes(3);
+  });
+
   it('passes the text provider result through with context and counts', async () => {
     const { search } = setup({ ids: new Set(['a', 'b', 'c', 'd']) });
     const settings = { filters: { tags: ['x'] } };

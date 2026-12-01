@@ -84,5 +84,5 @@ window.addEventListener('DOMContentLoaded', async () => {
     search.writeLastViewed(currentRef);
   }
 
-  history.pushState({}, "", withFullParam(window.location.href, !publicView));
+  history.replaceState({}, "", withFullParam(window.location.href, !publicView));
 }, { once: true });

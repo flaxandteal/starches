@@ -42,17 +42,21 @@ describe('asset list', () => {
     expect(host.querySelector('img')).toBeNull();
   });
 
-  it('lists a model\'s records by model, sorted, and the models that have records', async () => {
+  it('lists a model\'s records by model, sorted, and the models that have records, keeping the URL and history', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
       if (url.includes('g-broken')) throw new Error('offline');
       return { ok: !url.includes('g-agent'), status: 200, json: async () => [1] };
     }));
     document.body.innerHTML = '<div id="resource-models"></div><div id="asset-overview"></div><time datetime="2024-03-01T00:00:00Z"></time>';
-    history.replaceState({}, '', '?model=Place');
+    history.replaceState({}, '', '?model=Place&full=true');
+    const before = history.length;
     await import('../src/asset-list-page');
     window.dispatchEvent(new Event('DOMContentLoaded'));
 
-    await vi.waitFor(() => expect(location.search).toBe('?model=Place&full=true'));
+    const time = document.querySelector('time')!;
+    await vi.waitFor(() => expect(time.textContent).toBe(new Date('2024-03-01T00:00:00Z').toLocaleDateString()));
+    expect(location.search).toBe('?model=Place&full=true');
+    expect(history.length).toBe(before);
     expect([...document.querySelectorAll('#asset-overview h1')].map((h) => h.textContent)).toEqual(['Heritage Asset', 'Place']);
     expect([...document.querySelectorAll('#asset-overview a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Ash Barn', '../asset/?slug=ash-barn&full=true'],
@@ -61,7 +65,6 @@ describe('asset list', () => {
     ]);
     const models = [...document.querySelectorAll('#resource-models li > *')].map((el) => [el.localName, el.textContent, el.getAttribute('href')]);
     expect(models).toEqual([['a', 'Place', '?model=g-place'], ['span', 'Agent', null], ['span', 'Broken', null]]);
-    expect(document.querySelector('time')!.textContent).toBe(new Date('2024-03-01T00:00:00Z').toLocaleDateString());
   });
 
   it('shows the model chooser when the URL names no model', async () => {

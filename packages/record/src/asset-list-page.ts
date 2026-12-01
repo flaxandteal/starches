@@ -148,5 +148,5 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   formatTimeElements();
 
-  history.pushState({}, "", `?model=${model}&full=${!publicView}`);
+  history.replaceState({}, "", `?model=${model}&full=${publicView}`);
 }, { once: true });

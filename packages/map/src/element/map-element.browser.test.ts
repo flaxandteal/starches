@@ -33,9 +33,10 @@ interface Setup {
   instance?: CoreApi;
   options?: Record<string, unknown>;
   attributes?: Record<string, string>;
+  geoBounds?: [number, number, number, number];
 }
 
-async function mount({ features = {}, fb, register, instance = createSiteInstance(), options, attributes = {} }: Setup = {}) {
+async function mount({ features = {}, fb, register, instance = createSiteInstance(), options, attributes = {}, geoBounds }: Setup = {}) {
   register?.(instance);
   // Provided first, so the element's own index load (which 404s here) is ignored.
   instance.provide('flatbushManager', fb);
@@ -53,7 +54,7 @@ async function mount({ features = {}, fb, register, instance = createSiteInstanc
     outputUrl: async (_key: string, fallback: string) => fallback,
     debugWarn: () => {},
     debugError: () => {},
-    geoBounds: async () => undefined,
+    geoBounds: async () => geoBounds,
   });
   instance.provide('selectionPolygon', { current: async () => null, update: async () => {} });
   instance.provide('searchManager', { retriggerSearch: async () => {} });
@@ -223,6 +224,11 @@ describe('map element', () => {
     };
     const { el, map } = await mount({ features: { broken: {}, probe: {} }, register });
     await vi.waitFor(() => expect(buttons(el).map((b) => b.getAttribute('aria-label'))).toContain('Probe'));
+    expect(map.getSource('assets')).toBeDefined();
+  });
+
+  it('loads its layers when the URL bounds cannot be fitted', async () => {
+    const { map } = await mount({ geoBounds: [0, 100, 1, 200] });
     expect(map.getSource('assets')).toBeDefined();
   });
 
