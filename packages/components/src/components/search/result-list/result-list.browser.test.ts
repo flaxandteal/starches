@@ -64,6 +64,16 @@ describe('result-list', () => {
     expect(linkOf(el, 'r0')!.textContent).toBe('Title r0');
   });
 
+  it('shows a card that fails to load as unavailable, and stops being busy', async () => {
+    const { box: scroller } = box('height: 300px; overflow: auto;');
+    const load = vi.fn(async (id: string) => {
+      throw new Error(`404 cards/${id}.json`);
+    });
+    const el = list(scroller, load, { ids: ['gone'] });
+    await waitFor(() => expect(linkOf(el, 'gone')!.textContent).toBe('(unavailable)'));
+    expect(el.shadowRoot!.querySelector('ol')!.getAttribute('aria-busy')).toBe('false');
+  });
+
   it('measures the viewport when an overflow:auto ancestor grows to fit the list', async () => {
     const { box: grower } = box('overflow: auto;');
     const load = loadFrom();

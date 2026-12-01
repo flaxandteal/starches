@@ -1,11 +1,11 @@
 import type { ReactiveControllerHost } from 'lit';
 import { brand } from '@starches/contracts/runtime';
 import { provideInstance } from '@starches/components';
-import { getConfig, getSiteInstance } from '@starches/core/page';
+import { debugError, getConfig, getSiteInstance } from '@starches/core/page';
 import { parseAssetUrlParams, setupSwapLink, relationsOptions } from './asset-config.js';
 import { withFullParam } from './asset-url.js';
 import { NavigationController, type SearchContext } from './navigation.js';
-import { formatTimeElements, setupAssetTitle, setupDemoWarning, setupLegacyRecord, setupRegistryInfo } from './page-parts.js';
+import { formatTimeElements, setupAssetTitle, setupDemoWarning, setupLegacyRecord, setupRegistryInfo, showRecordNotFound } from './page-parts.js';
 import { AssetManager, registerDiscovered, setNavigation } from './store.js';
 
 // The components below the body (relations, the record map) read the site instance through context.
@@ -18,7 +18,14 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   const config = await getConfig();
   const { slug, publicView } = parseAssetUrlParams(config);
-  const asset = await assetManagerInstance.loadAssetFromUrl();
+  let asset;
+  try {
+    asset = await assetManagerInstance.loadAssetFromUrl();
+  } catch (error) {
+    debugError('No record for slug', slug, error);
+    showRecordNotFound();
+    return;
+  }
 
   // Only a site with search provides the search context, so a record page without it has no prev/next and keeps the template's back links.
   const instance = getSiteInstance();

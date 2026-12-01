@@ -109,6 +109,30 @@ describe('map element', () => {
     expect(filter).toHaveBeenLastCalledWith([bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]);
   });
 
+  it('moves without error on a page with no search', async () => {
+    const rejections: unknown[] = [];
+    const onRejection = (event: PromiseRejectionEvent) => {
+      rejections.push(event.reason);
+      event.preventDefault();
+    };
+    window.addEventListener('unhandledrejection', onRejection);
+    try {
+      const filter = vi.fn();
+      const { map } = await mount({
+        fb: { getFiltered: async () => null, setFiltered: () => {}, filter, spatial: null },
+        register: (instance) => instance.provide('searchManager', undefined),
+      });
+      const ended = once(map, 'zoomend');
+      map.jumpTo({ zoom: 6 });
+      await ended;
+      await vi.waitFor(() => expect(filter).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(rejections).toEqual([]);
+    } finally {
+      window.removeEventListener('unhandledrejection', onRejection);
+    }
+  });
+
   it('pans with the arrow keys on the focused canvas', async () => {
     const { map } = await mount();
     const before = map.getCenter().lng;

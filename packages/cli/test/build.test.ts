@@ -92,6 +92,24 @@ describe('build', () => {
     }
   });
 
+  it('writes and clears --out inside the site, not the folder it is called from', async () => {
+    const site = fixtureSite();
+    const from = tempDir();
+    const unrelated = join(from, 'static', 'fgb', 'keep.fgb');
+    mkdirSync(dirname(unrelated), { recursive: true });
+    writeFileSync(unrelated, '');
+    const cwd = process.cwd();
+    process.chdir(from);
+    try {
+      await build({ siteDir: relative(from, site), out: 'static', adapter: pickAdapter(site) });
+    } finally {
+      process.chdir(cwd);
+    }
+    expect(existsSync(unrelated)).toBe(true);
+    expect(existsSync(built(join(site, 'static'), 'components'))).toBe(true);
+    expect(readFileSync(log, 'utf8')).toContain(`--site ${join(site, 'static')} `);
+  });
+
   it('writes and prints one bundle per page type', async () => {
     const site = fixtureSite();
     const out = join(tempDir(), 'out');

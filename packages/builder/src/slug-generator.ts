@@ -9,14 +9,15 @@ export class SlugGenerator {
     if (prefix) {
       slug = `${prefix}${slug}`;
     }
+    const base = slug;
     let slug_n;
-    if (slug in this.slugCounter) {
-      slug_n = this.slugCounter[slug] + 1;
-      slug = `${slug}-${slug_n}`;
+    if (base in this.slugCounter) {
+      slug_n = this.slugCounter[base] + 1;
+      slug = `${base}-${slug_n}`;
     } else {
       slug_n = 1;
     }
-    this.slugCounter[slug] = slug_n;
+    this.slugCounter[base] = slug_n;
     return slug;
   }
 }

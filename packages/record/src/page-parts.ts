@@ -1,4 +1,6 @@
+import { brand } from '@starches/contracts/runtime';
 import { html, nothing, render } from 'lit';
+import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { Asset } from './store.js';
 
 /** Sets the page header's heading and shows it; a theme that overrides the partial with a plain `h1` gets the text instead. */
@@ -16,6 +18,16 @@ export function setupAssetTitle(title: string, modelName?: string, resourceId?: 
     // In the full (non-public) view, link to the resource model's graph structure.
     render(html`${modelName}${resourceId ? html`<span class="asset-model-resource-id">${resourceId}</span>` : nothing}${!publicView && graphId ? html`<a class="asset-model-graph-link" href=${`../graph/?graphId=${graphId}`}>View resource model</a>` : nothing}`, modelEl);
   }
+}
+
+const noticeTag = unsafeStatic(`${brand.elementPrefix}-notice`);
+
+/** Titles the page "Record not found" with a notice, for a slug whose record was never built or has since been removed. */
+export function showRecordNotFound(): void {
+  const titleEl = document.getElementById("asset-title");
+  if (titleEl) setHeading(titleEl, 'Record not found');
+  const assetEl = document.getElementById("asset");
+  if (assetEl) render(staticHtml`<${noticeTag} message="No record matches this link. It may have been removed or renamed."></${noticeTag}>`, assetEl);
 }
 
 export async function setupRegistryInfo(asset: Asset): Promise<void> {

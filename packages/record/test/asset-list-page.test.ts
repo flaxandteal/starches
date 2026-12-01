@@ -63,4 +63,17 @@ describe('asset list', () => {
     expect(models).toEqual([['a', 'Place', '?model=g-place'], ['span', 'Agent', null], ['span', 'Broken', null]]);
     expect(document.querySelector('time')!.textContent).toBe(new Date('2024-03-01T00:00:00Z').toLocaleDateString());
   });
+
+  it('shows the model chooser when the URL names no model', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => [1] })));
+    document.body.innerHTML = '<div id="resource-models"></div><div id="asset-overview"></div>';
+    history.replaceState({}, '', '/asset-list/');
+    vi.resetModules();
+    await import('../src/asset-list-page');
+    window.dispatchEvent(new Event('DOMContentLoaded'));
+
+    await vi.waitFor(() => expect(document.querySelectorAll('#resource-models a')).toHaveLength(3));
+    expect([...document.querySelectorAll('#resource-models a')].map((a) => a.getAttribute('href'))).toEqual(['?model=g-place', '?model=g-agent', '?model=g-broken']);
+    expect(document.getElementById('asset-overview')!.children).toHaveLength(0);
+  });
 });

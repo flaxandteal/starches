@@ -134,6 +134,10 @@ function formatTimeElements(): void {
 window.addEventListener('DOMContentLoaded', async () => {
   const gm = await loadGraphManager();
   const { model, publicView } = parseAssetUrlParams();
+  if (!model) {
+    await setupResourceModelInfo(gm);
+    return;
+  }
   const assetList = await loadAssetList(model, gm);
 
   const assetElement = document.getElementById('asset-overview');

@@ -169,8 +169,8 @@ async function updateBounds(instance: CoreApi, map: TargetingMap) {
     }
   }
 
-  const sm = await instance.get<SearchManager>('searchManager');
-  void sm.retriggerSearch();
+  const sm = await instance.get<SearchManager | undefined>('searchManager');
+  void sm?.retriggerSearch();
 }
 
 async function createLayerManager(instance: CoreApi, host: MapHost, paint: MapPaint): Promise<LayerManager | undefined> {

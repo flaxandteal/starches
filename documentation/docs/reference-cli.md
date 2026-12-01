@@ -87,12 +87,12 @@ Runs the builder's `etl` for each source in the site config, then `index`, then,
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--out <dir>` | `public` | Output directory. Holds everything, including each resource's business data under `definitions/`. |
+| `--out <dir>` | `public` | Output directory, relative to the site directory. Holds everything, including each resource's business data under `definitions/`. |
 | `--include-private` | off | Passed to `etl` and `index`. |
 
 Each source's slugs start with its `slugPrefix` from the site config. A failing step stops the build and the error names it.
 
-The builder runs in the site directory, whichever directory you call `build` from. `--out` is relative to where you call it.
+The builder runs in the site directory, whichever directory you call `build` from, and `--out` is relative to the site directory too.
 
 A build publishes only what it produced. It first deletes the record outputs of the last build: `prebuild/preindex/`, `prebuild/fgb/`, and `definitions/business_data/`, `fgb/` and `cards/` under `--out`. So a record you delete or make private, or one an earlier `--include-private` build published, does not survive into the next build.
 

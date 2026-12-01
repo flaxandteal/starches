@@ -53,7 +53,13 @@ export class LazyCards implements ReactiveController {
   }
 
   private async fetch(id: string, generation: number): Promise<void> {
-    const data = await this.host.load(id);
+    let data: CardData;
+    try {
+      data = await this.host.load(id);
+    } catch {
+      // A card missing since the last build still settles, so its placeholder is not left pending and the list not busy.
+      data = { title: '(unavailable)' };
+    }
     if (generation !== this.generation) return;
     this.loaded.set(id, data);
     this.host.requestUpdate();
