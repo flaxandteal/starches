@@ -4,9 +4,8 @@ type StaticNode = staticTypes.StaticNode;
 type StaticNodegroup = staticTypes.StaticNodegroup;
 type StaticGraph = staticTypes.StaticGraph;
 
-// --- Types ---
-
-interface CardTreeNode {
+/** One card, with its widgets and child cards. */
+export interface CardTreeNode {
   cardId: string;
   name: string;
   description: string;
@@ -38,115 +37,41 @@ interface WidgetInfo {
   isRootNode: boolean;
 }
 
-// --- Card tree construction ---
-
 /**
- * Compute the path of node aliases from the nodegroup root to a target node,
- * walking parent→child edges within the nodegroup.
+ * The aliases of the nodes on the shortest path from `fromId` to `toId`, walking the
+ * parent-to-child edges `allowEdge` accepts. Falls back to `[toId's alias]` (direct access).
  */
-function computeAccessPath(
-  targetNodeId: string,
-  nodegroupRootId: string,
+function aliasPath(
+  fromId: string,
+  toId: string,
   edges: any[],
-  nodesById: Map<string, StaticNode>
+  nodesById: Map<string, StaticNode>,
+  allowEdge: (edge: any, domNode: StaticNode, ranNode: StaticNode) => boolean
 ): string[] {
-  if (targetNodeId === nodegroupRootId) return []; // widget IS the root
-
-  // Build adjacency: parent → children (within the same nodegroup)
-  const rootNode = nodesById.get(nodegroupRootId);
-  const nodegroupId = rootNode?.nodegroup_id;
   const children = new Map<string, string[]>();
   for (const e of edges) {
     const domNode = nodesById.get(e.domainnode_id);
     const ranNode = nodesById.get(e.rangenode_id);
-    if (!domNode || !ranNode) continue;
-    if (domNode.nodegroup_id !== nodegroupId || ranNode.nodegroup_id !== nodegroupId) continue;
+    if (!domNode || !ranNode || !allowEdge(e, domNode, ranNode)) continue;
     if (!children.has(e.domainnode_id)) children.set(e.domainnode_id, []);
     children.get(e.domainnode_id)!.push(e.rangenode_id);
   }
 
-  // BFS from root to target
-  const queue: { nodeId: string; path: string[] }[] = [{ nodeId: nodegroupRootId, path: [] }];
-  const visited = new Set<string>([nodegroupRootId]);
+  const queue: { nodeId: string; path: string[] }[] = [{ nodeId: fromId, path: [] }];
+  const visited = new Set<string>([fromId]);
   while (queue.length > 0) {
     const { nodeId, path } = queue.shift()!;
     for (const childId of (children.get(nodeId) || [])) {
       if (visited.has(childId)) continue;
       visited.add(childId);
-      const childNode = nodesById.get(childId);
-      const childAlias = childNode?.alias || '';
-      const newPath = [...path, childAlias];
-      if (childId === targetNodeId) return newPath;
+      const newPath = [...path, nodesById.get(childId)?.alias || ''];
+      if (childId === toId) return newPath;
       queue.push({ nodeId: childId, path: newPath });
     }
   }
 
-  // Fallback: direct access (may fail at runtime, but better than silent skip)
-  const targetAlias = nodesById.get(targetNodeId)?.alias || '';
-  return targetAlias ? [targetAlias] : [];
-}
-
-/**
- * Compute the path of aliases from a parent card's nodegroup root to a child
- * card's nodegroup root. This handles intermediate semantic nodes that sit
- * between the two nodegroup roots in the graph edge tree.
- *
- * E.g. location_data → area_assignments (same ng) → area_assignment (child ng root)
- * returns ['area_assignments', 'area_assignment'].
- *
- * Returns [childNodegroupAlias] when the child root is a direct child (common case),
- * or a multi-step path when intermediate nodes exist.
- */
-function computeCardAccessPath(
-  parentNgRootId: string,
-  childNgRootId: string,
-  edges: any[],
-  nodesById: Map<string, StaticNode>
-): string[] {
-  const parentNode = nodesById.get(parentNgRootId);
-  const childNode = nodesById.get(childNgRootId);
-  if (!parentNode || !childNode) {
-    const alias = childNode?.alias || '';
-    return alias ? [alias] : [];
-  }
-
-  const parentNgId = parentNode.nodegroup_id;
-  const childAlias = childNode.alias || '';
-
-  // Build adjacency from edges, including edges that cross from parent ng to child ng root
-  const children = new Map<string, string[]>();
-  for (const e of edges) {
-    const domNode = nodesById.get(e.domainnode_id);
-    const ranNode = nodesById.get(e.rangenode_id);
-    if (!domNode || !ranNode) continue;
-    // Allow edges within the parent nodegroup OR edges from parent ng to the child ng root
-    const domInParent = domNode.nodegroup_id === parentNgId;
-    const ranIsTarget = e.rangenode_id === childNgRootId;
-    const ranInParent = ranNode.nodegroup_id === parentNgId;
-    if (domInParent && (ranInParent || ranIsTarget)) {
-      if (!children.has(e.domainnode_id)) children.set(e.domainnode_id, []);
-      children.get(e.domainnode_id)!.push(e.rangenode_id);
-    }
-  }
-
-  // BFS from parent root to child root
-  const queue: { nodeId: string; path: string[] }[] = [{ nodeId: parentNgRootId, path: [] }];
-  const visited = new Set<string>([parentNgRootId]);
-  while (queue.length > 0) {
-    const { nodeId, path } = queue.shift()!;
-    for (const nextId of (children.get(nodeId) || [])) {
-      if (visited.has(nextId)) continue;
-      visited.add(nextId);
-      const nextNode = nodesById.get(nextId);
-      const nextAlias = nextNode?.alias || '';
-      const newPath = [...path, nextAlias];
-      if (nextId === childNgRootId) return newPath;
-      queue.push({ nodeId: nextId, path: newPath });
-    }
-  }
-
-  // Fallback: direct access
-  return childAlias ? [childAlias] : [];
+  const alias = nodesById.get(toId)?.alias || '';
+  return alias ? [alias] : [];
 }
 
 /**
@@ -176,7 +101,9 @@ export function buildCardTree(
 
     const nodegroupId = node.nodegroup_id || '';
     const isRootNode = w.node_id === nodegroupId;
-    const accessPath = computeAccessPath(w.node_id, nodegroupId, edges, nodesById);
+    const inNodegroup = (_edge: any, dom: StaticNode, ran: StaticNode) =>
+      dom.nodegroup_id === nodegroupId && ran.nodegroup_id === nodegroupId;
+    const accessPath = isRootNode ? [] : aliasPath(nodegroupId, w.node_id, edges, nodesById, inNodegroup);
 
     const info: WidgetInfo = {
       nodeId: w.node_id,
@@ -250,8 +177,10 @@ export function buildCardTree(
       const parentCard = cardNodesByNodegroup.get(parentNodegroupId);
       if (parentCard) {
         // Compute path from parent nodegroup root to this card's nodegroup root
-        cardNode.parentAccessPath = computeCardAccessPath(
-          parentNodegroupId, cardNode.nodegroupId, edges, nodesById
+        cardNode.parentAccessPath = aliasPath(
+          parentNodegroupId, cardNode.nodegroupId, edges, nodesById,
+          (edge, dom, ran) => dom.nodegroup_id === parentNodegroupId
+            && (ran.nodegroup_id === parentNodegroupId || edge.rangenode_id === cardNode.nodegroupId)
         );
         parentCard.children.push(cardNode);
       } else {

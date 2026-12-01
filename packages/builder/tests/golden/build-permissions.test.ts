@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it, jest } from "@jest/globals";
 import fs from "fs";
 import path from "path";
 
-import { cli_etl, cli_index } from "../../src/cli/index";
+import { cli_index } from "../../src/cli/index";
+import { etl } from "../../src/etl";
 import { inDir, moveToSiteYaml, removeWorkDirs, trackedWorkDir } from "./helpers";
 import { pagefindRecordsWithMeta } from "./normalise";
 
@@ -31,7 +32,7 @@ describe("search text with conditional permissions", () => {
     try {
       await inDir(workDir, async () => {
         for (const name of BUSINESS_DATA) {
-          await cli_etl(`prebuild/business_data/${name}.json`, undefined, false);
+          await etl(`prebuild/business_data/${name}.json`, undefined, false);
         }
         await cli_index("prebuild", "prebuild/preindex", "docs", false, false);
       });

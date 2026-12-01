@@ -1,17 +1,7 @@
-/**
- * Shared managers module to break circular dependencies
- */
-
 import { siteInstance } from '../create-instance.js';
 import type { CoreApi, NavigationContext } from '@starches/contracts/runtime';
 
-export interface SearchParams {
-  searchTerm?: string;
-  geoBounds?: [number, number, number, number];
-  searchFilters?: {[k: string]: string[]};
-  /** Optional selection polygon - when set, geoBounds should not be updated by map pan/zoom */
-  selectionPolygon?: GeoJSON.Polygon | null;
-}
+export type { SearchParams } from '@starches/contracts/runtime';
 
 export interface INavigationContext {
   save(context: NavigationContext): void;

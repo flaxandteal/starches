@@ -238,7 +238,7 @@ Each entry in `sources` names a data file to process:
 
 ## Checking values
 
-`site.yaml`, and each file of the folder, is checked against `packages/contracts/schemas/site.schema.json` whenever Node reads it: an unknown key or a bad value stops the build with the file and its key path. In the browser only key names are checked: an unknown key is logged as `config: <path>: unknown key` in development and never stops the page. To check the values of a legacy Hugo site, run `node scripts/validate-site-config.mjs <file>` on the merged config as JSON (for example from `hugo config --format json`); it prints each problem with its key path and exits 1 on errors.
+`site.yaml`, and each file of the folder, is checked against `packages/contracts/schemas/site.schema.json` whenever Node reads it: an unknown key or a bad value stops the build with the file and its key path. In the browser only key names are checked: an unknown key is logged as `config: <path>: unknown key` in development and never stops the page.
 
 A theme that overrides a page partial must include the config partial, `{{ '{{ partial (printf "%s/config.html" site.Data.brand.slug) . }}' }}`, so the page still gets its block. A theme that reads config itself reads the runtime keys of the site config from `{{ '{{ partialCached (printf "%s/site-config.html" site.Data.brand.slug) "site-config" }}' }}`.
 

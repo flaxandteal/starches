@@ -1,18 +1,11 @@
 import { brand } from '@starches/contracts/runtime';
 import type { CoreApi } from '@starches/contracts/runtime';
-import type { BasemapDefinition, OverlayDefinition } from '@starches/contracts';
+import type { OverlayDefinition } from '@starches/contracts';
+import type { IBasemapLoader } from '../config.js';
 import type { MapFeature } from './feature.js';
 
 export interface ExtensionPoints {
-  'basemap-loader': {
-    canLoad(config: BasemapDefinition): boolean;
-    load(
-      map: unknown,
-      basemapId: string,
-      config: BasemapDefinition,
-      insertBefore?: string,
-    ): Promise<{ basemapId: string; layerIds: string[]; sourceIds: string[] }>;
-  };
+  'basemap-loader': IBasemapLoader;
   'overlay-type': {
     type: string;
     load(map: unknown, overlay: OverlayDefinition): Promise<{ layerId: string; sourceId: string }>;

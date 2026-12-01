@@ -4,7 +4,7 @@ The `{{ cli }}` command is installed by the CLI package. Every command takes `--
 
 ## Adapters
 
-The CLI does the data side of `init` and `build`; an adapter adds what a site generator needs. `--adapter hugo|plain` picks one. Without the flag it is `hugo` when the site has a Hugo config, otherwise `plain` (an empty folder or plain JavaScript). A site with `astro.config.{mjs,ts,js,cjs}` and no flag stops with "Astro isn't supported yet; use `--adapter plain` for the bundle only." `init` prints which generator it found.
+The CLI does the data side of `init` and `build`; an adapter adds what a site generator needs. `--adapter hugo|plain` picks one. Without the flag it is `hugo` when the site has a Hugo config, otherwise `plain` (an empty folder or plain JavaScript). `init` prints which generator it found.
 
 - `hugo`: `init` writes the layouts and content pages and adds the mounts to the Hugo config. `build` writes the page bundles, their shared chunks, the classic scripts and MapLibre's stylesheet to `--out`; the partials link them and build nothing, so run `build --out static` before `hugo`.
 - `plain`: `build` bundles the components with your overrides, as the site config lists them.

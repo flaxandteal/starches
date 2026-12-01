@@ -1,7 +1,7 @@
 export * from './ast.js';
 export { parse } from './parse.js';
 export { BUILT_IN_HANDLERS, parseFieldRule, placeholderPieces } from './qualifiers.js';
-export { plan } from './plan.js';
+export { plan, loopAliases } from './plan.js';
 export type * from './plan.js';
 export { indexGraph, pageSlug } from './graph-index.js';
 export type * from './graph-index.js';

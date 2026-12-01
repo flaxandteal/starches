@@ -20,11 +20,10 @@ import type { LayerOnZoomService } from '../features/layer-on-zoom.js';
 import { overlayTogglesFeature } from '../features/overlay-toggles.js';
 import { FlatbushManager } from '../search/flatbush-manager.js';
 import type { MapHost } from './host.js';
-import { buildIconConfig, preloadCategoryIcons, preloadSelectedCategoryIcons, buildCategoryIconExpression, buildSelectedCategoryIconExpression } from '../layers/icons.js';
+import { buildIconConfig, preloadCategoryIcons, iconExpression } from '../layers/icons.js';
 import type { IconConfig } from '../layers/icons.js';
 import { LayerManager } from '../layers/layer-manager.js';
 import type { MapElement } from './map-element.js';
-import { addMarkerImage } from '../layers/marker-image.js';
 import { loadOverlay, registerBuiltInOverlays } from '../layers/overlays.js';
 import { readPaint } from '../layers/paint.js';
 import type { MapPaint } from '../layers/paint.js';
@@ -240,7 +239,7 @@ export function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPai
     'source': pointSource,
     'minzoom': layerOnZoom?.minZoom ?? 0,
     'layout': {
-      'icon-image': buildCategoryIconExpression(iconConfig, 'category') as ExpressionSpecification,
+      'icon-image': iconExpression(iconConfig) as ExpressionSpecification,
       'icon-allow-overlap': true,
       'text-allow-overlap': true,
       'text-offset': [paint.assetTextOffsetX, paint.assetTextOffsetY],
@@ -273,7 +272,7 @@ export function addAssetLayers(map: MLMap, iconConfig: IconConfig, paint: MapPai
     'type': 'symbol',
     'source': SELECTED_SOURCE,
     'layout': {
-      'icon-image': buildSelectedCategoryIconExpression(iconConfig, 'category') as ExpressionSpecification,
+      'icon-image': iconExpression(iconConfig, true) as ExpressionSpecification,
       'icon-allow-overlap': true,
       'text-allow-overlap': true,
       'text-offset': [paint.assetTextOffsetX, paint.assetTextOffsetY],
@@ -469,12 +468,9 @@ export class MapController implements ReactiveController {
       }
     }
 
-    await addMarkerImage(map);
     if (run !== this.run) return;
 
-    preloadCategoryIcons(map, iconConfig).then(() =>
-      preloadSelectedCategoryIcons(map, iconConfig)
-    ).catch(e => {
+    preloadCategoryIcons(map, iconConfig).catch(e => {
       host.debugWarn('Failed to preload category icons:', e);
     });
 

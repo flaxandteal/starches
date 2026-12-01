@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { formatTimeElements, setupAssetTitle, setupDemoWarning, setupLegacyRecord, setupRegistryInfo } from '../src/page-parts';
+import { formatTimeElements } from '../src/page-dom';
+import { setupAssetTitle, setupDemoWarning, setupLegacyRecord, setupRegistryInfo } from '../src/page-parts';
 
 // An Alizarin-shaped record with the given nodes; values are async.
 function record(nodes: Record<string, unknown>, scopes: string[] = ['public']) {

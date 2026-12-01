@@ -20,7 +20,8 @@ import { graphManager, client, staticStore, RDM, staticTypes, viewModels, wasmRe
 import { createRecords } from '@starches/core/alizarin';
 import type { GraphManager, ResourceModelWrapper, interfaces } from 'alizarin';
 import { debug, debugError, definitionsClient, loadManifest, getConfig, getSiteInstance } from '@starches/core/page';
-import { buildCardTree } from './card-renderer.js';
+import { buildCardTree, type CardTreeNode } from './card-renderer.js';
+import { setHeading } from './page-dom.js';
 import type { RosMadairRelations, ModelResource, ModelResourceSearch } from '@starches/ros-madair';
 import { brand } from '@starches/contracts/runtime';
 import type { TreegridCell, TreegridData, TreegridRow } from '@starches/components';
@@ -31,9 +32,6 @@ type NodeViewModel = ReturnType<ResourceModelWrapper<any>['getRoot']>;
 
 // Rós Madair config (resource-by-model search). Absent → search stays hidden.
 let relationsProvider: RosMadairRelations | null = null;
-
-/** One card node, as produced by buildCardTree (interface is not exported). */
-type CardTreeNode = ReturnType<typeof buildCardTree>[number];
 
 type GraphView = 'nodes' | 'cards';
 
@@ -171,12 +169,6 @@ function populateGraphSelector(gm: GraphManager, currentGraphId: string | null):
   });
 
   debug(`Populated graph selector with ${wkrms.length} graphs`);
-}
-
-/** Sets the page header's heading; a theme that overrides the partial with a plain `h1` gets the text instead. */
-function setHeading(el: HTMLElement, heading: string): void {
-  if ('heading' in el) el.heading = heading;
-  else el.textContent = heading;
 }
 
 function textElement(tag: string, text: string): HTMLElement {

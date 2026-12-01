@@ -26,14 +26,10 @@ const resource = {
   },
 } as PlanResource;
 
-// The template parser's frontmatter reader (gray-matter) is built for Node and only asks whether its input is a Buffer.
 async function fixturePage(): Promise<RenderedPage> {
   const { parse, plan } = await import('@starches/templates');
-  const global = globalThis as { Buffer?: unknown };
-  global.Buffer = Object.assign(function () {}, { isBuffer: () => false, from: (text: string) => text });
   const { page, errors: parseErrors } = parse(placeMarkdown);
   expect(parseErrors).toEqual([]);
-  delete global.Buffer;
   const { plan: planned, errors } = plan(page, JSON.parse(placeGraph));
   expect(errors).toEqual([]);
   return renderPlan(resource, planned);

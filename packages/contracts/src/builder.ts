@@ -19,12 +19,7 @@ export interface IndexEntry {
   category: string | null;
 }
 
-/** Values one indexer produces and a later one reads, by name. */
-export interface SharedValues {
-  [name: string]: unknown;
-}
-
-/** What every source, stage and indexer is given for one build. */
+/** What the builder and every indexer are given for one build. */
 export interface BuildContext {
   outDir: string;
   workDir: string;
@@ -32,18 +27,9 @@ export interface BuildContext {
   minify: boolean;
   /** Records a non-fatal problem for the build summary. */
   warn(message: string): void;
-  shared: SharedValues;
+  /** Values one indexer produces and a later one reads, by name. */
+  shared: Record<string, unknown>;
 }
-
-/** Produces Arches graphs, collections and resources. */
-export interface Source {
-  name: string;
-  graphs(ctx: BuildContext): AsyncIterable<ArchesJson>;
-  records(ctx: BuildContext): AsyncIterable<SourceRecord>;
-}
-
-/** Transforms one record, or returns null to drop it. */
-export type Stage = (record: SourceRecord, ctx: BuildContext) => Promise<SourceRecord | null>;
 
 /** What an indexer hands back: its manifest `outputs` entries, the files it wrote (role to path under `outDir`), and what its browser client needs. */
 export interface IndexOutput {
@@ -52,15 +38,14 @@ export interface IndexOutput {
   client?: Record<string, unknown>;
 }
 
-/** Writes its own output from the index entries; the builder runs indexers after the ones in `requires`. */
+/** Writes its own output; the builder runs indexers after the ones in `requires`. */
 export interface Indexer {
   name: string;
-  formatVersion: number;
   /** JSON schema for this indexer's entry of `indexes`; the builder checks the entry against it before any indexer runs. */
   configSchema: object;
   /** Names of indexers that must run first. */
   requires: string[];
-  build(entries: AsyncIterable<IndexEntry>, ctx: IndexContext): Promise<IndexOutput>;
+  build(ctx: IndexContext): Promise<IndexOutput>;
 }
 
 /** What an indexer is given for one build: its own checked options and the build's records. */

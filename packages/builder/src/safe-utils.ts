@@ -8,7 +8,6 @@ export function validatePathWithinBase(filePath: string, baseDir: string): strin
   const resolvedBase = path.resolve(baseDir);
   const resolvedPath = path.resolve(baseDir, filePath);
 
-  // Check if resolved path starts with base directory
   if (!resolvedPath.startsWith(resolvedBase + path.sep) && resolvedPath !== resolvedBase) {
     throw new Error(`Path traversal detected: ${filePath} is outside ${baseDir}`);
   }

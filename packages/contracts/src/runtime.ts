@@ -1,8 +1,6 @@
 export { brand } from './brand.js';
 import { brand } from './brand.js';
 
-export const CONTRACTS_VERSION = 1;
-
 /** Within-build join key between search results and spatial data. Never persist one. */
 export type PagefindHash = string & { readonly __kind?: 'PagefindHash' };
 /** The stable `resourceinstanceid`; the only id that may be persisted. */
@@ -31,6 +29,7 @@ export interface SearchParams {
   searchTerm?: string;
   geoBounds?: Bbox;
   searchFilters?: { [k: string]: string[] };
+  /** When set, geoBounds should not be updated by map pan/zoom. */
   selectionPolygon?: GeoJSON.Polygon | null;
 }
 
@@ -51,26 +50,6 @@ export interface NavigationEntry {
 
 /** Provided by a tool as `navigation:<source>`; turns one of its refs into a record's slug and title. */
 export type NavigationResolver = (ref: string) => Promise<NavigationEntry>;
-
-export interface TextSearch {
-  search(q: string, filters?: { [k: string]: string[] }): Promise<PagefindHash[]>;
-  getById(id: ResourceId): Promise<unknown>;
-}
-
-export interface SpatialIndex {
-  idsInBounds(bbox: Bbox): Promise<PagefindHash[]>;
-  nearest(pt: [number, number]): Promise<PagefindHash | undefined>;
-  pointOf(hash: PagefindHash): [number, number] | undefined;
-}
-
-export interface Features {
-  inBounds(bbox: Bbox): Promise<GeoJSON.Feature[]>;
-  forIds(ids: PagefindHash[]): Promise<GeoJSON.Feature[]>;
-}
-
-export interface Records {
-  load(slugOrId: string): Promise<unknown>;
-}
 
 export interface Relations {
   related(id: ResourceId): Promise<ResourceId[]>;

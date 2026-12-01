@@ -27,7 +27,7 @@ mkdir my-site
 cd my-site
 ```
 
-Astro is not supported yet. In an Astro site `init` stops; `--adapter plain` gives you the component bundle only.
+Astro is not supported yet. In an Astro site `init` uses the plain adapter, which gives you the component bundle only.
 
 ## 2. Add your data
 

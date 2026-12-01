@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import fs from "fs";
 import path from "path";
 
-import { cli_etl, cli_index } from "../../src/cli/index";
+import { cli_index } from "../../src/cli/index";
+import { etl } from "../../src/etl";
 import { FIXTURE_PREBUILD, inDir, quietly, removeWorkDirs, trackedWorkDir } from "./helpers";
 import { definitions, fgbFeatures, flatbushIds, listFiles, pagefindRecords } from "./normalise";
 
@@ -30,7 +31,7 @@ export function defineBuildTests(includePrivate: boolean, configure: (workDir: s
       configure(workDir);
       await quietly(() => inDir(workDir, async () => {
         for (const name of BUSINESS_DATA) {
-          await cli_etl(`prebuild/business_data/${name}.json`, undefined, includePrivate);
+          await etl(`prebuild/business_data/${name}.json`, undefined, includePrivate);
         }
         await cli_index("prebuild", "prebuild/preindex", "docs", includePrivate, false);
       }));

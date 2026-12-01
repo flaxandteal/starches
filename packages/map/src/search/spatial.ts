@@ -1,6 +1,5 @@
 import Flatbush from 'flatbush';
 import { deserialize as fgbDeserialize } from 'flatgeobuf/lib/mjs/geojson.js';
-import { nearestPoint } from '@turf/nearest-point';
 import { geometryBbox } from './bbox.js';
 
 export type Bbox = [number, number, number, number];
@@ -95,7 +94,14 @@ export function createSpatial(index: Flatbush | null, rows: SpatialRow[], featur
       const near = inRect(all, rect)
         .map((i) => all.features[i])
         .filter((re) => !regcode || re.properties.regcode === regcode);
-      if (near.length) return nearestPoint(loc, { type: 'FeatureCollection', features: near } as any);
+      // Longitude degrees shrink with latitude, so scale them before comparing distances.
+      const lonScale = Math.cos((loc[1] * Math.PI) / 180);
+      const squaredDistance = ([lon, lat]: number[]) => ((lon - loc[0]) * lonScale) ** 2 + (lat - loc[1]) ** 2;
+      let closest: any;
+      for (const feature of near) {
+        if (!closest || squaredDistance(feature.geometry.coordinates) < squaredDistance(closest.geometry.coordinates)) closest = feature;
+      }
+      return closest;
     },
   };
 }

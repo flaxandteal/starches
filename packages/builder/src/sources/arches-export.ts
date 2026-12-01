@@ -1,7 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { viewModels } from "alizarin/inline";
-import type { ArchesJson, BuildContext, Source, SourceRecord } from "@starches/contracts";
+import type { ArchesJson, BuildContext, SourceRecord } from "@starches/contracts";
 
 import { assetFunctions } from "../assets";
 import { initAlizarin } from "../alizarin-client";
@@ -18,7 +18,7 @@ export interface ArchesExportRecord extends SourceRecord {
 }
 
 /** Today's input: Arches JSON exports under the prebuild folder, read through Alizarin. */
-export class ArchesExportSource implements Source {
+export class ArchesExportSource {
   name: string;
 
   constructor(

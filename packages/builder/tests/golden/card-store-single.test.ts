@@ -8,7 +8,6 @@ import { runEmitters } from "../../src/run-emitters";
 import { removeWorkDirs } from "./helpers";
 import { buildWithCards, expectCardsMatchMeta, fragmentHashes, manifestCards, readJson } from "./card-store-helpers";
 
-async function* noEntries() {}
 
 describe("card store, single mode", () => {
   let siteDir: string;
@@ -41,6 +40,6 @@ describe("card store, single mode", () => {
   it("rejects an unknown store mode before anything runs", async () => {
     const planned = [{ key: "search.cards", indexer: cardsEmitter, config: { store: "zipped" } }];
     const ctx = { outDir: ".", workDir: ".", includePrivate: false, minify: false, warn: () => {}, shared: {}, preindex: { assetMetadata: [], registriesSet: new Set<string>() }, permittedModels: [], filterNames: [] };
-    await expect(runEmitters(noEntries(), planned, ctx)).rejects.toThrow("search.cards.store");
+    await expect(runEmitters(planned, ctx)).rejects.toThrow("search.cards.store");
   });
 });

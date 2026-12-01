@@ -5,7 +5,8 @@ import { fileURLToPath } from "url";
 import { brand } from "@starches/contracts";
 import { validateOutputs } from "@starches/contracts/node";
 
-import { cli_etl, cli_index } from "../../src/cli/index";
+import { cli_index } from "../../src/cli/index";
+import { etl } from "../../src/etl";
 import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "./helpers";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -24,7 +25,7 @@ describe("builder output with a page template", () => {
     fs.copyFileSync(path.join(here, "pages/place.md"), path.join(pagesDir, "place.md"));
     await quietly(() => inDir(workDir, async () => {
       for (const name of BUSINESS_DATA) {
-        await cli_etl(`prebuild/business_data/${name}.json`, undefined, false);
+        await etl(`prebuild/business_data/${name}.json`, undefined, false);
       }
       await cli_index("prebuild", "prebuild/preindex", "docs", false, false);
     }));

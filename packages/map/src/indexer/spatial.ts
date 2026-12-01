@@ -20,7 +20,6 @@ export interface MapIndexConfig {
 export function spatialEmitter({ join = "record", category, slimFgb }: MapIndexConfig = {}): Indexer {
   return {
     name: "spatial",
-    formatVersion: 1,
     configSchema: {
       type: "object",
       additionalProperties: false,
@@ -31,7 +30,7 @@ export function spatialEmitter({ join = "record", category, slimFgb }: MapIndexC
       },
     },
     requires: join === "pagefind" ? ["pagefind"] : [],
-    async build(_entries, ctx) {
+    async build(ctx) {
       const assetMetadata = ctx.preindex.assetMetadata as Asset[];
       const hashes = join === "pagefind" ? pagefindResult(ctx, "the spatial emitter").hashes : null;
       const { permittedModels, filterNames } = ctx;

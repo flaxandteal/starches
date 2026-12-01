@@ -8,7 +8,8 @@ import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "../golden/helper
 
 const { plannedIndexers } = await import("../../src/emitters");
 const { runEmitters } = await import("../../src/run-emitters");
-const { cli_etl, cli_index } = await import("../../src/cli/index");
+const { cli_index } = await import("../../src/cli/index");
+const { etl } = await import("../../src/etl");
 
 const tempDirs: string[] = [];
 afterAll(() => {
@@ -27,7 +28,6 @@ const ctx = (): Omit<IndexContext, "config"> => ({
   preindex: { assetMetadata: [], registriesSet: new Set() }, permittedModels: [], filterNames: [],
 });
 
-async function* noEntries() {}
 
 const tools = async (config?: Parameters<typeof plannedIndexers>[0]["config"], siteDir = ".") =>
   (await plannedIndexers({ definitionsDir: "prebuild", config, siteDir, forArches: false }))
@@ -61,14 +61,14 @@ describe("the indexers in the site config", () => {
   it("fails before any indexer runs, naming every option the indexer's schema rejects", async () => {
     const seen: string[] = [];
     const recorder: Indexer = {
-      name: "recorder", formatVersion: 1, configSchema: {}, requires: [],
+      name: "recorder", configSchema: {}, requires: [],
       async build() { seen.push("recorder"); return {}; },
     };
     const planned = [
       { key: "recorder", indexer: recorder, config: {} },
       ...await tools({ map: { index: { slim: true, category: 3 } as never }, search: { index: { allowMissingIds: true } } }),
     ];
-    const run = runEmitters(noEntries(), planned, ctx());
+    const run = runEmitters(planned, ctx());
     await expect(run).rejects.toThrow("prebuild.json: map.index.slim: unknown key");
     await expect(run).rejects.toThrow("prebuild.json: map.index.category: must be string");
     await expect(run).rejects.toThrow("prebuild.json: search.index.allowMissingIds: unknown key");
@@ -78,16 +78,16 @@ describe("the indexers in the site config", () => {
   it("loads use as a module relative to the site and gives it its options", async () => {
     const siteDir = tempDir();
     fs.writeFileSync(path.join(siteDir, "my-indexer.mjs"), `export default {
-      name: "custom", formatVersion: 1, requires: [],
+      name: "custom", requires: [],
       configSchema: { type: "object", additionalProperties: false, properties: { depth: { type: "integer" } } },
-      async build(_entries, ctx) { ctx.shared.custom = ctx.config; return { client: { depth: ctx.config.depth } }; },
+      async build(ctx) { ctx.shared.custom = ctx.config; return { client: { depth: ctx.config.depth } }; },
     };\n`);
     const config = { indexes: { custom: { use: "./my-indexer.mjs", depth: 2 } }, search: { index: false as const }, map: { index: false as const } };
     const [custom] = await tools(config, siteDir);
     expect(custom.indexer.name).toBe("custom");
 
     const run = ctx();
-    await runEmitters(noEntries(), [custom], run);
+    await runEmitters([custom], run);
     expect(run.shared.custom).toEqual({ depth: 2 });
     expect(JSON.parse(fs.readFileSync(path.join(run.outDir, "indexes.json"), "utf8")).custom.client).toEqual({ depth: 2 });
   });
@@ -107,7 +107,7 @@ describe("allowMissingIds", () => {
     const { allowMissingIds, ...config } = JSON.parse(fs.readFileSync(prebuildFile, "utf8"));
     expect(allowMissingIds).toBe(true);
     fs.writeFileSync(prebuildFile, JSON.stringify(config));
-    await quietly(() => inDir(workDir, () => cli_etl("prebuild/business_data/place-public.json", undefined, true)));
+    await quietly(() => inDir(workDir, () => etl("prebuild/business_data/place-public.json", undefined, true)));
     // The ETL rejects a resource without an id, so one is removed from its output instead.
     const preindexDir = path.join(workDir, "prebuild/preindex");
     const piFile = path.join(preindexDir, fs.readdirSync(preindexDir).find((file) => file.endsWith(".pi"))!);

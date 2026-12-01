@@ -2,7 +2,8 @@ import { afterAll, describe, expect, it } from "@jest/globals";
 import fs from "fs";
 import path from "path";
 
-import { cli_etl, cli_index } from "../../src/cli/index";
+import { etl } from "../../src/etl";
+import { cli_index } from "../../src/cli/index";
 import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "../golden/helpers";
 
 describe("etl --site", () => {
@@ -11,7 +12,7 @@ describe("etl --site", () => {
   it("writes business data under the given folder, and index reads it from there", async () => {
     const workDir = trackedWorkDir();
     await quietly(() => inDir(workDir, async () => {
-      await cli_etl("prebuild/business_data/place-public.json", "PL_", false, false, false, false, false, false, false, "build_from_prebuild", "docs/static/ros-madair", "out");
+      await etl("prebuild/business_data/place-public.json", "PL_", false, false, false, false, false, false, false, "build_from_prebuild", "docs/static/ros-madair", "out");
       await cli_index("prebuild", "prebuild/preindex", "out", false, false);
     }));
 

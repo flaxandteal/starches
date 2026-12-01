@@ -12,7 +12,8 @@ const { plannedIndexers, spatialEmitter } = await import("../../src/emitters");
 const { cardsEmitter } = await import("../../src/emitters/cards");
 const { buildManifest } = await import("../../src/manifest");
 const { runEmitters } = await import("../../src/run-emitters");
-const { cli_etl, cli_index } = await import("../../src/cli/index");
+const { cli_index } = await import("../../src/cli/index");
+const { etl } = await import("../../src/etl");
 
 const outDirs: string[] = [];
 afterAll(() => outDirs.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
@@ -24,7 +25,6 @@ const ctx = (): Omit<IndexContext, "config"> => ({
 
 const planned = (...indexers: Indexer[]) => indexers.map((indexer) => ({ key: indexer.name, indexer, config: {} }));
 
-async function* noEntries() {}
 
 function tempOutDir(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "run-emitters-"));
@@ -34,7 +34,6 @@ function tempOutDir(): string {
 
 const stub = (name: string, outputs: object, seen: string[] = [], requires: string[] = []): Indexer => ({
   name,
-  formatVersion: 1,
   configSchema: {},
   requires,
   async build() {
@@ -46,7 +45,7 @@ const stub = (name: string, outputs: object, seen: string[] = [], requires: stri
 describe("runEmitters", () => {
   it("runs the emitters in order and merges what they return", async () => {
     const seen: string[] = [];
-    const outputs = await runEmitters(noEntries(), planned(
+    const outputs = await runEmitters(planned(
       stub("a", { text: { path: "pagefind" } }, seen),
       stub("b", { features: { path: "fgb/global-assets.fgb" } }, seen),
     ), ctx());
@@ -55,7 +54,7 @@ describe("runEmitters", () => {
   });
 
   it("an emitter list without spatial gives a manifest with no spatial or features", async () => {
-    const emitted = await runEmitters(noEntries(), planned(stub("pagefind", { text: { path: "pagefind" } })), ctx());
+    const emitted = await runEmitters(planned(stub("pagefind", { text: { path: "pagefind" } })), ctx());
     const { outputs } = buildManifest({ models: {}, labels: {}, emitted });
     expect(outputs.text).toEqual({ path: "pagefind" });
     expect(outputs.spatial).toBeUndefined();
@@ -65,12 +64,12 @@ describe("runEmitters", () => {
 
   it("runs an indexer after the ones it requires, whatever the list order", async () => {
     const seen: string[] = [];
-    await runEmitters(noEntries(), planned(stub("b", {}, seen, ["a"]), stub("a", {}, seen)), ctx());
+    await runEmitters(planned(stub("b", {}, seen, ["a"]), stub("a", {}, seen)), ctx());
     expect(seen).toEqual(["a", "b"]);
   });
 
   it("fails naming the indexer whose requirement is not in the list", async () => {
-    await expect(runEmitters(noEntries(), planned(spatialEmitter({ join: "pagefind" })), ctx()))
+    await expect(runEmitters(planned(spatialEmitter({ join: "pagefind" })), ctx()))
       .rejects.toThrow("indexer spatial requires pagefind, which is not being run");
   });
 
@@ -81,7 +80,7 @@ describe("runEmitters", () => {
 
   it("writes indexes.json with the files and client of each indexer", async () => {
     const run = ctx();
-    await runEmitters(noEntries(), planned(stub("a", {}), stub("b", {})), run);
+    await runEmitters(planned(stub("a", {}), stub("b", {})), run);
     expect(JSON.parse(fs.readFileSync(path.join(run.outDir, "indexes.json"), "utf8"))).toEqual({
       a: { files: { a: "a.json" }, client: { from: "a" } },
       b: { files: { b: "b.json" }, client: { from: "b" } },
@@ -107,7 +106,7 @@ describe("emitter lists", () => {
 
   it("an emitter that needs the graphs fails with a message when they have not run", async () => {
     const withPreindex = { ...ctx(), shared: { preindex: { assetMetadata: [], registriesSet: new Set() } } };
-    await expect(runEmitters(noEntries(), planned(stub("pagefind", {}), cardsEmitter), withPreindex))
+    await expect(runEmitters(planned(stub("pagefind", {}), cardsEmitter), withPreindex))
       .rejects.toThrow("needs the graphs emitter to run first");
   });
 });
@@ -124,7 +123,7 @@ describe("a build with FOR_ARCHES", () => {
     const workDir = trackedWorkDir();
     await quietly(() => inDir(workDir, async () => {
       for (const name of ["place-public", "place-private", "person"]) {
-        await cli_etl(`prebuild/business_data/${name}.json`, undefined, true);
+        await etl(`prebuild/business_data/${name}.json`, undefined, true);
       }
       await cli_index("prebuild", "prebuild/preindex", "docs", true, false);
     }));

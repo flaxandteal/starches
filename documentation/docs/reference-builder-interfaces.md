@@ -4,8 +4,8 @@ The types the builder's pieces code against, exported from the main entry of the
 
 ## Two phases
 
-1. **Per record, per source file.** A `Source` yields `SourceRecord` values, each `Stage` transforms or drops them, and one `IndexEntry` per record is streamed to the preindex.
-2. **Whole build.** Each `Indexer` reads every preindex entry and writes its own output.
+1. **Per record, per source file.** The builder reads the Arches export, each stage transforms or drops a record, and one `IndexEntry` per record is streamed to the preindex.
+2. **Whole build.** Each `Indexer` reads the preindex from its context and writes its own output.
 
 The preindex is the boundary, so a site can rebuild one source without redoing the others.
 
@@ -13,9 +13,7 @@ The preindex is the boundary, so a site can rebuild one source without redoing t
 
 | Interface | Purpose |
 |---|---|
-| `Source` | `graphs(ctx)` yields graphs and collections; `records(ctx)` yields resources with their graph id |
-| `Stage` | `(record, ctx) => Promise<record or null>`; null drops the record |
-| `Indexer` | `{ name, formatVersion, configSchema, requires, build(entries, ctx) }`; writes its own output and returns an `IndexOutput` |
+| `Indexer` | `{ name, configSchema, requires, build(ctx) }`; writes its own output and returns an `IndexOutput` |
 | `IndexOutput` | `{ outputs, files, client }`: the manifest `outputs` entries, the files written (role to path under the build directory) and what the indexer's browser client needs; all optional |
 | `BuildContext` | `outDir`, `workDir`, `includePrivate`, `minify`, `warn(message)` and `shared` |
 | `IndexContext` | `BuildContext` plus `config` (this indexer's options: `map.index` or `search.index`, or its entry of `indexes` without `use`), `preindex` (the records and their registries), `permittedModels` and `filterNames` |

@@ -238,7 +238,6 @@ export class ResourceLoader {
         lastLogTime = now;
         lastLogCount = processed;
       }
-      display.forceRender();
     }
 
     display.log(`Found all ${yielded} resources${VERBOSE ? ' ' + formatMemoryUsage(staticStore.registry) : ''}`);

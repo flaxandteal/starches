@@ -15,19 +15,5 @@ export async function reindexFgb(
   name: string = 'assets',
   description?: string
 ): Promise<void> {
-  try {
-    console.log(`Reindexing FlatGeobuf: ${inputPath} -> ${outputPath}`);
-
-    nativeAddon.reindexFgb(
-      inputPath,
-      outputPath,
-      name,
-      description ?? undefined
-    );
-
-    console.log(`Successfully reindexed FlatGeobuf with spatial index`);
-  } catch (error) {
-    console.error(`FlatGeobuf reindex failed:`, error);
-    throw error;
-  }
+  nativeAddon.reindexFgb(inputPath, outputPath, name, description ?? undefined);
 }

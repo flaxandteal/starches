@@ -2,13 +2,7 @@ import { brand } from '@starches/contracts/runtime';
 import { html, nothing, render } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import type { Asset } from './store.js';
-
-/** Sets the page header's heading and shows it; a theme that overrides the partial with a plain `h1` gets the text instead. */
-function setHeading(el: HTMLElement, heading: string): void {
-  if ('heading' in el) el.heading = heading;
-  else el.innerText = heading;
-  el.hidden = false;
-}
+import { setHeading } from './page-dom.js';
 
 export function setupAssetTitle(title: string, modelName?: string, resourceId?: string, graphId?: string, publicView: boolean = true): void {
   const titleEl = document.getElementById("asset-title");
@@ -101,11 +95,4 @@ export function setupDemoWarning(asset: Asset): void {
   } else {
     warningEl.removeAttribute('hidden');
   }
-}
-
-export function formatTimeElements(): void {
-  document.querySelectorAll<HTMLTimeElement>('time').forEach(elt => {
-    const date = new Date(elt.dateTime);
-    elt.textContent = date.toLocaleDateString();
-  });
 }

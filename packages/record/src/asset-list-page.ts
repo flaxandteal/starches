@@ -1,6 +1,7 @@
 import { client, RDM, graphManager, staticStore, viewModels, wasmReady, slugify } from './alizarin-loader.js';
 import { createRecords, type LoadedRecord, type RecordMetadata } from '@starches/core/alizarin';
 import { debug, definitionsClient, loadManifest, recordIndexPath } from '@starches/core/page';
+import { formatTimeElements } from './page-dom.js';
 
 interface AssetUrlParams {
   model: string;
@@ -8,7 +9,7 @@ interface AssetUrlParams {
 }
 
 // URL parameter parsing (distinct from search context params)
-function parseAssetUrlParams(): AssetUrlParams {
+function parseListUrlParams(): AssetUrlParams {
   const urlParams = new URLSearchParams(window.location.search);
   const model = urlParams.get("model");
 
@@ -124,16 +125,9 @@ async function setupResourceModelInfo(gm: typeof graphManager): Promise<void> {
   dfcRegistryElement.replaceChildren(list);
 }
 
-function formatTimeElements(): void {
-  document.querySelectorAll<HTMLTimeElement>('time').forEach(elt => {
-    const date = new Date(elt.dateTime);
-    elt.innerHTML = date.toLocaleDateString();
-  });
-}
-
 window.addEventListener('DOMContentLoaded', async () => {
   const gm = await loadGraphManager();
-  const { model, publicView } = parseAssetUrlParams();
+  const { model, publicView } = parseListUrlParams();
   if (!model) {
     await setupResourceModelInfo(gm);
     return;

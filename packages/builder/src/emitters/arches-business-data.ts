@@ -88,10 +88,9 @@ function checkMissingBranches(branches: Set<string>, branchesFound: Set<string>)
 /** Writes the Arches-importable business data, chunked by model, and reports branches that were not found. */
 export const archesBusinessDataEmitter: Indexer = {
     name: "arches-business-data",
-    formatVersion: 1,
     configSchema: {},
     requires: [],
-    async build(_entries, ctx) {
+    async build(ctx) {
         const { assetMetadata } = preindexResult(ctx, "the arches-business-data emitter");
         const { models, branches, branchesFound } = sharedResult<GraphsResult>(ctx, "graphs", "the arches-business-data emitter");
         await generateArchesBusinessData(assetMetadata, models, ctx.outDir);

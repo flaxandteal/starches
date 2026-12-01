@@ -1,6 +1,6 @@
 import { afterAll, expect, it } from "@jest/globals";
 
-import { cli_etl } from "../../src/cli/index";
+import { etl } from "../../src/etl";
 import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "./helpers";
 
 afterAll(removeWorkDirs);
@@ -10,7 +10,7 @@ afterAll(removeWorkDirs);
 it("fails the whole file for the resource without a resourceinstanceid", async () => {
   const workDir = trackedWorkDir();
   const outcome = await quietly(() => inDir(workDir, () =>
-    cli_etl("prebuild/business_data/place-missing-id.json", undefined, false).then(() => "no error", (e) => String(e))
+    etl("prebuild/business_data/place-missing-id.json", undefined, false).then(() => "no error", (e) => String(e))
   ));
   expect(outcome).toMatchSnapshot();
 }, 120000);

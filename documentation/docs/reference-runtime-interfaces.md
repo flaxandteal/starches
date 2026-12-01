@@ -6,14 +6,10 @@ The types core, providers, components and plugins code against. They live in the
 
 | Interface | Methods |
 |---|---|
-| `TextSearch` | `search(q, filters)`, `getById(id)` |
-| `SpatialIndex` | `idsInBounds(bbox)`, `nearest(pt)`, `pointOf(hash)` |
-| `Features` | `inBounds(bbox)`, `forIds(ids)` |
-| `Records` | `load(slugOrId)` |
 | `Relations` | `related(id)`, `query(ir)` |
 | `Sync` | `pull()`, `push(ops)`, `observations(id)` |
 
-`SpatialIndex` works in `PagefindHash` values, which are only valid within one build. Anything stored is a `ResourceId` (the `resourceinstanceid`).
+A `PagefindHash` is only valid within one build. Anything stored is a `ResourceId` (the `resourceinstanceid`).
 
 ## Events
 

@@ -1,4 +1,5 @@
 import { marked, type Token, type Tokens } from 'marked';
+import { countLines } from './parse.js';
 import type { Group, ParseError, Section } from './ast.js';
 import { parseFieldRule } from './qualifiers.js';
 
@@ -28,10 +29,6 @@ export interface CardMarkdownKey {
 export interface SearchFile {
   searchable: SearchEntry[];
   card: (CardRuleKey | CardMarkdownKey)[];
-}
-
-function countLines(text: string): number {
-  return text.split('\n').length - 1;
 }
 
 /** Parses a `<model>.search.md` file; every problem is returned in `errors`, never thrown. */

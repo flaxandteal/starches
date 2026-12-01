@@ -78,10 +78,9 @@ async function generateResourceIndexes(
 /** Writes `_{graphid}.json`, the name and id of each resource per model. */
 export const resourceIndexesEmitter: Indexer = {
     name: "resource-indexes",
-    formatVersion: 1,
     configSchema: {},
     requires: [],
-    async build(_entries, ctx) {
+    async build(ctx) {
         const { assetMetadata } = preindexResult(ctx, "the resource-indexes emitter");
         const { models } = sharedResult<GraphsResult>(ctx, "graphs", "the resource-indexes emitter");
         await generateResourceIndexes(assetMetadata, models, ctx.outDir, ctx.minify);

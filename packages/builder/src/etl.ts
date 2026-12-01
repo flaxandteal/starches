@@ -62,40 +62,32 @@ export async function etl(resourceFile: string, resourcePrefix: string | undefin
 
   const warningCollector = new WarningCollector(verbose);
 
-  try {
-    log("Pre-indexing " + resourceFile);
-    await buildOnePreindex(resourceFile, resourcePrefix || "", includePrivate, lazy, minify, warningCollector, siteDir);
+  log("Pre-indexing " + resourceFile);
+  await buildOnePreindex(resourceFile, resourcePrefix || "", includePrivate, lazy, minify, warningCollector, siteDir);
 
-    if (buildRosMadair) {
-      log("Building Rós Madair index...");
-      const { buildRosMadairIndex } = await import('./ros-madair.ts');
-      await buildRosMadairIndex({
-        prebuildDir: `${siteDir}/definitions`,
-        outputDir: rosMadairOutput,
-        bin: rosMadairBin,
-      });
-      log("Rós Madair index built.");
-    }
+  if (buildRosMadair) {
+    log("Building Rós Madair index...");
+    const { buildRosMadairIndex } = await import('./ros-madair.ts');
+    await buildRosMadairIndex({
+      prebuildDir: `${siteDir}/definitions`,
+      outputDir: rosMadairOutput,
+      bin: rosMadairBin,
+    });
+    log("Rós Madair index built.");
+  }
 
-    if (useTui) {
-      getProgressDisplay().finish();
-    }
+  if (useTui) {
+    getProgressDisplay().finish();
+  }
 
-    warningCollector.printSummary();
+  warningCollector.printSummary();
 
-    // Print final summary if requested
-    if (showSummary) {
-      tracing.flushAll();
-      // Collect Rust and alizarin JS timings into the summary
-      tracing.collectAllTimings(globalSummaryExporter);
-      console.log('\n');
-      globalSummaryExporter.printSummary('FINAL - All Batches Combined');
-    }
-  } catch (error) {
-    // Restore console if TUI was enabled
-    if (useTui) {
-      getProgressDisplay().cleanup();
-    }
-    throw error;
+  // Print final summary if requested
+  if (showSummary) {
+    tracing.flushAll();
+    // Collect Rust and alizarin JS timings into the summary
+    tracing.collectAllTimings(globalSummaryExporter);
+    console.log('\n');
+    globalSummaryExporter.printSummary('FINAL - All Batches Combined');
   }
 }

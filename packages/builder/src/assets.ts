@@ -5,11 +5,10 @@ import { GraphManager, wasmReady } from 'alizarin/inline';
 import { brand } from '@starches/contracts';
 import { CONFIG_FOLDER, loadSiteFile, SITE_FILE } from '@starches/contracts/node';
 import { PermissionManager } from './permissions';
-import { normalizeGraphName } from './templates';
 import { SlugGenerator } from './slug-generator';
 import { MetadataExtractor } from './metadata-extractor';
 import { ResourceLoader } from './resource-loader';
-import { loadGraphConfigs, type GraphConfig, type GraphConfigs } from './search-definition';
+import { loadGraphConfigs, normalizeGraphName, type GraphConfig, type GraphConfigs } from './search-definition';
 import type { WarningCollector } from './warning-collector';
 
 /** Keys of `graphs` in site config that match no model by id or name, comparing the way build-time matching does. */

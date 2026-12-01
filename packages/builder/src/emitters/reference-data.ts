@@ -97,10 +97,9 @@ async function copyReferenceData(
 /** Copies the collections the models reference into definitions/reference_data. */
 export const referenceDataEmitter: Indexer = {
     name: "reference-data",
-    formatVersion: 1,
     configSchema: {},
     requires: [],
-    async build(_entries, ctx) {
+    async build(ctx) {
         const { models } = sharedResult<GraphsResult>(ctx, "graphs", "the reference-data emitter");
         await copyReferenceData(models, ctx.outDir, ctx.includePrivate, ctx.minify);
         return {};

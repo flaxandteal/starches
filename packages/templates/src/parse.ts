@@ -1,4 +1,4 @@
-import matter from 'gray-matter';
+import { parse as parseYaml, YAMLParseError } from 'yaml';
 import { marked, type Token, type Tokens } from 'marked';
 import type { FieldRule, Frontmatter, Group, Html, Page, ParseError, Repeats, Section } from './ast.js';
 import { parseFieldRule } from './qualifiers.js';
@@ -8,12 +8,13 @@ const REPEATS = ['rows', 'list', 'first'];
 const VIEWS = ['public', 'full'];
 const GROUP_ATTRS = ['icon', 'repeats'];
 const HEADING_ATTRS = /\s*\{([^}]*)\}\s*$/;
+const FRONTMATTER = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/;
 
 const ALLOWED_FORMS =
   'a "## Section" heading, a "### Group" heading with optional {icon=name repeats=rows|list|first}, ' +
   'a "- Label: field" list item, a field rule on its own line, or HTML';
 
-function countLines(text: string): number {
+export function countLines(text: string): number {
   return text.split('\n').length - 1;
 }
 
@@ -87,16 +88,15 @@ function parseGroupAttrs(text: string, line: number, errors: ParseError[]): Grou
 /** Parses a Markdown page template into an AST; every problem is returned in `errors`, never thrown. */
 export function parse(source: string): { page: Page; errors: ParseError[] } {
   const errors: ParseError[] = [];
+  const block = FRONTMATTER.exec(source);
+  const body = block ? source.slice(block[0].length) : source;
   let data: Record<string, unknown> = {};
-  let body = source;
   try {
-    const file = matter(source, {});
-    data = file.data;
-    body = file.content;
+    data = parseYaml(block?.[1] ?? '') ?? {};
   } catch (e) {
-    const mark = (e as { mark?: { line: number } }).mark;
+    const line = e instanceof YAMLParseError ? e.linePos?.[0].line ?? 1 : 1;
     const message = `Invalid frontmatter YAML: ${(e as Error).message.split('\n')[0]}`;
-    const error = { line: (mark?.line ?? 0) + 2, message };
+    const error = { line: line + 1, message };
     return { page: { frontmatter: defaultFrontmatter(), intro: [], sections: [] }, errors: [error] };
   }
 

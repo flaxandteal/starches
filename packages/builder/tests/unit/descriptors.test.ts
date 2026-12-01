@@ -2,7 +2,7 @@ import { afterAll, describe, it, expect } from "@jest/globals";
 import fs from "fs";
 import path from "path";
 import { applyDescriptors } from "../../src/stages/descriptors.ts";
-import { cli_etl } from "../../src/cli/index";
+import { etl } from "../../src/etl";
 import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "../golden/helpers";
 
 const resource = () => ({ resourceinstance: { name: "", descriptors: null as any } });
@@ -54,7 +54,7 @@ describe("etl over records with several name tiles", () => {
     }];
     fs.writeFileSync(graphFile, JSON.stringify(graph));
 
-    await quietly(() => inDir(workDir, () => cli_etl("prebuild/business_data/place-public.json", "PL_", false)));
+    await quietly(() => inDir(workDir, () => etl("prebuild/business_data/place-public.json", "PL_", false)));
 
     const dir = path.join(workDir, "docs/definitions/business_data");
     const written = fs.readdirSync(dir).map((name) => JSON.parse(fs.readFileSync(path.join(dir, name), "utf8")));

@@ -79,7 +79,7 @@ export interface PlanResult {
   warnings: GraphWarning[];
 }
 
-function loopAliases(field: ResolvedField): string[] {
+export function loopAliases(field: ResolvedField): string[] {
   return field.chain.filter((step) => step.loop).map((step) => step.alias);
 }
 

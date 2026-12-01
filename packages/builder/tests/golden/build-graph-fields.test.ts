@@ -4,7 +4,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { brand } from "@starches/contracts";
 
-import { cli_etl, cli_index } from "../../src/cli/index";
+import { cli_index } from "../../src/cli/index";
+import { etl } from "../../src/etl";
 import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "./helpers";
 import { flatbushIds, pagefindRecordsWithMeta } from "./normalise";
 
@@ -66,7 +67,7 @@ describe("builder output with graph fields", () => {
     fs.rmSync(path.join(workDir, "prebuild/business_data/place-missing-id.json"));
     await quietly(() => inDir(workDir, async () => {
       for (const name of BUSINESS_DATA) {
-        await cli_etl(`prebuild/business_data/${name}.json`, undefined, false);
+        await etl(`prebuild/business_data/${name}.json`, undefined, false);
       }
       await cli_index("prebuild", "prebuild/preindex", "docs", false, false);
     }));

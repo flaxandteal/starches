@@ -98,7 +98,7 @@ interface RecordContext extends BuildContext {
   siteDir: string
 }
 
-/** Like the contracts `Stage`, over a record that carries its live instance. */
+/** Transforms one record, or returns null to drop it; the record carries its live Alizarin instance. */
 type RecordStage = (state: RecordState, ctx: RecordContext) => Promise<RecordState | null>;
 
 export { Asset, ModelEntry, IndexEntry };

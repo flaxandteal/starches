@@ -63,13 +63,13 @@ describe("the map libraries", () => {
   it("the search bundle includes none of them", async () => {
     const inputs = await inputsOf("search");
     expect(inputs).toContain(entryFile("search"));
-    const mapLibraries = ["node_modules/flatbush", "node_modules/flatgeobuf", "node_modules/@turf"];
+    const mapLibraries = ["node_modules/flatbush", "node_modules/flatgeobuf"];
     expect(inputs.filter((path) => mapLibraries.some((library) => path.includes(library)))).toEqual([]);
   }, 60000);
 
   it("the map bundle includes the polygon filter", async () => {
     const inputs = await inputsOf("map-glue");
-    expect(inputs.filter((path) => path.includes("node_modules/@turf")).length).toBeGreaterThan(0);
+    expect(inputs).toContain("packages/map/src/search/polygon-filter.ts");
   }, 60000);
 });
 

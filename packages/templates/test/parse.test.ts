@@ -156,10 +156,23 @@ describe('parse', () => {
     expect(parse(source).errors).toEqual([{ line: 6, message: `A level 4 heading is not allowed. Allowed forms: ${FORMS}` }]);
   });
 
+  it('reads frontmatter written with CRLF line endings', () => {
+    const { page, errors } = parse('---\r\nmodel: Asset\r\nhide-empty: false\r\n---\r\n');
+    expect(errors).toEqual([]);
+    expect(page.frontmatter).toMatchObject({ model: 'Asset', hideEmpty: false });
+  });
+
+  it('reads frontmatter after a byte order mark', () => {
+    const { page, errors } = parse('\uFEFF---\nmodel: Asset\nhide-empty: false\n---\n');
+    expect(errors).toEqual([]);
+    expect(page.frontmatter).toMatchObject({ model: 'Asset', hideEmpty: false });
+  });
+
   it('never throws on invalid frontmatter YAML', () => {
     const { errors } = parse('---\nmodel: [unclosed\n---\n');
     expect(errors).toHaveLength(1);
     expect(errors[0].message).toMatch(/^Invalid frontmatter YAML/);
+    expect(errors[0].line).toBe(3);
   });
 
   const cases: [string, string, number, string][] = [

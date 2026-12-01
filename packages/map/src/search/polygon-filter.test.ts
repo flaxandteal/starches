@@ -13,6 +13,12 @@ describe('filterByPolygon', () => {
     expect(cards.get).not.toHaveBeenCalled();
   });
 
+  it('treats a hole as outside', async () => {
+    const holed = { type: 'Polygon', coordinates: [square.coordinates[0], [[4, 4], [6, 4], [6, 6], [4, 6], [4, 4]]] };
+    const out = await createPolygonFilter(cardsOf({}))([{ id: 'a' }, { id: 'b' }], holed, pointsOf({ a: [5, 5], b: [2, 2] }));
+    expect(out.map(r => r.id)).toEqual(['b']);
+  });
+
   it('falls back to the card for a hash the index lacks', async () => {
     const cards = cardsOf({ m: '[2,2]', n: '[20,20]' });
     const miss = { id: 'm' };

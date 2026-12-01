@@ -194,10 +194,9 @@ async function processGraphs(
 export function graphsEmitter({ definitionsDir }: { definitionsDir: string }): Indexer {
     return {
         name: "graphs",
-        formatVersion: 1,
         configSchema: {},
         requires: [],
-        async build(_entries, ctx) {
+        async build(ctx) {
             const graphs = await loadGraphsFromDefinitions(definitionsDir, ctx.outDir);
             const processed = await processGraphs(graphs, `${ctx.outDir}/definitions`, ctx.includePrivate, ctx.minify);
             const modelGraphs = await Promise.all(

@@ -37,10 +37,9 @@ export function catalogueHashes(catalogue: pagefind.GetIndexCatalogueResponse): 
 export function pagefindEmitter(): Indexer {
   return {
     name: "pagefind",
-    formatVersion: 1,
     configSchema: { type: "object", additionalProperties: false, properties: {} },
     requires: [],
-    async build(_entries, ctx) {
+    async build(ctx) {
       const assetMetadata = ctx.preindex.assetMetadata as Asset[];
       const { registriesSet } = ctx.preindex;
       const { catalogue } = await buildPagefind({ assetMetadata, registriesSet }, ctx.outDir, ctx.includePrivate, ctx.permittedModels, ctx.filterNames);

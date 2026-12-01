@@ -5,7 +5,8 @@ import { debugError, getConfig, getSiteInstance } from '@starches/core/page';
 import { parseAssetUrlParams, setupSwapLink, relationsOptions } from './asset-config.js';
 import { withFullParam } from './asset-url.js';
 import { NavigationController, type SearchContext } from './navigation.js';
-import { formatTimeElements, setupAssetTitle, setupDemoWarning, setupLegacyRecord, setupRegistryInfo, showRecordNotFound } from './page-parts.js';
+import { formatTimeElements } from './page-dom.js';
+import { setupAssetTitle, setupDemoWarning, setupLegacyRecord, setupRegistryInfo, showRecordNotFound } from './page-parts.js';
 import { AssetManager, registerDiscovered, setNavigation } from './store.js';
 
 // The components below the body (relations, the record map) read the site instance through context.

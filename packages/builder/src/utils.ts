@@ -38,10 +38,10 @@ export async function *getFilesForRegex(dir: string, regex: string): AsyncGenera
 }
 
 export function registriesToRegcode(registries: string[]) {
-  return registries.map((r: string) => REGISTRIES.indexOf(slugify(r))).reduce((acc: number, n: number) => {
-    if (n >= 0) {
-      acc += 2**n;
-    }
-    return acc;
-  }, 0);
+  let regcode = 0;
+  for (const registry of registries) {
+    const bit = REGISTRIES.indexOf(slugify(registry));
+    if (bit >= 0) regcode += 2 ** bit;
+  }
+  return regcode;
 }

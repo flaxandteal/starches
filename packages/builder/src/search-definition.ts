@@ -5,11 +5,10 @@ import { Marked } from "marked";
 import markedPlaintify from "marked-plaintify";
 import { brand, prebuildSchema, type GraphIndexConfig, type PrebuildConfig } from "@starches/contracts";
 import { configFileFor } from "@starches/contracts/node";
-import { indexGraph, parseFieldRule, parseSearch, placeholderPieces, plan } from "@starches/templates";
+import { indexGraph, loopAliases, parseFieldRule, parseSearch, placeholderPieces, plan } from "@starches/templates";
 import type { GraphJson, Page, Plan, PlannedRule, ResolvedField } from "@starches/templates";
 import { renderSection, resolveField, resolveGroup } from "@starches/templates/runtime";
 import type { PlanResource } from "@starches/templates/runtime";
-import { normalizeGraphName } from "./templates";
 
 /** Keys the site config no longer reads, each with what replaced it. */
 const REPLACED_KEYS: Record<string, string> = {
@@ -76,12 +75,13 @@ const plaintify = new Marked({ gfm: true }).use(markedPlaintify());
 
 let validator: ReturnType<Ajv["compile"]> | undefined;
 
-function loopAliases(field: ResolvedField): string[] {
-  return field.chain.filter((step) => step.loop).map((step) => step.alias);
-}
-
 function textConfig(text: GraphIndexConfig["text"]): GraphConfig["text"] {
   return { characters: text?.characters ?? 300, warnOnly: text?.warnOnly ?? false };
+}
+
+/** Strip whitespace and lowercase, so "Heritage Place" and "HeritagePlace" compare equal. */
+export function normalizeGraphName(name: string): string {
+  return name.replace(/\s+/g, '').toLowerCase();
 }
 
 function graphIdFor(key: string, models: {[graphId: string]: {name: string}}): string | undefined {

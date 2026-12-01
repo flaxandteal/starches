@@ -1,7 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { version, slugify, tracing } from "alizarin/inline";
-import { brand, type Source } from "@starches/contracts";
+import { brand } from "@starches/contracts";
 
 import type { Asset, RecordContext, RecordStage } from "./types";
 import { runStages } from "./stages/index";
@@ -9,7 +9,7 @@ import { DESCRIPTOR_FAILED } from "./stages/descriptors";
 import { VERSION_SUFFIX_STRIPPED } from "./stages/version-suffix";
 import { safeJsonParse } from "@starches/contracts/node";
 import { getProgressDisplay } from "./progress";
-import type { ArchesExportRecord } from "./sources/arches-export";
+import type { ArchesExportRecord, ArchesExportSource } from "./sources/arches-export";
 
 const tracer = tracing.getTracer(`${brand.slug}-builder`, version);
 
@@ -81,7 +81,7 @@ async function processRecord(record: ArchesExportRecord, stages: RecordStage[], 
 }
 
 /** Runs every record of the source through the stages in batches, streaming the preindex and the per-register point files. */
-export async function runRecords(source: Source, stages: RecordStage[], ctx: RecordContext, outputs: RunOutputs) {
+export async function runRecords(source: ArchesExportSource, stages: RecordStage[], ctx: RecordContext, outputs: RunOutputs) {
   const display = getProgressDisplay();
   const warningCounts = new Map<string, number>();
   const runCtx: RecordContext = {

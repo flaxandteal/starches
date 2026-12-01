@@ -77,10 +77,9 @@ async function generateFilterLabels(
 /** Writes the registry labels to pagefind/filter-labels.json and leaves them in `ctx.shared.labels`. */
 export const filterLabelsEmitter: Indexer = {
     name: "filter-labels",
-    formatVersion: 1,
     configSchema: {},
     requires: [],
-    async build(_entries, ctx) {
+    async build(ctx) {
         const { registriesSet } = preindexResult(ctx, "the filter-labels emitter");
         ctx.shared.labels = await generateFilterLabels(registriesSet, ctx.outDir, ctx.includePrivate);
         return {};

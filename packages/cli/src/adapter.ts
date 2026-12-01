@@ -28,9 +28,8 @@ export interface Adapter {
 }
 
 const ADAPTERS = [hugoAdapter, plainAdapter];
-const ASTRO_CONFIGS = ['astro.config.mjs', 'astro.config.ts', 'astro.config.js', 'astro.config.cjs'];
 
-/** The adapter named by `flag`, else Hugo if the site has a Hugo config, else plain; an Astro site without a flag throws. */
+/** The adapter named by `flag`, else Hugo if the site has a Hugo config, else plain. */
 export function pickAdapter(siteDir: string, flag?: string): Adapter {
   if (flag) {
     const named = ADAPTERS.find((adapter) => adapter.name === flag);
@@ -38,8 +37,5 @@ export function pickAdapter(siteDir: string, flag?: string): Adapter {
     return named;
   }
   if (HUGO_CONFIGS.some((name) => existsSync(join(siteDir, name)))) return hugoAdapter;
-  if (ASTRO_CONFIGS.some((name) => existsSync(join(siteDir, name)))) {
-    throw new Error("Astro isn't supported yet; use `--adapter plain` for the bundle only.");
-  }
   return plainAdapter;
 }

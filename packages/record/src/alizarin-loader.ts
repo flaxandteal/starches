@@ -1,7 +1,4 @@
 // Alizarin loader — dynamic WASM loading with fallback chain.
-// For inline WASM mode (corporate firewalls), mount alizarin-loader-inline.ts
-// over this file via hugo.yaml module.mounts.
-//
 // Strategy:
 // 1. Poison alizarin's auto-init with data:, (fails instantly, no network)
 // 2. Try /wasm/alizarin_bg.wasm (optimal native loading)

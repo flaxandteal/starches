@@ -306,13 +306,10 @@ describe('detection', () => {
     expect(pickAdapter(js).name).toBe('plain');
   });
 
-  it.each(['astro.config.mjs', 'astro.config.ts', 'astro.config.js', 'astro.config.cjs'])('stops on an Astro site (%s), unless --adapter names one', (config) => {
+  it('uses the plain adapter on an Astro site', () => {
     const site = tempDir();
-    writeFileSync(join(site, 'package.json'), '{}');
-    writeFileSync(join(site, config), 'export default {};\n');
-    expect(() => pickAdapter(site)).toThrow("Astro isn't supported yet; use `--adapter plain` for the bundle only.");
-    expect(pickAdapter(site, 'plain').name).toBe('plain');
-    expect(pickAdapter(site, 'hugo').name).toBe('hugo');
+    writeFileSync(join(site, 'astro.config.mjs'), 'export default {};\n');
+    expect(pickAdapter(site).name).toBe('plain');
   });
 
   it('--adapter overrides a Hugo site and an empty one', () => {

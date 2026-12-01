@@ -1,17 +1,19 @@
-import { describe, expect, it } from "@jest/globals";
-import { assertSomePublic } from "../../src/private-only";
+import { afterAll, describe, expect, it } from "@jest/globals";
 
-describe("assertSomePublic", () => {
-  it("names the fix when nothing is indexed and private records are left out", () => {
-    expect(() => assertSomePublic(2, 0, false)).toThrow(/No public records to index; if the records are private, build with --include-private/);
-  });
+import { etl } from "../../src/etl";
+import { cli_index } from "../../src/cli/index";
+import { inDir, quietly, removeWorkDirs, trackedWorkDir } from "../golden/helpers";
 
-  it("passes when there are no preindex files at all", () => {
-    expect(() => assertSomePublic(0, 0, false)).not.toThrow();
-  });
+describe("index with only private records", () => {
+  afterAll(removeWorkDirs);
 
-  it("passes when a record is indexed, or private records are included", () => {
-    expect(() => assertSomePublic(2, 1, false)).not.toThrow();
-    expect(() => assertSomePublic(2, 0, true)).not.toThrow();
+  it("stops and says to build with --include-private", async () => {
+    const workDir = trackedWorkDir();
+    await quietly(() => inDir(workDir, async () => {
+      await etl("prebuild/business_data/place-private.json", undefined, false);
+      await expect(cli_index("prebuild", "prebuild/preindex", "out", false, false)).rejects.toThrow(
+        /No public records to index; if the records are private, build with --include-private/,
+      );
+    }));
   });
 });

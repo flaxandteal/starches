@@ -8,16 +8,8 @@ import { cardValues, firstTileId, indexText, type GraphConfig } from './search-d
 
 /** Recursively convert Maps (from serde_wasm_bindgen) to plain objects. */
 export function mapsToObjects(val: unknown): unknown {
-  if (val instanceof Map) {
-    const obj: Record<string, unknown> = {};
-    for (const [k, v] of val) {
-      obj[k] = mapsToObjects(v);
-    }
-    return obj;
-  }
-  if (Array.isArray(val)) {
-    return val.map(mapsToObjects);
-  }
+  if (val instanceof Map) return Object.fromEntries([...val].map(([k, v]) => [k, mapsToObjects(v)]));
+  if (Array.isArray(val)) return val.map(mapsToObjects);
   return val;
 }
 

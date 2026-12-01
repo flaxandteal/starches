@@ -1,5 +1,5 @@
 import { INDEXES_FILE } from "@starches/contracts/node";
-import type { BuildManifest, IndexContext, IndexEntry, IndexOutput, Indexer } from "@starches/contracts";
+import type { BuildManifest, IndexContext, IndexOutput, Indexer } from "@starches/contracts";
 import { Ajv } from "ajv";
 import fs from "fs";
 import path from "path";
@@ -40,7 +40,6 @@ function inDependencyOrder(indexers: Indexer[]): Indexer[] {
 
 /** Checks every indexer's options, then runs the indexers after the ones they require, writes indexes.json, and returns the merged manifest `outputs` entries. */
 export async function runEmitters(
-  entries: AsyncIterable<IndexEntry>,
   planned: PlannedIndexer[],
   ctx: Omit<IndexContext, "config">,
 ): Promise<Partial<BuildManifest["outputs"]>> {
@@ -50,7 +49,7 @@ export async function runEmitters(
   const outputs: Partial<BuildManifest["outputs"]> = {};
   const indexes: Record<string, Required<Pick<IndexOutput, "files" | "client">>> = {};
   for (const indexer of inDependencyOrder(planned.map(({ indexer }) => indexer))) {
-    const result = await indexer.build(entries, { ...ctx, config: configs.get(indexer)! });
+    const result = await indexer.build({ ...ctx, config: configs.get(indexer)! });
     Object.assign(outputs, result.outputs);
     indexes[indexer.name] = { files: result.files ?? {}, client: result.client ?? {} };
   }

@@ -66,12 +66,12 @@
     "@starches/components": "3.0.0-next.0",
     "@starches/contracts": "3.0.0-next.0",
     "@starches/core": "3.0.0-next.0",
-    "@turf/boolean-point-in-polygon": "^7.3.1",
-    "@turf/nearest-point": "^7.2.0",
-    "@types/geojson": "^7946.0.16",
     "flatbush": "^4.4.0",
     "flatgeobuf": "^4.0.1",
     "lit": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16"
   },
   "peerDependencies": {
     "maplibre-gl": "^5.11.0",

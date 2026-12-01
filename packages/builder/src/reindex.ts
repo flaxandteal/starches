@@ -1,5 +1,4 @@
-import { assertSomePublic } from "./private-only";
-import type { IndexContext, IndexEntry } from "@starches/contracts";
+import type { IndexContext } from "@starches/contracts";
 import { validateOutputs } from "@starches/contracts/node";
 
 import { manifestParts, plannedIndexers } from "./emitters";
@@ -10,9 +9,6 @@ import { assetFunctions } from "./assets";
 import { loadPreindex } from "./preindex-loader";
 import { checkIdentities } from "./ids";
 import { filterNames } from "./search-definition";
-
-// The emitters build their own entries, so none are passed in.
-async function* noEntries(): AsyncGenerator<IndexEntry> {}
 
 /** Runs the emitters for this build mode, writes the manifest and checks the outputs against it. */
 export async function reindex(
@@ -28,7 +24,9 @@ export async function reindex(
 
     await assetFunctions.initialize();
     const preindex = await loadPreindex(files, includePrivate);
-    assertSomePublic(files?.length ?? 0, preindex.assetMetadata.length, includePrivate);
+    if ((files?.length ?? 0) > 0 && preindex.assetMetadata.length === 0 && !includePrivate) {
+        throw new Error("No public records to index; if the records are private, build with --include-private, or mark them public.");
+    }
     const config = assetFunctions.config;
     checkIdentities(preindex.assetMetadata, allowMissingIds || config?.allowMissingIds === true);
     const ctx: Omit<IndexContext, "config"> = {
@@ -37,7 +35,7 @@ export async function reindex(
     };
     const indexers = await plannedIndexers({ definitionsDir, config, siteDir: ctx.workDir, forArches: FOR_ARCHES });
     console.log(`indexers: ${indexers.map(({ indexer }) => indexer.name).join(", ")}`);
-    const emitted = await runEmitters(noEntries(), indexers, ctx);
+    const emitted = await runEmitters(indexers, ctx);
 
     await writeManifest(outputDir, buildManifest({
         ...manifestParts(ctx),

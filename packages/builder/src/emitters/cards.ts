@@ -48,7 +48,6 @@ async function writeCardStore(outDir: string, cards: {[hash: string]: CardRecord
 /** Works out the card schema per model, warns when its cards are heavy, leaves the schemas in `ctx.shared.cards`, and writes the card store keyed by Pagefind hash. */
 export const cardsEmitter: Indexer = {
     name: "cards",
-    formatVersion: 1,
     configSchema: {
         type: "object",
         additionalProperties: false,
@@ -58,7 +57,7 @@ export const cardsEmitter: Indexer = {
         },
     },
     requires: ["pagefind"],
-    async build(_entries, ctx) {
+    async build(ctx) {
         const { store = "single", shardSize = DEFAULT_SHARD_SIZE } = ctx.config as { store?: string, shardSize?: number };
         const { assetMetadata } = preindexResult(ctx, "the cards emitter");
         const { allMeta, modelGraphs } = sharedResult<GraphsResult>(ctx, "graphs", "the cards emitter");

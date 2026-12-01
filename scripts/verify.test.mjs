@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CONTRACTS_VERSION, brand } from "@starches/contracts/runtime";
+import { brand } from "@starches/contracts/runtime";
 import { bundleOptions, measure, sizeTable } from "./verify.mjs";
 
 const CORE = `${brand.npmScope}/core`;
@@ -16,9 +16,9 @@ describe("bundleOptions", () => {
   }, 60000);
 
   it("bundles an entry that imports core and contracts runtime", async () => {
-    const contents = `import { CORE_CONTRACTS_VERSION } from '${CORE}';\nconsole.log('probe', CORE_CONTRACTS_VERSION);\n`;
+    const contents = `import { slugify } from '${CORE}';\nconsole.log('probe', slugify('A b'));\n`;
     const result = await build({ ...bundleOptions("search"), entryPoints: undefined, stdin: { contents, resolveDir: process.cwd() }, write: false, metafile: false, minify: true });
-    expect(result.outputFiles[0].text).toContain(`=${CONTRACTS_VERSION};console.log("probe"`);
+    expect(result.outputFiles[0].text).toContain('console.log("probe"');
   });
 });
 

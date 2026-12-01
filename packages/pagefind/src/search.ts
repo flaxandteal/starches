@@ -103,7 +103,7 @@ export function createSearch(deps: SearchDeps): Search {
       }
 
       lastTerm = term;
-      lastFilters = settings?.filters && JSON.parse(JSON.stringify(settings.filters));
+      lastFilters = settings?.filters && structuredClone(settings.filters);
       results.context = { term, settings };
       results.results = results.results || [];
       results.geofilteredResultCount = results.results.length;
