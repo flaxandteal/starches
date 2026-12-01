@@ -130,4 +130,4 @@ Two cross-cutting facts:
 12. `viewport.ts:36`: an off-screen polygon now gives `[]` instead of stale records (042). Keep? (This is a visible behaviour change from master.)
 13. `search.ts` / shim: `setMapCover(false)` now runs after the search instead of before it (043 Notes, called deliberate, no reason given). Keep, or restore master's order?
 14. `search-context.ts:15-17` `emptyContext()` as a fresh object instead of a shared spread: no reason recorded, and it looks harmless. Keep?
-15. `pagefind.ts:29-30` `application/wasm` comes from commit d26327b, outside the crew task flow. Confirm it is wanted on `next` (and on live, where master still sends `octet-stream`).
+15. `pagefind.ts:29-30` `application/wasm` comes from master commit d26327b. Confirm it is wanted on `next` (and on live, where master still sends `octet-stream`).
